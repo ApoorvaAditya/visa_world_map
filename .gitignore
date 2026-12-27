@@ -45,3 +45,6 @@ app.*.map.json
 
 # Golden test failure artifacts
 **/test/**/failures/
+
+# Python bytecode of the data scripts
+__pycache__/

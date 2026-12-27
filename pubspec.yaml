@@ -28,6 +28,7 @@ dependencies:
   flutter_hooks: ^0.21.4
   flutter_localizations:
     sdk: flutter
+  flutter_map: ^8.4.0
   flutter_native_splash: ^2.4.8
   flutter_secure_storage: ^11.2.0
   flutter_web_plugins:
@@ -41,6 +42,9 @@ dependencies:
   injectable: ^3.0.0
   intl: ^0.20.3
   json_annotation: ^4.12.0
+  l10n_countries: ^2.3.0
+  latlong2: ^0.10.1
+  liquid_glass_widgets: ^1.34.0
   logger: ^2.8.0
   material_ui: ^1.11.0
   meta: ^1.19.0
