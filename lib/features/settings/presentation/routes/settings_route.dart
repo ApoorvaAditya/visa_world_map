@@ -1,8 +1,5 @@
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:visa_world_map/di/injection.dart';
-import 'package:visa_world_map/features/offline_data/presentation/bloc/offline_data_bloc.dart';
 import 'package:visa_world_map/features/settings/presentation/pages/settings_page.dart';
 
 part 'settings_route.g.dart';
@@ -15,8 +12,6 @@ class SettingsRoute extends GoRouteData with $SettingsRoute {
   const new();
 
   @override
-  Widget build(BuildContext context, GoRouterState state) => BlocProvider(
-    create: (_) => getIt<OfflineDataBloc>(),
-    child: const SettingsPage(),
-  );
+  Widget build(BuildContext context, GoRouterState state) =>
+      const SettingsPage();
 }

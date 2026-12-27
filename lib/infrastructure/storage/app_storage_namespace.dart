@@ -11,9 +11,6 @@ import 'package:app_core/app_core.dart';
 /// renaming an enum value must never orphan users' data. They are pinned by
 /// `app_storage_namespace_test.dart`.
 enum AppStorageNamespace implements StorageNamespace {
-  /// The counter feature.
-  counter,
-
   /// App-wide settings.
   settings,
 
@@ -22,7 +19,6 @@ enum AppStorageNamespace implements StorageNamespace {
 
   @override
   String get storageName => switch (this) {
-    counter => 'counter',
     settings => 'settings',
     offlineCache => 'offline_cache',
   };
@@ -31,7 +27,6 @@ enum AppStorageNamespace implements StorageNamespace {
   /// keeps the `device` ones (theme and language survive a sign-out).
   @override
   StorageScope get scope => switch (this) {
-    counter => StorageScope.user,
     settings => StorageScope.device,
     offlineCache => StorageScope.user,
   };
@@ -41,7 +36,6 @@ enum AppStorageNamespace implements StorageNamespace {
   /// see `AGENTS.md`.
   @override
   List<StorageMigration> get migrations => switch (this) {
-    counter => const [],
     settings => const [],
     offlineCache => const [],
   };

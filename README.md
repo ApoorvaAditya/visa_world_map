@@ -1,10 +1,11 @@
-# Flutter template
+# Visa World Map
 
-A Flutter app template built on Domain-Driven Design and Clean Architecture,
-with one goal: **invalid states are unrepresentable**. If a state makes no
-sense, neither the user nor the code can construct it, because the type
-system does not allow it. The app does not crash on bad data, configuration,
-storage or network errors.
+A world map of where your passports, visas and residence permits let you go,
+and what changes when one of them expires. Data ships with the app; today only
+the Indian passport has any.
+
+Built from the Flutter template: Domain-Driven Design and Clean Architecture,
+with one goal: **invalid states are unrepresentable**.
 
 [`AGENTS.md`](AGENTS.md) is the full rulebook (it is also the brief for AI
 coding agents). This page is the quick start.
@@ -20,10 +21,9 @@ coding agents). This page is the quick start.
 | Config | `config/<env>.json` validated at startup, native flavors (Android, iOS, macOS) |
 | Observability | Logger, Sentry (off unless a DSN is set), obfuscated release builds with symbol upload |
 | UI | Material 3 theming (light, dark, high contrast), **Liquid Glass** controls on iOS/macOS 26+, accessibility and i18n (en, es) as first-class rules |
-| Reference features | `counter` (local data), `settings` (theme, language, clear offline data), `posts` (remote data with an offline fallback to the last saved copy) |
+| Features | `visa_map` (map, countries, timeline), `settings` (theme, language) |
 | Tests | Unit, bloc, widget, accessibility, goldens, headless end-to-end; **100% line coverage enforced** |
 | Tooling | Mason brick for new features, app rename script, release build script, flavor and icon generators |
-| Optional packages | Twenty-three opt-in packages in `packages/` (below) |
 
 ## Getting started
 
@@ -55,28 +55,14 @@ Keep one watcher running while you work (stop it before a one-off build):
 fvm dart run build_runner watch --workspace
 ```
 
-## Make it your own
-
-```bash
-fvm dart run tool/rename_app.dart --package my_app \
-  --bundle-id com.example.myapp --display-name "My App" --dry-run
-```
-
-It changes the package name, bundle/application ids (per flavor) and display
-name on every platform; drop `--dry-run` to apply it. Then replace the
-placeholder icon (`assets/icon/app_icon.png`, `app_icon_foreground.png`) and
-run `fvm dart run flutter_launcher_icons`, and update `appTitle` in the ARB
-files.
-
 ## Add a feature
 
 ```bash
-fvm dart pub global run mason_cli:mason make feature --name "note" --package my_app
+fvm dart pub global run mason_cli:mason make feature --name "note" --package visa_world_map
 ```
 
 The brick generates a complete, tested feature and wires it in (storage
 namespace, ARB keys, route). See [`bricks/feature/README.md`](bricks/feature/README.md).
-For a feature that talks to a server, copy the shape of `lib/features/posts`.
 
 ## Optional packages
 
@@ -92,22 +78,6 @@ into. Each has its own README with native setup.
 path dependency to `pubspec.yaml`, list the package's module in
 `lib/di/injection.dart`, and regenerate. Vendor backends for analytics and
 feature flags are deliberately not bundled: you choose them per app.
-
-## Prune what you do not use
-
-A new app rarely needs every optional package. Remove the rest:
-
-```bash
-fvm dart run tool/prune_packages.dart --list
-fvm dart run tool/prune_packages.dart --keep app_analytics,app_update --dry-run
-fvm dart run tool/prune_packages.dart --keep app_analytics,app_update
-fvm flutter pub get
-```
-
-It deletes the other packages, their workspace entries and README rows, and
-refuses (with the file that uses it) to remove a package the app or a kept
-package still uses. `app_core` is always kept. Then update the package list
-in `AGENTS.md`.
 
 ## Architecture and decisions
 

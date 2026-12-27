@@ -40,6 +40,15 @@ void main() {
       );
     });
 
+    test('maps a Dio error through its type', () async {
+      expect(
+        await guardNetwork<int>(
+          () async => throw dioError(DioExceptionType.connectionTimeout),
+        ),
+        left<NetworkFailure, int>(const NetworkFailure.timeout()),
+      );
+    });
+
     test('maps anything else to unexpected', () async {
       expect(
         await guardNetwork<int>(() async => throw StateError('x')),

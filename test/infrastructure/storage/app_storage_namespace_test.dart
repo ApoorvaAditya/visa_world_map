@@ -9,7 +9,6 @@ void main() {
     expect(
       {for (final n in AppStorageNamespace.values) n: n.storageName},
       {
-        AppStorageNamespace.counter: 'counter',
         AppStorageNamespace.settings: 'settings',
         AppStorageNamespace.offlineCache: 'offline_cache',
       },
@@ -32,7 +31,6 @@ void main() {
     expect(
       {for (final n in AppStorageNamespace.values) n: n.scope},
       {
-        AppStorageNamespace.counter: StorageScope.user,
         AppStorageNamespace.settings: StorageScope.device,
         AppStorageNamespace.offlineCache: StorageScope.user,
       },

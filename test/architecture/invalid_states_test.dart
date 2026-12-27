@@ -85,7 +85,7 @@ void main() {
     ];
 
     test('are found', () {
-      expect(validated.length, greaterThan(25));
+      expect(validated.length, greaterThan(12));
     });
 
     test('have no public constructor that takes arguments', () {

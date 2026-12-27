@@ -1,6 +1,7 @@
-# Template AI Agent Guidelines
+# Visa World Map AI Agent Guidelines
 
-Flutter template following Domain-Driven Design (Resocoder style) with Clean
+World map of where your passports, visas and residence permits let you go.
+Built from the Flutter template, following Domain-Driven Design (Resocoder style) with Clean
 Architecture layers. Goal: **invalid states are unrepresentable** (the Rust
 ethos): if a state is invalid, neither the user nor the code can construct
 it, because the type system does not allow it. The app therefore never
@@ -33,15 +34,10 @@ The repo is a **pub workspace**: the app at the root plus packages in
 └── .github/                   # workflows (ci, release) and dependabot.yml
 ```
 
-Optional capabilities live as opt-in packages in `packages/` (`app_analytics`,
-`app_feature_flags`, `app_permissions`, `app_file_access`,
-`app_network_images`, `app_shortcuts`, `app_skeleton`, `app_desktop_shell`,
-`app_store_prompts`, `app_update`, `app_url`, `app_share`,
-`app_biometrics`, `app_deep_links`, `app_privacy`, `app_responsive`,
-`app_purchases`, `app_ads`, `app_auth`, `app_supabase`, `app_push`, `app_push_fcm`,
-`app_notifications`, `app_onboarding`, `app_desktop_update`); the app only
-depends on the ones it needs. Each is an injectable micro-package (`@InjectableInit.microPackage()`).
-To opt in: add the path dependency, list the generated
+The app uses two optional capability packages in `packages/`: `app_responsive`
+and `app_url` (the template's others were pruned). Each is an injectable
+micro-package (`@InjectableInit.microPackage()`).
+To opt in to another: add the path dependency, list the generated
 `App<Name>PackageModule` in `@InjectableInit(externalPackageModulesBefore:
 [...])` in `lib/di/injection.dart` (or `externalPackageModulesAfter` when it
 needs app services such as `KeyValueStorageFactory`, `AppLogger` or an
@@ -90,8 +86,8 @@ lib/
     └── presentation/{bloc,pages,widgets,routes,l10n}/
 ```
 
-Reference features: `counter` (local data, value-object rules) and `settings`
-(app-wide theme/language, consumed by the `App` root).
+Features: `visa_map` (map, countries, timeline) and `settings` (app-wide
+theme/language, consumed by the `App` root).
 
 ## Layers
 
@@ -113,10 +109,10 @@ check at the boundary over one deep inside.
 
 | Instead of | Use | Example here |
 |------------|-----|--------------|
-| A primitive with rules (`String id`, `Uri url`, `int status`) | A value object with a private constructor and `static create` returning `Either` | `CounterId`, `HttpUrl`, `AccessToken` |
+| A primitive with rules (`String id`, `Uri url`, `int status`) | A value object with a private constructor and `static create` returning `Either` | `AppVersion`, `HttpUrl`, `AccessToken` |
 | An `int`/`String` from a known range | A range type built from `Option`-returning `fromCode` | `ClientErrorStatus` (4xx only) |
 | A string from a closed set (language, namespace, environment) | An `enum` | `AppLanguage`, `AppStorageNamespace`, `AppEnvironment` |
-| Nullable fields / bool flags whose combinations matter | A `sealed` union, one variant per legal combination | `CounterState`, `SettingsState`, `ValueFailure` |
+| Nullable fields / bool flags whose combinations matter | A `sealed` union, one variant per legal combination | `SettingsState`, `ValueFailure` |
 | `null` for "absent" | `Option<T>`; an explicit `empty()` state in blocs | brick's `XState.empty()` |
 | `initialize()` that must be called before use | **Typestate**: an async `static` constructor that returns an already-initialised object | `HiveKeyValueStorageFactory.create`, `SentryCrashReporter.start` |
 | Throwing on bad input | Returning `Either` / `Option` | every `create` |
@@ -578,16 +574,12 @@ views cannot embed in a browser).
   (`TokenRefreshInterceptor`); the refresher must not call the API through the
   same `Dio` unless it marks the request `skipTokenRefresh`.
 
-### 14f. Failure screen, onboarding, updates
+### 14f. Failure screen
 
 - `bootstrap` installs `ErrorWidget.builder` (`lib/app/error_screen.dart`):
   release builds show a short localized message instead of the grey box. It
   can be built above `Theme` and `Localizations`, so it styles itself and never
   throws. Tests that run `bootstrap` restore `ErrorWidget.builder`.
-- `app_onboarding` tracks which steps of a validated flow are finished, per
-  device; an unreadable record means "show onboarding again", never a lock-out.
-- `app_update` is for store-distributed apps (upgrader). `app_desktop_update`
-  is for apps distributed outside the stores (a static HTTPS JSON feed).
 
 ### 14g. Test coverage beyond line coverage
 
@@ -638,14 +630,6 @@ fvm flutter test
 (cd packages/app_core && fvm dart test)
 ```
 
-## Remote data reference: `posts`
-
-`lib/features/posts` is the pattern for server data: a Retrofit client behind
-a data-source interface, `guardNetwork` mapping every error, DTOs that decode
-to `Option`/`Either` (`toDomain()`), a failure wrapping `NetworkFailure`, a
-bloc with explicit loading, empty, loaded and error states with retry, and
-tests for each layer. Copy its shape for new remote features.
-
 ## Offline data
 
 Remote reads fall back to the last good copy when the network fails, via
@@ -659,12 +643,8 @@ certificate errors: old data must not hide them. Copies live in their own
 store (`AppStorageNamespace.offlineCache`, behind `OfflineCache`); a failed
 save never breaks a successful fetch.
 
-The UI must handle both `Cached` cases (`posts`: `PostsLoaded` versus
-`PostsOffline` with a banner and a retry). The settings screen has "Clear
-offline data" (`features/offline_data`), and account deletion erases the store
-too (`LocalDataEraser`). To make a new remote feature offline-capable, copy the
-`PostsRepositoryImpl` pattern: a `CacheKey`, `encode`/`decode` through the
-DTOs, and a `fallbackWhen`.
+No feature fetches remote data today. One that does must handle both `Cached`
+cases in its UI.
 
 ## Testing
 

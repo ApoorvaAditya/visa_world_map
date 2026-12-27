@@ -7,16 +7,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:visa_world_map/app/app.dart';
 import 'package:visa_world_map/di/injection.dart';
-import 'package:visa_world_map/features/counter/presentation/bloc/counter_bloc.dart';
 import 'package:visa_world_map/features/settings/domain/entities/app_settings.dart';
 import 'package:visa_world_map/features/settings/domain/value_objects/theme_preference.dart';
 import 'package:visa_world_map/features/settings/presentation/bloc/settings_bloc.dart';
 import 'package:visa_world_map/infrastructure/session/no_session_status.dart';
 
 import '../features/settings/helpers.dart';
-
-class _MockCounterBloc extends MockBloc<CounterEvent, CounterState>
-    implements CounterBloc;
 
 class _MockSettingsBloc extends MockBloc<SettingsEvent, SettingsState>
     implements SettingsBloc;
@@ -45,11 +41,8 @@ void main() {
   setUp(() {
     session = _Session();
     addTearDown(session.controller.close);
-    final counterBloc = _MockCounterBloc();
-    when(() => counterBloc.state).thenReturn(const CounterState.loading());
     settingsBloc = _MockSettingsBloc();
     getIt
-      ..registerFactory<CounterBloc>(() => counterBloc)
       ..registerFactory<SettingsBloc>(() => settingsBloc)
       ..registerSingleton<SessionStatus>(const NoSessionStatus())
       ..registerSingleton<AuthRoutePolicy>(AuthRoutePolicy.open);
@@ -67,22 +60,15 @@ void main() {
   testWidgets('screens and blocs start fresh when the signed-in user changes', (
     tester,
   ) async {
-    var created = 0;
-    await getIt.unregister<CounterBloc>();
     await getIt.unregister<SessionStatus>();
-    getIt
-      ..registerFactory<CounterBloc>(() {
-        created++;
-        final bloc = _MockCounterBloc();
-        when(() => bloc.state).thenReturn(const CounterState.loading());
-        return bloc;
-      })
-      ..registerSingleton<SessionStatus>(session);
+    getIt.registerSingleton<SessionStatus>(session);
     when(() => settingsBloc.state)
         .thenReturn(const SettingsState.ready(AppSettings.defaults));
     await tester.pumpWidget(const App());
     await tester.pump();
-    final before = created;
+    RouterConfig<Object>? router() =>
+        tester.widget<MaterialApp>(find.byType(MaterialApp)).routerConfig;
+    final before = router();
 
     session.emit(const SessionState.signedOut());
     await tester.pump();
@@ -91,7 +77,7 @@ void main() {
     );
     await tester.pump();
 
-    expect(created, greaterThan(before));
+    expect(router(), isNot(same(before)));
   });
 
   testWidgets('applies the saved theme and language', (tester) async {
@@ -106,6 +92,6 @@ void main() {
     final app = tester.widget<MaterialApp>(find.byType(MaterialApp));
     expect(app.themeMode, ThemeMode.dark);
     expect(app.locale, const Locale('es'));
-    expect(find.text('Contador'), findsOneWidget);
+    expect(find.text('Mapa mundial de visados'), findsOneWidget);
   });
 }

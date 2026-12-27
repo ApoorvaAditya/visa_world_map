@@ -2,7 +2,6 @@ import 'package:alchemist/alchemist.dart';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:visa_world_map/features/offline_data/presentation/bloc/offline_data_bloc.dart';
 import 'package:visa_world_map/features/settings/domain/entities/app_settings.dart';
 import 'package:visa_world_map/features/settings/domain/value_objects/theme_preference.dart';
 import 'package:visa_world_map/features/settings/presentation/bloc/settings_bloc.dart';
@@ -14,19 +13,6 @@ import '../../helpers.dart';
 
 class _MockSettingsBloc extends MockBloc<SettingsEvent, SettingsState>
     implements SettingsBloc;
-
-class _MockOfflineBloc extends MockBloc<OfflineDataEvent, OfflineDataState>
-    implements OfflineDataBloc;
-
-OfflineDataBloc _idleOfflineBloc() {
-  final bloc = _MockOfflineBloc();
-  whenListen(
-    bloc,
-    const Stream<OfflineDataState>.empty(),
-    initialState: const OfflineDataState.idle(),
-  );
-  return bloc;
-}
 
 Widget _page(
   AppSettings settings, {
@@ -40,13 +26,7 @@ Widget _page(
     initialState: SettingsState.ready(settings),
   );
   return goldenScreen(
-    MultiBlocProvider(
-      providers: [
-        BlocProvider<SettingsBloc>.value(value: bloc),
-        BlocProvider<OfflineDataBloc>.value(value: _idleOfflineBloc()),
-      ],
-      child: const SettingsPage(),
-    ),
+    BlocProvider<SettingsBloc>.value(value: bloc, child: const SettingsPage()),
     theme: theme,
     textDirection: textDirection,
   );

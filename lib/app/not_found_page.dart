@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:visa_world_map/design_system/adaptive_buttons.dart';
-import 'package:visa_world_map/features/counter/presentation/routes/counter_route.dart';
+import 'package:visa_world_map/features/visa_map/presentation/routes/map_route.dart';
 import 'package:visa_world_map/l10n/l10n.dart';
 import 'package:visa_world_map/theme/theme_context.dart';
 
@@ -30,7 +30,7 @@ class NotFoundPage extends StatelessWidget {
                 SizedBox(height: context.spacing.md),
                 AdaptiveButton(
                   label: l10n.goHomeButtonLabel,
-                  onPressed: () => const CounterRoute().go(context),
+                  onPressed: () => const MapRoute().go(context),
                 ),
               ],
             ),

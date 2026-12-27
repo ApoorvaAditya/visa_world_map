@@ -7,7 +7,7 @@ import 'package:visa_world_map/app/app.dart';
 import 'package:visa_world_map/bootstrap.dart';
 
 /// Registers the end-to-end flow: start the real app (real DI, real storage),
-/// change theme and language in settings, change the counter, restore.
+/// change theme and language in settings, restore.
 ///
 /// Shared by the device run (`integration_test/app_test.dart`) and the
 /// headless run (`test/e2e/app_flow_headless_test.dart`). The binding must
@@ -18,9 +18,7 @@ import 'package:visa_world_map/bootstrap.dart';
 /// The flow is independent of the device language and of values left over
 /// from earlier runs.
 void defineAppFlowTest({VoidCallback? beforeStart}) {
-  testWidgets('settings apply app-wide and the counter persists changes', (
-    tester,
-  ) async {
+  testWidgets('settings apply app-wide', (tester) async {
     final semantics = tester.ensureSemantics();
     beforeStart?.call();
 
@@ -33,7 +31,7 @@ void defineAppFlowTest({VoidCallback? beforeStart}) {
     FlutterError.onError = flutterOnError;
     PlatformDispatcher.instance.onError = platformOnError;
     ErrorWidget.builder = errorWidgetBuilder;
-    // Settings and the counter load through real disk I/O, which
+    // Settings load through real disk I/O, which
     // pumpAndSettle does not wait for.
     await tester.pumpUntilFound(buttonLabelled('Open settings'));
 
@@ -52,19 +50,6 @@ void defineAppFlowTest({VoidCallback? beforeStart}) {
     await tester.pageBack();
     // Waits for the route transition to finish.
     await tester.pumpAndSettle();
-
-    // Increment whatever value an earlier run left behind.
-    int currentValue() {
-      final label = tester
-          .getSemantics(find.bySemanticsLabel(RegExp('^Current value: ')))
-          .label;
-      return int.parse(label.replaceAll(RegExp('[^0-9]'), ''));
-    }
-
-    final before = currentValue();
-    await tester.pressButton('Increase counter');
-    await tester.pumpUntil(() => currentValue() == before + 1);
-    expect(currentValue(), before + 1);
 
     // Leave the device as we found it: follow the system again.
     await tester.pressButton('Open settings');

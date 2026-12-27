@@ -15,44 +15,6 @@ import 'package:dio/dio.dart' as _i361;
 import 'package:get_it/get_it.dart' as _i174;
 import 'package:injectable/injectable.dart' as _i526;
 import 'package:visa_world_map/config/app_config.dart' as _i1036;
-import 'package:visa_world_map/features/counter/application/decrement_counter.dart'
-    as _i59;
-import 'package:visa_world_map/features/counter/application/get_counter.dart'
-    as _i1044;
-import 'package:visa_world_map/features/counter/application/increment_counter.dart'
-    as _i805;
-import 'package:visa_world_map/features/counter/data/counter_data_module.dart'
-    as _i764;
-import 'package:visa_world_map/features/counter/data/datasources/counter_local_data_source.dart'
-    as _i148;
-import 'package:visa_world_map/features/counter/data/datasources/counter_local_data_source_impl.dart'
-    as _i514;
-import 'package:visa_world_map/features/counter/data/repositories/counter_repository_impl.dart'
-    as _i965;
-import 'package:visa_world_map/features/counter/domain/repositories/i_counter_repository.dart'
-    as _i946;
-import 'package:visa_world_map/features/counter/presentation/bloc/counter_bloc.dart'
-    as _i259;
-import 'package:visa_world_map/features/offline_data/application/clear_offline_data.dart'
-    as _i364;
-import 'package:visa_world_map/features/offline_data/presentation/bloc/offline_data_bloc.dart'
-    as _i636;
-import 'package:visa_world_map/features/posts/application/get_posts.dart'
-    as _i532;
-import 'package:visa_world_map/features/posts/data/datasources/posts_api.dart'
-    as _i16;
-import 'package:visa_world_map/features/posts/data/datasources/posts_remote_data_source.dart'
-    as _i1009;
-import 'package:visa_world_map/features/posts/data/datasources/posts_remote_data_source_impl.dart'
-    as _i335;
-import 'package:visa_world_map/features/posts/data/posts_data_module.dart'
-    as _i895;
-import 'package:visa_world_map/features/posts/data/repositories/posts_repository_impl.dart'
-    as _i742;
-import 'package:visa_world_map/features/posts/domain/repositories/i_posts_repository.dart'
-    as _i837;
-import 'package:visa_world_map/features/posts/presentation/bloc/posts_bloc.dart'
-    as _i795;
 import 'package:visa_world_map/features/settings/application/get_settings.dart'
     as _i1012;
 import 'package:visa_world_map/features/settings/application/update_locale_preference.dart'
@@ -117,10 +79,8 @@ extension GetItInjectableX on _i174.GetIt {
     final loggingModule = _$LoggingModule();
     final settingsDataModule = _$SettingsDataModule();
     final reportingModule = _$ReportingModule();
-    final counterDataModule = _$CounterDataModule();
     final networkModule = _$NetworkModule();
     final dataErasureModule = _$DataErasureModule();
-    final postsDataModule = _$PostsDataModule();
     await gh.singletonAsync<_i130.AppInfo>(
       () => appInfoModule.appInfo(),
       preResolve: true,
@@ -179,13 +139,6 @@ extension GetItInjectableX on _i174.GetIt {
       instanceName: 'offline_cache',
       preResolve: true,
     );
-    await gh.singletonAsync<_i130.KeyValueStorage>(
-      () => counterDataModule.counterKeyValueStorage(
-        gh<_i130.KeyValueStorageFactory>(),
-      ),
-      instanceName: 'counter',
-      preResolve: true,
-    );
     gh.lazySingleton<_i79.SettingsLocalDataSource>(
       () => _i447.SettingsLocalDataSourceImpl(
         gh<_i130.KeyValueStorage>(instanceName: 'settings'),
@@ -213,9 +166,6 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i130.AppLogger>(),
       ),
     );
-    gh.factory<_i364.ClearOfflineData>(
-      () => _i364.ClearOfflineData(gh<_i130.OfflineCache>()),
-    );
     gh.lazySingleton<_i130.LocalDataEraser>(
       () => dataErasureModule.userDataEraserFor(
         gh<_i130.KeyValueStorageFactory>(),
@@ -223,20 +173,12 @@ extension GetItInjectableX on _i174.GetIt {
       ),
       instanceName: 'user_data_eraser',
     );
-    gh.lazySingleton<_i148.CounterLocalDataSource>(
-      () => _i514.CounterLocalDataSourceImpl(
-        gh<_i130.KeyValueStorage>(instanceName: 'counter'),
-      ),
-    );
     gh.lazySingleton<_i130.LocalDataEraser>(
       () => dataErasureModule.localDataEraser(
         gh<_i130.KeyValueStorageFactory>(),
         gh<_i130.SecureStorage>(),
         gh<_i130.AppLogger>(),
       ),
-    );
-    gh.lazySingleton<_i16.PostsApi>(
-      () => postsDataModule.postsApi(gh<_i361.Dio>()),
     );
     gh.lazySingleton<_i116.ISettingsRepository>(
       () => _i1034.SettingsRepositoryImpl(
@@ -252,27 +194,6 @@ extension GetItInjectableX on _i174.GetIt {
       ),
       dispose: (i) => i.dispose(),
     );
-    gh.lazySingleton<_i1009.PostsRemoteDataSource>(
-      () => _i335.PostsRemoteDataSourceImpl(gh<_i16.PostsApi>()),
-    );
-    gh.factory<_i636.OfflineDataBloc>(
-      () => _i636.OfflineDataBloc(gh<_i364.ClearOfflineData>()),
-    );
-    gh.lazySingleton<_i946.ICounterRepository>(
-      () => _i965.CounterRepositoryImpl(
-        gh<_i148.CounterLocalDataSource>(),
-        gh<_i130.AppLogger>(),
-      ),
-    );
-    gh.factory<_i59.DecrementCounter>(
-      () => _i59.DecrementCounter(gh<_i946.ICounterRepository>()),
-    );
-    gh.factory<_i1044.GetCounter>(
-      () => _i1044.GetCounter(gh<_i946.ICounterRepository>()),
-    );
-    gh.factory<_i805.IncrementCounter>(
-      () => _i805.IncrementCounter(gh<_i946.ICounterRepository>()),
-    );
     gh.factory<_i1012.GetSettings>(
       () => _i1012.GetSettings(gh<_i116.ISettingsRepository>()),
     );
@@ -282,15 +203,6 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i392.UpdateThemePreference>(
       () => _i392.UpdateThemePreference(gh<_i116.ISettingsRepository>()),
     );
-    gh.lazySingleton<_i837.IPostsRepository>(
-      () => _i742.PostsRepositoryImpl(
-        gh<_i1009.PostsRemoteDataSource>(),
-        gh<_i130.OfflineCache>(),
-        gh<_i130.OfflinePolicy>(),
-        gh<_i130.AppLogger>(),
-        gh<_i130.Clock>(),
-      ),
-    );
     gh.factory<_i685.SettingsBloc>(
       () => _i685.SettingsBloc(
         gh<_i1012.GetSettings>(),
@@ -298,17 +210,6 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i936.UpdateLocalePreference>(),
       ),
     );
-    gh.factory<_i259.CounterBloc>(
-      () => _i259.CounterBloc(
-        gh<_i1044.GetCounter>(),
-        gh<_i805.IncrementCounter>(),
-        gh<_i59.DecrementCounter>(),
-      ),
-    );
-    gh.factory<_i532.GetPosts>(
-      () => _i532.GetPosts(gh<_i837.IPostsRepository>()),
-    );
-    gh.factory<_i795.PostsBloc>(() => _i795.PostsBloc(gh<_i532.GetPosts>()));
     return this;
   }
 }
@@ -327,10 +228,6 @@ class _$SettingsDataModule extends _i782.SettingsDataModule {}
 
 class _$ReportingModule extends _i384.ReportingModule {}
 
-class _$CounterDataModule extends _i764.CounterDataModule {}
-
 class _$NetworkModule extends _i155.NetworkModule {}
 
 class _$DataErasureModule extends _i1025.DataErasureModule {}
-
-class _$PostsDataModule extends _i895.PostsDataModule {}

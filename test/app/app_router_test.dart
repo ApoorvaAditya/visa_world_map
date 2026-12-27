@@ -7,28 +7,14 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:visa_world_map/app/app_router.dart';
 import 'package:visa_world_map/app/not_found_page.dart';
-import 'package:visa_world_map/di/injection.dart';
-import 'package:visa_world_map/features/counter/presentation/bloc/counter_bloc.dart';
-import 'package:visa_world_map/features/counter/presentation/pages/counter_view.dart';
-import 'package:visa_world_map/features/counter/presentation/routes/counter_route.dart';
-import 'package:visa_world_map/features/offline_data/presentation/bloc/offline_data_bloc.dart';
-import 'package:visa_world_map/features/posts/presentation/bloc/posts_bloc.dart';
-import 'package:visa_world_map/features/posts/presentation/pages/posts_page.dart';
 import 'package:visa_world_map/features/settings/domain/entities/app_settings.dart';
 import 'package:visa_world_map/features/settings/presentation/bloc/settings_bloc.dart';
 import 'package:visa_world_map/features/settings/presentation/pages/settings_page.dart';
+import 'package:visa_world_map/features/visa_map/presentation/pages/map_page.dart';
+import 'package:visa_world_map/features/visa_map/presentation/routes/map_route.dart';
 import 'package:visa_world_map/infrastructure/session/no_session_status.dart';
 import 'package:visa_world_map/l10n/l10n.dart';
 import 'package:visa_world_map/theme/app_theme.dart';
-
-class _MockCounterBloc extends MockBloc<CounterEvent, CounterState>
-    implements CounterBloc;
-
-class _MockPostsBloc extends MockBloc<PostsEvent, PostsState>
-    implements PostsBloc;
-
-class _MockOfflineBloc extends MockBloc<OfflineDataEvent, OfflineDataState>
-    implements OfflineDataBloc;
 
 class _MockSettingsBloc extends MockBloc<SettingsEvent, SettingsState>
     implements SettingsBloc;
@@ -40,18 +26,7 @@ void main() {
     settingsBloc = _MockSettingsBloc();
     when(() => settingsBloc.state)
         .thenReturn(const SettingsState.ready(AppSettings.defaults));
-    final bloc = _MockCounterBloc();
-    when(() => bloc.state).thenReturn(const CounterState.loading());
-    getIt
-      ..registerFactory<CounterBloc>(() => bloc)
-      ..registerFactory<OfflineDataBloc>(() {
-        final offline = _MockOfflineBloc();
-        when(() => offline.state).thenReturn(const OfflineDataState.idle());
-        return offline;
-      });
   });
-
-  tearDown(getIt.reset);
 
   Future<void> pumpRouter(WidgetTester tester, {String? initialLocation}) {
     final router = createAppRouter(
@@ -74,13 +49,13 @@ void main() {
     );
   }
 
-  test('CounterRoute resolves to the root path', () {
-    expect(const CounterRoute().location, '/');
+  test('MapRoute resolves to the root path', () {
+    expect(const MapRoute().location, '/');
   });
 
-  testWidgets('starts on the counter screen', (tester) async {
+  testWidgets('starts on the map', (tester) async {
     await pumpRouter(tester);
-    expect(find.byType(CounterView), findsOneWidget);
+    expect(find.byType(MapPage), findsOneWidget);
   });
 
   testWidgets('unknown locations show NotFoundPage and can go home', (
@@ -93,19 +68,7 @@ void main() {
     // Not pumpAndSettle: the loading spinner animates forever.
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
-    expect(find.byType(CounterView), findsOneWidget);
-  });
-
-  testWidgets('the posts button opens PostsPage', (tester) async {
-    final postsBloc = _MockPostsBloc();
-    when(() => postsBloc.state).thenReturn(const PostsState.empty());
-    getIt.registerFactory<PostsBloc>(() => postsBloc);
-
-    await pumpRouter(tester);
-    await tester.tap(find.byTooltip('Open posts'));
-    await tester.pump();
-    await tester.pump(const Duration(seconds: 1));
-    expect(find.byType(PostsPage), findsOneWidget);
+    expect(find.byType(MapPage), findsOneWidget);
   });
 
   testWidgets('the settings button opens SettingsPage', (tester) async {
@@ -118,7 +81,7 @@ void main() {
 
   group('auth gate', () {
     final policy = AuthRoutePolicy.gated(
-      signInLocation: '/posts',
+      signInLocation: '/settings',
       homeLocation: '/',
     ).getOrElse(() => fail('valid policy'));
 
@@ -127,11 +90,6 @@ void main() {
     ) async {
       when(() => settingsBloc.state)
           .thenReturn(const SettingsState.ready(AppSettings.defaults));
-      getIt.registerFactory<PostsBloc>(() {
-        final posts = _MockPostsBloc();
-        when(() => posts.state).thenReturn(const PostsState.loading());
-        return posts;
-      });
       final router = createAppRouter(
         session: const NoSessionStatus(),
         policy: policy,
@@ -149,8 +107,8 @@ void main() {
         ),
       );
       await tester.pump();
-      expect(find.byType(CounterView), findsNothing);
-      expect(find.byType(PostsPage), findsOneWidget);
+      expect(find.byType(MapPage), findsNothing);
+      expect(find.byType(SettingsPage), findsOneWidget);
     });
   });
 }

@@ -5,10 +5,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:visa_world_map/app/not_found_page.dart';
-import 'package:visa_world_map/features/counter/domain/failures/counter_failure.dart';
-import 'package:visa_world_map/features/counter/presentation/bloc/counter_bloc.dart';
-import 'package:visa_world_map/features/counter/presentation/pages/counter_view.dart';
-import 'package:visa_world_map/features/offline_data/presentation/bloc/offline_data_bloc.dart';
 import 'package:visa_world_map/features/settings/domain/entities/app_settings.dart';
 import 'package:visa_world_map/features/settings/presentation/bloc/settings_bloc.dart';
 import 'package:visa_world_map/features/settings/presentation/pages/settings_page.dart';
@@ -17,17 +13,10 @@ import 'package:visa_world_map/theme/app_theme.dart';
 
 // The generator lives in tool/, outside this package's lib.
 import '../../tool/pseudo_localizations.dart';
-import '../helpers/fixtures.dart';
 import '../helpers/pseudo.dart';
-
-class _MockCounterBloc extends MockBloc<CounterEvent, CounterState>
-    implements CounterBloc;
 
 class _MockSettingsBloc extends MockBloc<SettingsEvent, SettingsState>
     implements SettingsBloc;
-
-class _MockOfflineBloc extends MockBloc<OfflineDataEvent, OfflineDataState>
-    implements OfflineDataBloc;
 
 String _squash(String source) => source.replaceAll(RegExp(r'\s+'), '');
 
@@ -113,31 +102,6 @@ void main() {
           expect(_unlocalized(tester), isEmpty);
         });
 
-        for (final entry in {
-          'loaded': CounterState.loaded(counterOf(123456)),
-          'error': const CounterState.error(CounterFailure.storage()),
-        }.entries) {
-          testWidgets('CounterView (${entry.key})', (tester) async {
-            final bloc = _MockCounterBloc();
-            whenListen(
-              bloc,
-              const Stream<CounterState>.empty(),
-              initialState: entry.value,
-            );
-            await _pump(
-              tester,
-              BlocProvider<CounterBloc>.value(
-                value: bloc,
-                child: const CounterView(),
-              ),
-              scale: 2,
-              direction: direction,
-            );
-            expect(tester.takeException(), isNull, reason: 'no overflow');
-            expect(_unlocalized(tester), isEmpty);
-          });
-        }
-
         testWidgets('SettingsPage', (tester) async {
           final settings = _MockSettingsBloc();
           whenListen(
@@ -145,19 +109,10 @@ void main() {
             const Stream<SettingsState>.empty(),
             initialState: const SettingsState.ready(AppSettings.defaults),
           );
-          final offline = _MockOfflineBloc();
-          whenListen(
-            offline,
-            const Stream<OfflineDataState>.empty(),
-            initialState: const OfflineDataState.idle(),
-          );
           await _pump(
             tester,
-            MultiBlocProvider(
-              providers: [
-                BlocProvider<SettingsBloc>.value(value: settings),
-                BlocProvider<OfflineDataBloc>.value(value: offline),
-              ],
+            BlocProvider<SettingsBloc>.value(
+              value: settings,
               child: const SettingsPage(),
             ),
             scale: 2,

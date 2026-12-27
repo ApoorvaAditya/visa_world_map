@@ -27,12 +27,6 @@ abstract final class AppIcons {
     sfSymbol: 'minus',
   );
 
-  /// A list of posts.
-  static const AppIcon posts = AppIcon._(
-    material: Icons.article_outlined,
-    sfSymbol: 'list.bullet',
-  );
-
   /// Settings.
   static const AppIcon settings = AppIcon._(
     material: Icons.settings_outlined,

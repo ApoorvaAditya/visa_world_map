@@ -3,7 +3,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:visa_world_map/design_system/adaptive_segmented_control.dart';
-import 'package:visa_world_map/features/offline_data/presentation/widgets/offline_data_section.dart';
 import 'package:visa_world_map/features/settings/domain/entities/app_settings.dart';
 import 'package:visa_world_map/features/settings/domain/failures/settings_failure.dart';
 import 'package:visa_world_map/features/settings/domain/value_objects/app_language.dart';
@@ -100,9 +99,6 @@ class _SettingsList extends StatelessWidget {
               ],
             ),
           ),
-          const Divider(),
-          _SectionHeader(l10n.offlineDataSection),
-          const OfflineDataSection(),
         ],
       ),
     );
