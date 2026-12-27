@@ -86,8 +86,11 @@ lib/
     └── presentation/{bloc,pages,widgets,routes,l10n}/
 ```
 
-Features: `visa_map` (map, countries, timeline) and `settings` (app-wide
-theme/language, consumed by the `App` root).
+Features: `visa_map` (map, countries, timeline), `travel_documents` (the
+user's passports, visas and permits), `places` (codes, names and flags) and
+`settings` (app-wide theme/language, consumed by the `App` root). Visa rules
+and map shapes are assets made by `tool/data/`; `accessOn` is the only code
+that decides how you get into a country (ADR 0017).
 
 ## Layers
 
@@ -450,6 +453,10 @@ views cannot embed in a browser).
   (emphasis: `subtle` / `standard` / `prominent`) and
   `AdaptiveSegmentedControl<T extends Enum>`. Don't use raw
   `IconButton`/`FilledButton`/`SegmentedButton` in feature code.
+- What floats over the map is glass on every platform: use the wrappers in
+  `lib/design_system/glass.dart`, the only file that may import
+  `liquid_glass_widgets` (ADR 0016). Buttons that lie on glass are plain
+  `FilledButton`/`TextButton`: a native view would show its edge there.
 - `UiStyle` (`material` | `apple`) is the single decision point; adaptive
   widgets `switch` over it exhaustively, so a new style cannot be half
   implemented.
@@ -587,7 +594,8 @@ views cannot embed in a browser).
   `flutter_test_config.dart` of the app and of each package with widget
   tests): an undisposed controller or focus node fails the test. The only
   ignored classes are three `ValueNotifier` types owned by
-  `cupertino_native_better`.
+  `cupertino_native_better` and one placeholder `Image` owned by
+  `liquid_glass_widgets`.
 - **Goldens** include 2× text and right-to-left scenarios. Look at the PNGs
   after regenerating them.
 - **Pseudo-localization** (`test/l10n/pseudo_localization_test.dart`) renders

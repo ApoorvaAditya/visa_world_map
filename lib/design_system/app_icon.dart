@@ -32,4 +32,52 @@ abstract final class AppIcons {
     material: Icons.settings_outlined,
     sfSymbol: 'gearshape',
   );
+
+  /// Search.
+  static const AppIcon search = AppIcon._(
+    material: Icons.search,
+    sfSymbol: 'magnifyingglass',
+  );
+
+  /// Clear or close.
+  static const AppIcon close = AppIcon._(
+    material: Icons.close,
+    sfSymbol: 'xmark',
+  );
+
+  /// A date.
+  static const AppIcon calendar = AppIcon._(
+    material: Icons.calendar_today_outlined,
+    sfSymbol: 'calendar',
+  );
+
+  /// A passport.
+  static const AppIcon passport = AppIcon._(
+    material: Icons.menu_book_outlined,
+    sfSymbol: 'book.closed',
+  );
+
+  /// A visa.
+  static const AppIcon visa = AppIcon._(
+    material: Icons.approval_outlined,
+    sfSymbol: 'checkmark.seal',
+  );
+
+  /// A residence permit.
+  static const AppIcon permit = AppIcon._(
+    material: Icons.badge_outlined,
+    sfSymbol: 'person.text.rectangle',
+  );
+
+  /// Opens outside the app.
+  static const AppIcon link = AppIcon._(
+    material: Icons.open_in_new,
+    sfSymbol: 'arrow.up.right.square',
+  );
+
+  /// Choose from a list.
+  static const AppIcon choose = AppIcon._(
+    material: Icons.expand_more,
+    sfSymbol: 'chevron.down',
+  );
 }

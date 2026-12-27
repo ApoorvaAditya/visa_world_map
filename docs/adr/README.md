@@ -19,6 +19,8 @@ Short records of the decisions this template is built on: what the situation was
 | 13 | [One shared refresh when the server answers 401](0013-one-shared-refresh-when-the-server-answers-401.md) |
 | 14 | [Time, ids and randomness are interfaces](0014-time-ids-and-randomness-are-interfaces.md) |
 | 15 | [Desktop updates from a static HTTPS feed](0015-desktop-updates-from-a-static-https-feed.md) |
+| 16 | [Liquid Glass over the map on every platform](0016-liquid-glass-over-the-map-on-every-platform.md) |
+| 17 | [Visa rules are bundled data, read by one function](0017-visa-rules-are-bundled-data-read-by-one-function.md) |
 
 ## Adding one
 

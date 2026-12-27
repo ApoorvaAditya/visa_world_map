@@ -20,8 +20,8 @@ coding agents). This page is the quick start.
 | Storage | Hive (`hive_ce`) behind interfaces, one versioned store per feature with migrations; secrets in secure storage |
 | Config | `config/<env>.json` validated at startup, native flavors (Android, iOS, macOS) |
 | Observability | Logger, Sentry (off unless a DSN is set), obfuscated release builds with symbol upload |
-| UI | Material 3 theming (light, dark, high contrast), **Liquid Glass** controls on iOS/macOS 26+, accessibility and i18n (en, es) as first-class rules |
-| Features | `visa_map` (map, countries, timeline), `settings` (theme, language) |
+| UI | Material 3 theming (light, dark, high contrast), **Liquid Glass** over the map on every platform, accessibility and i18n (en, es, country names included) as first-class rules |
+| Features | `visa_map` (map, countries, timeline), `travel_documents` (passports, visas, permits), `places` (names, flags), `settings` (theme, language) |
 | Tests | Unit, bloc, widget, accessibility, goldens, headless end-to-end; **100% line coverage enforced** |
 | Tooling | Mason brick for new features, app rename script, release build script, flavor and icon generators |
 
@@ -54,6 +54,14 @@ Keep one watcher running while you work (stop it before a one-off build):
 ```bash
 fvm dart run build_runner watch --workspace
 ```
+
+## Add a passport
+
+Visa rules are data: one file per passport, no code. Convert its Wikipedia
+page once, write its exceptions by hand and add it to
+`assets/data/passports/index.json`. [`tool/data/README.md`](tool/data/README.md)
+has the steps. Before publishing the app in India, look at the borders again:
+they are Natural Earth's neutral default.
 
 ## Add a feature
 

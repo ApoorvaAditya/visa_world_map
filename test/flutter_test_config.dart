@@ -18,13 +18,16 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) {
   LeakTesting.enable();
   // `cupertino_native_better` keeps these notifiers alive for as long as a
   // native view exists and does not dispose them when the view goes away.
-  // Only these three exact types are ignored: the footgun test already bans
+  // Only these exact types are ignored: the footgun test already bans
   // creating `ValueNotifier`s by hand in the app.
+  // `liquid_glass_widgets` keeps one 1x1 placeholder `Image` in a static
+  // field for as long as the app runs. The app itself creates no `Image`s.
   LeakTesting.settings = LeakTesting.settings.withIgnored(
     notDisposed: const {
       'ValueNotifier<int>': null,
       'ValueNotifier<bool>': null,
       'ValueNotifier<Rect?>': null,
+      'Image': null,
     },
   );
   return AlchemistConfig.runWithConfig(
