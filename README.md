@@ -20,8 +20,8 @@ coding agents). This page is the quick start.
 | Storage | Hive (`hive_ce`) behind interfaces, one versioned store per feature with migrations; secrets in secure storage |
 | Config | `config/<env>.json` validated at startup, native flavors (Android, iOS, macOS) |
 | Observability | Logger, Sentry (off unless a DSN is set), obfuscated release builds with symbol upload |
-| UI | Material 3 theming (light, dark, high contrast), **Liquid Glass** over the map on every platform, accessibility and i18n (en, es, country names included) as first-class rules |
-| Features | `visa_map` (map, countries, timeline), `travel_documents` (passports, visas, permits), `places` (names, flags), `settings` (theme, language) |
+| UI | Dark theme with high contrast, Apple's globe on iOS and macOS and a similar one elsewhere, **Liquid Glass** over the map on every platform, accessibility and i18n (en, es, country names included) as first-class rules |
+| Features | `visa_map` (map, countries, timeline), `travel_documents` (passports, visas, permits), `places` (names, flags), `settings` (map colours, language) |
 | Tests | Unit, bloc, widget, accessibility, goldens, headless end-to-end; **100% line coverage enforced** |
 | Tooling | Mason brick for new features, app rename script, release build script, flavor and icon generators |
 

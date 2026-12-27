@@ -88,7 +88,7 @@ lib/
 
 Features: `visa_map` (map, countries, timeline), `travel_documents` (the
 user's passports, visas and permits), `places` (codes, names and flags) and
-`settings` (app-wide theme/language, consumed by the `App` root). Visa rules
+`settings` (map colours and language, consumed by the `App` root). Visa rules
 and map shapes are assets made by `tool/data/`; `accessOn` is the only code
 that decides how you get into a country (ADR 0017).
 
@@ -379,7 +379,7 @@ the crash-reporting SDK captures uncaught errors itself) → path URL strategy
 on web → validate `AppConfig` → `configureDependencies` (app info, crash
 reporter, storage, ...) → `runApp`. Any failure before `runApp` shows
 `StartupErrorApp`. The `App` root removes the native splash once settings are
-loaded, so the first visible frame already has the user's theme and language.
+loaded, so the first visible frame already has the user's colours and language.
 
 - `AppLogger.error` also sends a report through `CrashReporter`;
   `warning` adds a breadcrumb. Never log tokens, headers, bodies or personal
@@ -427,11 +427,13 @@ fvm dart run build_runner watch --workspace
 
 ### 11. Theming: no hard-coded styles
 
-- Colours: `context.colorScheme.*` only; the palette comes from
-  `AppTheme.seedColor`.
+- Colours: `context.colorScheme.*` only, which is black, white and grey. The
+  one exception is how you get into a place: `context.mapColors`, three sets
+  the user picks from (`MapPalette`), checked by
+  `test/theme/map_colors_test.dart` (ADR 0018).
 - Text: `context.textTheme.*` only. Spacing: `context.spacing.{xs..xl}`.
-- Light, dark and both high-contrast themes; the user's choice comes from the
-  settings feature (`ThemePreference` → `ThemeMode`).
+- The app is dark only: `AppTheme.standard`, and `AppTheme.highContrast` for
+  the system's accessibility setting.
 - Let Flutter adapt per platform; buttons and segmented controls come from
   the design system (rule 12); keep `VisualDensity.adaptivePlatformDensity`.
 - Import `package:material_ui/material_ui.dart`, not the deprecated
@@ -455,7 +457,9 @@ views cannot embed in a browser).
   `IconButton`/`FilledButton`/`SegmentedButton` in feature code.
 - What floats over the map is glass on every platform: use the wrappers in
   `lib/design_system/glass.dart`, the only file that may import
-  `liquid_glass_widgets` (ADR 0016). Buttons that lie on glass are plain
+  `liquid_glass_widgets` (ADR 0016). The globe is `WorldMap`: `AppleGlobe` on
+  Apple platforms, `WebGlobe` with the page in `assets/globe/` elsewhere
+  (ADR 0018). Buttons that lie on glass are plain
   `FilledButton`/`TextButton`: a native view would show its edge there.
 - `UiStyle` (`material` | `apple`) is the single decision point; adaptive
   widgets `switch` over it exhaustively, so a new style cannot be half
@@ -468,7 +472,7 @@ views cannot embed in a browser).
   counterpart and a test for both branches (`test/design_system/`).
 - `CNTabBarRouteObserver` is registered on the router: it keeps glass views
   below sheets and dialogs. Don't remove it.
-- Deployment targets: iOS 15.0, macOS 12.0 (the package's minimum). Built
+- Deployment targets: iOS 17.0, macOS 14.0 (the globe's minimum). Built
   with the Xcode 26 SDK, the glass renders on 26+; the app is not
   recompiled differently for older systems.
 - Native views are not affected by Flutter themes or golden tests: goldens
@@ -495,7 +499,7 @@ views cannot embed in a browser).
 - Text shown in another language than the UI (e.g. language names) gets
   `Text(locale: ...)` so screen readers pronounce it correctly.
 - Every screen's widget tests run the tap-target, labeled-tap-target and
-  text-contrast guidelines in light and dark themes.
+  text-contrast guidelines in the standard and high-contrast themes.
 
 ### 14. Internationalization
 
@@ -732,8 +736,8 @@ a package that is still used. Update the package list above afterwards.
 `tool/build_release.dart` (see rule 7). **App icon**: replace the placeholder
 `assets/icon/app_icon*.png`, then `fvm dart run flutter_launcher_icons`.
 
-**Splash screen**: `flutter_native_splash.yaml` (colours = theme `surface`
-for the seed colour). Regenerate with
+**Splash screen**: `flutter_native_splash.yaml` (black, like the
+space around the globe). Regenerate with
 `fvm dart run flutter_native_splash:create` after changing it.
 
 ## Releases (`.github/workflows/release.yml`, `docs/releasing.md`)
