@@ -9,3 +9,34 @@ add another passport.
 curl -L -o /tmp/units.geojson https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/geojson/ne_50m_admin_0_map_units.geojson
 python3 tool/data/build_map.py /tmp/units.geojson assets/map/world.json
 ```
+
+## Visa rules for a passport
+
+```bash
+# The page at a fixed revision, so the result can be reproduced
+curl -L -o /tmp/ind.html "https://en.wikipedia.org/w/index.php?title=Visa_requirements_for_Indian_citizens&oldid=1391489597"
+python3 -I tool/data/build_passport.py /tmp/ind.html IND 1391489597 2026-12-14
+```
+
+| File | Written by | Holds |
+|---|---|---|
+| `assets/data/countries.json` | hand | places, search names (including Wikipedia's spelling), who issues documents, zones, which places another country's visa also covers |
+| `tool/data/curated/<passport>.json` | hand | rules that sit in Wikipedia's prose: what other visas and permits unlock (`perks`), and announced changes with a date (`changes`) |
+| `assets/data/passports/<passport>.json` | script | the page's tables plus the curated rules |
+| `assets/data/passports/index.json` | hand | passports that have data |
+
+The script stops on any status, place or length of stay it does not know. Add
+it to the table in the script or to `countries.json`; do not guess.
+
+To add a passport: download its page, write its curated file, run the script,
+and add the code to `index.json`. No app code changes.
+
+Choices made for the Indian passport:
+
+- A row's own note wins over the page's "Visa exemptions" lists. Singapore and
+  South Korea (transit only), Nicaragua and Bolivia therefore have no perk.
+- Offers for organised groups only (Tunisia, Réunion) count as "visa
+  required"; the note explains the offer.
+- Schengen has 29 members. Cyprus is not one yet (checked December 2026):
+  update `zones` when it joins.
+- Malaysia changes from visa-free to visa required on 1 January 2027.
