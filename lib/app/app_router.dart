@@ -27,7 +27,12 @@ GoRouter createAppRouter({
   refreshListenable: refreshListenable,
   redirect: (_, state) =>
       policy.redirect(session.state, state.uri).toNullable(),
-  routes: [$mapRoute, $settingsRoute],
+  routes: [
+    $mapShellRoute,
+    $newDocumentRoute,
+    $editDocumentRoute,
+    $settingsRoute,
+  ],
   errorBuilder: (_, _) => const NotFoundPage(),
   // Keeps native Liquid Glass views below sheets and dialogs pushed on top.
   observers: [CNTabBarRouteObserver()],

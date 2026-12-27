@@ -10,10 +10,13 @@ import 'package:visa_world_map/features/settings/domain/value_objects/theme_pref
 import 'package:visa_world_map/features/settings/presentation/bloc/settings_bloc.dart';
 import 'package:visa_world_map/features/settings/presentation/l10n/settings_presentation.dart';
 import 'package:visa_world_map/features/settings/presentation/pages/settings_page.dart';
+import 'package:visa_world_map/features/visa_map/domain/entities/visa_map_data.dart';
 import 'package:visa_world_map/l10n/l10n.dart';
 import 'package:visa_world_map/theme/app_theme.dart';
 
+import '../../../../helpers/map_app.dart';
 import '../../../../helpers/pump_app.dart';
+import '../../../../helpers/visa_data.dart';
 import '../../helpers.dart';
 
 class _MockSettingsBloc extends MockBloc<SettingsEvent, SettingsState>
@@ -21,8 +24,15 @@ class _MockSettingsBloc extends MockBloc<SettingsEvent, SettingsState>
 
 void main() {
   late _MockSettingsBloc bloc;
+  late VisaMapData data;
+  late MockUrlService links;
 
-  setUp(() => bloc = _MockSettingsBloc());
+  setUpAll(() async => data = await shippedData());
+
+  setUp(() {
+    bloc = _MockSettingsBloc();
+    links = MockUrlService();
+  });
 
   Future<void> pump(
     WidgetTester tester,
@@ -36,9 +46,13 @@ void main() {
       initialState: state,
     );
     return tester.pumpApp(
-      BlocProvider<SettingsBloc>.value(
-        value: bloc,
-        child: const SettingsPage(),
+      withMapData(
+        data,
+        links: links,
+        child: BlocProvider<SettingsBloc>.value(
+          value: bloc,
+          child: const SettingsPage(),
+        ),
       ),
       theme: theme,
     );
@@ -60,6 +74,17 @@ void main() {
       matchesSemantics(label: 'Theme', isHeader: true),
     );
     semantics.dispose();
+  });
+
+  testWidgets('says where the data comes from, with a link', (tester) async {
+    await pump(tester, const SettingsState.ready(AppSettings.defaults));
+    final source = find.text('Visa rules for the passport from India');
+    await tester.scrollUntilVisible(source, 200);
+    final url = data.catalog.passports.values.single.source.url;
+    when(() => links.openWebLink(url)).thenAnswer((_) async => right(unit));
+    await tester.tap(source);
+    await tester.pumpAndSettle();
+    verify(() => links.openWebLink(url)).called(1);
   });
 
   testWidgets('selecting options dispatches events', (tester) async {

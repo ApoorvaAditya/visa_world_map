@@ -17,6 +17,8 @@ dependencies:
     path: packages/app_core
   app_responsive:
     path: packages/app_responsive
+  app_url:
+    path: packages/app_url
   bloc_concurrency: ^0.3.0
   connectivity_plus: ^7.3.2
   cupertino_native_better: ^2.7.0

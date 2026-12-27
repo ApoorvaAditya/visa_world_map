@@ -1,0 +1,250 @@
+import 'package:app_core/app_core.dart';
+import 'package:app_core/testing.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:fpdart/fpdart.dart' hide State;
+import 'package:material_ui/material_ui.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:visa_world_map/di/injection.dart';
+import 'package:visa_world_map/features/travel_documents/domain/entities/travel_document.dart';
+import 'package:visa_world_map/features/travel_documents/presentation/bloc/travel_documents_bloc.dart';
+import 'package:visa_world_map/features/visa_map/domain/entities/visa_map_data.dart';
+import 'package:visa_world_map/features/visa_map/domain/failures/visa_map_failure.dart';
+import 'package:visa_world_map/features/visa_map/presentation/bloc/visa_map_bloc.dart';
+import 'package:visa_world_map/theme/app_theme.dart';
+
+import '../../../../helpers/fixtures.dart';
+import '../../../../helpers/map_app.dart';
+import '../../../../helpers/visa_data.dart';
+
+void main() {
+  late VisaMapData data;
+  setUpAll(() async {
+    data = await shippedData();
+    registerFallbackValue(const TravelDocumentsEvent.started());
+  });
+
+  setUp(() => getIt.registerSingleton<IdGenerator>(SequentialIdGenerator()));
+  tearDown(getIt.reset);
+
+  final india = passportOf('IND');
+
+  Future<MapApp> open(
+    WidgetTester tester,
+    String location, {
+    List<TravelDocument> documents = const [],
+    ThemeData? theme,
+  }) async {
+    final app = MapApp(right(data), documents: documents);
+    await app.pump(tester, location: location, theme: theme);
+    await tester.pumpAndSettle();
+    return app;
+  }
+
+  TravelDocument savedBy(MapApp app) {
+    final event = verify(() => app.documents.add(captureAny())).captured.single;
+    return switch (event) {
+      TravelDocumentsSaved(:final document) => document,
+      _ => fail('$event'),
+    };
+  }
+
+  Future<void> pick(WidgetTester tester, String query, String name) async {
+    await tester.tap(find.text('Choose a country'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), query);
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(ListTile, name));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('adds a passport', (tester) async {
+    final app = await open(tester, '/documents/new?kind=passport');
+    final save = find.widgetWithText(FilledButton, 'Save');
+    expect(tester.widget<FilledButton>(save).onPressed, isNull);
+
+    await pick(tester, 'indi', 'India');
+    expect(find.text('No visa rules yet'), findsNothing);
+    await tester.tap(save);
+    await tester.pumpAndSettle();
+    final saved = savedBy(app);
+    expect(saved, isA<Passport>());
+    expect(saved.issuer, placeOf('IND'));
+    expect(saved.expiry, const None());
+    expect(app.router.state.uri.path, '/');
+  });
+
+  testWidgets('says which passports have no rules', (tester) async {
+    await open(tester, '/documents/new?kind=passport');
+    await pick(tester, 'braz', 'Brazil');
+    expect(find.text('No visa rules yet'), findsOneWidget);
+  });
+
+  testWidgets('adds a visa with an expiry date and one entry', (tester) async {
+    final app = await open(tester, '/documents/new');
+    await pick(tester, 'usa', 'United States');
+    await tester.tap(find.text('Single entry'));
+    await tester.tap(find.text('Choose a date'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('28'));
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    expect(find.text('Jan 28, 2027'), findsOneWidget);
+
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    final saved = savedBy(app);
+    expect(
+      saved,
+      TravelDocument.visa(
+        id: saved.id,
+        issuer: placeOf('USA'),
+        expiry: Some(dateOf('2027-01-28')),
+        entries: VisaEntries.single,
+      ),
+    );
+  });
+
+  testWidgets('adds permanent residence', (tester) async {
+    final app = await open(tester, '/documents/new');
+    await tester.tap(find.text('Permit'));
+    await tester.pumpAndSettle();
+    expect(find.text('Entries'), findsNothing);
+    await tester.tap(find.text('Permanent'));
+    await pick(tester, 'canad', 'Canada');
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(
+      savedBy(app),
+      isA<ResidencePermit>().having(
+        (permit) => permit.duration,
+        'duration',
+        PermitDuration.permanent,
+      ),
+    );
+  });
+
+  testWidgets('closing a picker changes nothing', (tester) async {
+    await open(tester, '/documents/new');
+    await tester.tap(find.text('Choose a country'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'atlantis');
+    await tester.pumpAndSettle();
+    expect(find.textContaining('No country matches'), findsOneWidget);
+    await tester.tapAt(const Offset(20, 10));
+    await tester.pumpAndSettle();
+    expect(find.text('Choose a country'), findsOneWidget);
+
+    await tester.tap(find.text('Choose a date'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(find.text('Choose a date'), findsOneWidget);
+  });
+
+  testWidgets('changes a document and keeps its identity', (tester) async {
+    final visa = visaOf('USA', expiry: '2027-02-14');
+    final app = await open(
+      tester,
+      '/documents/edit/${visa.id.value}',
+      documents: [india, visa],
+    );
+    expect(find.text('Edit document'), findsOneWidget);
+    expect(find.text('United States'), findsOneWidget);
+    await tester.tap(find.byTooltip('Remove expiry date'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(savedBy(app), visaOf('USA'));
+  });
+
+  testWidgets('shows a permit and a passport as they are', (tester) async {
+    final permit = permitOf('DEU', duration: PermitDuration.permanent);
+    final app = await open(
+      tester,
+      '/documents/edit/${permit.id.value}',
+      documents: [india, permit],
+    );
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(savedBy(app), permit);
+
+    app.router.go('/documents/edit/${india.id.value}');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(savedBy(app), india);
+  });
+
+  testWidgets('deletes only after a yes', (tester) async {
+    final app = await open(
+      tester,
+      '/documents/edit/${india.id.value}',
+      documents: [india],
+    );
+    Future<void> answer(String button) async {
+      await tester.tap(find.text('Delete'));
+      await tester.pumpAndSettle();
+      expect(find.text('Delete this document?'), findsOneWidget);
+      await tester.tap(find.widgetWithText(TextButton, button).last);
+      await tester.pumpAndSettle();
+    }
+
+    await answer('Cancel');
+    verifyNever(() => app.documents.add(any()));
+
+    await tester.tap(find.text('Delete'));
+    await tester.pumpAndSettle();
+    await tester.tapAt(const Offset(10, 10));
+    await tester.pumpAndSettle();
+    verifyNever(() => app.documents.add(any()));
+
+    await answer('Delete');
+    verify(() => app.documents.add(TravelDocumentsEvent.deleted(india.id)))
+        .called(1);
+    expect(app.router.state.uri.path, '/');
+  });
+
+  testWidgets('waits for the documents when it is opened first', (
+    tester,
+  ) async {
+    final app = MapApp(right(data))
+      ..answerDocuments(
+        Stream.value(TravelDocumentsState.ready([india])),
+        initial: const TravelDocumentsState.initial(),
+      );
+    await app.pump(tester, location: '/documents/edit/${india.id.value}');
+    await tester.pumpAndSettle();
+    expect(find.text('India'), findsOneWidget);
+  });
+
+  testWidgets('waits for the rules when it is opened first', (tester) async {
+    final app = MapApp(left(const VisaMapFailure.unreadableAsset('x')));
+    await app.pump(tester, location: '/documents/new');
+    expect(find.text('Issued by'), findsNothing);
+    app.repository.result = right(data);
+    app.map.add(const VisaMapEvent.started());
+    await tester.pumpAndSettle();
+    expect(find.text('Issued by'), findsOneWidget);
+  });
+
+  for (final (name, theme) in [
+    ('light', AppTheme.light()),
+    ('dark', AppTheme.dark()),
+  ]) {
+    testWidgets('meets accessibility guidelines ($name)', (tester) async {
+      final semantics = tester.ensureSemantics();
+      final visa = visaOf('USA', expiry: '2027-02-14');
+      await open(
+        tester,
+        '/documents/edit/${visa.id.value}',
+        documents: [visa],
+        theme: theme,
+      );
+      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(textContrastGuideline));
+      semantics.dispose();
+    });
+  }
+}

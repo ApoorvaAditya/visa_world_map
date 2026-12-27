@@ -10,6 +10,7 @@ import 'package:visa_world_map/features/settings/domain/value_objects/locale_pre
 import 'package:visa_world_map/features/settings/domain/value_objects/theme_preference.dart';
 import 'package:visa_world_map/features/settings/presentation/bloc/settings_bloc.dart';
 import 'package:visa_world_map/features/settings/presentation/l10n/settings_presentation.dart';
+import 'package:visa_world_map/features/visa_map/presentation/widgets/about_data.dart';
 import 'package:visa_world_map/l10n/l10n.dart';
 import 'package:visa_world_map/theme/theme_context.dart';
 
@@ -99,6 +100,9 @@ class _SettingsList extends StatelessWidget {
               ],
             ),
           ),
+          const Divider(),
+          _SectionHeader(l10n.aboutSection),
+          const AboutData(),
         ],
       ),
     );

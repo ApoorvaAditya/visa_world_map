@@ -1,13 +1,17 @@
 import 'package:app_core/app_core.dart';
+import 'package:app_url/app_url.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:visa_world_map/app/app_router.dart';
 import 'package:visa_world_map/app/stream_refresh_listenable.dart';
+import 'package:visa_world_map/design_system/glass.dart';
 import 'package:visa_world_map/di/injection.dart';
 import 'package:visa_world_map/features/settings/presentation/bloc/settings_bloc.dart';
 import 'package:visa_world_map/features/settings/presentation/l10n/settings_presentation.dart';
+import 'package:visa_world_map/features/travel_documents/presentation/bloc/travel_documents_bloc.dart';
+import 'package:visa_world_map/features/visa_map/presentation/bloc/visa_map_bloc.dart';
 import 'package:visa_world_map/l10n/l10n.dart';
 import 'package:visa_world_map/theme/app_theme.dart';
 
@@ -44,16 +48,45 @@ class App extends HookWidget {
       [session, refresh, userKey],
     );
     useEffect(() => router.dispose, [router]);
-    return BlocProvider(
-      create: (_) => getIt<SettingsBloc>()..add(const SettingsEvent.started()),
-      child: BlocListener<SettingsBloc, SettingsState>(
-        // The native splash stays up (see bootstrap) until settings are ready,
-        // so the first visible frame already has the user's theme and language.
-        listenWhen: (previous, current) => switch ((previous, current)) {
-          (SettingsInitial(), SettingsReady()) => true,
-          _ => false,
-        },
-        listener: (_, _) => FlutterNativeSplash.remove(),
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(
+          create: (_) =>
+              getIt<SettingsBloc>()..add(const SettingsEvent.started()),
+        ),
+        BlocProvider(
+          create: (_) =>
+              getIt<TravelDocumentsBloc>()
+                ..add(const TravelDocumentsEvent.started()),
+        ),
+        BlocProvider(
+          create: (_) =>
+              getIt<VisaMapBloc>()..add(const VisaMapEvent.started()),
+        ),
+        RepositoryProvider<UrlService>(create: (_) => getIt<UrlService>()),
+      ],
+      child: MultiBlocListener(
+        listeners: [
+          BlocListener<TravelDocumentsBloc, TravelDocumentsState>(
+            listener: (context, state) {
+              if (state case TravelDocumentsReady(:final documents)) {
+                context.read<VisaMapBloc>().add(
+                  VisaMapEvent.documentsChanged(documents),
+                );
+              }
+            },
+          ),
+          BlocListener<SettingsBloc, SettingsState>(
+            // The native splash stays up (see bootstrap) until settings are
+            // ready, so the first visible frame already has the user's theme
+            // and language.
+            listenWhen: (previous, current) => switch ((previous, current)) {
+              (SettingsInitial(), SettingsReady()) => true,
+              _ => false,
+            },
+            listener: (_, _) => FlutterNativeSplash.remove(),
+          ),
+        ],
         child: BlocBuilder<SettingsBloc, SettingsState>(
           // Failures are reported by the settings page; the app only rebuilds
           // when the settings themselves change.
@@ -68,17 +101,19 @@ class App extends HookWidget {
           builder: (context, state) => switch (state) {
             // Hidden behind the native splash; settings load in milliseconds.
             SettingsInitial() => const SizedBox.shrink(),
-            SettingsReady(:final settings) => MaterialApp.router(
-              onGenerateTitle: (context) => context.l10n.appTitle,
-              theme: AppTheme.light(),
-              darkTheme: AppTheme.dark(),
-              highContrastTheme: AppTheme.highContrastLight(),
-              highContrastDarkTheme: AppTheme.highContrastDark(),
-              themeMode: settings.theme.themeMode,
-              locale: settings.locale.locale,
-              localizationsDelegates: appLocalizationsDelegates,
-              supportedLocales: AppLocalizations.supportedLocales,
-              routerConfig: router,
+            SettingsReady(:final settings) => GlassScope(
+              child: MaterialApp.router(
+                onGenerateTitle: (context) => context.l10n.appTitle,
+                theme: AppTheme.light(),
+                darkTheme: AppTheme.dark(),
+                highContrastTheme: AppTheme.highContrastLight(),
+                highContrastDarkTheme: AppTheme.highContrastDark(),
+                themeMode: settings.theme.themeMode,
+                locale: settings.locale.locale,
+                localizationsDelegates: appLocalizationsDelegates,
+                supportedLocales: AppLocalizations.supportedLocales,
+                routerConfig: router,
+              ),
             ),
           },
         ),

@@ -1,8 +1,11 @@
 import 'dart:async';
 
 import 'package:app_core/app_core.dart';
+import 'package:app_core/testing.dart';
+import 'package:app_url/app_url.dart';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fpdart/fpdart.dart' hide State;
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:visa_world_map/app/app.dart';
@@ -10,9 +13,16 @@ import 'package:visa_world_map/di/injection.dart';
 import 'package:visa_world_map/features/settings/domain/entities/app_settings.dart';
 import 'package:visa_world_map/features/settings/domain/value_objects/theme_preference.dart';
 import 'package:visa_world_map/features/settings/presentation/bloc/settings_bloc.dart';
+import 'package:visa_world_map/features/travel_documents/presentation/bloc/travel_documents_bloc.dart';
+import 'package:visa_world_map/features/visa_map/application/load_visa_map.dart';
+import 'package:visa_world_map/features/visa_map/domain/entities/visa_map_data.dart';
+import 'package:visa_world_map/features/visa_map/presentation/bloc/visa_map_bloc.dart';
 import 'package:visa_world_map/infrastructure/session/no_session_status.dart';
 
 import '../features/settings/helpers.dart';
+import '../helpers/fixtures.dart';
+import '../helpers/map_app.dart';
+import '../helpers/visa_data.dart';
 
 class _MockSettingsBloc extends MockBloc<SettingsEvent, SettingsState>
     implements SettingsBloc;
@@ -37,6 +47,9 @@ final class _Session implements SessionStatus {
 void main() {
   late _MockSettingsBloc settingsBloc;
   late _Session session;
+  late VisaMapData data;
+
+  setUpAll(() async => data = await shippedData());
 
   setUp(() {
     session = _Session();
@@ -44,6 +57,22 @@ void main() {
     settingsBloc = _MockSettingsBloc();
     getIt
       ..registerFactory<SettingsBloc>(() => settingsBloc)
+      ..registerFactory<TravelDocumentsBloc>(() {
+        final bloc = MockTravelDocumentsBloc();
+        whenListen(
+          bloc,
+          Stream.value(TravelDocumentsState.ready([passportOf('IND')])),
+          initialState: const TravelDocumentsState.initial(),
+        );
+        return bloc;
+      })
+      ..registerFactory<VisaMapBloc>(
+        () => VisaMapBloc(
+          LoadVisaMap(FixedVisaMapRepository(right(data))),
+          FakeClock(DateTime(2027, 1, 2)),
+        ),
+      )
+      ..registerSingleton<UrlService>(MockUrlService())
       ..registerSingleton<SessionStatus>(const NoSessionStatus())
       ..registerSingleton<AuthRoutePolicy>(AuthRoutePolicy.open);
   });
@@ -92,6 +121,9 @@ void main() {
     final app = tester.widget<MaterialApp>(find.byType(MaterialApp));
     expect(app.themeMode, ThemeMode.dark);
     expect(app.locale, const Locale('es'));
-    expect(find.text('Mapa mundial de visados'), findsOneWidget);
+    // The stored passport reached the map, and everything is in Spanish.
+    await tester.pumpAndSettle();
+    expect(find.text('Países'), findsOneWidget);
+    expect(find.byType(FilterChip), findsWidgets);
   });
 }

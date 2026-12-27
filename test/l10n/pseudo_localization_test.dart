@@ -3,22 +3,32 @@ import 'dart:io';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fpdart/fpdart.dart' hide State;
 import 'package:material_ui/material_ui.dart';
 import 'package:visa_world_map/app/not_found_page.dart';
+import 'package:visa_world_map/features/places/presentation/l10n/place_names.dart';
 import 'package:visa_world_map/features/settings/domain/entities/app_settings.dart';
 import 'package:visa_world_map/features/settings/presentation/bloc/settings_bloc.dart';
 import 'package:visa_world_map/features/settings/presentation/pages/settings_page.dart';
+import 'package:visa_world_map/features/travel_documents/domain/entities/travel_document.dart';
+import 'package:visa_world_map/features/visa_map/domain/entities/visa_map_data.dart';
+import 'package:visa_world_map/features/visa_map/presentation/pages/home_panel.dart';
 import 'package:visa_world_map/l10n/l10n.dart';
 import 'package:visa_world_map/theme/app_theme.dart';
 
 // The generator lives in tool/, outside this package's lib.
 import '../../tool/pseudo_localizations.dart';
+import '../helpers/fixtures.dart';
+import '../helpers/map_app.dart';
 import '../helpers/pseudo.dart';
+import '../helpers/visa_data.dart';
 
 class _MockSettingsBloc extends MockBloc<SettingsEvent, SettingsState>
     implements SettingsBloc;
 
 String _squash(String source) => source.replaceAll(RegExp(r'\s+'), '');
+
+final TravelDocument _visa = visaOf('USA', expiry: '2027-02-14');
 
 /// Pumps [screen] at phone size, with pseudo-localized strings, [scale] times
 /// the text size and the given [direction].
@@ -58,6 +68,9 @@ List<String> _unlocalized(WidgetTester tester) => [
 ];
 
 void main() {
+  late VisaMapData data;
+  setUpAll(() async => data = await shippedData());
+
   group('pseudoLocalize', () {
     test('accents, lengthens and brackets', () {
       expect(pseudoLocalize('Retry'), '[Ŕéţŕý ƒîļļ]');
@@ -111,9 +124,12 @@ void main() {
           );
           await _pump(
             tester,
-            BlocProvider<SettingsBloc>.value(
-              value: settings,
-              child: const SettingsPage(),
+            withMapData(
+              data,
+              child: BlocProvider<SettingsBloc>.value(
+                value: settings,
+                child: const SettingsPage(),
+              ),
             ),
             scale: 2,
             direction: direction,
@@ -121,6 +137,55 @@ void main() {
           expect(tester.takeException(), isNull, reason: 'no overflow');
           expect(_unlocalized(tester), isEmpty);
         });
+
+        for (final (name, location, tab) in [
+          ('countries', '/', null),
+          ('documents', '/', (AppLocalizations l10n) => l10n.tabDocuments),
+          ('timeline', '/', (AppLocalizations l10n) => l10n.tabTimeline),
+          ('country', '/country/MEX', null),
+          ('document form', '/documents/edit/${_visa.id.value}', null),
+        ]) {
+          testWidgets(name, (tester) async {
+            await MapApp(
+              right(data),
+              documents: [passportOf('IND'), _visa],
+            ).pump(
+              tester,
+              location: location,
+              // Tall, so that the tabs are built below a long headline.
+              size: const Size(390, 1600),
+              textScale: 2,
+              textDirection: direction,
+              localizations: pseudoLocalizationsDelegates,
+            );
+            if (tab != null) {
+              final l10n = AppLocalizations.of(
+                tester.element(find.byType(HomePanel)),
+              );
+              await tester.tap(find.text(tab(l10n)));
+            }
+            await tester.pumpAndSettle();
+            expect(tester.takeException(), isNull, reason: 'no overflow');
+            // Names of places, dates and conditions of perks are data, not
+            // the app's own strings.
+            final names = PlaceNames(const Locale('en'));
+            final known = {
+              ...data.catalog.places.keys.map(names.nameOf),
+              for (final rules in data.catalog.passports.values)
+                for (final perk in rules.perks.values.expand((p) => p))
+                  ?perk.condition.toNullable()?.inLanguage('en'),
+            };
+            expect(
+              _unlocalized(tester).where(
+                (text) =>
+                    !known.contains(text) &&
+                    !RegExp(r'^\w{3} \d{1,2}, \d{4}$').hasMatch(text) &&
+                    RegExp('[a-zA-Z]').hasMatch(text),
+              ),
+              isEmpty,
+            );
+          });
+        }
       });
     }
   });

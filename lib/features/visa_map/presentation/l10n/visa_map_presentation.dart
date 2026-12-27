@@ -1,0 +1,250 @@
+import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:visa_world_map/design_system/app_icon.dart';
+import 'package:visa_world_map/features/places/presentation/l10n/place_names.dart';
+import 'package:visa_world_map/features/travel_documents/domain/entities/travel_document.dart';
+import 'package:visa_world_map/features/travel_documents/domain/failures/travel_documents_failure.dart';
+import 'package:visa_world_map/features/travel_documents/domain/value_objects/calendar_date.dart';
+import 'package:visa_world_map/features/travel_documents/domain/value_objects/calendar_period.dart';
+import 'package:visa_world_map/features/visa_map/domain/entities/place_access.dart';
+import 'package:visa_world_map/features/visa_map/domain/entities/timeline_entry.dart';
+import 'package:visa_world_map/features/visa_map/domain/entities/visa_catalog.dart';
+import 'package:visa_world_map/features/visa_map/domain/value_objects/access_status.dart';
+import 'package:visa_world_map/features/visa_map/domain/value_objects/stay.dart';
+import 'package:visa_world_map/features/visa_map/domain/value_objects/visa_type.dart';
+import 'package:visa_world_map/l10n/l10n.dart';
+import 'package:visa_world_map/theme/map_colors.dart';
+
+/// How a status looks and reads.
+extension AccessStatusPresentation on AccessStatus {
+  /// Short name.
+  String label(AppLocalizations l10n) => switch (this) {
+    AccessStatus.home => l10n.statusHome,
+    AccessStatus.noVisa => l10n.statusNoVisa,
+    AccessStatus.covered => l10n.statusCovered,
+    AccessStatus.onArrival => l10n.statusOnArrival,
+    AccessStatus.online => l10n.statusOnline,
+    AccessStatus.embassy => l10n.statusEmbassy,
+    AccessStatus.restricted => l10n.statusRestricted,
+    AccessStatus.noData => l10n.statusNoData,
+    AccessStatus.notSet => l10n.statusNotSet,
+  };
+
+  /// Colour on the map.
+  Color color(MapColors colors) => switch (this) {
+    AccessStatus.home => colors.home,
+    AccessStatus.noVisa => colors.noVisa,
+    AccessStatus.covered => colors.covered,
+    AccessStatus.onArrival => colors.onArrival,
+    AccessStatus.online => colors.online,
+    AccessStatus.embassy => colors.embassy,
+    AccessStatus.restricted => colors.restricted,
+    AccessStatus.noData || AccessStatus.notSet => colors.land,
+  };
+}
+
+/// How an exact type reads.
+extension VisaTypePresentation on VisaType {
+  /// Full name.
+  String label(AppLocalizations l10n) => switch (this) {
+    VisaType.visaFree => l10n.typeVisaFree,
+    VisaType.freeMovement => l10n.typeFreeMovement,
+    VisaType.visaOnArrival => l10n.typeVisaOnArrival,
+    VisaType.permitOnArrival => l10n.typePermitOnArrival,
+    VisaType.eVisa => l10n.typeEVisa,
+    VisaType.eta => l10n.typeEta,
+    VisaType.eVisaOnArrival => l10n.typeEVisaOnArrival,
+    VisaType.onlineVisa => l10n.typeOnlineVisa,
+    VisaType.electronicBorderSystem => l10n.typeElectronicBorderSystem,
+    VisaType.visaRequired => l10n.typeVisaRequired,
+    VisaType.specialPermit => l10n.typeSpecialPermit,
+    VisaType.admissionRestricted => l10n.typeAdmissionRestricted,
+    VisaType.undefined => l10n.typeUndefined,
+  };
+}
+
+/// How a length of time reads.
+extension CalendarPeriodPresentation on CalendarPeriod {
+  /// Such as "90 days".
+  String label(AppLocalizations l10n) => switch (unit) {
+    PeriodUnit.days => l10n.durationDays(count),
+    PeriodUnit.weeks => l10n.durationWeeks(count),
+    PeriodUnit.months => l10n.durationMonths(count),
+    PeriodUnit.years => l10n.durationYears(count),
+  };
+}
+
+/// How a stay reads.
+extension StayPresentation on Stay {
+  /// A phrase such as "Up to 90 days".
+  String label(AppLocalizations l10n) => switch (this) {
+    StayUpTo(:final period) => l10n.stayUpTo(period.label(l10n)),
+    StayUnlimited() => l10n.stayUnlimited,
+  };
+}
+
+/// How a day reads.
+extension CalendarDatePresentation on CalendarDate {
+  /// Such as "15 Mar 2027", in the order the language uses.
+  String label(AppLocalizations l10n) =>
+      DateFormat.yMMMd(l10n.localeName).format(local);
+}
+
+/// How a document looks and reads.
+extension TravelDocumentPresentation on TravelDocument {
+  /// What it is.
+  String kind(AppLocalizations l10n) => switch (this) {
+    Passport() => l10n.kindPassport,
+    Visa() => l10n.kindVisa,
+    ResidencePermit() => l10n.kindPermit,
+  };
+
+  /// What makes it different from others of its kind. `null` for a passport.
+  String? detail(AppLocalizations l10n) => switch (this) {
+    Passport() => null,
+    Visa(:final entries) => entries.label(l10n),
+    ResidencePermit(:final duration) => duration.label(l10n),
+  };
+
+  /// Its name inside a sentence.
+  String inSentence(AppLocalizations l10n, PlaceNames names) {
+    final country = names.nameOf(issuer);
+    return switch (this) {
+      Passport() => l10n.documentPassport(country),
+      Visa() => l10n.documentVisa(country),
+      ResidencePermit() => l10n.documentPermit(country),
+    };
+  }
+
+  /// Its icon.
+  AppIcon get icon => switch (this) {
+    Passport() => AppIcons.passport,
+    Visa() => AppIcons.visa,
+    ResidencePermit() => AppIcons.permit,
+  };
+}
+
+/// How the number of entries reads.
+extension VisaEntriesPresentation on VisaEntries {
+  /// Its name.
+  String label(AppLocalizations l10n) => switch (this) {
+    VisaEntries.single => l10n.entriesSingle,
+    VisaEntries.multiple => l10n.entriesMultiple,
+  };
+}
+
+/// How the kind of residence reads.
+extension PermitDurationPresentation on PermitDuration {
+  /// Its name.
+  String label(AppLocalizations l10n) => switch (this) {
+    PermitDuration.temporary => l10n.permitTemporary,
+    PermitDuration.permanent => l10n.permitPermanent,
+  };
+}
+
+/// How the documents that a rule accepts read.
+extension AcceptedDocumentsPresentation on Set<AcceptedDocument> {
+  /// A phrase such as "a visa or a residence permit".
+  String label(AppLocalizations l10n) {
+    final single = contains(AcceptedDocument.singleVisa);
+    final multiple = contains(AcceptedDocument.multipleVisa);
+    final temporary = contains(AcceptedDocument.temporaryPermit);
+    final permanent = contains(AcceptedDocument.permanentPermit);
+    return joinOr(l10n, [
+      if (single && multiple)
+        l10n.acceptedVisa
+      else if (multiple)
+        l10n.acceptedMultipleVisa
+      else if (single)
+        l10n.acceptedSingleVisa,
+      if (temporary && permanent)
+        l10n.acceptedPermit
+      else if (permanent)
+        l10n.acceptedPermanentPermit
+      else if (temporary)
+        l10n.acceptedTemporaryPermit,
+    ]);
+  }
+}
+
+/// How a zone reads.
+extension ZonePresentation on Zone {
+  /// Its name.
+  String label(AppLocalizations l10n) => switch (this) {
+    Zone.schengen => l10n.zoneSchengen,
+    Zone.eu => l10n.zoneEu,
+    Zone.gcc => l10n.zoneGcc,
+  };
+}
+
+/// How an issuer reads.
+extension IssuerPresentation on Issuer {
+  /// Its name.
+  String label(AppLocalizations l10n, PlaceNames names) => switch (this) {
+    IssuerCountry(:final code) => names.nameOf(code),
+    IssuerZone(:final zone) => zone.label(l10n),
+  };
+}
+
+/// How a way in reads.
+extension AccessWayPresentation on AccessWay {
+  /// What you need, exactly.
+  String label(AppLocalizations l10n) => switch (this) {
+    HomeWay() || CoveredWay() => status.label(l10n),
+    RuleWay(:final option) => option.type.label(l10n),
+    PerkWay(:final perk) => perk.option.type.label(l10n),
+  };
+
+  /// Which of your documents give it to you.
+  String source(AppLocalizations l10n, PlaceNames names) => switch (this) {
+    HomeWay(:final passport) || RuleWay(:final passport) => l10n.withDocument(
+      passport.inSentence(l10n, names),
+    ),
+    CoveredWay(:final document) => l10n.withDocument(
+      document.inSentence(l10n, names),
+    ),
+    PerkWay(:final passport, :final document) => l10n.withTwoDocuments(
+      passport.inSentence(l10n, names),
+      document.inSentence(l10n, names),
+    ),
+  };
+}
+
+/// How an access reads in one line.
+extension PlaceAccessPresentation on PlaceAccess {
+  /// The longest stay, when known.
+  String? stayLabel(AppLocalizations l10n) =>
+      best.flatMap((way) => way.stay).toNullable()?.label(l10n);
+}
+
+/// How the reason for a change reads.
+extension TimelineCausePresentation on TimelineCause {
+  /// A sentence.
+  String label(AppLocalizations l10n, PlaceNames names) => switch (this) {
+    DocumentExpired(:final document) => l10n.causeExpired(
+      document.inSentence(l10n, names),
+    ),
+    DocumentTooShort(:final document) => l10n.causeTooShort(
+      document.inSentence(l10n, names),
+    ),
+    RulesChanged(:final passport) => l10n.causeRules(
+      passport.inSentence(l10n, names),
+    ),
+  };
+}
+
+/// What to tell the user when documents cannot be stored.
+extension TravelDocumentsFailureMessage on TravelDocumentsFailure {
+  /// A message.
+  String message(AppLocalizations l10n) => switch (this) {
+    TravelDocumentsStorageFailure() => l10n.documentsErrorStorage,
+    TravelDocumentsCorruptedDataFailure() => l10n.documentsErrorCorrupted,
+  };
+}
+
+/// [items] as "A, B or C".
+String joinOr(AppLocalizations l10n, List<String> items) => switch (items) {
+  [] => '',
+  [final only] => only,
+  [...final first, final last] => l10n.listOr(first.join(', '), last),
+};

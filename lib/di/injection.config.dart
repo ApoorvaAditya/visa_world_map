@@ -11,6 +11,7 @@
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 
 import 'package:app_core/app_core.dart' as _i130;
+import 'package:app_url/app_url.dart' as _i1063;
 import 'package:dio/dio.dart' as _i361;
 import 'package:get_it/get_it.dart' as _i174;
 import 'package:injectable/injectable.dart' as _i526;
@@ -59,6 +60,8 @@ import 'package:visa_world_map/features/visa_map/data/repositories/visa_map_repo
     as _i782;
 import 'package:visa_world_map/features/visa_map/domain/repositories/i_visa_map_repository.dart'
     as _i267;
+import 'package:visa_world_map/features/visa_map/presentation/bloc/visa_map_bloc.dart'
+    as _i1043;
 import 'package:visa_world_map/infrastructure/app/app_info_module.dart'
     as _i347;
 import 'package:visa_world_map/infrastructure/app/flutter_app_lifecycle.dart'
@@ -98,6 +101,7 @@ extension GetItInjectableX on _i174.GetIt {
     _i526.EnvironmentFilter? environmentFilter,
   }) async {
     final gh = _i526.GetItHelper(this, environment, environmentFilter);
+    await _i1063.AppUrlPackageModule().init(gh);
     final appInfoModule = _$AppInfoModule();
     final offlineModule = _$OfflineModule();
     final sessionModule = _$SessionModule();
@@ -275,6 +279,9 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i392.UpdateThemePreference>(
       () => _i392.UpdateThemePreference(gh<_i116.ISettingsRepository>()),
+    );
+    gh.factory<_i1043.VisaMapBloc>(
+      () => _i1043.VisaMapBloc(gh<_i277.LoadVisaMap>(), gh<_i130.Clock>()),
     );
     gh.factory<_i685.SettingsBloc>(
       () => _i685.SettingsBloc(
