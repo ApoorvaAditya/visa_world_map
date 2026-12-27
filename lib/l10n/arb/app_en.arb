@@ -119,5 +119,698 @@
   "settingsErrorCorruptedData": "Your saved settings couldn't be read, so defaults are in use.",
   "@settingsErrorCorruptedData": {
     "description": "Shown when stored settings are invalid."
+  },
+  "placeAbkhazia": "Abkhazia",
+  "@placeAbkhazia": {
+    "description": "Name of a place without an ISO code."
+  },
+  "placeAkrotiriDhekelia": "Akrotiri and Dhekelia",
+  "@placeAkrotiriDhekelia": {
+    "description": "Name of a place without an ISO code."
+  },
+  "placeNorthernCyprus": "Northern Cyprus",
+  "@placeNorthernCyprus": {
+    "description": "Name of a place without an ISO code."
+  },
+  "placeSomaliland": "Somaliland",
+  "@placeSomaliland": {
+    "description": "Name of a place without an ISO code."
+  },
+  "placeSouthOssetia": "South Ossetia",
+  "@placeSouthOssetia": {
+    "description": "Name of a place without an ISO code."
+  },
+  "placeTransnistria": "Transnistria",
+  "@placeTransnistria": {
+    "description": "Name of a place without an ISO code."
+  },
+  "zoneSchengen": "Schengen area",
+  "@zoneSchengen": {
+    "description": "A group of countries, used inside a sentence."
+  },
+  "zoneEu": "European Union",
+  "@zoneEu": {
+    "description": "A group of countries, used inside a sentence."
+  },
+  "zoneGcc": "Gulf states (GCC)",
+  "@zoneGcc": {
+    "description": "A group of countries, used inside a sentence."
+  },
+  "mapSemanticLabel": "World map. The list of countries says the same in words.",
+  "@mapSemanticLabel": {
+    "description": "Screen reader label of the map."
+  },
+  "mapZoomIn": "Zoom in",
+  "@mapZoomIn": {
+    "description": "Label of the button that enlarges the map."
+  },
+  "mapZoomOut": "Zoom out",
+  "@mapZoomOut": {
+    "description": "Label of the button that shrinks the map."
+  },
+  "mapLoadError": "The visa rules couldn't be read. Try again, or reinstall the app if it keeps happening.",
+  "@mapLoadError": {
+    "description": "Shown when the bundled data cannot be read."
+  },
+  "sheetHandleLabel": "Size of the panel",
+  "@sheetHandleLabel": {
+    "description": "Screen reader label of the handle that pulls the panel up and down."
+  },
+  "sheetPeek": "Small",
+  "@sheetPeek": {
+    "description": "Screen reader value of the panel's size: the smallest size."
+  },
+  "sheetHalf": "Half of the screen",
+  "@sheetHalf": {
+    "description": "Screen reader value of the panel's size: half the screen."
+  },
+  "sheetFull": "Whole screen",
+  "@sheetFull": {
+    "description": "Screen reader value of the panel's size: the whole screen."
+  },
+  "tabCountries": "Countries",
+  "@tabCountries": {
+    "description": "Section with the list of countries."
+  },
+  "tabDocuments": "Documents",
+  "@tabDocuments": {
+    "description": "Section with the passports, visas and permits of the user."
+  },
+  "tabTimeline": "Timeline",
+  "@tabTimeline": {
+    "description": "Section with future changes."
+  },
+  "headlineReachable": "{count, plural, =1{1 place without an embassy visit} other{{count} places without an embassy visit}}",
+  "@headlineReachable": {
+    "description": "Headline above the lists: how many places the user can enter without going to an embassy.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "headlineWelcome": "See where your passport takes you",
+  "@headlineWelcome": {
+    "description": "Headline before the user has added a passport."
+  },
+  "headlineNoRules": "No visa rules for your passport yet",
+  "@headlineNoRules": {
+    "description": "Headline when no passport of the user has data."
+  },
+  "addPassportButton": "Add your passport",
+  "@addPassportButton": {
+    "description": "Button that opens the form for the first passport."
+  },
+  "statusHome": "Your country",
+  "@statusHome": {
+    "description": "Status of the country of the passport."
+  },
+  "statusNoVisa": "No visa",
+  "@statusNoVisa": {
+    "description": "Status and filter: no visa needed."
+  },
+  "statusCovered": "Covered",
+  "@statusCovered": {
+    "description": "Status: a visa or permit the user holds is for this country."
+  },
+  "statusOnArrival": "On arrival",
+  "@statusOnArrival": {
+    "description": "Status and filter: visa issued at the border."
+  },
+  "statusOnline": "Online",
+  "@statusOnline": {
+    "description": "Status and filter: visa requested on the internet."
+  },
+  "statusEmbassy": "Embassy",
+  "@statusEmbassy": {
+    "description": "Status and filter: visa from an embassy."
+  },
+  "statusRestricted": "Restricted",
+  "@statusRestricted": {
+    "description": "Status and filter: closed, or only with a special permit."
+  },
+  "statusNoData": "No data",
+  "@statusNoData": {
+    "description": "Status: no rules are known."
+  },
+  "statusNotSet": "Add a passport to see",
+  "@statusNotSet": {
+    "description": "Status before the user has added a passport."
+  },
+  "typeVisaFree": "No visa needed",
+  "@typeVisaFree": {
+    "description": "Exact type of access."
+  },
+  "typeFreeMovement": "Free movement",
+  "@typeFreeMovement": {
+    "description": "Exact type of access: living and working is allowed too."
+  },
+  "typeVisaOnArrival": "Visa on arrival",
+  "@typeVisaOnArrival": {
+    "description": "Exact type of access."
+  },
+  "typePermitOnArrival": "Permit on arrival",
+  "@typePermitOnArrival": {
+    "description": "Exact type of access."
+  },
+  "typeEVisa": "eVisa",
+  "@typeEVisa": {
+    "description": "Exact type of access."
+  },
+  "typeEta": "Electronic travel authorization",
+  "@typeEta": {
+    "description": "Exact type of access."
+  },
+  "typeEVisaOnArrival": "eVisa on arrival",
+  "@typeEVisaOnArrival": {
+    "description": "Exact type of access: requested online, collected at the border."
+  },
+  "typeOnlineVisa": "Visa with online application",
+  "@typeOnlineVisa": {
+    "description": "Exact type of access."
+  },
+  "typeElectronicBorderSystem": "Online registration before travel",
+  "@typeElectronicBorderSystem": {
+    "description": "Exact type of access."
+  },
+  "typeVisaRequired": "Visa from an embassy",
+  "@typeVisaRequired": {
+    "description": "Exact type of access."
+  },
+  "typeSpecialPermit": "Special permit",
+  "@typeSpecialPermit": {
+    "description": "Exact type of access."
+  },
+  "typeAdmissionRestricted": "Entry is refused in most cases",
+  "@typeAdmissionRestricted": {
+    "description": "Exact type of access."
+  },
+  "typeUndefined": "No defined rules",
+  "@typeUndefined": {
+    "description": "Exact type of access."
+  },
+  "durationDays": "{count, plural, =1{1 day} other{{count} days}}",
+  "@durationDays": {
+    "description": "A length of time.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "durationWeeks": "{count, plural, =1{1 week} other{{count} weeks}}",
+  "@durationWeeks": {
+    "description": "A length of time.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "durationMonths": "{count, plural, =1{1 month} other{{count} months}}",
+  "@durationMonths": {
+    "description": "A length of time.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "durationYears": "{count, plural, =1{1 year} other{{count} years}}",
+  "@durationYears": {
+    "description": "A length of time.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "stayUpTo": "Up to {duration}",
+  "@stayUpTo": {
+    "description": "Longest stay. The duration comes from the duration messages.",
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "stayUnlimited": "No time limit",
+  "@stayUnlimited": {
+    "description": "The user may stay as long as they like."
+  },
+  "searchPlaces": "Search countries",
+  "@searchPlaces": {
+    "description": "Label of the search field."
+  },
+  "searchClear": "Clear search",
+  "@searchClear": {
+    "description": "Label of the button that empties the search field."
+  },
+  "searchEmpty": "No country matches. Try another name or remove a filter.",
+  "@searchEmpty": {
+    "description": "Shown when search and filters leave nothing."
+  },
+  "filterWithCount": "{status}, {count}",
+  "@filterWithCount": {
+    "description": "Screen reader label of a filter: its status and how many countries it has.",
+    "placeholders": {
+      "status": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "listOr": "{first} or {last}",
+  "@listOr": {
+    "description": "Joins the end of a list of alternatives. \"first\" may hold several, separated by commas.",
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "last": {
+        "type": "String"
+      }
+    }
+  },
+  "withDocument": "With your {document}",
+  "@withDocument": {
+    "description": "Says which document gives access. The document comes from the document messages.",
+    "placeholders": {
+      "document": {
+        "type": "String"
+      }
+    }
+  },
+  "withTwoDocuments": "With your {passport} and your {document}",
+  "@withTwoDocuments": {
+    "description": "Says which two documents together give access.",
+    "placeholders": {
+      "passport": {
+        "type": "String"
+      },
+      "document": {
+        "type": "String"
+      }
+    }
+  },
+  "documentPassport": "{country} passport",
+  "@documentPassport": {
+    "description": "Names a passport inside a sentence.",
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "documentVisa": "{country} visa",
+  "@documentVisa": {
+    "description": "Names a visa inside a sentence.",
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "documentPermit": "{country} residence permit",
+  "@documentPermit": {
+    "description": "Names a residence permit inside a sentence.",
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "kindPassport": "Passport",
+  "@kindPassport": {
+    "description": "A kind of document."
+  },
+  "kindVisa": "Visa",
+  "@kindVisa": {
+    "description": "A kind of document."
+  },
+  "kindPermit": "Residence permit",
+  "@kindPermit": {
+    "description": "A kind of document."
+  },
+  "kindPermitShort": "Permit",
+  "@kindPermitShort": {
+    "description": "A kind of document, where space is short."
+  },
+  "entriesSingle": "Single entry",
+  "@entriesSingle": {
+    "description": "The visa is good for one entry."
+  },
+  "entriesMultiple": "Multiple entries",
+  "@entriesMultiple": {
+    "description": "The visa is good for several entries."
+  },
+  "permitTemporary": "Temporary",
+  "@permitTemporary": {
+    "description": "The residence permit has to be renewed."
+  },
+  "permitPermanent": "Permanent",
+  "@permitPermanent": {
+    "description": "Permanent residence."
+  },
+  "acceptedVisa": "a visa",
+  "@acceptedVisa": {
+    "description": "Document that a rule accepts, inside a sentence."
+  },
+  "acceptedSingleVisa": "a single-entry visa",
+  "@acceptedSingleVisa": {
+    "description": "Document that a rule accepts, inside a sentence."
+  },
+  "acceptedMultipleVisa": "a multiple-entry visa",
+  "@acceptedMultipleVisa": {
+    "description": "Document that a rule accepts, inside a sentence."
+  },
+  "acceptedPermit": "a residence permit",
+  "@acceptedPermit": {
+    "description": "Document that a rule accepts, inside a sentence."
+  },
+  "acceptedTemporaryPermit": "a temporary residence permit",
+  "@acceptedTemporaryPermit": {
+    "description": "Document that a rule accepts, inside a sentence."
+  },
+  "acceptedPermanentPermit": "permanent residence",
+  "@acceptedPermanentPermit": {
+    "description": "Document that a rule accepts, inside a sentence."
+  },
+  "easierTitle": "Easier with",
+  "@easierTitle": {
+    "description": "Heading above documents that would make a country easier to enter."
+  },
+  "easierItem": "With {documents} from: {issuers}",
+  "@easierItem": {
+    "description": "A document that would help. Both parts are lists from other messages.",
+    "placeholders": {
+      "documents": {
+        "type": "String"
+      },
+      "issuers": {
+        "type": "String"
+      }
+    }
+  },
+  "minValidity": "It must stay valid for {duration} after you arrive.",
+  "@minValidity": {
+    "description": "Condition on a visa or permit.",
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "otherWaysTitle": "Other ways in",
+  "@otherWaysTitle": {
+    "description": "Heading above further options for a country."
+  },
+  "notesTitle": "Notes from Wikipedia, in English",
+  "@notesTitle": {
+    "description": "Heading above remarks that are not translated."
+  },
+  "changesTitle": "What will change",
+  "@changesTitle": {
+    "description": "Heading above future changes for one country."
+  },
+  "changeItem": "From {date}: {status}",
+  "@changeItem": {
+    "description": "A future status of a country.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "backToList": "All countries",
+  "@backToList": {
+    "description": "Label of the button that goes from one country back to the list."
+  },
+  "unknownPlace": "This country is not on the map.",
+  "@unknownPlace": {
+    "description": "Shown for a link to a country that does not exist."
+  },
+  "documentsEmpty": "Add your passports, visas and residence permits. They stay on this device.",
+  "@documentsEmpty": {
+    "description": "Shown when there are no documents."
+  },
+  "addDocument": "Add document",
+  "@addDocument": {
+    "description": "Button and title of the form for a new document."
+  },
+  "editDocument": "Edit document",
+  "@editDocument": {
+    "description": "Title of the form for an existing document."
+  },
+  "validUntil": "Valid until {date}",
+  "@validUntil": {
+    "description": "Expiry date of a document.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "noExpiry": "No expiry date",
+  "@noExpiry": {
+    "description": "The document has no expiry date."
+  },
+  "expiredOn": "Expired on {date}",
+  "@expiredOn": {
+    "description": "The document no longer counts.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "daysLeft": "{count, plural, =0{Last day} =1{1 day left} other{{count} days left}}",
+  "@daysLeft": {
+    "description": "Time left on a document.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "passportNoData": "No visa rules yet",
+  "@passportNoData": {
+    "description": "Mark on a passport whose rules the app does not have."
+  },
+  "fieldKind": "Kind of document",
+  "@fieldKind": {
+    "description": "Label of a form field."
+  },
+  "fieldIssuer": "Issued by",
+  "@fieldIssuer": {
+    "description": "Label of a form field."
+  },
+  "fieldIssuerHint": "Choose a country",
+  "@fieldIssuerHint": {
+    "description": "Shown in the empty country field."
+  },
+  "fieldExpiry": "Expiry date (optional)",
+  "@fieldExpiry": {
+    "description": "Label of a form field."
+  },
+  "fieldExpiryHint": "Choose a date",
+  "@fieldExpiryHint": {
+    "description": "Shown in the empty date field."
+  },
+  "fieldExpiryClear": "Remove expiry date",
+  "@fieldExpiryClear": {
+    "description": "Label of the button that empties the date."
+  },
+  "fieldEntries": "Entries",
+  "@fieldEntries": {
+    "description": "Label of a form field."
+  },
+  "fieldPermit": "Residence",
+  "@fieldPermit": {
+    "description": "Label of a form field."
+  },
+  "saveButton": "Save",
+  "@saveButton": {
+    "description": "Button that saves a form."
+  },
+  "deleteButton": "Delete",
+  "@deleteButton": {
+    "description": "Button that deletes a document."
+  },
+  "deleteTitle": "Delete this document?",
+  "@deleteTitle": {
+    "description": "Title of the question before deleting."
+  },
+  "deleteMessage": "The map will no longer count it.",
+  "@deleteMessage": {
+    "description": "Explains what deleting does."
+  },
+  "cancelButton": "Cancel",
+  "@cancelButton": {
+    "description": "Button that closes a question without doing anything."
+  },
+  "documentsErrorStorage": "Your documents couldn't be saved. Please try again.",
+  "@documentsErrorStorage": {
+    "description": "Shown when documents cannot be read or written."
+  },
+  "documentsErrorCorrupted": "Your saved documents couldn't be read. Please add them again.",
+  "@documentsErrorCorrupted": {
+    "description": "Shown when stored documents are invalid."
+  },
+  "timelineEmpty": "Nothing changes from here. Add expiry dates to your documents to see what you will lose, and when.",
+  "@timelineEmpty": {
+    "description": "Shown when there are no future changes."
+  },
+  "timelineIn": "{count, plural, =1{Tomorrow} other{In {count} days}}",
+  "@timelineIn": {
+    "description": "How far away a change is.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "causeExpired": "Your {document} has expired",
+  "@causeExpired": {
+    "description": "Why access changes on a day. The document comes from the document messages.",
+    "placeholders": {
+      "document": {
+        "type": "String"
+      }
+    }
+  },
+  "causeTooShort": "Your {document} has too little time left for some countries",
+  "@causeTooShort": {
+    "description": "Why access changes on a day.",
+    "placeholders": {
+      "document": {
+        "type": "String"
+      }
+    }
+  },
+  "causeRules": "New rules for your {document}",
+  "@causeRules": {
+    "description": "Why access changes on a day.",
+    "placeholders": {
+      "document": {
+        "type": "String"
+      }
+    }
+  },
+  "timelineHarder": "{count, plural, =1{1 country gets harder} other{{count} countries get harder}}",
+  "@timelineHarder": {
+    "description": "How many countries become harder to enter.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "timelineEasier": "{count, plural, =1{1 country gets easier} other{{count} countries get easier}}",
+  "@timelineEasier": {
+    "description": "How many countries become easier to enter.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "timelineSameStatus": "{count, plural, =1{1 country allows a different stay} other{{count} countries allow a different stay}}",
+  "@timelineSameStatus": {
+    "description": "How many countries keep their status but change the length of stay.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "timelineNoChange": "Nothing changes: your other documents make up for it.",
+  "@timelineNoChange": {
+    "description": "Shown for an expiry that has no effect."
+  },
+  "timelineChange": "{before}, then {after}",
+  "@timelineChange": {
+    "description": "What a country goes from and to. Both are statuses or lengths of stay.",
+    "placeholders": {
+      "before": {
+        "type": "String"
+      },
+      "after": {
+        "type": "String"
+      }
+    }
+  },
+  "showAll": "Show all {count}",
+  "@showAll": {
+    "description": "Button that shows the whole list.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "showLess": "Show less",
+  "@showLess": {
+    "description": "Button that shortens the list."
+  },
+  "showMapAfter": "Show map after this date",
+  "@showMapAfter": {
+    "description": "Button that previews the map."
+  },
+  "previewBanner": "Map as of {date}",
+  "@previewBanner": {
+    "description": "Banner while the map shows a future day.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "backToToday": "Back to today",
+  "@backToToday": {
+    "description": "Button that ends the preview."
+  },
+  "aboutSection": "About the data",
+  "@aboutSection": {
+    "description": "Heading in settings."
+  },
+  "aboutDisclaimer": "For information only. Rules change, so check with the embassy before you travel.",
+  "@aboutDisclaimer": {
+    "description": "Warning in settings and under each country."
+  },
+  "aboutRules": "Visa rules for the passport from {country}",
+  "@aboutRules": {
+    "description": "Names a data source in settings.",
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "aboutRulesSource": "Wikipedia, {date}. License: CC BY-SA 4.0. Shortened and converted for this app.",
+  "@aboutRulesSource": {
+    "description": "Source and licence of the rules.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "aboutMap": "Map",
+  "@aboutMap": {
+    "description": "Names a data source in settings."
+  },
+  "aboutMapSource": "Natural Earth, public domain. Borders are simplified and take no position on disputes.",
+  "@aboutMapSource": {
+    "description": "Source of the map."
+  },
+  "linkError": "The link couldn't be opened.",
+  "@linkError": {
+    "description": "Shown when a web page cannot be opened."
   }
 }

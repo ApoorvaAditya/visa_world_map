@@ -277,6 +277,786 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your saved settings couldn\'t be read, so defaults are in use.'**
   String get settingsErrorCorruptedData;
+
+  /// Name of a place without an ISO code.
+  ///
+  /// In en, this message translates to:
+  /// **'Abkhazia'**
+  String get placeAbkhazia;
+
+  /// Name of a place without an ISO code.
+  ///
+  /// In en, this message translates to:
+  /// **'Akrotiri and Dhekelia'**
+  String get placeAkrotiriDhekelia;
+
+  /// Name of a place without an ISO code.
+  ///
+  /// In en, this message translates to:
+  /// **'Northern Cyprus'**
+  String get placeNorthernCyprus;
+
+  /// Name of a place without an ISO code.
+  ///
+  /// In en, this message translates to:
+  /// **'Somaliland'**
+  String get placeSomaliland;
+
+  /// Name of a place without an ISO code.
+  ///
+  /// In en, this message translates to:
+  /// **'South Ossetia'**
+  String get placeSouthOssetia;
+
+  /// Name of a place without an ISO code.
+  ///
+  /// In en, this message translates to:
+  /// **'Transnistria'**
+  String get placeTransnistria;
+
+  /// A group of countries, used inside a sentence.
+  ///
+  /// In en, this message translates to:
+  /// **'Schengen area'**
+  String get zoneSchengen;
+
+  /// A group of countries, used inside a sentence.
+  ///
+  /// In en, this message translates to:
+  /// **'European Union'**
+  String get zoneEu;
+
+  /// A group of countries, used inside a sentence.
+  ///
+  /// In en, this message translates to:
+  /// **'Gulf states (GCC)'**
+  String get zoneGcc;
+
+  /// Screen reader label of the map.
+  ///
+  /// In en, this message translates to:
+  /// **'World map. The list of countries says the same in words.'**
+  String get mapSemanticLabel;
+
+  /// Label of the button that enlarges the map.
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom in'**
+  String get mapZoomIn;
+
+  /// Label of the button that shrinks the map.
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom out'**
+  String get mapZoomOut;
+
+  /// Shown when the bundled data cannot be read.
+  ///
+  /// In en, this message translates to:
+  /// **'The visa rules couldn\'t be read. Try again, or reinstall the app if it keeps happening.'**
+  String get mapLoadError;
+
+  /// Screen reader label of the handle that pulls the panel up and down.
+  ///
+  /// In en, this message translates to:
+  /// **'Size of the panel'**
+  String get sheetHandleLabel;
+
+  /// Screen reader value of the panel's size: the smallest size.
+  ///
+  /// In en, this message translates to:
+  /// **'Small'**
+  String get sheetPeek;
+
+  /// Screen reader value of the panel's size: half the screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Half of the screen'**
+  String get sheetHalf;
+
+  /// Screen reader value of the panel's size: the whole screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Whole screen'**
+  String get sheetFull;
+
+  /// Section with the list of countries.
+  ///
+  /// In en, this message translates to:
+  /// **'Countries'**
+  String get tabCountries;
+
+  /// Section with the passports, visas and permits of the user.
+  ///
+  /// In en, this message translates to:
+  /// **'Documents'**
+  String get tabDocuments;
+
+  /// Section with future changes.
+  ///
+  /// In en, this message translates to:
+  /// **'Timeline'**
+  String get tabTimeline;
+
+  /// Headline above the lists: how many places the user can enter without going to an embassy.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 place without an embassy visit} other{{count} places without an embassy visit}}'**
+  String headlineReachable(int count);
+
+  /// Headline before the user has added a passport.
+  ///
+  /// In en, this message translates to:
+  /// **'See where your passport takes you'**
+  String get headlineWelcome;
+
+  /// Headline when no passport of the user has data.
+  ///
+  /// In en, this message translates to:
+  /// **'No visa rules for your passport yet'**
+  String get headlineNoRules;
+
+  /// Button that opens the form for the first passport.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your passport'**
+  String get addPassportButton;
+
+  /// Status of the country of the passport.
+  ///
+  /// In en, this message translates to:
+  /// **'Your country'**
+  String get statusHome;
+
+  /// Status and filter: no visa needed.
+  ///
+  /// In en, this message translates to:
+  /// **'No visa'**
+  String get statusNoVisa;
+
+  /// Status: a visa or permit the user holds is for this country.
+  ///
+  /// In en, this message translates to:
+  /// **'Covered'**
+  String get statusCovered;
+
+  /// Status and filter: visa issued at the border.
+  ///
+  /// In en, this message translates to:
+  /// **'On arrival'**
+  String get statusOnArrival;
+
+  /// Status and filter: visa requested on the internet.
+  ///
+  /// In en, this message translates to:
+  /// **'Online'**
+  String get statusOnline;
+
+  /// Status and filter: visa from an embassy.
+  ///
+  /// In en, this message translates to:
+  /// **'Embassy'**
+  String get statusEmbassy;
+
+  /// Status and filter: closed, or only with a special permit.
+  ///
+  /// In en, this message translates to:
+  /// **'Restricted'**
+  String get statusRestricted;
+
+  /// Status: no rules are known.
+  ///
+  /// In en, this message translates to:
+  /// **'No data'**
+  String get statusNoData;
+
+  /// Status before the user has added a passport.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a passport to see'**
+  String get statusNotSet;
+
+  /// Exact type of access.
+  ///
+  /// In en, this message translates to:
+  /// **'No visa needed'**
+  String get typeVisaFree;
+
+  /// Exact type of access: living and working is allowed too.
+  ///
+  /// In en, this message translates to:
+  /// **'Free movement'**
+  String get typeFreeMovement;
+
+  /// Exact type of access.
+  ///
+  /// In en, this message translates to:
+  /// **'Visa on arrival'**
+  String get typeVisaOnArrival;
+
+  /// Exact type of access.
+  ///
+  /// In en, this message translates to:
+  /// **'Permit on arrival'**
+  String get typePermitOnArrival;
+
+  /// Exact type of access.
+  ///
+  /// In en, this message translates to:
+  /// **'eVisa'**
+  String get typeEVisa;
+
+  /// Exact type of access.
+  ///
+  /// In en, this message translates to:
+  /// **'Electronic travel authorization'**
+  String get typeEta;
+
+  /// Exact type of access: requested online, collected at the border.
+  ///
+  /// In en, this message translates to:
+  /// **'eVisa on arrival'**
+  String get typeEVisaOnArrival;
+
+  /// Exact type of access.
+  ///
+  /// In en, this message translates to:
+  /// **'Visa with online application'**
+  String get typeOnlineVisa;
+
+  /// Exact type of access.
+  ///
+  /// In en, this message translates to:
+  /// **'Online registration before travel'**
+  String get typeElectronicBorderSystem;
+
+  /// Exact type of access.
+  ///
+  /// In en, this message translates to:
+  /// **'Visa from an embassy'**
+  String get typeVisaRequired;
+
+  /// Exact type of access.
+  ///
+  /// In en, this message translates to:
+  /// **'Special permit'**
+  String get typeSpecialPermit;
+
+  /// Exact type of access.
+  ///
+  /// In en, this message translates to:
+  /// **'Entry is refused in most cases'**
+  String get typeAdmissionRestricted;
+
+  /// Exact type of access.
+  ///
+  /// In en, this message translates to:
+  /// **'No defined rules'**
+  String get typeUndefined;
+
+  /// A length of time.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day} other{{count} days}}'**
+  String durationDays(int count);
+
+  /// A length of time.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 week} other{{count} weeks}}'**
+  String durationWeeks(int count);
+
+  /// A length of time.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 month} other{{count} months}}'**
+  String durationMonths(int count);
+
+  /// A length of time.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 year} other{{count} years}}'**
+  String durationYears(int count);
+
+  /// Longest stay. The duration comes from the duration messages.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to {duration}'**
+  String stayUpTo(String duration);
+
+  /// The user may stay as long as they like.
+  ///
+  /// In en, this message translates to:
+  /// **'No time limit'**
+  String get stayUnlimited;
+
+  /// Label of the search field.
+  ///
+  /// In en, this message translates to:
+  /// **'Search countries'**
+  String get searchPlaces;
+
+  /// Label of the button that empties the search field.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear search'**
+  String get searchClear;
+
+  /// Shown when search and filters leave nothing.
+  ///
+  /// In en, this message translates to:
+  /// **'No country matches. Try another name or remove a filter.'**
+  String get searchEmpty;
+
+  /// Screen reader label of a filter: its status and how many countries it has.
+  ///
+  /// In en, this message translates to:
+  /// **'{status}, {count}'**
+  String filterWithCount(String status, int count);
+
+  /// Joins the end of a list of alternatives. "first" may hold several, separated by commas.
+  ///
+  /// In en, this message translates to:
+  /// **'{first} or {last}'**
+  String listOr(String first, String last);
+
+  /// Says which document gives access. The document comes from the document messages.
+  ///
+  /// In en, this message translates to:
+  /// **'With your {document}'**
+  String withDocument(String document);
+
+  /// Says which two documents together give access.
+  ///
+  /// In en, this message translates to:
+  /// **'With your {passport} and your {document}'**
+  String withTwoDocuments(String passport, String document);
+
+  /// Names a passport inside a sentence.
+  ///
+  /// In en, this message translates to:
+  /// **'{country} passport'**
+  String documentPassport(String country);
+
+  /// Names a visa inside a sentence.
+  ///
+  /// In en, this message translates to:
+  /// **'{country} visa'**
+  String documentVisa(String country);
+
+  /// Names a residence permit inside a sentence.
+  ///
+  /// In en, this message translates to:
+  /// **'{country} residence permit'**
+  String documentPermit(String country);
+
+  /// A kind of document.
+  ///
+  /// In en, this message translates to:
+  /// **'Passport'**
+  String get kindPassport;
+
+  /// A kind of document.
+  ///
+  /// In en, this message translates to:
+  /// **'Visa'**
+  String get kindVisa;
+
+  /// A kind of document.
+  ///
+  /// In en, this message translates to:
+  /// **'Residence permit'**
+  String get kindPermit;
+
+  /// A kind of document, where space is short.
+  ///
+  /// In en, this message translates to:
+  /// **'Permit'**
+  String get kindPermitShort;
+
+  /// The visa is good for one entry.
+  ///
+  /// In en, this message translates to:
+  /// **'Single entry'**
+  String get entriesSingle;
+
+  /// The visa is good for several entries.
+  ///
+  /// In en, this message translates to:
+  /// **'Multiple entries'**
+  String get entriesMultiple;
+
+  /// The residence permit has to be renewed.
+  ///
+  /// In en, this message translates to:
+  /// **'Temporary'**
+  String get permitTemporary;
+
+  /// Permanent residence.
+  ///
+  /// In en, this message translates to:
+  /// **'Permanent'**
+  String get permitPermanent;
+
+  /// Document that a rule accepts, inside a sentence.
+  ///
+  /// In en, this message translates to:
+  /// **'a visa'**
+  String get acceptedVisa;
+
+  /// Document that a rule accepts, inside a sentence.
+  ///
+  /// In en, this message translates to:
+  /// **'a single-entry visa'**
+  String get acceptedSingleVisa;
+
+  /// Document that a rule accepts, inside a sentence.
+  ///
+  /// In en, this message translates to:
+  /// **'a multiple-entry visa'**
+  String get acceptedMultipleVisa;
+
+  /// Document that a rule accepts, inside a sentence.
+  ///
+  /// In en, this message translates to:
+  /// **'a residence permit'**
+  String get acceptedPermit;
+
+  /// Document that a rule accepts, inside a sentence.
+  ///
+  /// In en, this message translates to:
+  /// **'a temporary residence permit'**
+  String get acceptedTemporaryPermit;
+
+  /// Document that a rule accepts, inside a sentence.
+  ///
+  /// In en, this message translates to:
+  /// **'permanent residence'**
+  String get acceptedPermanentPermit;
+
+  /// Heading above documents that would make a country easier to enter.
+  ///
+  /// In en, this message translates to:
+  /// **'Easier with'**
+  String get easierTitle;
+
+  /// A document that would help. Both parts are lists from other messages.
+  ///
+  /// In en, this message translates to:
+  /// **'With {documents} from: {issuers}'**
+  String easierItem(String documents, String issuers);
+
+  /// Condition on a visa or permit.
+  ///
+  /// In en, this message translates to:
+  /// **'It must stay valid for {duration} after you arrive.'**
+  String minValidity(String duration);
+
+  /// Heading above further options for a country.
+  ///
+  /// In en, this message translates to:
+  /// **'Other ways in'**
+  String get otherWaysTitle;
+
+  /// Heading above remarks that are not translated.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes from Wikipedia, in English'**
+  String get notesTitle;
+
+  /// Heading above future changes for one country.
+  ///
+  /// In en, this message translates to:
+  /// **'What will change'**
+  String get changesTitle;
+
+  /// A future status of a country.
+  ///
+  /// In en, this message translates to:
+  /// **'From {date}: {status}'**
+  String changeItem(String date, String status);
+
+  /// Label of the button that goes from one country back to the list.
+  ///
+  /// In en, this message translates to:
+  /// **'All countries'**
+  String get backToList;
+
+  /// Shown for a link to a country that does not exist.
+  ///
+  /// In en, this message translates to:
+  /// **'This country is not on the map.'**
+  String get unknownPlace;
+
+  /// Shown when there are no documents.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your passports, visas and residence permits. They stay on this device.'**
+  String get documentsEmpty;
+
+  /// Button and title of the form for a new document.
+  ///
+  /// In en, this message translates to:
+  /// **'Add document'**
+  String get addDocument;
+
+  /// Title of the form for an existing document.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit document'**
+  String get editDocument;
+
+  /// Expiry date of a document.
+  ///
+  /// In en, this message translates to:
+  /// **'Valid until {date}'**
+  String validUntil(String date);
+
+  /// The document has no expiry date.
+  ///
+  /// In en, this message translates to:
+  /// **'No expiry date'**
+  String get noExpiry;
+
+  /// The document no longer counts.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired on {date}'**
+  String expiredOn(String date);
+
+  /// Time left on a document.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Last day} =1{1 day left} other{{count} days left}}'**
+  String daysLeft(int count);
+
+  /// Mark on a passport whose rules the app does not have.
+  ///
+  /// In en, this message translates to:
+  /// **'No visa rules yet'**
+  String get passportNoData;
+
+  /// Label of a form field.
+  ///
+  /// In en, this message translates to:
+  /// **'Kind of document'**
+  String get fieldKind;
+
+  /// Label of a form field.
+  ///
+  /// In en, this message translates to:
+  /// **'Issued by'**
+  String get fieldIssuer;
+
+  /// Shown in the empty country field.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a country'**
+  String get fieldIssuerHint;
+
+  /// Label of a form field.
+  ///
+  /// In en, this message translates to:
+  /// **'Expiry date (optional)'**
+  String get fieldExpiry;
+
+  /// Shown in the empty date field.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a date'**
+  String get fieldExpiryHint;
+
+  /// Label of the button that empties the date.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove expiry date'**
+  String get fieldExpiryClear;
+
+  /// Label of a form field.
+  ///
+  /// In en, this message translates to:
+  /// **'Entries'**
+  String get fieldEntries;
+
+  /// Label of a form field.
+  ///
+  /// In en, this message translates to:
+  /// **'Residence'**
+  String get fieldPermit;
+
+  /// Button that saves a form.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get saveButton;
+
+  /// Button that deletes a document.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get deleteButton;
+
+  /// Title of the question before deleting.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this document?'**
+  String get deleteTitle;
+
+  /// Explains what deleting does.
+  ///
+  /// In en, this message translates to:
+  /// **'The map will no longer count it.'**
+  String get deleteMessage;
+
+  /// Button that closes a question without doing anything.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancelButton;
+
+  /// Shown when documents cannot be read or written.
+  ///
+  /// In en, this message translates to:
+  /// **'Your documents couldn\'t be saved. Please try again.'**
+  String get documentsErrorStorage;
+
+  /// Shown when stored documents are invalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Your saved documents couldn\'t be read. Please add them again.'**
+  String get documentsErrorCorrupted;
+
+  /// Shown when there are no future changes.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing changes from here. Add expiry dates to your documents to see what you will lose, and when.'**
+  String get timelineEmpty;
+
+  /// How far away a change is.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Tomorrow} other{In {count} days}}'**
+  String timelineIn(int count);
+
+  /// Why access changes on a day. The document comes from the document messages.
+  ///
+  /// In en, this message translates to:
+  /// **'Your {document} has expired'**
+  String causeExpired(String document);
+
+  /// Why access changes on a day.
+  ///
+  /// In en, this message translates to:
+  /// **'Your {document} has too little time left for some countries'**
+  String causeTooShort(String document);
+
+  /// Why access changes on a day.
+  ///
+  /// In en, this message translates to:
+  /// **'New rules for your {document}'**
+  String causeRules(String document);
+
+  /// How many countries become harder to enter.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 country gets harder} other{{count} countries get harder}}'**
+  String timelineHarder(int count);
+
+  /// How many countries become easier to enter.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 country gets easier} other{{count} countries get easier}}'**
+  String timelineEasier(int count);
+
+  /// How many countries keep their status but change the length of stay.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 country allows a different stay} other{{count} countries allow a different stay}}'**
+  String timelineSameStatus(int count);
+
+  /// Shown for an expiry that has no effect.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing changes: your other documents make up for it.'**
+  String get timelineNoChange;
+
+  /// What a country goes from and to. Both are statuses or lengths of stay.
+  ///
+  /// In en, this message translates to:
+  /// **'{before}, then {after}'**
+  String timelineChange(String before, String after);
+
+  /// Button that shows the whole list.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all {count}'**
+  String showAll(int count);
+
+  /// Button that shortens the list.
+  ///
+  /// In en, this message translates to:
+  /// **'Show less'**
+  String get showLess;
+
+  /// Button that previews the map.
+  ///
+  /// In en, this message translates to:
+  /// **'Show map after this date'**
+  String get showMapAfter;
+
+  /// Banner while the map shows a future day.
+  ///
+  /// In en, this message translates to:
+  /// **'Map as of {date}'**
+  String previewBanner(String date);
+
+  /// Button that ends the preview.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to today'**
+  String get backToToday;
+
+  /// Heading in settings.
+  ///
+  /// In en, this message translates to:
+  /// **'About the data'**
+  String get aboutSection;
+
+  /// Warning in settings and under each country.
+  ///
+  /// In en, this message translates to:
+  /// **'For information only. Rules change, so check with the embassy before you travel.'**
+  String get aboutDisclaimer;
+
+  /// Names a data source in settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Visa rules for the passport from {country}'**
+  String aboutRules(String country);
+
+  /// Source and licence of the rules.
+  ///
+  /// In en, this message translates to:
+  /// **'Wikipedia, {date}. License: CC BY-SA 4.0. Shortened and converted for this app.'**
+  String aboutRulesSource(String date);
+
+  /// Names a data source in settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Map'**
+  String get aboutMap;
+
+  /// Source of the map.
+  ///
+  /// In en, this message translates to:
+  /// **'Natural Earth, public domain. Borders are simplified and take no position on disputes.'**
+  String get aboutMapSource;
+
+  /// Shown when a web page cannot be opened.
+  ///
+  /// In en, this message translates to:
+  /// **'The link couldn\'t be opened.'**
+  String get linkError;
 }
 
 class _AppLocalizationsDelegate

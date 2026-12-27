@@ -15,6 +15,7 @@ API keys, tokens or passwords here. A Sentry DSN and public API URLs are fine.
 | `APP_ENV` | yes (`development` when omitted) | `development`, `staging` or `production` |
 | `API_BASE_URL` | staging/production | Absolute `http(s)` base URL of the backend |
 | `SENTRY_DSN` | no | Empty disables crash reporting |
+| `l10n-<language>` | one per app language | Country names to compile in. Without any, all 193 languages are included (about 2.5 MB) |
 
 `AppConfig.fromEnvironment()` validates these at startup; invalid config shows
 the startup error screen instead of running with bad values.

@@ -109,4 +109,528 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get settingsErrorCorruptedData =>
       'No se pudieron leer tus ajustes guardados; se usan los predeterminados.';
+
+  @override
+  String get placeAbkhazia => 'Abjasia';
+
+  @override
+  String get placeAkrotiriDhekelia => 'Acrotiri y Dhekelia';
+
+  @override
+  String get placeNorthernCyprus => 'Chipre del Norte';
+
+  @override
+  String get placeSomaliland => 'Somalilandia';
+
+  @override
+  String get placeSouthOssetia => 'Osetia del Sur';
+
+  @override
+  String get placeTransnistria => 'Transnistria';
+
+  @override
+  String get zoneSchengen => 'espacio Schengen';
+
+  @override
+  String get zoneEu => 'Unión Europea';
+
+  @override
+  String get zoneGcc => 'países del Golfo (CCG)';
+
+  @override
+  String get mapSemanticLabel =>
+      'Mapa del mundo. La lista de países dice lo mismo con palabras.';
+
+  @override
+  String get mapZoomIn => 'Acercar';
+
+  @override
+  String get mapZoomOut => 'Alejar';
+
+  @override
+  String get mapLoadError =>
+      'No se han podido leer las reglas de visado. Inténtalo de nuevo o reinstala la app si sigue pasando.';
+
+  @override
+  String get sheetHandleLabel => 'Tamaño del panel';
+
+  @override
+  String get sheetPeek => 'Pequeño';
+
+  @override
+  String get sheetHalf => 'Media pantalla';
+
+  @override
+  String get sheetFull => 'Pantalla completa';
+
+  @override
+  String get tabCountries => 'Países';
+
+  @override
+  String get tabDocuments => 'Documentos';
+
+  @override
+  String get tabTimeline => 'Cronología';
+
+  @override
+  String headlineReachable(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count lugares sin visitar una embajada',
+      one: '1 lugar sin visitar una embajada',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get headlineWelcome => 'Descubre adónde te lleva tu pasaporte';
+
+  @override
+  String get headlineNoRules => 'Aún no hay reglas de visado para tu pasaporte';
+
+  @override
+  String get addPassportButton => 'Añade tu pasaporte';
+
+  @override
+  String get statusHome => 'Tu país';
+
+  @override
+  String get statusNoVisa => 'Sin visado';
+
+  @override
+  String get statusCovered => 'Cubierto';
+
+  @override
+  String get statusOnArrival => 'A la llegada';
+
+  @override
+  String get statusOnline => 'En línea';
+
+  @override
+  String get statusEmbassy => 'Embajada';
+
+  @override
+  String get statusRestricted => 'Restringido';
+
+  @override
+  String get statusNoData => 'Sin datos';
+
+  @override
+  String get statusNotSet => 'Añade un pasaporte para verlo';
+
+  @override
+  String get typeVisaFree => 'No necesitas visado';
+
+  @override
+  String get typeFreeMovement => 'Libre circulación';
+
+  @override
+  String get typeVisaOnArrival => 'Visado a la llegada';
+
+  @override
+  String get typePermitOnArrival => 'Permiso a la llegada';
+
+  @override
+  String get typeEVisa => 'Visado electrónico';
+
+  @override
+  String get typeEta => 'Autorización electrónica de viaje';
+
+  @override
+  String get typeEVisaOnArrival => 'Visado electrónico a la llegada';
+
+  @override
+  String get typeOnlineVisa => 'Visado con solicitud en línea';
+
+  @override
+  String get typeElectronicBorderSystem => 'Registro en línea antes de viajar';
+
+  @override
+  String get typeVisaRequired => 'Visado en una embajada';
+
+  @override
+  String get typeSpecialPermit => 'Permiso especial';
+
+  @override
+  String get typeAdmissionRestricted =>
+      'La entrada se deniega en la mayoría de los casos';
+
+  @override
+  String get typeUndefined => 'Sin reglas definidas';
+
+  @override
+  String durationDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count días',
+      one: '1 día',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String durationWeeks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count semanas',
+      one: '1 semana',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String durationMonths(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count meses',
+      one: '1 mes',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String durationYears(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count años',
+      one: '1 año',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String stayUpTo(String duration) {
+    return 'Hasta $duration';
+  }
+
+  @override
+  String get stayUnlimited => 'Sin límite de tiempo';
+
+  @override
+  String get searchPlaces => 'Buscar países';
+
+  @override
+  String get searchClear => 'Borrar búsqueda';
+
+  @override
+  String get searchEmpty =>
+      'Ningún país coincide. Prueba con otro nombre o quita un filtro.';
+
+  @override
+  String filterWithCount(String status, int count) {
+    return '$status, $count';
+  }
+
+  @override
+  String listOr(String first, String last) {
+    return '$first o $last';
+  }
+
+  @override
+  String withDocument(String document) {
+    return 'Con tu $document';
+  }
+
+  @override
+  String withTwoDocuments(String passport, String document) {
+    return 'Con tu $passport y tu $document';
+  }
+
+  @override
+  String documentPassport(String country) {
+    return 'pasaporte de $country';
+  }
+
+  @override
+  String documentVisa(String country) {
+    return 'visado de $country';
+  }
+
+  @override
+  String documentPermit(String country) {
+    return 'permiso de residencia de $country';
+  }
+
+  @override
+  String get kindPassport => 'Pasaporte';
+
+  @override
+  String get kindVisa => 'Visado';
+
+  @override
+  String get kindPermit => 'Permiso de residencia';
+
+  @override
+  String get kindPermitShort => 'Permiso';
+
+  @override
+  String get entriesSingle => 'Una entrada';
+
+  @override
+  String get entriesMultiple => 'Varias entradas';
+
+  @override
+  String get permitTemporary => 'Temporal';
+
+  @override
+  String get permitPermanent => 'Permanente';
+
+  @override
+  String get acceptedVisa => 'un visado';
+
+  @override
+  String get acceptedSingleVisa => 'un visado de una entrada';
+
+  @override
+  String get acceptedMultipleVisa => 'un visado de varias entradas';
+
+  @override
+  String get acceptedPermit => 'un permiso de residencia';
+
+  @override
+  String get acceptedTemporaryPermit => 'un permiso de residencia temporal';
+
+  @override
+  String get acceptedPermanentPermit => 'la residencia permanente';
+
+  @override
+  String get easierTitle => 'Más fácil con';
+
+  @override
+  String easierItem(String documents, String issuers) {
+    return 'Con $documents de: $issuers';
+  }
+
+  @override
+  String minValidity(String duration) {
+    return 'Debe seguir siendo válido $duration después de tu llegada.';
+  }
+
+  @override
+  String get otherWaysTitle => 'Otras formas de entrar';
+
+  @override
+  String get notesTitle => 'Notas de Wikipedia, en inglés';
+
+  @override
+  String get changesTitle => 'Qué va a cambiar';
+
+  @override
+  String changeItem(String date, String status) {
+    return 'A partir del $date: $status';
+  }
+
+  @override
+  String get backToList => 'Todos los países';
+
+  @override
+  String get unknownPlace => 'Este país no está en el mapa.';
+
+  @override
+  String get documentsEmpty =>
+      'Añade tus pasaportes, visados y permisos de residencia. Se quedan en este dispositivo.';
+
+  @override
+  String get addDocument => 'Añadir documento';
+
+  @override
+  String get editDocument => 'Editar documento';
+
+  @override
+  String validUntil(String date) {
+    return 'Válido hasta el $date';
+  }
+
+  @override
+  String get noExpiry => 'Sin fecha de caducidad';
+
+  @override
+  String expiredOn(String date) {
+    return 'Caducó el $date';
+  }
+
+  @override
+  String daysLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Quedan $count días',
+      one: 'Queda 1 día',
+      zero: 'Último día',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get passportNoData => 'Aún sin reglas de visado';
+
+  @override
+  String get fieldKind => 'Tipo de documento';
+
+  @override
+  String get fieldIssuer => 'Expedido por';
+
+  @override
+  String get fieldIssuerHint => 'Elige un país';
+
+  @override
+  String get fieldExpiry => 'Fecha de caducidad (opcional)';
+
+  @override
+  String get fieldExpiryHint => 'Elige una fecha';
+
+  @override
+  String get fieldExpiryClear => 'Quitar la fecha de caducidad';
+
+  @override
+  String get fieldEntries => 'Entradas';
+
+  @override
+  String get fieldPermit => 'Residencia';
+
+  @override
+  String get saveButton => 'Guardar';
+
+  @override
+  String get deleteButton => 'Eliminar';
+
+  @override
+  String get deleteTitle => '¿Eliminar este documento?';
+
+  @override
+  String get deleteMessage => 'El mapa dejará de tenerlo en cuenta.';
+
+  @override
+  String get cancelButton => 'Cancelar';
+
+  @override
+  String get documentsErrorStorage =>
+      'No se han podido guardar tus documentos. Inténtalo de nuevo.';
+
+  @override
+  String get documentsErrorCorrupted =>
+      'No se han podido leer tus documentos guardados. Vuelve a añadirlos.';
+
+  @override
+  String get timelineEmpty =>
+      'Nada cambia a partir de ahora. Añade fechas de caducidad a tus documentos para ver qué perderás y cuándo.';
+
+  @override
+  String timelineIn(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'En $count días',
+      one: 'Mañana',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String causeExpired(String document) {
+    return 'Tu $document ha caducado';
+  }
+
+  @override
+  String causeTooShort(String document) {
+    return 'A tu $document le queda poco tiempo para algunos países';
+  }
+
+  @override
+  String causeRules(String document) {
+    return 'Nuevas reglas para tu $document';
+  }
+
+  @override
+  String timelineHarder(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count países se complican',
+      one: '1 país se complica',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String timelineEasier(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count países se facilitan',
+      one: '1 país se facilita',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String timelineSameStatus(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count países permiten otra estancia',
+      one: '1 país permite otra estancia',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get timelineNoChange =>
+      'Nada cambia: tus otros documentos lo compensan.';
+
+  @override
+  String timelineChange(String before, String after) {
+    return '$before, luego $after';
+  }
+
+  @override
+  String showAll(int count) {
+    return 'Mostrar los $count';
+  }
+
+  @override
+  String get showLess => 'Mostrar menos';
+
+  @override
+  String get showMapAfter => 'Ver el mapa después de esta fecha';
+
+  @override
+  String previewBanner(String date) {
+    return 'Mapa del $date';
+  }
+
+  @override
+  String get backToToday => 'Volver a hoy';
+
+  @override
+  String get aboutSection => 'Sobre los datos';
+
+  @override
+  String get aboutDisclaimer =>
+      'Solo a título informativo. Las reglas cambian: consulta con la embajada antes de viajar.';
+
+  @override
+  String aboutRules(String country) {
+    return 'Reglas de visado para el pasaporte de $country';
+  }
+
+  @override
+  String aboutRulesSource(String date) {
+    return 'Wikipedia, $date. Licencia: CC BY-SA 4.0. Resumido y adaptado para esta app.';
+  }
+
+  @override
+  String get aboutMap => 'Mapa';
+
+  @override
+  String get aboutMapSource =>
+      'Natural Earth, dominio público. Las fronteras están simplificadas y no toman posición en disputas.';
+
+  @override
+  String get linkError => 'No se ha podido abrir el enlace.';
 }

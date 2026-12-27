@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_localizations/flutter_localizations.dart'
     show GlobalWidgetsLocalizations;
 import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
+import 'package:visa_world_map/features/places/presentation/l10n/place_names.dart';
 import 'package:visa_world_map/l10n/gen/app_localizations.dart';
 
 export 'package:visa_world_map/l10n/gen/app_localizations.dart';
@@ -16,6 +17,7 @@ export 'package:visa_world_map/l10n/gen/app_localizations.dart';
 /// `material_ui` / `cupertino_ui` widgets (non-English locales would fail).
 const List<LocalizationsDelegate<Object>> appLocalizationsDelegates = [
   AppLocalizations.delegate,
+  PlaceNames.delegate,
   GlobalMaterialLocalizations.delegate,
   GlobalCupertinoLocalizations.delegate,
   GlobalWidgetsLocalizations.delegate,

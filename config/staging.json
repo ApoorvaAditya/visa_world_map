@@ -1,5 +1,7 @@
 {
   "APP_ENV": "staging",
   "API_BASE_URL": "https://staging.api.example.com",
-  "SENTRY_DSN": ""
+  "SENTRY_DSN": "",
+  "l10n-en": "true",
+  "l10n-es": "true"
 }

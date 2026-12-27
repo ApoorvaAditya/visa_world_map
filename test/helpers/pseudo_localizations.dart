@@ -109,4 +109,423 @@ class PseudoAppLocalizations extends AppLocalizationsEn {
   @override
   String get settingsErrorCorruptedData =>
       pseudoLocalize(super.settingsErrorCorruptedData);
+
+  @override
+  String get placeAbkhazia => pseudoLocalize(super.placeAbkhazia);
+
+  @override
+  String get placeAkrotiriDhekelia =>
+      pseudoLocalize(super.placeAkrotiriDhekelia);
+
+  @override
+  String get placeNorthernCyprus => pseudoLocalize(super.placeNorthernCyprus);
+
+  @override
+  String get placeSomaliland => pseudoLocalize(super.placeSomaliland);
+
+  @override
+  String get placeSouthOssetia => pseudoLocalize(super.placeSouthOssetia);
+
+  @override
+  String get placeTransnistria => pseudoLocalize(super.placeTransnistria);
+
+  @override
+  String get zoneSchengen => pseudoLocalize(super.zoneSchengen);
+
+  @override
+  String get zoneEu => pseudoLocalize(super.zoneEu);
+
+  @override
+  String get zoneGcc => pseudoLocalize(super.zoneGcc);
+
+  @override
+  String get mapSemanticLabel => pseudoLocalize(super.mapSemanticLabel);
+
+  @override
+  String get mapZoomIn => pseudoLocalize(super.mapZoomIn);
+
+  @override
+  String get mapZoomOut => pseudoLocalize(super.mapZoomOut);
+
+  @override
+  String get mapLoadError => pseudoLocalize(super.mapLoadError);
+
+  @override
+  String get sheetHandleLabel => pseudoLocalize(super.sheetHandleLabel);
+
+  @override
+  String get sheetPeek => pseudoLocalize(super.sheetPeek);
+
+  @override
+  String get sheetHalf => pseudoLocalize(super.sheetHalf);
+
+  @override
+  String get sheetFull => pseudoLocalize(super.sheetFull);
+
+  @override
+  String get tabCountries => pseudoLocalize(super.tabCountries);
+
+  @override
+  String get tabDocuments => pseudoLocalize(super.tabDocuments);
+
+  @override
+  String get tabTimeline => pseudoLocalize(super.tabTimeline);
+
+  @override
+  String headlineReachable(int count) =>
+      pseudoLocalize(super.headlineReachable(count));
+
+  @override
+  String get headlineWelcome => pseudoLocalize(super.headlineWelcome);
+
+  @override
+  String get headlineNoRules => pseudoLocalize(super.headlineNoRules);
+
+  @override
+  String get addPassportButton => pseudoLocalize(super.addPassportButton);
+
+  @override
+  String get statusHome => pseudoLocalize(super.statusHome);
+
+  @override
+  String get statusNoVisa => pseudoLocalize(super.statusNoVisa);
+
+  @override
+  String get statusCovered => pseudoLocalize(super.statusCovered);
+
+  @override
+  String get statusOnArrival => pseudoLocalize(super.statusOnArrival);
+
+  @override
+  String get statusOnline => pseudoLocalize(super.statusOnline);
+
+  @override
+  String get statusEmbassy => pseudoLocalize(super.statusEmbassy);
+
+  @override
+  String get statusRestricted => pseudoLocalize(super.statusRestricted);
+
+  @override
+  String get statusNoData => pseudoLocalize(super.statusNoData);
+
+  @override
+  String get statusNotSet => pseudoLocalize(super.statusNotSet);
+
+  @override
+  String get typeVisaFree => pseudoLocalize(super.typeVisaFree);
+
+  @override
+  String get typeFreeMovement => pseudoLocalize(super.typeFreeMovement);
+
+  @override
+  String get typeVisaOnArrival => pseudoLocalize(super.typeVisaOnArrival);
+
+  @override
+  String get typePermitOnArrival => pseudoLocalize(super.typePermitOnArrival);
+
+  @override
+  String get typeEVisa => pseudoLocalize(super.typeEVisa);
+
+  @override
+  String get typeEta => pseudoLocalize(super.typeEta);
+
+  @override
+  String get typeEVisaOnArrival => pseudoLocalize(super.typeEVisaOnArrival);
+
+  @override
+  String get typeOnlineVisa => pseudoLocalize(super.typeOnlineVisa);
+
+  @override
+  String get typeElectronicBorderSystem =>
+      pseudoLocalize(super.typeElectronicBorderSystem);
+
+  @override
+  String get typeVisaRequired => pseudoLocalize(super.typeVisaRequired);
+
+  @override
+  String get typeSpecialPermit => pseudoLocalize(super.typeSpecialPermit);
+
+  @override
+  String get typeAdmissionRestricted =>
+      pseudoLocalize(super.typeAdmissionRestricted);
+
+  @override
+  String get typeUndefined => pseudoLocalize(super.typeUndefined);
+
+  @override
+  String durationDays(int count) => pseudoLocalize(super.durationDays(count));
+
+  @override
+  String durationWeeks(int count) => pseudoLocalize(super.durationWeeks(count));
+
+  @override
+  String durationMonths(int count) =>
+      pseudoLocalize(super.durationMonths(count));
+
+  @override
+  String durationYears(int count) => pseudoLocalize(super.durationYears(count));
+
+  @override
+  String stayUpTo(String duration) => pseudoLocalize(super.stayUpTo(duration));
+
+  @override
+  String get stayUnlimited => pseudoLocalize(super.stayUnlimited);
+
+  @override
+  String get searchPlaces => pseudoLocalize(super.searchPlaces);
+
+  @override
+  String get searchClear => pseudoLocalize(super.searchClear);
+
+  @override
+  String get searchEmpty => pseudoLocalize(super.searchEmpty);
+
+  @override
+  String filterWithCount(String status, int count) =>
+      pseudoLocalize(super.filterWithCount(status, count));
+
+  @override
+  String listOr(String first, String last) =>
+      pseudoLocalize(super.listOr(first, last));
+
+  @override
+  String withDocument(String document) =>
+      pseudoLocalize(super.withDocument(document));
+
+  @override
+  String withTwoDocuments(String passport, String document) =>
+      pseudoLocalize(super.withTwoDocuments(passport, document));
+
+  @override
+  String documentPassport(String country) =>
+      pseudoLocalize(super.documentPassport(country));
+
+  @override
+  String documentVisa(String country) =>
+      pseudoLocalize(super.documentVisa(country));
+
+  @override
+  String documentPermit(String country) =>
+      pseudoLocalize(super.documentPermit(country));
+
+  @override
+  String get kindPassport => pseudoLocalize(super.kindPassport);
+
+  @override
+  String get kindVisa => pseudoLocalize(super.kindVisa);
+
+  @override
+  String get kindPermit => pseudoLocalize(super.kindPermit);
+
+  @override
+  String get kindPermitShort => pseudoLocalize(super.kindPermitShort);
+
+  @override
+  String get entriesSingle => pseudoLocalize(super.entriesSingle);
+
+  @override
+  String get entriesMultiple => pseudoLocalize(super.entriesMultiple);
+
+  @override
+  String get permitTemporary => pseudoLocalize(super.permitTemporary);
+
+  @override
+  String get permitPermanent => pseudoLocalize(super.permitPermanent);
+
+  @override
+  String get acceptedVisa => pseudoLocalize(super.acceptedVisa);
+
+  @override
+  String get acceptedSingleVisa => pseudoLocalize(super.acceptedSingleVisa);
+
+  @override
+  String get acceptedMultipleVisa => pseudoLocalize(super.acceptedMultipleVisa);
+
+  @override
+  String get acceptedPermit => pseudoLocalize(super.acceptedPermit);
+
+  @override
+  String get acceptedTemporaryPermit =>
+      pseudoLocalize(super.acceptedTemporaryPermit);
+
+  @override
+  String get acceptedPermanentPermit =>
+      pseudoLocalize(super.acceptedPermanentPermit);
+
+  @override
+  String get easierTitle => pseudoLocalize(super.easierTitle);
+
+  @override
+  String easierItem(String documents, String issuers) =>
+      pseudoLocalize(super.easierItem(documents, issuers));
+
+  @override
+  String minValidity(String duration) =>
+      pseudoLocalize(super.minValidity(duration));
+
+  @override
+  String get otherWaysTitle => pseudoLocalize(super.otherWaysTitle);
+
+  @override
+  String get notesTitle => pseudoLocalize(super.notesTitle);
+
+  @override
+  String get changesTitle => pseudoLocalize(super.changesTitle);
+
+  @override
+  String changeItem(String date, String status) =>
+      pseudoLocalize(super.changeItem(date, status));
+
+  @override
+  String get backToList => pseudoLocalize(super.backToList);
+
+  @override
+  String get unknownPlace => pseudoLocalize(super.unknownPlace);
+
+  @override
+  String get documentsEmpty => pseudoLocalize(super.documentsEmpty);
+
+  @override
+  String get addDocument => pseudoLocalize(super.addDocument);
+
+  @override
+  String get editDocument => pseudoLocalize(super.editDocument);
+
+  @override
+  String validUntil(String date) => pseudoLocalize(super.validUntil(date));
+
+  @override
+  String get noExpiry => pseudoLocalize(super.noExpiry);
+
+  @override
+  String expiredOn(String date) => pseudoLocalize(super.expiredOn(date));
+
+  @override
+  String daysLeft(int count) => pseudoLocalize(super.daysLeft(count));
+
+  @override
+  String get passportNoData => pseudoLocalize(super.passportNoData);
+
+  @override
+  String get fieldKind => pseudoLocalize(super.fieldKind);
+
+  @override
+  String get fieldIssuer => pseudoLocalize(super.fieldIssuer);
+
+  @override
+  String get fieldIssuerHint => pseudoLocalize(super.fieldIssuerHint);
+
+  @override
+  String get fieldExpiry => pseudoLocalize(super.fieldExpiry);
+
+  @override
+  String get fieldExpiryHint => pseudoLocalize(super.fieldExpiryHint);
+
+  @override
+  String get fieldExpiryClear => pseudoLocalize(super.fieldExpiryClear);
+
+  @override
+  String get fieldEntries => pseudoLocalize(super.fieldEntries);
+
+  @override
+  String get fieldPermit => pseudoLocalize(super.fieldPermit);
+
+  @override
+  String get saveButton => pseudoLocalize(super.saveButton);
+
+  @override
+  String get deleteButton => pseudoLocalize(super.deleteButton);
+
+  @override
+  String get deleteTitle => pseudoLocalize(super.deleteTitle);
+
+  @override
+  String get deleteMessage => pseudoLocalize(super.deleteMessage);
+
+  @override
+  String get cancelButton => pseudoLocalize(super.cancelButton);
+
+  @override
+  String get documentsErrorStorage =>
+      pseudoLocalize(super.documentsErrorStorage);
+
+  @override
+  String get documentsErrorCorrupted =>
+      pseudoLocalize(super.documentsErrorCorrupted);
+
+  @override
+  String get timelineEmpty => pseudoLocalize(super.timelineEmpty);
+
+  @override
+  String timelineIn(int count) => pseudoLocalize(super.timelineIn(count));
+
+  @override
+  String causeExpired(String document) =>
+      pseudoLocalize(super.causeExpired(document));
+
+  @override
+  String causeTooShort(String document) =>
+      pseudoLocalize(super.causeTooShort(document));
+
+  @override
+  String causeRules(String document) =>
+      pseudoLocalize(super.causeRules(document));
+
+  @override
+  String timelineHarder(int count) =>
+      pseudoLocalize(super.timelineHarder(count));
+
+  @override
+  String timelineEasier(int count) =>
+      pseudoLocalize(super.timelineEasier(count));
+
+  @override
+  String timelineSameStatus(int count) =>
+      pseudoLocalize(super.timelineSameStatus(count));
+
+  @override
+  String get timelineNoChange => pseudoLocalize(super.timelineNoChange);
+
+  @override
+  String timelineChange(String before, String after) =>
+      pseudoLocalize(super.timelineChange(before, after));
+
+  @override
+  String showAll(int count) => pseudoLocalize(super.showAll(count));
+
+  @override
+  String get showLess => pseudoLocalize(super.showLess);
+
+  @override
+  String get showMapAfter => pseudoLocalize(super.showMapAfter);
+
+  @override
+  String previewBanner(String date) =>
+      pseudoLocalize(super.previewBanner(date));
+
+  @override
+  String get backToToday => pseudoLocalize(super.backToToday);
+
+  @override
+  String get aboutSection => pseudoLocalize(super.aboutSection);
+
+  @override
+  String get aboutDisclaimer => pseudoLocalize(super.aboutDisclaimer);
+
+  @override
+  String aboutRules(String country) =>
+      pseudoLocalize(super.aboutRules(country));
+
+  @override
+  String aboutRulesSource(String date) =>
+      pseudoLocalize(super.aboutRulesSource(date));
+
+  @override
+  String get aboutMap => pseudoLocalize(super.aboutMap);
+
+  @override
+  String get aboutMapSource => pseudoLocalize(super.aboutMapSource);
+
+  @override
+  String get linkError => pseudoLocalize(super.linkError);
 }
