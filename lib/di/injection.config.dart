@@ -33,6 +33,24 @@ import 'package:visa_world_map/features/settings/domain/repositories/i_settings_
     as _i116;
 import 'package:visa_world_map/features/settings/presentation/bloc/settings_bloc.dart'
     as _i685;
+import 'package:visa_world_map/features/travel_documents/application/delete_travel_document.dart'
+    as _i616;
+import 'package:visa_world_map/features/travel_documents/application/get_travel_documents.dart'
+    as _i769;
+import 'package:visa_world_map/features/travel_documents/application/save_travel_document.dart'
+    as _i893;
+import 'package:visa_world_map/features/travel_documents/data/datasources/travel_documents_local_data_source.dart'
+    as _i337;
+import 'package:visa_world_map/features/travel_documents/data/datasources/travel_documents_local_data_source_impl.dart'
+    as _i487;
+import 'package:visa_world_map/features/travel_documents/data/repositories/travel_documents_repository_impl.dart'
+    as _i851;
+import 'package:visa_world_map/features/travel_documents/data/travel_documents_data_module.dart'
+    as _i146;
+import 'package:visa_world_map/features/travel_documents/domain/repositories/i_travel_documents_repository.dart'
+    as _i827;
+import 'package:visa_world_map/features/travel_documents/presentation/bloc/travel_documents_bloc.dart'
+    as _i404;
 import 'package:visa_world_map/infrastructure/app/app_info_module.dart'
     as _i347;
 import 'package:visa_world_map/infrastructure/app/flutter_app_lifecycle.dart'
@@ -79,6 +97,7 @@ extension GetItInjectableX on _i174.GetIt {
     final loggingModule = _$LoggingModule();
     final settingsDataModule = _$SettingsDataModule();
     final reportingModule = _$ReportingModule();
+    final travelDocumentsDataModule = _$TravelDocumentsDataModule();
     final networkModule = _$NetworkModule();
     final dataErasureModule = _$DataErasureModule();
     await gh.singletonAsync<_i130.AppInfo>(
@@ -139,6 +158,13 @@ extension GetItInjectableX on _i174.GetIt {
       instanceName: 'offline_cache',
       preResolve: true,
     );
+    await gh.singletonAsync<_i130.KeyValueStorage>(
+      () => travelDocumentsDataModule.travelDocumentsKeyValueStorage(
+        gh<_i130.KeyValueStorageFactory>(),
+      ),
+      instanceName: 'travel_documents',
+      preResolve: true,
+    );
     gh.lazySingleton<_i79.SettingsLocalDataSource>(
       () => _i447.SettingsLocalDataSourceImpl(
         gh<_i130.KeyValueStorage>(instanceName: 'settings'),
@@ -173,6 +199,26 @@ extension GetItInjectableX on _i174.GetIt {
       ),
       instanceName: 'user_data_eraser',
     );
+    gh.lazySingleton<_i337.TravelDocumentsLocalDataSource>(
+      () => _i487.TravelDocumentsLocalDataSourceImpl(
+        gh<_i130.KeyValueStorage>(instanceName: 'travel_documents'),
+      ),
+    );
+    gh.lazySingleton<_i827.ITravelDocumentsRepository>(
+      () => _i851.TravelDocumentsRepositoryImpl(
+        gh<_i337.TravelDocumentsLocalDataSource>(),
+        gh<_i130.AppLogger>(),
+      ),
+    );
+    gh.factory<_i616.DeleteTravelDocument>(
+      () => _i616.DeleteTravelDocument(gh<_i827.ITravelDocumentsRepository>()),
+    );
+    gh.factory<_i769.GetTravelDocuments>(
+      () => _i769.GetTravelDocuments(gh<_i827.ITravelDocumentsRepository>()),
+    );
+    gh.factory<_i893.SaveTravelDocument>(
+      () => _i893.SaveTravelDocument(gh<_i827.ITravelDocumentsRepository>()),
+    );
     gh.lazySingleton<_i130.LocalDataEraser>(
       () => dataErasureModule.localDataEraser(
         gh<_i130.KeyValueStorageFactory>(),
@@ -193,6 +239,13 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i130.AppLogger>(),
       ),
       dispose: (i) => i.dispose(),
+    );
+    gh.factory<_i404.TravelDocumentsBloc>(
+      () => _i404.TravelDocumentsBloc(
+        gh<_i769.GetTravelDocuments>(),
+        gh<_i893.SaveTravelDocument>(),
+        gh<_i616.DeleteTravelDocument>(),
+      ),
     );
     gh.factory<_i1012.GetSettings>(
       () => _i1012.GetSettings(gh<_i116.ISettingsRepository>()),
@@ -227,6 +280,8 @@ class _$LoggingModule extends _i761.LoggingModule {}
 class _$SettingsDataModule extends _i782.SettingsDataModule {}
 
 class _$ReportingModule extends _i384.ReportingModule {}
+
+class _$TravelDocumentsDataModule extends _i146.TravelDocumentsDataModule {}
 
 class _$NetworkModule extends _i155.NetworkModule {}
 

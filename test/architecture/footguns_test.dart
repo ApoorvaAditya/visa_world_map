@@ -315,7 +315,7 @@ void main() {
           final ok =
               header.contains('extends Bloc<') ||
               header.contains('extends Cubit<') ||
-              header.contains('implements UseCase<');
+              header.contains(RegExp(r'implements\s+UseCase<'));
           if (!ok) offenders.add('${s.path}: ${m[1]}');
         }
       }

@@ -1,0 +1,140 @@
+import 'dart:convert';
+
+import 'package:app_core/app_core.dart';
+import 'package:app_core/testing.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:fpdart/fpdart.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:visa_world_map/features/travel_documents/data/datasources/travel_documents_local_data_source_impl.dart';
+import 'package:visa_world_map/features/travel_documents/data/models/travel_document_model.dart';
+import 'package:visa_world_map/features/travel_documents/data/repositories/travel_documents_repository_impl.dart';
+import 'package:visa_world_map/features/travel_documents/domain/entities/travel_document.dart';
+import 'package:visa_world_map/features/travel_documents/domain/failures/travel_documents_failure.dart';
+
+import '../../../helpers/fixtures.dart';
+
+class _MockLogger extends Mock implements AppLogger;
+
+void main() {
+  late FakeStorage storage;
+  late TravelDocumentsRepositoryImpl repository;
+
+  setUp(() {
+    storage = FakeStorage();
+    repository = TravelDocumentsRepositoryImpl(
+      TravelDocumentsLocalDataSourceImpl(storage),
+      _MockLogger(),
+    );
+  });
+
+  final documents = [
+    passportOf('IND', expiry: '2030-01-31'),
+    passportOf('MEX'),
+    visaOf('USA', expiry: '2027-03-14'),
+    visaOf('GBR', entries: VisaEntries.single),
+    permitOf('FRA', expiry: '2028-06-30'),
+    permitOf('CAN', duration: PermitDuration.permanent),
+  ];
+
+  test('nothing stored is no documents', () async {
+    expect((await repository.getAll()).getOrElse((f) => fail('$f')), isEmpty);
+  });
+
+  test('every kind of document survives saving and loading', () async {
+    expect((await repository.saveAll(documents)).isRight(), isTrue);
+    expect((await repository.getAll()).getOrElse((f) => fail('$f')), documents);
+  });
+
+  test('the stored spelling is pinned: it is on users’ disks', () {
+    final json = jsonDecode(
+      jsonEncode(TravelDocumentsModel.fromDomain(documents).toJson()),
+    );
+    Map<String, String?> entry(
+      TravelDocument document,
+      String kind,
+      String issuer, {
+      String? expiry,
+      String? entries,
+      String? duration,
+    }) => {
+      'id': document.id.value,
+      'kind': kind,
+      'issuer': issuer,
+      'expiry': expiry,
+      'entries': entries,
+      'duration': duration,
+    };
+
+    expect(json, {
+      'documents': [
+        entry(documents[0], 'passport', 'IND', expiry: '2030-01-31'),
+        entry(documents[1], 'passport', 'MEX'),
+        entry(
+          documents[2],
+          'visa',
+          'USA',
+          expiry: '2027-03-14',
+          entries: 'multiple',
+        ),
+        entry(documents[3], 'visa', 'GBR', entries: 'single'),
+        entry(
+          documents[4],
+          'residence_permit',
+          'FRA',
+          expiry: '2028-06-30',
+          duration: 'temporary',
+        ),
+        entry(documents[5], 'residence_permit', 'CAN', duration: 'permanent'),
+      ],
+    });
+  });
+
+  test('stored data that makes no sense is reported as corrupted', () async {
+    final valid = {
+      'id': idOf('x').value,
+      'kind': 'visa',
+      'issuer': 'USA',
+      'entries': 'single',
+    };
+    final broken = [
+      'not json',
+      '{"documents": 1}',
+      for (final change in [
+        {'id': '1'},
+        {'kind': 'ticket'},
+        {'issuer': 'usa'},
+        {'entries': 'double'},
+        {'expiry': '2027-02-30'},
+        {'kind': 'residence_permit', 'duration': 'long'},
+      ])
+        jsonEncode({
+          'documents': [
+            {...valid, ...change},
+          ],
+        }),
+    ];
+    for (final raw in broken) {
+      storage.data[TravelDocumentsLocalDataSourceImpl.key] = raw;
+      expect(
+        await repository.getAll(),
+        left<TravelDocumentsFailure, List<TravelDocument>>(
+          const TravelDocumentsFailure.corruptedData(),
+        ),
+        reason: raw,
+      );
+    }
+  });
+
+  test('storage failures are returned', () async {
+    storage.failAll(const Some(StorageFailure.unavailable()));
+    const failure = TravelDocumentsFailure.storage();
+    expect(
+      await repository.getAll(),
+      left<TravelDocumentsFailure, List<TravelDocument>>(failure),
+    );
+    expect(
+      await repository.saveAll(documents),
+      left<TravelDocumentsFailure, Unit>(failure),
+    );
+  });
+}

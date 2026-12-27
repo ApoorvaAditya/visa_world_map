@@ -14,12 +14,16 @@ enum AppStorageNamespace implements StorageNamespace {
   /// App-wide settings.
   settings,
 
+  /// The user's passports, visas and residence permits.
+  travelDocuments,
+
   /// Saved copies of fetched data, shown when the network is not available.
   offlineCache;
 
   @override
   String get storageName => switch (this) {
     settings => 'settings',
+    travelDocuments => 'travel_documents',
     offlineCache => 'offline_cache',
   };
 
@@ -28,6 +32,7 @@ enum AppStorageNamespace implements StorageNamespace {
   @override
   StorageScope get scope => switch (this) {
     settings => StorageScope.device,
+    travelDocuments => StorageScope.device,
     offlineCache => StorageScope.user,
   };
 
@@ -37,6 +42,7 @@ enum AppStorageNamespace implements StorageNamespace {
   @override
   List<StorageMigration> get migrations => switch (this) {
     settings => const [],
+    travelDocuments => const [],
     offlineCache => const [],
   };
 }

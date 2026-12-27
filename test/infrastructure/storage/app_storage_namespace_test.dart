@@ -10,6 +10,7 @@ void main() {
       {for (final n in AppStorageNamespace.values) n: n.storageName},
       {
         AppStorageNamespace.settings: 'settings',
+        AppStorageNamespace.travelDocuments: 'travel_documents',
         AppStorageNamespace.offlineCache: 'offline_cache',
       },
     );
@@ -32,6 +33,7 @@ void main() {
       {for (final n in AppStorageNamespace.values) n: n.scope},
       {
         AppStorageNamespace.settings: StorageScope.device,
+        AppStorageNamespace.travelDocuments: StorageScope.device,
         AppStorageNamespace.offlineCache: StorageScope.user,
       },
     );
