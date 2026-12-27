@@ -30,6 +30,19 @@ abstract class EaseSuggestion with _$EaseSuggestion {
     /// The document of yours that would do if it did not end so soon.
     required Option<EndingDocument> tooShort,
   }) = _EaseSuggestion;
+  const new _();
+
+  /// Whether a new visa is all there is to it: no permit would do, and
+  /// nothing that you already hold.
+  bool get isOnlyAboutNewVisas =>
+      tooShort.isNone() &&
+      accepts.items.every(
+        (document) => switch (document) {
+          AcceptedDocument.singleVisa || AcceptedDocument.multipleVisa => true,
+          AcceptedDocument.temporaryPermit ||
+          AcceptedDocument.permanentPermit => false,
+        },
+      );
 }
 
 /// What would make [place] easier to enter than [current], easiest first.

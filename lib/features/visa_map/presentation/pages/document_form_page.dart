@@ -194,10 +194,12 @@ class _Form extends HookWidget {
                   kind.value != DocumentKind.passport ||
                   view.catalog.passports.containsKey(chosen),
               onTap: () async {
-                final picked = await pickIssuer(
+                final picked = await pickPlace(
                   context,
                   catalog: view.catalog,
-                  forPassport: kind.value == DocumentKind.passport,
+                  purpose: kind.value == DocumentKind.passport
+                      ? PickerPurpose.passport
+                      : PickerPurpose.entryDocument,
                 );
                 if (picked != null && context.mounted) issuer.value = picked;
               },

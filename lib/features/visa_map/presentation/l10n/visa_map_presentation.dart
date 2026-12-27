@@ -10,6 +10,7 @@ import 'package:visa_world_map/features/travel_documents/domain/value_objects/ca
 import 'package:visa_world_map/features/visa_map/domain/entities/place_access.dart';
 import 'package:visa_world_map/features/visa_map/domain/entities/timeline_entry.dart';
 import 'package:visa_world_map/features/visa_map/domain/entities/visa_catalog.dart';
+import 'package:visa_world_map/features/visa_map/domain/services/visa_advice.dart';
 import 'package:visa_world_map/features/visa_map/domain/value_objects/access_status.dart';
 import 'package:visa_world_map/features/visa_map/domain/value_objects/stay.dart';
 import 'package:visa_world_map/features/visa_map/domain/value_objects/visa_type.dart';
@@ -184,6 +185,21 @@ extension IssuerPresentation on Issuer {
   String label(AppLocalizations l10n, PlaceNames names) => switch (this) {
     IssuerCountry(:final code) => names.nameOf(code),
     IssuerZone(:final zone) => zone.label(l10n),
+  };
+
+  /// A visa from it.
+  String visaLabel(AppLocalizations l10n, PlaceNames names) => switch (this) {
+    IssuerCountry(:final code) => l10n.planVisaCountry(names.nameOf(code)),
+    IssuerZone(:final zone) => l10n.planVisaZone(zone.label(l10n)),
+  };
+}
+
+/// How applying for a visa reads.
+extension VisaApplicationPresentation on VisaApplication {
+  /// A sentence.
+  String label(AppLocalizations l10n) => switch (this) {
+    VisaApplication.online => l10n.applyOnline,
+    VisaApplication.embassy => l10n.applyEmbassy,
   };
 }
 

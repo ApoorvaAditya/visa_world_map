@@ -1147,6 +1147,150 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The globe can\'t be shown on this device. The list says the same in words.'**
   String get globeUnavailable;
+
+  /// Section that recommends which visa to get next.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan'**
+  String get tabPlan;
+
+  /// Title of the section that recommends which visa to get next.
+  ///
+  /// In en, this message translates to:
+  /// **'Your next visa'**
+  String get planTitle;
+
+  /// Button that asks for a country, to compare the visas that get you in.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose where you want to go'**
+  String get planGoalButton;
+
+  /// Stands in for recommendations before there is a passport.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your passport to see which visa would open the most places.'**
+  String get planNoPassport;
+
+  /// Stands in for recommendations when there are none.
+  ///
+  /// In en, this message translates to:
+  /// **'No other visa opens more than the country it is for.'**
+  String get planEmpty;
+
+  /// Small print below the recommendations.
+  ///
+  /// In en, this message translates to:
+  /// **'This counts multiple-entry visas that are valid for long enough. It doesn\'t know what a visa costs, or whether you would get it.'**
+  String get planAssumption;
+
+  /// A visa that you could get, as a title.
+  ///
+  /// In en, this message translates to:
+  /// **'{country} visa'**
+  String planVisaCountry(String country);
+
+  /// A visa that you could get, as a title. The zone is a group of countries with one visa, such as the Schengen area.
+  ///
+  /// In en, this message translates to:
+  /// **'{zone} visa'**
+  String planVisaZone(String zone);
+
+  /// Screen reader text: how many places you could enter without an embassy visit thanks to a visa.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 new place} other{{count} new places}}'**
+  String planNew(int count);
+
+  /// Stands below the number of new places, which is shown large. Has to be short.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{new} other{new}}'**
+  String planNewCaption(int count);
+
+  /// Places you can already enter, but not as easily.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 more place gets easier} other{{count} more places get easier}}'**
+  String planEasier(int count);
+
+  /// How many of the new places ask for something the app cannot check.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 of the new places has conditions} other{{count} of the new places have conditions}}'**
+  String planConditions(int count);
+
+  /// What is left of the number when the visa is for one entry.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Nothing new with a single-entry visa} =1{Only 1 new place with a single-entry visa} other{Only {count} new places with a single-entry visa}}'**
+  String planSingleEntry(int count);
+
+  /// Members of a zone whose visas open fewer places. The countries are a list from another message.
+  ///
+  /// In en, this message translates to:
+  /// **'Fewer if it comes from {countries}'**
+  String planLessFrom(String countries);
+
+  /// How to apply for a visa.
+  ///
+  /// In en, this message translates to:
+  /// **'You apply online'**
+  String get applyOnline;
+
+  /// How to apply for a visa.
+  ///
+  /// In en, this message translates to:
+  /// **'You apply at an embassy or consulate'**
+  String get applyEmbassy;
+
+  /// Heading above visas that would let you into a country.
+  ///
+  /// In en, this message translates to:
+  /// **'Which visa to get'**
+  String get compareTitle;
+
+  /// Advice for one country.
+  ///
+  /// In en, this message translates to:
+  /// **'Get its own visa. You can apply online, without an embassy visit.'**
+  String get compareOwnOnline;
+
+  /// Advice for one country.
+  ///
+  /// In en, this message translates to:
+  /// **'Get its own visa. No other visa lets you in and opens more.'**
+  String get compareOwn;
+
+  /// Advice for one country, when the visa of another one is worth more.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Best choice: {visa}. It lets you in here.} =1{Best choice: {visa}. It lets you in here and opens 1 other new place.} other{Best choice: {visa}. It lets you in here and opens {count} other new places.}}'**
+  String compareOther(String visa, int count);
+
+  /// The visa of the country the page is about.
+  ///
+  /// In en, this message translates to:
+  /// **'Its own visa'**
+  String get compareOwnTitle;
+
+  /// What a visa does besides letting you into the country the page is about.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Opens no other new place} =1{Opens 1 other new place} other{Opens {count} other new places}}'**
+  String compareBesides(int count);
+
+  /// A few of the places that a visa opens. They are a list of names.
+  ///
+  /// In en, this message translates to:
+  /// **'Such as {places}'**
+  String planExamples(String places);
+
+  /// Follows the advice to get the visa of another country, when that visa only works under conditions.
+  ///
+  /// In en, this message translates to:
+  /// **'Check its conditions below.'**
+  String get compareConditions;
 }
 
 class _AppLocalizationsDelegate

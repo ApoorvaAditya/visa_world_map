@@ -228,8 +228,8 @@ return $default(_that.status,_that.stay,_that.issuers,_that.accepts,_that.validi
 /// @nodoc
 
 
-class _EaseSuggestion implements EaseSuggestion {
-  const _EaseSuggestion({required this.status, required this.stay, required this.issuers, required this.accepts, required this.validity, required this.condition, required this.tooShort});
+class _EaseSuggestion extends EaseSuggestion {
+  const _EaseSuggestion({required this.status, required this.stay, required this.issuers, required this.accepts, required this.validity, required this.condition, required this.tooShort}): super._();
   
 
 /// How easy it would be.

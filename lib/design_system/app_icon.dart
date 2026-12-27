@@ -90,6 +90,13 @@ abstract final class AppIcons {
     sfSymbol: 'calendar',
   );
 
+  /// What to do next.
+  static const AppIcon plan = AppIcon._(
+    material: Icons.lightbulb,
+    cupertino: CupertinoIcons.lightbulb_fill,
+    sfSymbol: 'lightbulb.fill',
+  );
+
   /// What something turns into.
   static const AppIcon becomes = AppIcon._(
     material: Icons.arrow_forward,

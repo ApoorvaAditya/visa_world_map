@@ -585,4 +585,84 @@ class PseudoAppLocalizations extends AppLocalizationsEn {
 
   @override
   String get globeUnavailable => pseudoLocalize(super.globeUnavailable);
+
+  @override
+  String get tabPlan => pseudoLocalize(super.tabPlan);
+
+  @override
+  String get planTitle => pseudoLocalize(super.planTitle);
+
+  @override
+  String get planGoalButton => pseudoLocalize(super.planGoalButton);
+
+  @override
+  String get planNoPassport => pseudoLocalize(super.planNoPassport);
+
+  @override
+  String get planEmpty => pseudoLocalize(super.planEmpty);
+
+  @override
+  String get planAssumption => pseudoLocalize(super.planAssumption);
+
+  @override
+  String planVisaCountry(String country) =>
+      pseudoLocalize(super.planVisaCountry(country));
+
+  @override
+  String planVisaZone(String zone) => pseudoLocalize(super.planVisaZone(zone));
+
+  @override
+  String planNew(int count) => pseudoLocalize(super.planNew(count));
+
+  @override
+  String planNewCaption(int count) =>
+      pseudoLocalize(super.planNewCaption(count));
+
+  @override
+  String planEasier(int count) => pseudoLocalize(super.planEasier(count));
+
+  @override
+  String planConditions(int count) =>
+      pseudoLocalize(super.planConditions(count));
+
+  @override
+  String planSingleEntry(int count) =>
+      pseudoLocalize(super.planSingleEntry(count));
+
+  @override
+  String planLessFrom(String countries) =>
+      pseudoLocalize(super.planLessFrom(countries));
+
+  @override
+  String get applyOnline => pseudoLocalize(super.applyOnline);
+
+  @override
+  String get applyEmbassy => pseudoLocalize(super.applyEmbassy);
+
+  @override
+  String get compareTitle => pseudoLocalize(super.compareTitle);
+
+  @override
+  String get compareOwnOnline => pseudoLocalize(super.compareOwnOnline);
+
+  @override
+  String get compareOwn => pseudoLocalize(super.compareOwn);
+
+  @override
+  String compareOther(String visa, int count) =>
+      pseudoLocalize(super.compareOther(visa, count));
+
+  @override
+  String get compareOwnTitle => pseudoLocalize(super.compareOwnTitle);
+
+  @override
+  String compareBesides(int count) =>
+      pseudoLocalize(super.compareBesides(count));
+
+  @override
+  String planExamples(String places) =>
+      pseudoLocalize(super.planExamples(places));
+
+  @override
+  String get compareConditions => pseudoLocalize(super.compareConditions);
 }

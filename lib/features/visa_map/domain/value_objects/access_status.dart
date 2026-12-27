@@ -38,6 +38,12 @@ enum AccessStatus {
     restricted,
   ];
 
+  /// Whether you can enter without an embassy visit. Your home does not count.
+  bool get isReachable => switch (this) {
+    noVisa || covered || onArrival || online => true,
+    home || embassy || restricted || noData || notSet => false,
+  };
+
   /// Whether this is easier than [other].
   bool isEasierThan(AccessStatus other) => index < other.index;
 }

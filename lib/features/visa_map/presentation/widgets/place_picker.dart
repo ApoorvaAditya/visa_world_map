@@ -8,29 +8,42 @@ import 'package:visa_world_map/features/visa_map/presentation/widgets/place_sear
 import 'package:visa_world_map/l10n/l10n.dart';
 import 'package:visa_world_map/theme/theme_context.dart';
 
-/// Lets the user pick a country that issues documents. `null` when they
-/// close it without picking.
-Future<PlaceCode?> pickIssuer(
+/// What a country is picked for.
+enum PickerPurpose {
+  /// To say who issued a passport.
+  passport,
+
+  /// To say who issued a visa or permit.
+  entryDocument,
+
+  /// To go there.
+  destination,
+}
+
+/// Lets the user pick a country. `null` when they close it without picking.
+Future<PlaceCode?> pickPlace(
   BuildContext context, {
   required VisaCatalog catalog,
-  required bool forPassport,
+  required PickerPurpose purpose,
 }) => showModalBottomSheet<PlaceCode>(
   context: context,
+  // Over the whole screen, also when asked from the drawer on the map.
+  useRootNavigator: true,
   isScrollControlled: true,
   useSafeArea: true,
   showDragHandle: true,
   // Leaves some of the page visible, to tap on for closing.
   builder: (_) => FractionallySizedBox(
     heightFactor: 0.92,
-    child: _PlacePicker(catalog: catalog, forPassport: forPassport),
+    child: _PlacePicker(catalog: catalog, purpose: purpose),
   ),
 );
 
 class _PlacePicker extends HookWidget {
-  const new({required this.catalog, required this.forPassport});
+  const new({required this.catalog, required this.purpose});
 
   final VisaCatalog catalog;
-  final bool forPassport;
+  final PickerPurpose purpose;
 
   @override
   Widget build(BuildContext context) {
@@ -44,9 +57,10 @@ class _PlacePicker extends HookWidget {
           names: names,
           l10n: l10n,
         ))
-          if (place.issuesDocuments) place,
+          if (purpose == PickerPurpose.destination || place.issuesDocuments)
+            place,
       ],
-      [catalog, query.value, names, l10n],
+      [catalog, purpose, query.value, names, l10n],
     );
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
@@ -71,7 +85,7 @@ class _PlacePicker extends HookWidget {
                         leading: PlaceFlag(place),
                         title: Text(names.nameOf(place.code)),
                         subtitle:
-                            forPassport &&
+                            purpose == PickerPurpose.passport &&
                                 !catalog.passports.containsKey(place.code)
                             ? Text(l10n.passportNoData)
                             : null,

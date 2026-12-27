@@ -281,6 +281,36 @@ abstract class VisaCatalog with _$VisaCatalog {
       if (includes(rule.issuers, country)) ...rule.covers.items,
   };
 
+  /// The zone that [country] shares one visa with, if any: a visa from one
+  /// member admits you to all of them.
+  Option<Zone> sharedVisaZone(PlaceCode country) => [
+    for (final MapEntry(key: zone, value: members) in zones.entries)
+      if (members.contains(country) &&
+          coverage.any(
+            (rule) =>
+                rule.issuers.items.contains(Issuer.zone(zone)) &&
+                rule.covers.items.toSet().containsAll(members),
+          ))
+        zone,
+  ].firstOption;
+
+  /// Countries whose visas and permits open more than the country itself, for
+  /// holders of [passports].
+  Set<PlaceCode> issuersThatOpenMore(Iterable<Passport> passports) => {
+    for (final issuer in [
+      for (final rule in coverage) ...rule.issuers.items,
+      for (final passport in passports)
+        for (final perks
+            in this.passports[passport.issuer]?.perks.values ??
+                const <List<Perk>>[])
+          for (final perk in perks) ...perk.issuers.items,
+    ])
+      ...switch (issuer) {
+        IssuerCountry(:final code) => {code},
+        IssuerZone(:final zone) => zones[zone] ?? const <PlaceCode>{},
+      },
+  };
+
   /// Whether [perk] asks for a document such as [document], however long it is
   /// valid.
   bool accepts(Perk perk, EntryDocument document) =>

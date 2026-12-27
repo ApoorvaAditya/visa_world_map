@@ -374,6 +374,107 @@ void main() {
     });
   });
 
+  group('plan', () {
+    testWidgets('puts the visa that opens the most first', (tester) async {
+      await open(tester, [india], tab: 'Plan');
+
+      final schengen = tester.getTopLeft(find.text('Schengen area visa')).dy;
+      expect(
+        schengen,
+        lessThan(tester.getTopLeft(find.text('United States visa')).dy),
+      );
+      expect(labelled('60 new places'), findsOneWidget);
+      expect(find.text('You apply online'), findsWidgets);
+      expect(find.textContaining('Such as Andorra, '), findsOneWidget);
+
+      // The small print, on request.
+      await tester.tap(find.text('Show all 70'));
+      await tester.pumpAndSettle();
+      expect(find.text('10 more places get easier'), findsOneWidget);
+      expect(
+        find.text('Only 47 new places with a single-entry visa'),
+        findsOneWidget,
+      );
+      expect(
+        find.text(
+          'Fewer if it comes from Iceland, Liechtenstein, Norway or '
+          'Switzerland',
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('lists the places, which open', (tester) async {
+      final app = await open(tester, [india], tab: 'Plan');
+      expect(find.text('Germany'), findsNothing);
+
+      final all = find.textContaining('Show all').first;
+      await tester.tap(all);
+      await tester.pumpAndSettle();
+      await show(tester, find.text('Germany'));
+      await tester.tap(find.text('Germany'));
+      await tester.pumpAndSettle();
+
+      expect(app.router.state.uri.path, '/country/DEU');
+    });
+
+    testWidgets('takes a country you want to go to', (tester) async {
+      final app = await open(tester, [india], tab: 'Plan');
+      Future<void> choose() async {
+        await tester.tap(find.text('Choose where you want to go'));
+        await tester.pumpAndSettle();
+      }
+
+      // Closing the list leaves everything as it was.
+      await choose();
+      await tester.tapAt(const Offset(500, 20));
+      await tester.pumpAndSettle();
+      expect(app.router.state.uri.path, '/');
+
+      // Also places that issue no documents.
+      await choose();
+      await tester.enterText(find.byType(TextField), 'puerto');
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(ListTile, 'Puerto Rico'));
+      await tester.pumpAndSettle();
+      expect(app.router.state.uri.path, '/country/PRI');
+    });
+
+    testWidgets('says when no visa opens more', (tester) async {
+      await open(tester, [
+        india,
+        for (final issuer in [
+          ...['USA', 'FRA', 'GBR', 'CAN', 'AUS', 'JPN', 'NZL', 'IRL', 'CYP'],
+          ...['KOR', 'SGP', 'RUS', 'ARE', 'ISR', 'SAU', 'QAT', 'KWT', 'OMN'],
+          'BHR',
+        ])
+          visaOf(issuer),
+      ], tab: 'Plan');
+      expect(find.textContaining('No other visa opens more'), findsOneWidget);
+      expect(find.textContaining('what a visa costs'), findsOneWidget);
+    });
+
+    testWidgets('needs a passport, with rules', (tester) async {
+      await open(tester, [], tab: 'Plan');
+      expect(find.textContaining('Add your passport to see'), findsOneWidget);
+      expect(find.text('Add your passport'), findsOneWidget);
+    });
+
+    testWidgets('needs rules for the passport', (tester) async {
+      await open(tester, [passportOf('CHN')], tab: 'Plan');
+      expect(find.text('No visa rules for your passport yet'), findsOneWidget);
+    });
+
+    testWidgets('meets accessibility guidelines', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await open(tester, [india], tab: 'Plan');
+      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(textContrastGuideline));
+      semantics.dispose();
+    });
+  });
+
   testWidgets('is translated, countries included', (tester) async {
     await open(tester, [
       india,

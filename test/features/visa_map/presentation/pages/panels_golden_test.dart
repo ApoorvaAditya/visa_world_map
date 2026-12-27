@@ -6,6 +6,7 @@ import 'package:visa_world_map/features/visa_map/domain/entities/visa_map_data.d
 import 'package:visa_world_map/features/visa_map/presentation/pages/country_panel.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/countries_tab.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/documents_tab.dart';
+import 'package:visa_world_map/features/visa_map/presentation/widgets/plan_tab.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/timeline_tab.dart';
 import 'package:visa_world_map/theme/app_theme.dart';
 
@@ -36,7 +37,10 @@ Future<void> main() async {
     ),
     ('documents', list(DocumentsTab(view: view))),
     ('timeline', list(TimelineTab(view: view))),
+    ('plan', list(PlanTab(view: view))),
     ('country', CountryPanel(code: Some(placeOf('MEX')))),
+    // Compares visas.
+    ('country_to_visit', CountryPanel(code: Some(placeOf('IRL')))),
   ]) {
     await goldenTest(
       name,

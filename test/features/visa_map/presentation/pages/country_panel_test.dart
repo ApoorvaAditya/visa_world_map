@@ -67,6 +67,51 @@ void main() {
     expect(find.text('Other ways in'), findsNothing);
   });
 
+  group('compares visas', () {
+    testWidgets('and recommends another one that opens more', (tester) async {
+      await open(tester, 'MEX', [india]);
+      for (final text in [
+        'Which visa to get',
+        'Its own visa',
+        'Opens no other new place',
+        'United States visa',
+      ]) {
+        expect(find.text(text), findsOneWidget, reason: text);
+      }
+      expect(
+        find.text(
+          'Best choice: Schengen area visa. It lets you in here and opens 59 '
+          'other new places. Check its conditions below.',
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('and recommends its own when no other helps', (tester) async {
+      await open(tester, 'BRA', [india]);
+      expect(find.textContaining('Get its own visa. No other'), findsOneWidget);
+    });
+
+    testWidgets('and recommends its own when that is online', (tester) async {
+      await open(tester, 'GBR', [india]);
+      expect(
+        find.textContaining('Get its own visa. You can apply online'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('and does not say it all twice', (tester) async {
+      await open(tester, 'IRL', [india]);
+      expect(find.text('United Kingdom visa'), findsOneWidget);
+      expect(find.text('Easier with'), findsNothing);
+    });
+
+    testWidgets('but not where you need none', (tester) async {
+      await open(tester, 'NPL', [india]);
+      expect(find.text('Which visa to get'), findsNothing);
+    });
+  });
+
   testWidgets('says how long a document must still last', (tester) async {
     await open(tester, 'PER', [india]);
     expect(

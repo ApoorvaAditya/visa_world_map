@@ -1,4 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:fpdart/fpdart.dart' hide State;
 import 'package:material_ui/material_ui.dart';
 import 'package:visa_world_map/design_system/app_icon.dart';
@@ -11,6 +12,7 @@ import 'package:visa_world_map/features/visa_map/domain/entities/map_view.dart';
 import 'package:visa_world_map/features/visa_map/domain/entities/place_access.dart';
 import 'package:visa_world_map/features/visa_map/domain/entities/visa_catalog.dart';
 import 'package:visa_world_map/features/visa_map/domain/services/ease_suggestions.dart';
+import 'package:visa_world_map/features/visa_map/domain/services/visa_advice.dart';
 import 'package:visa_world_map/features/visa_map/domain/value_objects/access_status.dart';
 import 'package:visa_world_map/features/visa_map/domain/value_objects/localized_text.dart';
 import 'package:visa_world_map/features/visa_map/presentation/bloc/visa_map_bloc.dart';
@@ -98,7 +100,7 @@ class _Title extends StatelessWidget {
   );
 }
 
-class _Details extends StatelessWidget {
+class _Details extends HookWidget {
   const new({required this.place, required this.view});
 
   final Place place;
@@ -108,13 +110,22 @@ class _Details extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final access = view.access[place.code] ?? PlaceAccess.noData;
-    final suggestions = easeSuggestions(
-      place: place.code,
-      current: access.status,
-      date: view.date,
-      documents: view.documents,
-      catalog: view.catalog,
+    final comparison = useMemoized(
+      () => VisaComparison.between(view, place.code),
+      // The filter of the map does not matter here.
+      [view.catalog, view.documents, view.date, place.code],
     );
+    final suggestions =
+        easeSuggestions(
+              place: place.code,
+              current: access.status,
+              date: view.date,
+              documents: view.documents,
+              catalog: view.catalog,
+            )
+            // The comparison already says so.
+            .where((s) => comparison.isNone() || !s.isOnlyAboutNewVisas)
+            .toList();
     final changes = [
       for (final entry in view.timeline)
         for (final change in entry.placeChanges)
@@ -177,6 +188,8 @@ class _Details extends StatelessWidget {
                 ),
             ],
           ),
+        if (comparison case Some(value: final comparison))
+          _Comparison(comparison),
         if (suggestions.isNotEmpty)
           _Card(
             title: l10n.easierTitle,
@@ -326,6 +339,89 @@ class _Way extends StatelessWidget {
         if (required != null) _Small(required),
         if (way.condition case Some(value: final condition))
           _Condition(condition),
+      ],
+    );
+  }
+}
+
+/// Which visa to get for this country: its own, or one that opens others on
+/// the way.
+class _Comparison extends StatelessWidget {
+  const new(this.comparison);
+
+  final VisaComparison comparison;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final names = context.placeNames;
+    return _Card(
+      title: l10n.compareTitle,
+      children: [
+        Text(switch (comparison.verdict) {
+          OwnVisaOnline() => l10n.compareOwnOnline,
+          OwnVisa() => l10n.compareOwn,
+          OtherVisa(:final idea) => [
+            l10n.compareOther(
+              idea.issuer.visaLabel(l10n, names),
+              idea.newBesides(comparison.place),
+            ),
+            if (idea
+                .changeOf(comparison.place)
+                .match(() => false, (change) => change.after.hasCondition))
+              l10n.compareConditions,
+          ].join(' '),
+        }, style: context.textTheme.titleMedium),
+        if (comparison.own case Some(value: final own))
+          _Choice(
+            idea: own,
+            place: comparison.place,
+            title: l10n.compareOwnTitle,
+          ),
+        for (final idea in comparison.others)
+          _Choice(
+            idea: idea,
+            place: comparison.place,
+            title: idea.issuer.visaLabel(l10n, names),
+          ),
+      ],
+    );
+  }
+}
+
+/// A visa that gets you into [place], and what else it does.
+class _Choice extends StatelessWidget {
+  const new({required this.idea, required this.place, required this.title});
+
+  final VisaIdea idea;
+  final PlaceCode place;
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final way = idea.changeOf(place).flatMap((change) => change.after.best);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: context.spacing.xs,
+      children: [
+        Text(title, style: context.textTheme.titleMedium),
+        // Its own visa is for here, so only another one has to say how.
+        if (way case Some(value: final PerkWay way)) ...[
+          StatusLabel(
+            way.status,
+            text: [
+              way.label(l10n),
+              ?way.stay.toNullable()?.label(l10n),
+            ].join(', '),
+          ),
+          if (way.perk.validity.label(l10n) case final String validity)
+            _Small(validity),
+          if (way.condition case Some(value: final condition))
+            _Condition(condition),
+        ],
+        _Small(idea.application.label(l10n)),
+        _Small(l10n.compareBesides(idea.newBesides(place))),
       ],
     );
   }

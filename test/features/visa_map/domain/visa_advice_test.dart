@@ -1,0 +1,192 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:fpdart/fpdart.dart';
+import 'package:visa_world_map/features/places/domain/value_objects/place_code.dart';
+import 'package:visa_world_map/features/travel_documents/domain/entities/travel_document.dart';
+import 'package:visa_world_map/features/visa_map/domain/entities/map_view.dart';
+import 'package:visa_world_map/features/visa_map/domain/entities/visa_catalog.dart';
+import 'package:visa_world_map/features/visa_map/domain/entities/visa_map_data.dart';
+import 'package:visa_world_map/features/visa_map/domain/services/visa_advice.dart';
+import 'package:visa_world_map/features/visa_map/domain/value_objects/access_status.dart';
+
+import '../../../helpers/fixtures.dart';
+import '../../../helpers/map_app.dart';
+import '../../../helpers/visa_data.dart';
+
+/// Uses the shipped rules: the advice is only as good as they are.
+void main() {
+  late VisaMapData data;
+  setUpAll(() async => data = await shippedData());
+
+  final india = passportOf('IND');
+  const schengen = Issuer.zone(Zone.schengen);
+  Issuer country(String code) => Issuer.country(placeOf(code));
+
+  MapView holding(List<TravelDocument> documents) => readyMap(data, documents);
+  VisaIdea ideaOf(MapView view, Issuer issuer) =>
+      visaIdeas(view).firstWhere((idea) => idea.issuer == issuer);
+  VisaComparison compare(MapView view, String place) => VisaComparison.between(
+    view,
+    placeOf(place),
+  ).getOrElse(() => fail('nothing to compare for $place'));
+
+  group('ideas', () {
+    test('start with the visa that opens the most places', () {
+      final ideas = visaIdeas(holding([india]));
+
+      expect(ideas.take(2).map((idea) => idea.issuer), [
+        schengen,
+        country('USA'),
+      ]);
+      final counts = [for (final idea in ideas) idea.newPlaces.length];
+      expect(counts, [...counts]..sort((a, b) => b.compareTo(a)));
+    });
+
+    test('count exactly what the map would gain', () {
+      final before = holding([india]);
+      final idea = ideaOf(before, country('USA'));
+      final after = holding([india, visaOf('USA')]);
+      final single = holding([
+        india,
+        visaOf('USA', entries: VisaEntries.single),
+      ]);
+
+      expect(idea.newPlaces.length, after.reachable - before.reachable);
+      expect(idea.newWithSingleEntry, single.reachable - before.reachable);
+      expect(idea.newWithSingleEntry, lessThan(idea.newPlaces.length));
+      expect(idea.easierPlaces, greaterThan(0));
+      expect(idea.newWithCondition, inExclusiveRange(0, idea.newPlaces.length));
+    });
+
+    test('name the Schengen area once, and who opens less of the rest', () {
+      final ideas = visaIdeas(holding([india]));
+
+      expect(ideas.where((idea) => idea.issuer is IssuerZone), hasLength(1));
+      expect(ideaOf(holding([india]), schengen).lessFrom.toSet(), {
+        placeOf('CHE'),
+        placeOf('ISL'),
+        placeOf('LIE'),
+        placeOf('NOR'),
+      });
+    });
+
+    test('only count what your documents do not open already', () {
+      final alone = ideaOf(holding([india]), schengen);
+      final withUs = ideaOf(holding([india, visaOf('USA')]), schengen);
+
+      expect(withUs.newPlaces.length, lessThan(alone.newPlaces.length));
+    });
+
+    test('leave out visas you hold, and ones that open only their country', () {
+      final issuers = visaIdeas(
+        holding([india, visaOf('USA'), visaOf('FRA'), visaOf('GBR')]),
+      ).map((idea) => idea.issuer);
+
+      expect(issuers, isNot(contains(country('USA'))));
+      expect(issuers, isNot(contains(schengen)));
+      expect(issuers, isNot(contains(country('NZL'))));
+    });
+
+    test('come back once a visa has expired', () {
+      final view = holding([india, visaOf('USA', expiry: '2027-02-14')]);
+      final later = view.previewing(Some(dateOf('2027-02-15')));
+
+      expect(
+        visaIdeas(view).map((idea) => idea.issuer),
+        isNot(contains(country('USA'))),
+      );
+      expect(
+        visaIdeas(later).map((idea) => idea.issuer),
+        contains(country('USA')),
+      );
+    });
+
+    test('need a passport with rules', () {
+      expect(visaIdeas(holding([])), isEmpty);
+      expect(visaIdeas(holding([passportOf('CHN')])), isEmpty);
+    });
+  });
+
+  group('comparing visas for one country', () {
+    test('another visa is better when it opens more on the way', () {
+      final view = holding([india]);
+      final comparison = compare(view, 'MEX');
+
+      expect(
+        comparison.verdict,
+        isA<OtherVisa>().having((v) => v.idea.issuer, 'issuer', schengen),
+      );
+      final own = comparison.own.toNullable()!;
+      expect(own.newPlaces.map((c) => c.place), [placeOf('MEX')]);
+      expect(own.newBesides(placeOf('MEX')), 0);
+      expect(comparison.others.map((idea) => idea.issuer), [
+        schengen,
+        country('USA'),
+        ...[country('GBR'), country('CAN')],
+        country('JPN'),
+      ]);
+      for (final idea in comparison.others) {
+        final change = idea.changeOf(placeOf('MEX')).toNullable()!;
+        expect(change.after.status, AccessStatus.noVisa);
+      }
+    });
+
+    test('its own visa is best when no other lets you in', () {
+      final comparison = compare(holding([india]), 'BRA');
+
+      expect(comparison.verdict, const VisaVerdict.own());
+      expect(comparison.others, isEmpty);
+    });
+
+    test('its own visa is best when you can apply for it online', () {
+      final comparison = compare(holding([india]), 'GBR');
+
+      expect(comparison.verdict, const VisaVerdict.ownOnline());
+    });
+
+    test('a Schengen country is not compared with Schengen', () {
+      final comparison = compare(holding([india]), 'NOR');
+
+      expect(comparison.verdict, const VisaVerdict.own());
+      expect(
+        comparison.own.toNullable()!.newBesides(placeOf('NOR')),
+        greaterThan(28),
+      );
+      expect(
+        comparison.others.map((idea) => idea.issuer),
+        isNot(contains(schengen)),
+      );
+    });
+
+    test('a territory without visas of its own needs another one', () {
+      final comparison = compare(holding([india]), 'PRI');
+
+      expect(comparison.own, const None());
+      expect(
+        comparison.verdict,
+        isA<OtherVisa>().having((v) => v.idea.issuer, 'issuer', country('USA')),
+      );
+    });
+
+    test('there is nothing to compare without a need for a visa', () {
+      Option<VisaComparison> between(MapView view, PlaceCode place) =>
+          VisaComparison.between(view, place);
+
+      expect(between(holding([]), placeOf('MEX')), const None());
+      expect(between(holding([india]), placeOf('IND')), const None());
+      expect(between(holding([india]), placeOf('NPL')), const None());
+      expect(
+        between(holding([india, visaOf('USA')]), placeOf('MEX')),
+        const None(),
+      );
+    });
+
+    test('nor when no visa is known to help', () {
+      final view = holding([india]);
+      final closed = view.access.entries
+          .where((e) => e.value.status == AccessStatus.restricted)
+          .map((e) => VisaComparison.between(view, e.key));
+
+      expect(closed, contains(const None()));
+    });
+  });
+}

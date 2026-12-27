@@ -725,4 +725,150 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get globeUnavailable =>
       'The globe can\'t be shown on this device. The list says the same in words.';
+
+  @override
+  String get tabPlan => 'Plan';
+
+  @override
+  String get planTitle => 'Your next visa';
+
+  @override
+  String get planGoalButton => 'Choose where you want to go';
+
+  @override
+  String get planNoPassport =>
+      'Add your passport to see which visa would open the most places.';
+
+  @override
+  String get planEmpty =>
+      'No other visa opens more than the country it is for.';
+
+  @override
+  String get planAssumption =>
+      'This counts multiple-entry visas that are valid for long enough. It doesn\'t know what a visa costs, or whether you would get it.';
+
+  @override
+  String planVisaCountry(String country) {
+    return '$country visa';
+  }
+
+  @override
+  String planVisaZone(String zone) {
+    return '$zone visa';
+  }
+
+  @override
+  String planNew(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count new places',
+      one: '1 new place',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String planNewCaption(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'new',
+      one: 'new',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String planEasier(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count more places get easier',
+      one: '1 more place gets easier',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String planConditions(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count of the new places have conditions',
+      one: '1 of the new places has conditions',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String planSingleEntry(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Only $count new places with a single-entry visa',
+      one: 'Only 1 new place with a single-entry visa',
+      zero: 'Nothing new with a single-entry visa',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String planLessFrom(String countries) {
+    return 'Fewer if it comes from $countries';
+  }
+
+  @override
+  String get applyOnline => 'You apply online';
+
+  @override
+  String get applyEmbassy => 'You apply at an embassy or consulate';
+
+  @override
+  String get compareTitle => 'Which visa to get';
+
+  @override
+  String get compareOwnOnline =>
+      'Get its own visa. You can apply online, without an embassy visit.';
+
+  @override
+  String get compareOwn =>
+      'Get its own visa. No other visa lets you in and opens more.';
+
+  @override
+  String compareOther(String visa, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Best choice: $visa. It lets you in here and opens $count other new places.',
+      one:
+          'Best choice: $visa. It lets you in here and opens 1 other new place.',
+      zero: 'Best choice: $visa. It lets you in here.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get compareOwnTitle => 'Its own visa';
+
+  @override
+  String compareBesides(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Opens $count other new places',
+      one: 'Opens 1 other new place',
+      zero: 'Opens no other new place',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String planExamples(String places) {
+    return 'Such as $places';
+  }
+
+  @override
+  String get compareConditions => 'Check its conditions below.';
 }

@@ -10,11 +10,12 @@ import 'package:visa_world_map/features/visa_map/presentation/routes/map_route.d
 import 'package:visa_world_map/features/visa_map/presentation/widgets/countries_tab.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/documents_notice.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/documents_tab.dart';
+import 'package:visa_world_map/features/visa_map/presentation/widgets/plan_tab.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/timeline_tab.dart';
 import 'package:visa_world_map/l10n/l10n.dart';
 import 'package:visa_world_map/theme/theme_context.dart';
 
-enum _Tab { countries, documents, timeline }
+enum _Tab { countries, documents, timeline, plan }
 
 /// What the panel shows. Only a search has a text, and only the countries can
 /// be searched.
@@ -26,6 +27,7 @@ sealed class _Showing {
     _Countries() || _Searching() => _Tab.countries,
     _Documents() => _Tab.documents,
     _Timeline() => _Tab.timeline,
+    _Plan() => _Tab.plan,
   };
 }
 
@@ -44,6 +46,10 @@ final class _Documents extends _Showing {
 }
 
 final class _Timeline extends _Showing {
+  const new();
+}
+
+final class _Plan extends _Showing {
   const new();
 }
 
@@ -95,6 +101,7 @@ class HomePanel extends HookWidget {
                           ),
                         ),
                         _Timeline() => _Title(l10n.tabTimeline),
+                        _Plan() => _Title(l10n.planTitle),
                       }
                       case final Widget title)
                     SliverToBoxAdapter(
@@ -114,6 +121,7 @@ class HomePanel extends HookWidget {
                     _Searching(:final query) => countriesOf(view, Some(query)),
                     _Documents() => DocumentsTab(view: view),
                     _Timeline() => TimelineTab(view: view),
+                    _Plan() => PlanTab(view: view),
                   },
                   const SliverSafeArea(
                     top: false,
@@ -135,16 +143,19 @@ class HomePanel extends HookWidget {
                     _Tab.countries => l10n.tabCountries,
                     _Tab.documents => l10n.tabDocuments,
                     _Tab.timeline => l10n.tabTimeline,
+                    _Tab.plan => l10n.tabPlan,
                   },
                   iconOf: (value) => switch (value) {
                     _Tab.countries => AppIcons.globe,
                     _Tab.documents => AppIcons.documents,
                     _Tab.timeline => AppIcons.timeline,
+                    _Tab.plan => AppIcons.plan,
                   },
                   onChanged: (tab) => show(switch (tab) {
                     _Tab.countries => const _Countries(),
                     _Tab.documents => const _Documents(),
                     _Tab.timeline => const _Timeline(),
+                    _Tab.plan => const _Plan(),
                   }),
                   action: AppIcons.search,
                   actionLabel: l10n.searchPlaces,

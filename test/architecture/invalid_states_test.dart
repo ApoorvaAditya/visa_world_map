@@ -107,6 +107,8 @@ void main() {
           'PlaceChange',
           'PassportRules',
           'VisaCatalog',
+          'VisaIdea',
+          'VisaComparison',
           'LocalizedText',
           'GlobeAim',
           'FlagCode',

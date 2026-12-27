@@ -946,5 +946,159 @@
   "globeUnavailable": "The globe can't be shown on this device. The list says the same in words.",
   "@globeUnavailable": {
     "description": "Shown in place of the globe when the browser or device cannot draw it"
+  },
+  "tabPlan": "Plan",
+  "@tabPlan": {
+    "description": "Section that recommends which visa to get next."
+  },
+  "planTitle": "Your next visa",
+  "@planTitle": {
+    "description": "Title of the section that recommends which visa to get next."
+  },
+  "planGoalButton": "Choose where you want to go",
+  "@planGoalButton": {
+    "description": "Button that asks for a country, to compare the visas that get you in."
+  },
+  "planNoPassport": "Add your passport to see which visa would open the most places.",
+  "@planNoPassport": {
+    "description": "Stands in for recommendations before there is a passport."
+  },
+  "planEmpty": "No other visa opens more than the country it is for.",
+  "@planEmpty": {
+    "description": "Stands in for recommendations when there are none."
+  },
+  "planAssumption": "This counts multiple-entry visas that are valid for long enough. It doesn't know what a visa costs, or whether you would get it.",
+  "@planAssumption": {
+    "description": "Small print below the recommendations."
+  },
+  "planVisaCountry": "{country} visa",
+  "@planVisaCountry": {
+    "description": "A visa that you could get, as a title.",
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "planVisaZone": "{zone} visa",
+  "@planVisaZone": {
+    "description": "A visa that you could get, as a title. The zone is a group of countries with one visa, such as the Schengen area.",
+    "placeholders": {
+      "zone": {
+        "type": "String"
+      }
+    }
+  },
+  "planNew": "{count, plural, =1{1 new place} other{{count} new places}}",
+  "@planNew": {
+    "description": "Screen reader text: how many places you could enter without an embassy visit thanks to a visa.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "planNewCaption": "{count, plural, =1{new} other{new}}",
+  "@planNewCaption": {
+    "description": "Stands below the number of new places, which is shown large. Has to be short.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "planEasier": "{count, plural, =1{1 more place gets easier} other{{count} more places get easier}}",
+  "@planEasier": {
+    "description": "Places you can already enter, but not as easily.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "planConditions": "{count, plural, =1{1 of the new places has conditions} other{{count} of the new places have conditions}}",
+  "@planConditions": {
+    "description": "How many of the new places ask for something the app cannot check.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "planSingleEntry": "{count, plural, =0{Nothing new with a single-entry visa} =1{Only 1 new place with a single-entry visa} other{Only {count} new places with a single-entry visa}}",
+  "@planSingleEntry": {
+    "description": "What is left of the number when the visa is for one entry.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "planLessFrom": "Fewer if it comes from {countries}",
+  "@planLessFrom": {
+    "description": "Members of a zone whose visas open fewer places. The countries are a list from another message.",
+    "placeholders": {
+      "countries": {
+        "type": "String"
+      }
+    }
+  },
+  "applyOnline": "You apply online",
+  "@applyOnline": {
+    "description": "How to apply for a visa."
+  },
+  "applyEmbassy": "You apply at an embassy or consulate",
+  "@applyEmbassy": {
+    "description": "How to apply for a visa."
+  },
+  "compareTitle": "Which visa to get",
+  "@compareTitle": {
+    "description": "Heading above visas that would let you into a country."
+  },
+  "compareOwnOnline": "Get its own visa. You can apply online, without an embassy visit.",
+  "@compareOwnOnline": {
+    "description": "Advice for one country."
+  },
+  "compareOwn": "Get its own visa. No other visa lets you in and opens more.",
+  "@compareOwn": {
+    "description": "Advice for one country."
+  },
+  "compareOther": "{count, plural, =0{Best choice: {visa}. It lets you in here.} =1{Best choice: {visa}. It lets you in here and opens 1 other new place.} other{Best choice: {visa}. It lets you in here and opens {count} other new places.}}",
+  "@compareOther": {
+    "description": "Advice for one country, when the visa of another one is worth more.",
+    "placeholders": {
+      "visa": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "compareOwnTitle": "Its own visa",
+  "@compareOwnTitle": {
+    "description": "The visa of the country the page is about."
+  },
+  "compareBesides": "{count, plural, =0{Opens no other new place} =1{Opens 1 other new place} other{Opens {count} other new places}}",
+  "@compareBesides": {
+    "description": "What a visa does besides letting you into the country the page is about.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "planExamples": "Such as {places}",
+  "@planExamples": {
+    "description": "A few of the places that a visa opens. They are a list of names.",
+    "placeholders": {
+      "places": {
+        "type": "String"
+      }
+    }
+  },
+  "compareConditions": "Check its conditions below.",
+  "@compareConditions": {
+    "description": "Follows the advice to get the visa of another country, when that visa only works under conditions."
   }
 }

@@ -131,19 +131,6 @@ abstract class MapView with _$MapView {
       access.values.where((answer) => answer.status == status).length;
 
   /// Places you can enter without an embassy visit, home not counted.
-  int get reachable => access.values
-      .where(
-        (answer) => switch (answer.status) {
-          AccessStatus.noVisa ||
-          AccessStatus.covered ||
-          AccessStatus.onArrival ||
-          AccessStatus.online => true,
-          AccessStatus.home ||
-          AccessStatus.embassy ||
-          AccessStatus.restricted ||
-          AccessStatus.noData ||
-          AccessStatus.notSet => false,
-        },
-      )
-      .length;
+  int get reachable =>
+      access.values.where((answer) => answer.status.isReachable).length;
 }

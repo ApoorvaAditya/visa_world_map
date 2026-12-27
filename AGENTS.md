@@ -86,11 +86,12 @@ lib/
     └── presentation/{bloc,pages,widgets,routes,l10n}/
 ```
 
-Features: `visa_map` (map, countries, timeline), `travel_documents` (the
+Features: `visa_map` (map, countries, timeline, plan), `travel_documents` (the
 user's passports, visas and permits), `places` (codes, names and flags) and
 `settings` (map colours and language, consumed by the `App` root). Visa rules
 and map shapes are assets made by `tool/data/`; `accessOn` is the only code
-that decides how you get into a country (ADR 0017).
+that decides how you get into a country (ADR 0017), also for a visa the user
+could get (`visa_advice.dart`, ADR 0020).
 
 ## Layers
 
@@ -120,7 +121,7 @@ check at the boundary over one deep inside.
 | `initialize()` that must be called before use | **Typestate**: an async `static` constructor that returns an already-initialised object | `HiveKeyValueStorageFactory.create`, `SentryCrashReporter.start` |
 | Throwing on bad input | Returning `Either` / `Option` | every `create` |
 | Disabling a button and *also* validating on tap | Hold the parsed value object; enable the action only when it exists | brick's `_TitleForm` |
-| A stored field that follows from others (a status next to the list it comes from) | One type that keeps the source and derives the rest in its only constructor | `MapView`, `PlaceAccess` |
+| A stored field that follows from others (a status next to the list it comes from) | One type that keeps the source and derives the rest in its only constructor | `MapView`, `PlaceAccess`, `VisaComparison` |
 | An empty list that means "failed to load" | A state of its own | `TravelDocumentsUnavailable` |
 | Data files that refer to each other | A `create` that rejects what does not fit together | `VisaCatalog`, `PassportRules` |
 | Documenting "must be one of …" | A test that keeps two closed sets in sync | `AppLanguage` vs ARB files |
