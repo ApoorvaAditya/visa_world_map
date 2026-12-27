@@ -98,7 +98,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get settingsColorsHint =>
-      'De una visa que ya tienes a fronteras cerradas, como en el globo y las listas.';
+      'De un visado que ya tienes a fronteras cerradas, como en el globo y las listas.';
 
   @override
   String get settingsLanguageSection => 'Idioma';
