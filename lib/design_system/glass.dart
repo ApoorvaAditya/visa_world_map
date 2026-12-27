@@ -359,6 +359,9 @@ class GlassTabs<T extends Enum> extends StatelessWidget {
   /// Height of the bar with the space around it.
   static const double height = 94;
 
+  /// In points of a font: the symbols come out a little larger.
+  static const double _nativeIconSize = 15;
+
   /// The choices.
   final List<T> values;
 
@@ -419,11 +422,11 @@ class GlassTabs<T extends Enum> extends StatelessWidget {
       for (final value in values)
         CNTabBarItem(
           label: labelOf(value),
-          icon: CNSymbol(iconOf(value).sfSymbol, size: 20),
+          icon: CNSymbol(iconOf(value).sfSymbol, size: _nativeIconSize),
         ),
       CNTabBarItem(
         semanticLabel: actionLabel,
-        icon: CNSymbol(action.sfSymbol, size: 20),
+        icon: CNSymbol(action.sfSymbol, size: _nativeIconSize),
         onPressed: onAction,
       ),
     ],
@@ -456,7 +459,7 @@ class GlassTabs<T extends Enum> extends StatelessWidget {
       indicatorColor: scheme.onSurface.withValues(alpha: 0.16),
       horizontalPadding: 16,
       verticalPadding: 16,
-      iconSize: 26,
+      iconSize: 21,
       iconLabelSpacing: 2,
       selectedIconColor: scheme.onSurface,
       selectedLabelColor: scheme.onSurface,
