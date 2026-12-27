@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:cupertino_native_better/cupertino_native_better.dart'
     show CNSymbol, CNTabBar, CNTabBarItem;
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:material_ui/material_ui.dart';
@@ -234,18 +235,34 @@ class _Handle extends StatelessWidget {
       decreasedValue: lower == null ? null : labelOf(lower),
       onIncrease: higher == null ? null : () => onChanged(higher),
       onDecrease: lower == null ? null : () => onChanged(lower),
-      child: IgnorePointer(
-        // Hides what scrolls below it.
-        child: Container(
-          height: 20,
-          color: context.colorScheme.surfaceContainerLow,
-          child: Center(
-            child: DecoratedBox(
-              decoration: ShapeDecoration(
-                shape: const StadiumBorder(),
-                color: context.colorScheme.outline,
+      child: CallbackShortcuts(
+        bindings: {
+          if (higher != null)
+            const SingleActivator(LogicalKeyboardKey.arrowUp): () =>
+                onChanged(higher),
+          if (lower != null)
+            const SingleActivator(LogicalKeyboardKey.arrowDown): () =>
+                onChanged(lower),
+        },
+        child: Focus(
+          child: Builder(
+            builder: (context) => IgnorePointer(
+              // Hides what scrolls below it.
+              child: Container(
+                height: 20,
+                color: context.colorScheme.surfaceContainerLow,
+                child: Center(
+                  child: DecoratedBox(
+                    decoration: ShapeDecoration(
+                      shape: const StadiumBorder(),
+                      color: Focus.of(context).hasPrimaryFocus
+                          ? context.colorScheme.primary
+                          : context.colorScheme.outline,
+                    ),
+                    child: const SizedBox(width: 36, height: 5),
+                  ),
+                ),
               ),
-              child: const SizedBox(width: 36, height: 5),
             ),
           ),
         ),

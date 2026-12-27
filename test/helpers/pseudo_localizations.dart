@@ -88,8 +88,8 @@ class PseudoAppLocalizations extends AppLocalizationsEn {
       pseudoLocalize(super.settingsColorsSection);
 
   @override
-  String get settingsColorsStandard =>
-      pseudoLocalize(super.settingsColorsStandard);
+  String get settingsColorsGreenToBlue =>
+      pseudoLocalize(super.settingsColorsGreenToBlue);
 
   @override
   String get settingsColorsGreenToRed =>
@@ -552,4 +552,7 @@ class PseudoAppLocalizations extends AppLocalizationsEn {
 
   @override
   String get linkError => pseudoLocalize(super.linkError);
+
+  @override
+  String get globeUnavailable => pseudoLocalize(super.globeUnavailable);
 }

@@ -17,8 +17,9 @@ final class MapColors extends ThemeExtension<MapColors> {
     this.embassy,
   });
 
-  /// Brighter is easier. What needs an embassy stays dark.
-  static const MapColors standard = MapColors._(
+  /// Green, turquoise, blue: brighter is easier. What needs an embassy stays
+  /// dark.
+  static const MapColors greenToBlue = MapColors._(
     noVisa: Color(0xFF40FF8F),
     covered: Color(0xFFFF8800),
     onArrival: Color(0xFF2DC8E0),

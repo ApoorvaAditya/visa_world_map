@@ -23,7 +23,7 @@
   "settingsTitle": "Ajustes",
   "settingsOpenTooltip": "Abrir ajustes",
   "settingsColorsSection": "Colores del mapa",
-  "settingsColorsStandard": "Estándar",
+  "settingsColorsGreenToBlue": "De verde a azul",
   "settingsColorsGreenToRed": "De verde a rojo",
   "settingsColorsColorBlind": "Para daltonismo",
   "settingsColorsHint": "De una visa que ya tienes a fronteras cerradas, como en el globo y las listas.",
@@ -165,5 +165,6 @@
   "aboutRulesSource": "Wikipedia, {date}. Licencia: CC BY-SA 4.0. Resumido y adaptado para esta app.",
   "aboutMap": "Mapa",
   "aboutMapSource": "Formas: Natural Earth, dominio público. Globo: Mapas de Apple en dispositivos Apple; en los demás, MapLibre con imágenes nocturnas de la NASA. Las fronteras están simplificadas y no toman posición en disputas.",
-  "linkError": "No se ha podido abrir el enlace."
+  "linkError": "No se ha podido abrir el enlace.",
+  "globeUnavailable": "Este dispositivo no puede mostrar el globo. La lista dice lo mismo con palabras."
 }

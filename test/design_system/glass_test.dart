@@ -1,5 +1,6 @@
 import 'package:cupertino_native_better/cupertino_native_better.dart'
     show CNButton, CNTabBar;
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:visa_world_map/design_system/app_icon.dart';
@@ -103,6 +104,21 @@ void main() {
     }
     expect(top(tester), greaterThan(half));
     semantics.dispose();
+  });
+
+  testWidgets('the keyboard can change the height', (tester) async {
+    await pumpSheet(tester);
+    final half = top(tester);
+    Focus.of(tester.element(find.byType(DecoratedBox).last)).requestFocus();
+    await tester.pump();
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+    await tester.pumpAndSettle();
+    expect(top(tester), lessThan(half));
+    for (var i = 0; i < 2; i++) {
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.pumpAndSettle();
+    }
+    expect(top(tester), greaterThan(half));
   });
 
   testWidgets('screen readers know the height after a drag', (tester) async {

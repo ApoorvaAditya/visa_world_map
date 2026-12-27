@@ -92,13 +92,13 @@
   "@settingsColorsSection": {
     "description": "Heading of the options for the colors on the map."
   },
-  "settingsColorsStandard": "Standard",
-  "@settingsColorsStandard": {
-    "description": "Map color option: the default set, brighter is easier."
+  "settingsColorsGreenToBlue": "Green to blue",
+  "@settingsColorsGreenToBlue": {
+    "description": "Map color option: green, turquoise and blue, brighter is easier."
   },
   "settingsColorsGreenToRed": "Green to red",
   "@settingsColorsGreenToRed": {
-    "description": "Map color option: green, yellow, orange and red, from easy to hard."
+    "description": "Map color option, the default: green, yellow, orange and red, from easy to hard."
   },
   "settingsColorsColorBlind": "Color-blind friendly",
   "@settingsColorsColorBlind": {
@@ -862,5 +862,9 @@
   "linkError": "The link couldn't be opened.",
   "@linkError": {
     "description": "Shown when a web page cannot be opened."
+  },
+  "globeUnavailable": "The globe can't be shown on this device. The list says the same in words.",
+  "@globeUnavailable": {
+    "description": "Shown in place of the globe when the browser or device cannot draw it"
   }
 }

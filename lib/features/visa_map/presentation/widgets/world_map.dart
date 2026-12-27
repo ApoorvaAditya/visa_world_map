@@ -48,12 +48,14 @@ class WorldMap extends HookWidget {
       start,
     ]);
     final aim = useRef(whole);
-    // Closing a place leaves the globe where it is.
     useValueChanged<GlobeAim, void>(whole, (_, _) => aim.value = whole);
-    if (selected.flatMap((code) => Option.fromNullable(outline.positions[code]))
-        case Some(value: final position)) {
-      aim.value = GlobeAim.place(position);
-    }
+    // Closing a place leaves the globe where it is.
+    useMemoized(
+      () => selected
+          .flatMap((code) => Option.fromNullable(outline.positions[code]))
+          .map((position) => aim.value = GlobeAim.place(position)),
+      [outline, selected],
+    );
     return Semantics(
       // The list of countries says all of it in words.
       label: context.l10n.mapSemanticLabel,

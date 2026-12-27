@@ -8,7 +8,10 @@ import 'package:visa_world_map/features/visa_map/domain/entities/world_outline.d
 part 'globe_aim.freezed.dart';
 
 /// What the globe shows in its middle.
-@freezed
+///
+/// Every aim is a new wish, also one for the same place: whoever opens a
+/// country again wants to see it again. So two aims are never equal.
+@Freezed(equal: false)
 abstract class GlobeAim with _$GlobeAim {
   /// Creates an aim.
   const factory({

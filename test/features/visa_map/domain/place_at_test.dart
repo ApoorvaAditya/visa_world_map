@@ -40,6 +40,12 @@ void main() {
     expect(at(17.3, -62.6, reach: 3), Some(placeOf('KNA')));
   });
 
+  test('on land the tap must be on the dot itself', () {
+    // Florence, a finger away from San Marino.
+    expect(at(43.77, 11.25, reach: 2), Some(placeOf('ITA')));
+    expect(at(43.94, 12.46, reach: 2), Some(placeOf('SMR')));
+  });
+
   test('distance goes the short way around the date line', () {
     // Tuvalu is at 179 degrees east.
     expect(at(-8.5, -179.9, reach: 2.5), Some(placeOf('TUV')));

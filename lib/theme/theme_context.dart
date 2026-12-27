@@ -21,7 +21,8 @@ extension ThemeContext on BuildContext {
   /// extension can never crash a widget.
   AppSpacing get spacing => theme.extension<AppSpacing>() ?? AppSpacing.regular;
 
-  /// The active [MapColors]; falls back to [MapColors.standard] so a missing
+  /// The active [MapColors]; falls back to [MapColors.greenToRed] so a missing
   /// extension can never crash a widget.
-  MapColors get mapColors => theme.extension<MapColors>() ?? MapColors.standard;
+  MapColors get mapColors =>
+      theme.extension<MapColors>() ?? MapColors.greenToRed;
 }

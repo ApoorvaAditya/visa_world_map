@@ -236,13 +236,13 @@ abstract class AppLocalizations {
   /// **'Map colors'**
   String get settingsColorsSection;
 
-  /// Map color option: the default set, brighter is easier.
+  /// Map color option: green, turquoise and blue, brighter is easier.
   ///
   /// In en, this message translates to:
-  /// **'Standard'**
-  String get settingsColorsStandard;
+  /// **'Green to blue'**
+  String get settingsColorsGreenToBlue;
 
-  /// Map color option: green, yellow, orange and red, from easy to hard.
+  /// Map color option, the default: green, yellow, orange and red, from easy to hard.
   ///
   /// In en, this message translates to:
   /// **'Green to red'**
@@ -1093,6 +1093,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The link couldn\'t be opened.'**
   String get linkError;
+
+  /// Shown in place of the globe when the browser or device cannot draw it
+  ///
+  /// In en, this message translates to:
+  /// **'The globe can\'t be shown on this device. The list says the same in words.'**
+  String get globeUnavailable;
 }
 
 class _AppLocalizationsDelegate

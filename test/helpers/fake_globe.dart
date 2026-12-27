@@ -18,6 +18,9 @@ class FakeGlobe extends WebViewPlatform {
   /// The one that is installed.
   static FakeGlobe current = FakeGlobe.install();
 
+  /// Whether shapes appear once it gets them.
+  bool canDraw = true;
+
   /// Everything it was told, oldest first.
   final List<Map<String, dynamic>> told = [];
 
@@ -84,7 +87,9 @@ class _FakeController extends PlatformWebViewController {
     final command =
         jsonDecode(jsonDecode(argument) as String) as Map<String, dynamic>;
     _globe.told.add(command);
-    if (command['type'] == 'shapes') _globe.say({'type': 'shown'});
+    if (command['type'] == 'shapes' && _globe.canDraw) {
+      _globe.say({'type': 'shown'});
+    }
   }
 }
 

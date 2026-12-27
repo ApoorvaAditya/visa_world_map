@@ -88,7 +88,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settingsColorsSection => 'Colores del mapa';
 
   @override
-  String get settingsColorsStandard => 'Estándar';
+  String get settingsColorsGreenToBlue => 'De verde a azul';
 
   @override
   String get settingsColorsGreenToRed => 'De verde a rojo';
@@ -683,4 +683,8 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get linkError => 'No se ha podido abrir el enlace.';
+
+  @override
+  String get globeUnavailable =>
+      'Este dispositivo no puede mostrar el globo. La lista dice lo mismo con palabras.';
 }

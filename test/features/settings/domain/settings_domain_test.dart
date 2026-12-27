@@ -51,16 +51,16 @@ void main() {
         const Some(
           AppSettings(
             locale: LocalePreference.language(AppLanguage.spanish),
-            palette: MapPalette.standard,
+            palette: MapPalette.greenToRed,
           ),
         ),
       );
       expect(SettingsModel.fromDomain(AppSettings.defaults).toJson(), {
         'languageCode': null,
-        'palette': 'standard',
+        'palette': 'green_to_red',
       });
       for (final (palette, wire) in [
-        (MapPalette.greenToRed, 'green_to_red'),
+        (MapPalette.greenToBlue, 'standard'),
         (MapPalette.colorBlind, 'color_blind'),
       ]) {
         final settings = AppSettings.defaults.copyWith(palette: palette);

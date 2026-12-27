@@ -72,7 +72,7 @@ void main() {
   const blind = [_redBlind, _greenBlind, _blueBlind];
 
   for (final (name, colors, forEveryone, forColourBlind) in [
-    ('standard', MapColors.standard, 15, 9),
+    ('green to blue', MapColors.greenToBlue, 15, 9),
     // Red and green are its point; the third set is for those who mix them up.
     ('green to red', MapColors.greenToRed, 9.5, 0),
     ('colour-blind', MapColors.colorBlind, 15, 12),
@@ -114,7 +114,7 @@ void main() {
   }
 
   test('a set changes at once, not in steps', () {
-    const from = MapColors.standard;
+    const from = MapColors.greenToBlue;
     const to = MapColors.greenToRed;
     expect(from.lerp(to, 0.4), same(from));
     expect(from.lerp(to, 0.6), same(to));

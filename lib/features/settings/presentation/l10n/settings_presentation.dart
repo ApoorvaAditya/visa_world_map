@@ -10,14 +10,14 @@ import 'package:visa_world_map/theme/map_colors.dart';
 extension MapPalettePresentation on MapPalette {
   /// The matching colours.
   MapColors get colors => switch (this) {
-    MapPalette.standard => MapColors.standard,
+    MapPalette.greenToBlue => MapColors.greenToBlue,
     MapPalette.greenToRed => MapColors.greenToRed,
     MapPalette.colorBlind => MapColors.colorBlind,
   };
 
   /// Localized label.
   String label(AppLocalizations l10n) => switch (this) {
-    MapPalette.standard => l10n.settingsColorsStandard,
+    MapPalette.greenToBlue => l10n.settingsColorsGreenToBlue,
     MapPalette.greenToRed => l10n.settingsColorsGreenToRed,
     MapPalette.colorBlind => l10n.settingsColorsColorBlind,
   };

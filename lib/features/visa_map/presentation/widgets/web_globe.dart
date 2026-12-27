@@ -10,8 +10,11 @@ import 'package:visa_world_map/features/visa_map/domain/entities/world_outline.d
 import 'package:visa_world_map/features/visa_map/domain/services/place_at.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/globe_aim.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/globe_frame.dart';
+import 'package:visa_world_map/features/visa_map/presentation/widgets/globe_page.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/globe_zoom_buttons.dart';
+import 'package:visa_world_map/l10n/l10n.dart';
 import 'package:visa_world_map/theme/map_colors.dart';
+import 'package:visa_world_map/theme/theme_context.dart';
 
 /// A globe for platforms without Apple's: MapLibre in a web page that ships
 /// with the app.
@@ -49,19 +52,20 @@ class WebGlobe extends HookWidget {
   Widget build(BuildContext context) {
     // ignore: close_sinks (the hook closes it)
     final messages = useStreamController<String>();
-    final isReady = useState(false);
-    final isShown = useState(false);
+    final page = useState(const GlobePage.loading());
+    final load = page.value.listening;
+    final isShown = page.value.isInSight;
     final names = context.placeNames;
     final animate = !MediaQuery.disableAnimationsOf(context);
     void send(String type, Map<String, Object?> body) =>
         messages.add(jsonEncode({'type': type, ...body}));
 
     useEffect(() {
-      if (isReady.value) send('shapes', _geoJson(outline, names));
+      if (load.isSome()) send('shapes', _geoJson(outline, names));
       return null;
-    }, [isReady.value, outline, names]);
+    }, [load, outline, names]);
     useEffect(() {
-      if (isReady.value) {
+      if (load.isSome()) {
         send('colors', {
           'lit': {
             for (final MapEntry(key: code, value: color) in lit.entries)
@@ -73,13 +77,13 @@ class WebGlobe extends HookWidget {
         });
       }
       return null;
-    }, [isReady.value, lit]);
+    }, [load, lit]);
     useEffect(() {
-      if (isReady.value) {
+      if (load.isSome()) {
         send('select', {'code': selected.toNullable()?.value});
       }
       return null;
-    }, [isReady.value, selected]);
+    }, [load, selected]);
     final padding = {
       'left': covered.left,
       'right': covered.right,
@@ -87,27 +91,31 @@ class WebGlobe extends HookWidget {
       'bottom': covered.bottom,
     };
     useValueChanged<EdgeInsets, void>(covered, (_, _) {
-      if (isReady.value) send('pad', {'padding': padding});
+      if (load.isSome()) send('pad', {'padding': padding});
     });
     useEffect(() {
-      if (isReady.value) {
+      if (load.isSome()) {
         send('turn', {
           'lat': aim.center.lat,
           'lng': aim.center.lng,
           'span': aim.span.toNullable(),
-          'animate': animate && isShown.value,
+          'animate': animate && isShown,
           'padding': padding,
         });
       }
       return null;
-    }, [isReady.value, aim]);
+    }, [load, aim]);
 
     void onMessage(String text) {
       switch (decodeJsonObject(text).toNullable()) {
         case {'type': 'ready'}:
-          isReady.value = true;
+          page.value = page.value.ready();
         case {'type': 'shown'}:
-          isShown.value = true;
+          page.value = page.value.shown();
+        case {'type': 'failed'}:
+          page.value = page.value.failedToShow();
+        case {'type': 'space'}:
+          onSelected(const None());
         case {
           'type': 'tap',
           'lat': final num lat,
@@ -133,11 +141,25 @@ class WebGlobe extends HookWidget {
         // The globe is bare until its shapes are there.
         IgnorePointer(
           child: AnimatedOpacity(
-            opacity: isShown.value ? 0 : 1,
+            opacity: isShown ? 0 : 1,
             duration: animate
                 ? const Duration(milliseconds: 500)
                 : Duration.zero,
-            child: const ColoredBox(color: MapColors.space),
+            child: ColoredBox(
+              color: MapColors.space,
+              child: switch (page.value) {
+                GlobePageFailed() => Padding(
+                  padding: covered + EdgeInsets.all(context.spacing.xl),
+                  child: Center(
+                    child: Text(
+                      context.l10n.globeUnavailable,
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
+                ),
+                GlobePageLoading() || GlobePageRunning() => null,
+              },
+            ),
           ),
         ),
         if (covered.horizontal > 0)

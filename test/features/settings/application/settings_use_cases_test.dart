@@ -49,10 +49,10 @@ void main() {
   test('UpdateMapPalette saves and returns the new settings', () async {
     givenStored(right(AppSettings.defaults));
     final expected = AppSettings.defaults.copyWith(
-      palette: MapPalette.greenToRed,
+      palette: MapPalette.colorBlind,
     );
     expect(
-      await UpdateMapPalette(repository)(MapPalette.greenToRed),
+      await UpdateMapPalette(repository)(MapPalette.colorBlind),
       right<SettingsFailure, AppSettings>(expected),
     );
     verify(() => repository.saveSettings(expected)).called(1);

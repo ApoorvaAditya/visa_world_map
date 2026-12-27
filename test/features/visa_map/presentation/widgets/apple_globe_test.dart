@@ -59,7 +59,7 @@ void main() {
               outline: outline,
               lit: {
                 placeOf('IND'): MapColors.home,
-                placeOf('MDV'): MapColors.standard.noVisa,
+                placeOf('MDV'): MapColors.greenToRed.noVisa,
               },
               selected: selected,
               start: Some(placeOf('IND')),
@@ -92,7 +92,7 @@ void main() {
     );
     expect(shapeOf(tester, 'CHN').fillColor, MapColors.unlit);
     final maldives = map(tester).circles.firstWhere((c) => c.id.value == 'MDV');
-    expect(maldives.fillColor, MapColors.standard.noVisa);
+    expect(maldives.fillColor, MapColors.greenToRed.noVisa);
   }, variant: iOS);
 
   testWidgets('outlines the selected place and turns to it', (tester) async {

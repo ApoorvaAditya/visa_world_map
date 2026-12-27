@@ -6,8 +6,9 @@ import 'package:visa_world_map/features/visa_map/domain/entities/world_outline.d
 
 /// The place at [point], or `None` for the sea.
 ///
-/// Small places win within [reach] degrees of their centre: they are smaller
-/// than a finger.
+/// Places that are smaller than a finger win within [reach] degrees of their
+/// dot at sea. On the land of another place the tap must be on the dot itself:
+/// Italy is not San Marino.
 Option<PlaceCode> placeAt(
   WorldOutline outline,
   GeoPoint point, {
@@ -21,7 +22,19 @@ Option<PlaceCode> placeAt(
             when distance <= reach)
           (code, distance),
   ]..sort((a, b) => a.$2.compareTo(b.$2));
-  if (near case [(final code, _), ...]) return Some(code);
+  final land = _landAt(outline, point);
+  return switch (near) {
+    [(final code, final distance), ...]
+        when land.isNone() || distance <= reach * _dotPart =>
+      Some(code),
+    _ => land,
+  };
+}
+
+/// The size of a dot, compared to a finger.
+const double _dotPart = 0.35;
+
+Option<PlaceCode> _landAt(WorldOutline outline, GeoPoint point) {
   for (final shape in outline.shapes) {
     if (shape.place.isSome() &&
         shape.polygons.any(

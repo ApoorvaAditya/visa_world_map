@@ -114,7 +114,7 @@ void main() {
   testWidgets('applies the saved language and colours', (tester) async {
     when(() => settingsBloc.state).thenReturn(
       SettingsState.ready(
-        AppSettings(locale: languageOf('es'), palette: MapPalette.greenToRed),
+        AppSettings(locale: languageOf('es'), palette: MapPalette.colorBlind),
       ),
     );
     await tester.pumpWidget(const App());
@@ -122,7 +122,7 @@ void main() {
 
     final app = tester.widget<MaterialApp>(find.byType(MaterialApp));
     expect(app.locale, const Locale('es'));
-    expect(app.theme?.extension<MapColors>(), MapColors.greenToRed);
+    expect(app.theme?.extension<MapColors>(), MapColors.colorBlind);
     // The stored passport reached the map, and everything is in Spanish.
     await tester.pumpAndSettle();
     expect(tabNamed('Países'), findsOneWidget);

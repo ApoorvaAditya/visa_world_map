@@ -87,19 +87,19 @@ void main() {
     await app.pump(tester, size: wide);
     final globe = FakeGlobe.current;
     expect(globe.fillOf('IND'), fill(MapColors.home));
-    expect(globe.fillOf('MEX'), isNull);
+    expect(globe.fillOf('MEX'), fill(MapColors.greenToRed.embassy!));
 
     app.map.add(VisaMapEvent.documentsChanged([india, visaOf('USA')]));
     await tester.pumpAndSettle();
-    expect(globe.fillOf('MEX'), fill(MapColors.standard.noVisa));
-    expect(globe.fillOf('USA'), fill(MapColors.standard.covered));
+    expect(globe.fillOf('MEX'), fill(MapColors.greenToRed.noVisa));
+    expect(globe.fillOf('USA'), fill(MapColors.greenToRed.covered));
 
     await tester.tap(
       find.textContaining('On arrival', findRichText: true).first,
     );
     await tester.pumpAndSettle();
     expect(globe.fillOf('MEX'), isNull);
-    expect(globe.fillOf('LKA'), fill(MapColors.standard.onArrival));
+    expect(globe.fillOf('LKA'), fill(MapColors.greenToRed.onArrival));
   });
 
   testWidgets('a tap on a country opens it, a tap on the sea closes it', (
@@ -154,6 +154,58 @@ void main() {
     app.router.go('/country/JPN');
     await tester.pumpAndSettle();
     expect(FakeGlobe.current.last('turn')['animate'], isFalse);
+  });
+
+  testWidgets('a country that is opened again comes back into view', (
+    tester,
+  ) async {
+    final app = MapApp(right(data), documents: [india]);
+    await app.pump(tester, size: wide);
+    app.router.go('/country/JPN');
+    await tester.pumpAndSettle();
+    app.router.go('/');
+    await tester.pumpAndSettle();
+    final turns = FakeGlobe.current.count('turn');
+    app.router.go('/country/JPN');
+    await tester.pumpAndSettle();
+    expect(FakeGlobe.current.count('turn'), turns + 1);
+  });
+
+  testWidgets('turning the phone keeps the globe', (tester) async {
+    await MapApp(right(data)).pump(tester);
+    expect(find.byType(GlassSheet), findsOneWidget);
+    final shapes = FakeGlobe.current.count('shapes');
+    tester.view.physicalSize = const Size(844, 390);
+    await tester.pumpAndSettle();
+    expect(find.byType(GlassSheet), findsNothing);
+    expect(FakeGlobe.current.count('shapes'), shapes);
+  });
+
+  testWidgets('a tap next to the globe closes what is open', (tester) async {
+    final app = MapApp(right(data), documents: [india]);
+    await app.pump(tester, size: wide, location: '/country/JPN');
+    FakeGlobe.current.say({'type': 'space'});
+    await tester.pumpAndSettle();
+    expect(app.router.state.uri.path, '/');
+  });
+
+  testWidgets('says when there can be no globe', (tester) async {
+    await MapApp(right(data)).pump(tester);
+    final message = find.textContaining("The globe can't be shown");
+    // An error behind a globe that is in sight is nobody's concern.
+    FakeGlobe.current.say({'type': 'failed'});
+    await tester.pumpAndSettle();
+    expect(message, findsNothing);
+
+    // The page starts again, but this time it cannot draw.
+    FakeGlobe.current
+      ..canDraw = false
+      ..say({'type': 'ready'});
+    await tester.pumpAndSettle();
+    expect(FakeGlobe.current.count('shapes'), 2);
+    FakeGlobe.current.say({'type': 'failed'});
+    await tester.pumpAndSettle();
+    expect(message, findsOneWidget);
   });
 
   testWidgets('a small sheet leaves more room for the globe', (tester) async {

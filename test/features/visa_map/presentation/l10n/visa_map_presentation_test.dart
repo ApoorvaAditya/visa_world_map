@@ -91,7 +91,7 @@ void main() {
   });
 
   for (final (name, colors, dark) in [
-    ('standard', MapColors.standard, {AccessStatus.embassy}),
+    ('green to blue', MapColors.greenToBlue, {AccessStatus.embassy}),
     ('green to red', MapColors.greenToRed, <AccessStatus>{}),
     ('colour-blind', MapColors.colorBlind, {AccessStatus.embassy}),
   ]) {

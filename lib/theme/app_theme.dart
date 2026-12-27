@@ -17,11 +17,11 @@ abstract final class AppTheme {
   static const Color seedColor = Color(0xFF7A828F);
 
   /// The app's look. It is dark, like the space around the globe.
-  static ThemeData standard([MapColors mapColors = MapColors.standard]) =>
+  static ThemeData standard([MapColors mapColors = MapColors.greenToRed]) =>
       _build(mapColors, contrastLevel: 0);
 
   /// The same for people who asked their system for more contrast.
-  static ThemeData highContrast([MapColors mapColors = MapColors.standard]) =>
+  static ThemeData highContrast([MapColors mapColors = MapColors.greenToRed]) =>
       _build(mapColors, contrastLevel: 1);
 
   static ThemeData _build(

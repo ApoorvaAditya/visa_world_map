@@ -12,7 +12,7 @@ The flat map of ADR 16 looked like a chart with overlays. The app should show th
 - `WorldMap` decides where to look (`GlobeAim`); the two globes only obey. The page and the app talk in JSON messages. A tap comes back as a position, and `placeAt` finds the place, so both globes follow one rule.
 - Only `apple_globe.dart` and `globe_frame_*.dart` import the packages; a test checks it. `mapkit_flutter` is pinned to one version because it is young.
 - The app is dark only. Space is black, and a globe at night has no light version.
-- Only `MapColors` have a hue. There are three sets, chosen in the settings (`MapPalette`): standard, green to red, and colour-blind friendly. `test/theme/map_colors_test.dart` lays each colour over night, forest and desert ground and measures how far apart any two look. The colour-blind set passes for red-, green- and blue-blind people. The green to red set is only held to normal vision.
+- Only `MapColors` have a hue. There are three sets, chosen in the settings (`MapPalette`): green to red (the default), green to blue, and colour-blind friendly. `test/theme/map_colors_test.dart` lays each colour over night, forest and desert ground and measures how far apart any two look. The colour-blind set passes for red-, green- and blue-blind people. The green to red set is only held to normal vision.
 - Lists always say in words what the globe says in colour.
 
 ## Consequences

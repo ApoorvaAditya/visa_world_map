@@ -5,6 +5,14 @@
 const UNLIT = 'rgba(6, 10, 20, 0.35)';
 const EDGE = 85.0511287798; // Where the square world of web maps ends.
 
+const send = (message) => {
+  const text = JSON.stringify(message);
+  if (window.Host) window.Host.postMessage(text);
+  else window.parent.postMessage(text, window.location.origin);
+};
+// Without WebGL the map below cannot start. The app says so instead.
+window.addEventListener('error', () => send({ type: 'failed' }));
+
 const map = new maplibregl.Map({
   container: 'globe',
   attributionControl: false,
@@ -42,11 +50,12 @@ const map = new maplibregl.Map({
 map.touchZoomRotate.disableRotation();
 map.keyboard.disableRotation();
 
-const send = (message) => {
-  const text = JSON.stringify(message);
-  if (window.Host) window.Host.postMessage(text);
-  else window.parent.postMessage(text, window.location.origin);
-};
+// The globe grows towards the poles, as web maps do: how many degrees fit
+// depends on the latitude in the middle.
+const stretch = (lat) => Math.cos((lat * Math.PI) / 180);
+// The `turn` that is still running.
+let flight = null;
+map.on('moveend', () => { flight = null; });
 
 const commands = {
   // GeoJSON of the places. Only sent once.
@@ -71,16 +80,23 @@ const commands = {
     map.setPaintProperty('dots', 'circle-stroke-width', ['case', ['==', ['get', 'code'], code ?? '-'], 2, 0]);
   },
   // `span` is how many degrees should fit; none shows the whole globe.
-  turn({ lat, lng, span, padding, animate }) {
+  turn(command) {
+    const { lat, lng, span, padding, animate } = command;
     const room = Math.min(window.innerWidth - padding.left - padding.right, window.innerHeight - padding.top - padding.bottom);
-    const zoom = span ? Math.log2((room * 0.7 * 360) / (512 * span)) : Math.log2((room * 1.25 * Math.PI) / 512);
+    const scale = span ? (room * 0.7 * 360) / (512 * span) : (room * 1.25 * Math.PI) / 512;
+    const zoom = Math.log2(scale * stretch(lat));
     const camera = { center: [lng, lat], zoom: Math.min(Math.max(zoom, 0.4), 4.5), padding };
-    if (animate) map.flyTo({ ...camera, duration: 1400, essential: true });
-    else map.jumpTo(camera);
+    if (animate) {
+      map.flyTo({ ...camera, duration: 1400, essential: true });
+      flight = command;
+    } else {
+      map.jumpTo(camera);
+    }
   },
   // Something else covers the edges now.
   pad({ padding }) {
-    map.easeTo({ padding });
+    if (flight) commands.turn({ ...flight, padding });
+    else map.easeTo({ padding });
   },
   zoom({ times }) {
     map.zoomTo(map.getZoom() + Math.log2(times));
@@ -96,13 +112,17 @@ window.addEventListener('message', (event) => {
   if (event.source === window.parent && event.origin === window.location.origin && typeof event.data === 'string') receive(event.data);
 });
 
-map.on('click', ({ lngLat }) => send({
-  type: 'tap',
-  lat: lngLat.lat,
-  lng: lngLat.wrap().lng,
-  // Degrees under a finger.
-  reach: (20 * 360) / (512 * 2 ** map.getZoom()),
-}));
+map.on('click', ({ point, lngLat }) => {
+  // Next to the globe the library answers with the nearest point on it.
+  if (map.project(lngLat).dist(point) > 2) return send({ type: 'space' });
+  send({
+    type: 'tap',
+    lat: lngLat.lat,
+    lng: lngLat.wrap().lng,
+    // Degrees under a finger.
+    reach: (20 * 360 * stretch(map.getCenter().lat)) / (512 * 2 ** map.getZoom()),
+  });
+});
 // Names, for a mouse.
 const name = new maplibregl.Popup({ closeButton: false, closeOnClick: false, className: 'name', offset: 12 });
 map.on('mousemove', ({ point, lngLat, originalEvent }) => {

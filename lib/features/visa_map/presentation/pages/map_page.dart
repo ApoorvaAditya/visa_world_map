@@ -37,6 +37,9 @@ class MapPage extends HookWidget {
   @override
   Widget build(BuildContext context) {
     final bloc = context.read<VisaMapBloc>();
+    // Turning a phone moves the globe to another layout. It must not start
+    // again there.
+    final mapKey = useMemoized(GlobalKey.new);
     useOnAppLifecycleStateChange((_, state) {
       if (state == AppLifecycleState.resumed) {
         bloc.add(const VisaMapEvent.resumed());
@@ -72,7 +75,8 @@ class MapPage extends HookWidget {
                 onRetry: () => bloc.add(const VisaMapEvent.started()),
               ),
               final VisaMapReady ready => ResponsiveBuilder(
-                builder: (context, window) => _layout(context, window, ready),
+                builder: (context, window) =>
+                    _layout(context, window, ready, mapKey),
               ),
             },
           ),
@@ -81,7 +85,12 @@ class MapPage extends HookWidget {
     );
   }
 
-  Widget _layout(BuildContext context, WindowClass window, VisaMapReady state) {
+  Widget _layout(
+    BuildContext context,
+    WindowClass window,
+    VisaMapReady state,
+    GlobalKey mapKey,
+  ) {
     final l10n = context.l10n;
     final code = Option.fromNullable(selected)
         .flatMap((raw) => PlaceCode.create(raw.toUpperCase()).toOption());
@@ -100,6 +109,7 @@ class MapPage extends HookWidget {
     };
     Widget map({required EdgeInsets covered, required double controlsStart}) =>
         _MapWithControls(
+          key: mapKey,
           state: state,
           selected: code,
           covered: covered,
@@ -158,6 +168,7 @@ class _MapWithControls extends HookWidget {
     required this.selected,
     required this.covered,
     required this.controlsStart,
+    super.key,
   });
 
   final VisaMapReady state;

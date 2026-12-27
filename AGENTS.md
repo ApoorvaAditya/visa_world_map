@@ -452,7 +452,7 @@ views cannot embed in a browser).
 
 - Screens never import `cupertino_native_better`. They use the adaptive
   widgets in `lib/design_system/`: `AdaptiveIconButton`, `AdaptiveButton`
-  (emphasis: `subtle` / `standard` / `prominent`) and
+  (emphasis: `subtle` / `standard` / `prominent` / `destructive`) and
   `AdaptiveSegmentedControl<T extends Enum>`. Don't use raw
   `IconButton`/`FilledButton`/`SegmentedButton` in feature code.
 - What floats over the map comes from `lib/design_system/glass.dart`, the only

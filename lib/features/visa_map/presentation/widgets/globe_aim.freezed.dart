@@ -25,18 +25,7 @@ $GlobeAimCopyWith<GlobeAim> get copyWith => _$GlobeAimCopyWithImpl<GlobeAim>(thi
 
 
 
-@override
-bool operator ==(Object other) {
-  final _this = this as GlobeAim;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is GlobeAim&&(identical(other.center, _this.center) || other.center == _this.center)&&(identical(other.span, _this.span) || other.span == _this.span));
-}
 
-
-@override
-int get hashCode {
-  final _this = this as GlobeAim;
-  return Object.hash(runtimeType,_this.center,_this.span);
-}
 
 @override
 String toString() {
@@ -229,16 +218,7 @@ _$GlobeAimCopyWith<_GlobeAim> get copyWith => __$GlobeAimCopyWithImpl<_GlobeAim>
 
 
 
-@override
-bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _GlobeAim&&(identical(other.center, center) || other.center == center)&&(identical(other.span, span) || other.span == span));
-}
 
-
-@override
-int get hashCode {
-    return Object.hash(runtimeType,center,span);
-}
 
 @override
 String toString() {

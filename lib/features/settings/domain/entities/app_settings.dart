@@ -13,9 +13,10 @@ abstract class AppSettings with _$AppSettings {
     required MapPalette palette,
   }) = _AppSettings;
 
-  /// Settings before the user changed anything: follow the system.
+  /// Settings before the user changed anything: the system's
+  /// language, and colours from green to red.
   static const AppSettings defaults = AppSettings(
     locale: LocalePreference.system(),
-    palette: MapPalette.standard,
+    palette: MapPalette.greenToRed,
   );
 }

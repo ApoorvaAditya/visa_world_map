@@ -90,7 +90,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsColorsSection => 'Map colors';
 
   @override
-  String get settingsColorsStandard => 'Standard';
+  String get settingsColorsGreenToBlue => 'Green to blue';
 
   @override
   String get settingsColorsGreenToRed => 'Green to red';
@@ -684,4 +684,8 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get linkError => 'The link couldn\'t be opened.';
+
+  @override
+  String get globeUnavailable =>
+      'The globe can\'t be shown on this device. The list says the same in words.';
 }

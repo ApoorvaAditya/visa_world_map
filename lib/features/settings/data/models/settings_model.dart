@@ -12,7 +12,7 @@ part 'settings_model.g.dart';
 @freezed
 abstract class SettingsModel with _$SettingsModel {
   /// Creates a model from raw fields. A `null` [languageCode] means "follow
-  /// the system", a `null` [palette] the standard one.
+  /// the system", a `null` [palette] the one of [AppSettings.defaults].
   const factory({String? languageCode, String? palette}) = _SettingsModel;
 
   const new _();
@@ -48,13 +48,15 @@ abstract class SettingsModel with _$SettingsModel {
 // data must survive renaming the enum and obfuscated release builds. Pinned
 // by `settings_domain_test.dart`.
 String _paletteToWire(MapPalette palette) => switch (palette) {
-  MapPalette.standard => 'standard',
+  MapPalette.greenToBlue => 'standard',
   MapPalette.greenToRed => 'green_to_red',
   MapPalette.colorBlind => 'color_blind',
 };
 
 Option<MapPalette> _paletteFromWire(String? wire) => switch (wire) {
-  null || 'standard' => const Some(MapPalette.standard),
+  null => Some(AppSettings.defaults.palette),
+  // Its first name.
+  'standard' => const Some(MapPalette.greenToBlue),
   'green_to_red' => const Some(MapPalette.greenToRed),
   'color_blind' => const Some(MapPalette.colorBlind),
   _ => const None(),
