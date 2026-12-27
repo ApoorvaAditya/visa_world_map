@@ -138,7 +138,14 @@ class _Entry extends HookWidget {
                     final Place place,
                     final PlaceChange change,
                   ))
-                    _ChangeRow(place: place, change: change),
+                    _ChangeRow(
+                      place: place,
+                      change: change,
+                      // With one reason, it already says so above.
+                      reason: entry.reasons.length > 1
+                          ? entry.reasonFor(change)
+                          : const None(),
+                    ),
                 if (sorted.length > _short)
                   Align(
                     alignment: AlignmentDirectional.centerStart,
@@ -252,10 +259,11 @@ class _MapButton extends StatelessWidget {
 }
 
 class _ChangeRow extends StatelessWidget {
-  const new({required this.place, required this.change});
+  const new({required this.place, required this.change, required this.reason});
 
   final Place place;
   final PlaceChange change;
+  final Option<TimelineCause> reason;
 
   @override
   Widget build(BuildContext context) => MergeSemantics(
@@ -276,6 +284,13 @@ class _ChangeRow extends StatelessWidget {
                     style: context.textTheme.titleMedium,
                   ),
                   StatusChange(before: change.before, after: change.after),
+                  if (reason case Some(value: final reason))
+                    Text(
+                      reason.label(context.l10n, context.placeNames),
+                      style: context.textTheme.bodySmall?.copyWith(
+                        color: context.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
                 ],
               ),
             ),

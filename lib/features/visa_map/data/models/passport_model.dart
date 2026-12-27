@@ -113,7 +113,11 @@ abstract class RequirementModel with _$RequirementModel {
 @freezed
 abstract class EntryOptionModel with _$EntryOptionModel {
   /// Creates a model from raw fields.
-  const factory({required String type, String? stay}) = _EntryOptionModel;
+  const factory({
+    required String type,
+    String? stay,
+    Map<String, String>? condition,
+  }) = _EntryOptionModel;
 
   const new _();
 
@@ -122,9 +126,12 @@ abstract class EntryOptionModel with _$EntryOptionModel {
       _$EntryOptionModelFromJson(json);
 
   /// Validates the raw data.
-  Option<EntryOption> toDomain() => visaTypeFromWire(type).map2(
-    optionalFromWire(stay, stayFromWire),
-    (type, stay) => EntryOption(type: type, stay: stay),
+  Option<EntryOption> toDomain() => Option.Do(
+    ($) => EntryOption(
+      type: $(visaTypeFromWire(type)),
+      stay: $(optionalFromWire(stay, stayFromWire)),
+      condition: $(optionalFromWire(condition, LocalizedText.create)),
+    ),
   );
 }
 
@@ -139,6 +146,7 @@ abstract class PerkModel with _$PerkModel {
     required String type,
     String? stay,
     String? minValidity,
+    String? maxExpired,
     Map<String, String>? condition,
   }) = _PerkModel;
 
@@ -152,14 +160,27 @@ abstract class PerkModel with _$PerkModel {
     ($) => Perk(
       issuers: $(nonEmptyFromWire(issuers, issuerFromWire)),
       accepts: $(nonEmptyFromWire(accepts, acceptedFromWire)),
-      option: $(EntryOptionModel(type: type, stay: stay).toDomain()),
-      minValidity: $(
-        optionalFromWire(
-          minValidity,
-          (raw) => CalendarPeriod.parse(raw).toOption(),
-        ),
+      option: $(
+        EntryOptionModel(
+          type: type,
+          stay: stay,
+          condition: condition,
+        ).toDomain(),
       ),
-      condition: $(optionalFromWire(condition, LocalizedText.create)),
+      validity: $(_validity()),
     ),
   );
+
+  /// At most one of the two is given: a document cannot be both still valid
+  /// for a while and expired.
+  Option<RequiredValidity> _validity() => switch ((minValidity, maxExpired)) {
+    (null, null) => const Some(RequiredValidity.onTheDay()),
+    (final String raw, null) => CalendarPeriod.parse(
+      raw,
+    ).toOption().map(RequiredValidity.stillFor),
+    (null, final String raw) => CalendarPeriod.parse(
+      raw,
+    ).toOption().map(RequiredValidity.expiredWithin),
+    (String(), String()) => const None(),
+  };
 }

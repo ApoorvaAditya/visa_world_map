@@ -321,6 +321,27 @@ void main() {
       expect(app.router.state.uri.path, '/country/MYS');
     });
 
+    testWidgets('gives each country its reason when there are several', (
+      tester,
+    ) async {
+      await open(tester, [
+        india,
+        visaOf('USA', expiry: '2027-02-14'),
+        visaOf('GBR', expiry: '2027-02-14'),
+      ], tab: 'Timeline');
+      expect(
+        find
+                .text('Your United States visa is no longer valid')
+                .evaluate()
+                .length +
+            find
+                .text('Your United Kingdom visa is no longer valid')
+                .evaluate()
+                .length,
+        greaterThan(2),
+      );
+    });
+
     testWidgets('says when another document makes up for it', (tester) async {
       await open(tester, [
         india,

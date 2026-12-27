@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fpdart/fpdart.dart' hide State;
 import 'package:visa_world_map/features/travel_documents/domain/entities/travel_document.dart';
 import 'package:visa_world_map/features/visa_map/domain/entities/timeline_entry.dart';
 import 'package:visa_world_map/features/visa_map/domain/entities/visa_catalog.dart';
@@ -18,6 +19,11 @@ void main() {
     List<TravelDocument> documents, {
     String today = '2027-01-02',
   }) => buildTimeline(dateOf(today), documents, catalog);
+
+  /// The day documents end. After it comes only Taiwan, ten years later: it
+  /// takes visas that expired.
+  TimelineEntry ending(List<TimelineEntry> entries) =>
+      entries.lastWhere((e) => e.reasons.any((r) => r is DocumentExpired));
 
   Set<String> places(TimelineEntry entry) => {
     for (final change in entry.placeChanges) change.place.value,
@@ -56,7 +62,7 @@ void main() {
     expect(peru.date, dateOf('2028-01-01'));
     expect(places(peru), containsAll(['PER', 'CHL', 'ARE']));
 
-    final last = entries.last;
+    final last = ending(entries);
     expect(last.date, dateOf('2028-07-01'));
     expect(last.reasons, [TimelineCause.expired(visa)]);
     expect(places(last), containsAll(['USA', 'PRI', 'MEX']));
@@ -69,14 +75,16 @@ void main() {
       visaOf('USA', expiry: '2027-03-14'),
       visaOf('GBR'),
     ]);
-    final lost = places(entries.last);
+    final lost = places(ending(entries));
     expect(lost, contains('USA'));
     expect(lost, isNot(contains('MEX')));
   });
 
   test('a shorter stay is a change too', () {
     // Dominica: six months with a US visa, otherwise 21 days.
-    final entry = timeline([india, visaOf('USA', expiry: '2027-03-14')]).last;
+    final entry = ending(
+      timeline([india, visaOf('USA', expiry: '2027-03-14')]),
+    );
     final dominica = entry.placeChanges.firstWhere(
       (c) => c.place.value == 'DMA',
     );
@@ -92,10 +100,48 @@ void main() {
     });
   });
 
+  test('a visa can expire too long ago', () {
+    final visa = visaOf('USA', expiry: '2020-01-31');
+    final entry = timeline([india, visa]).single;
+    expect(entry.date, dateOf('2030-02-01'));
+    expect(entry.reasons, [TimelineCause.tooOld(visa)]);
+    expect(places(entry), {'TWN'});
+    expect(
+      entry.reasonFor(entry.placeChanges.single),
+      Some(TimelineCause.tooOld(visa)),
+    );
+  });
+
+  test('every change knows which reason it has', () {
+    Option<TimelineCause> why(TimelineEntry entry, String place) =>
+        entry.reasonFor(
+          entry.placeChanges.firstWhere((c) => c.place.value == place),
+        );
+    final uk = visaOf('GBR', expiry: '2027-03-14');
+    final us = visaOf('USA', expiry: '2027-03-14');
+    final visas = ending(timeline([india, uk, us]));
+    expect(why(visas, 'GBR'), Some(TimelineCause.expired(uk)));
+    expect(why(visas, 'USA'), Some(TimelineCause.expired(us)));
+
+    final passport = passportOf('IND', expiry: '2027-03-14');
+    final last = timeline([passport]).single;
+    expect(why(last, 'IND'), Some(TimelineCause.expired(passport)));
+    // Nothing was known about it before either.
+    expect(why(last, 'UMI'), const None());
+
+    final panama = timeline([india, visaOf('USA', expiry: '2028-06-30')]).first;
+    expect(
+      why(panama, 'PAN'),
+      Some(TimelineCause.tooShort(visaOf('USA', expiry: '2028-06-30'))),
+    );
+    final malaysia = timeline([india], today: '2026-12-27').single;
+    expect(why(malaysia, 'MYS'), Some(TimelineCause.newRules(india)));
+  });
+
   test('two documents ending together share an entry', () {
     final uk = visaOf('GBR', expiry: '2027-03-14');
     final us = visaOf('USA', expiry: '2027-03-14');
-    final entry = timeline([india, uk, us]).last;
+    final entry = ending(timeline([india, uk, us]));
     expect(entry.reasons, [
       TimelineCause.expired(uk),
       TimelineCause.expired(us),
@@ -114,6 +160,6 @@ void main() {
   });
 
   test('documents that already expired are not listed', () {
-    expect(timeline([india, visaOf('USA', expiry: '2027-01-01')]), isEmpty);
+    expect(timeline([india, permitOf('USA', expiry: '2027-01-01')]), isEmpty);
   });
 }

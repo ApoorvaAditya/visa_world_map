@@ -75,6 +75,28 @@ void main() {
     );
   });
 
+  testWidgets('says until when your document is good for it', (tester) async {
+    await open(tester, 'USA', [india, visaOf('USA', expiry: '2027-02-14')]);
+    expect(
+      find.text('Your United States visa is valid until Feb 14, 2027.'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('says that an expired visa still counts', (tester) async {
+    await open(tester, 'TWN', [india, visaOf('USA', expiry: '2026-02-14')]);
+    expect(find.textContaining('but still counts here'), findsOneWidget);
+    expect(find.textContaining('up to 10 years ago'), findsWidgets);
+  });
+
+  testWidgets('says that your visa ends too soon', (tester) async {
+    await open(tester, 'PER', [india, visaOf('USA', expiry: '2027-02-14')]);
+    expect(
+      find.text('Your United States visa ends too soon, on Feb 14, 2027.'),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('conditions follow the language, notes stay English', (
     tester,
   ) async {

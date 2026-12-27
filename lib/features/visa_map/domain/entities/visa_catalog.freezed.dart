@@ -311,7 +311,8 @@ as Zone,
 /// @nodoc
 mixin _$EntryOption {
 
- VisaType get type; Option<Stay> get stay;
+ VisaType get type; Option<Stay> get stay;/// A condition the app cannot check.
+ Option<LocalizedText> get condition;
 /// Create a copy of EntryOption
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -323,20 +324,20 @@ $EntryOptionCopyWith<EntryOption> get copyWith => _$EntryOptionCopyWithImpl<Entr
 @override
 bool operator ==(Object other) {
   final _this = this as EntryOption;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is EntryOption&&(identical(other.type, _this.type) || other.type == _this.type)&&(identical(other.stay, _this.stay) || other.stay == _this.stay));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is EntryOption&&(identical(other.type, _this.type) || other.type == _this.type)&&(identical(other.stay, _this.stay) || other.stay == _this.stay)&&(identical(other.condition, _this.condition) || other.condition == _this.condition));
 }
 
 
 @override
 int get hashCode {
   final _this = this as EntryOption;
-  return Object.hash(runtimeType,_this.type,_this.stay);
+  return Object.hash(runtimeType,_this.type,_this.stay,_this.condition);
 }
 
 @override
 String toString() {
   final _this = this as EntryOption;
-  return 'EntryOption(type: ${_this.type}, stay: ${_this.stay})';
+  return 'EntryOption(type: ${_this.type}, stay: ${_this.stay}, condition: ${_this.condition})';
 }
 
 
@@ -347,7 +348,7 @@ abstract mixin class $EntryOptionCopyWith<$Res>  {
   factory $EntryOptionCopyWith(EntryOption value, $Res Function(EntryOption) _then) = _$EntryOptionCopyWithImpl;
 @useResult
 $Res call({
- VisaType type, Option<Stay> stay
+ VisaType type, Option<Stay> stay, Option<LocalizedText> condition
 });
 
 
@@ -364,11 +365,12 @@ class _$EntryOptionCopyWithImpl<$Res>
 
 /// Create a copy of EntryOption
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? type = null,Object? stay = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? type = null,Object? stay = null,Object? condition = null,}) {
   return _then(EntryOption(
 type: null == type ? _self.type : type // ignore: cast_nullable_to_non_nullable
 as VisaType,stay: null == stay ? _self.stay : stay // ignore: cast_nullable_to_non_nullable
-as Option<Stay>,
+as Option<Stay>,condition: null == condition ? _self.condition : condition // ignore: cast_nullable_to_non_nullable
+as Option<LocalizedText>,
   ));
 }
 
@@ -453,10 +455,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( VisaType type,  Option<Stay> stay)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( VisaType type,  Option<Stay> stay,  Option<LocalizedText> condition)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _EntryOption() when $default != null:
-return $default(_that.type,_that.stay);case _:
+return $default(_that.type,_that.stay,_that.condition);case _:
   return orElse();
 
 }
@@ -474,10 +476,10 @@ return $default(_that.type,_that.stay);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( VisaType type,  Option<Stay> stay)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( VisaType type,  Option<Stay> stay,  Option<LocalizedText> condition)  $default,) {final _that = this;
 switch (_that) {
 case _EntryOption():
-return $default(_that.type,_that.stay);case _:
+return $default(_that.type,_that.stay,_that.condition);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -494,10 +496,10 @@ return $default(_that.type,_that.stay);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( VisaType type,  Option<Stay> stay)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( VisaType type,  Option<Stay> stay,  Option<LocalizedText> condition)?  $default,) {final _that = this;
 switch (_that) {
 case _EntryOption() when $default != null:
-return $default(_that.type,_that.stay);case _:
+return $default(_that.type,_that.stay,_that.condition);case _:
   return null;
 
 }
@@ -509,11 +511,13 @@ return $default(_that.type,_that.stay);case _:
 
 
 class _EntryOption implements EntryOption {
-  const _EntryOption({required this.type, required this.stay});
+  const _EntryOption({required this.type, required this.stay, required this.condition});
   
 
 @override final  VisaType type;
 @override final  Option<Stay> stay;
+/// A condition the app cannot check.
+@override final  Option<LocalizedText> condition;
 
 /// Create a copy of EntryOption
 /// with the given fields replaced by the non-null parameter values.
@@ -525,18 +529,18 @@ _$EntryOptionCopyWith<_EntryOption> get copyWith => __$EntryOptionCopyWithImpl<_
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _EntryOption&&(identical(other.type, type) || other.type == type)&&(identical(other.stay, stay) || other.stay == stay));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _EntryOption&&(identical(other.type, type) || other.type == type)&&(identical(other.stay, stay) || other.stay == stay)&&(identical(other.condition, condition) || other.condition == condition));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,type,stay);
+    return Object.hash(runtimeType,type,stay,condition);
 }
 
 @override
 String toString() {
-    return 'EntryOption(type: $type, stay: $stay)';
+    return 'EntryOption(type: $type, stay: $stay, condition: $condition)';
 }
 
 
@@ -547,7 +551,7 @@ abstract mixin class _$EntryOptionCopyWith<$Res> implements $EntryOptionCopyWith
   factory _$EntryOptionCopyWith(_EntryOption value, $Res Function(_EntryOption) _then) = __$EntryOptionCopyWithImpl;
 @override @useResult
 $Res call({
- VisaType type, Option<Stay> stay
+ VisaType type, Option<Stay> stay, Option<LocalizedText> condition
 });
 
 
@@ -564,11 +568,12 @@ class __$EntryOptionCopyWithImpl<$Res>
 
 /// Create a copy of EntryOption
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? type = null,Object? stay = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? type = null,Object? stay = null,Object? condition = null,}) {
   return _then(_EntryOption(
 type: null == type ? _self.type : type // ignore: cast_nullable_to_non_nullable
 as VisaType,stay: null == stay ? _self.stay : stay // ignore: cast_nullable_to_non_nullable
-as Option<Stay>,
+as Option<Stay>,condition: null == condition ? _self.condition : condition // ignore: cast_nullable_to_non_nullable
+as Option<LocalizedText>,
   ));
 }
 
@@ -859,14 +864,347 @@ as List<String>,
 }
 
 /// @nodoc
+mixin _$RequiredValidity {
+
+
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is RequiredValidity);
+}
+
+
+@override
+int get hashCode => runtimeType.hashCode;
+
+@override
+String toString() {
+    return 'RequiredValidity()';
+}
+
+
+}
+
+/// @nodoc
+class $RequiredValidityCopyWith<$Res>  {
+$RequiredValidityCopyWith(RequiredValidity _, $Res Function(RequiredValidity) __);
+}
+
+
+/// Adds pattern-matching-related methods to [RequiredValidity].
+extension RequiredValidityPatterns on RequiredValidity {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( ValidOnTheDay value)?  onTheDay,TResult Function( ValidStillFor value)?  stillFor,TResult Function( ExpiredWithin value)?  expiredWithin,required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case ValidOnTheDay() when onTheDay != null:
+return onTheDay(_that);case ValidStillFor() when stillFor != null:
+return stillFor(_that);case ExpiredWithin() when expiredWithin != null:
+return expiredWithin(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( ValidOnTheDay value)  onTheDay,required TResult Function( ValidStillFor value)  stillFor,required TResult Function( ExpiredWithin value)  expiredWithin,}){
+final _that = this;
+switch (_that) {
+case ValidOnTheDay():
+return onTheDay(_that);case ValidStillFor():
+return stillFor(_that);case ExpiredWithin():
+return expiredWithin(_that);}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( ValidOnTheDay value)?  onTheDay,TResult? Function( ValidStillFor value)?  stillFor,TResult? Function( ExpiredWithin value)?  expiredWithin,}){
+final _that = this;
+switch (_that) {
+case ValidOnTheDay() when onTheDay != null:
+return onTheDay(_that);case ValidStillFor() when stillFor != null:
+return stillFor(_that);case ExpiredWithin() when expiredWithin != null:
+return expiredWithin(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  onTheDay,TResult Function( CalendarPeriod period)?  stillFor,TResult Function( CalendarPeriod period)?  expiredWithin,required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case ValidOnTheDay() when onTheDay != null:
+return onTheDay();case ValidStillFor() when stillFor != null:
+return stillFor(_that.period);case ExpiredWithin() when expiredWithin != null:
+return expiredWithin(_that.period);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  onTheDay,required TResult Function( CalendarPeriod period)  stillFor,required TResult Function( CalendarPeriod period)  expiredWithin,}) {final _that = this;
+switch (_that) {
+case ValidOnTheDay():
+return onTheDay();case ValidStillFor():
+return stillFor(_that.period);case ExpiredWithin():
+return expiredWithin(_that.period);}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  onTheDay,TResult? Function( CalendarPeriod period)?  stillFor,TResult? Function( CalendarPeriod period)?  expiredWithin,}) {final _that = this;
+switch (_that) {
+case ValidOnTheDay() when onTheDay != null:
+return onTheDay();case ValidStillFor() when stillFor != null:
+return stillFor(_that.period);case ExpiredWithin() when expiredWithin != null:
+return expiredWithin(_that.period);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+
+
+class ValidOnTheDay extends RequiredValidity {
+  const ValidOnTheDay(): super._();
+  
+
+
+
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is ValidOnTheDay);
+}
+
+
+@override
+int get hashCode => runtimeType.hashCode;
+
+@override
+String toString() {
+    return 'RequiredValidity.onTheDay()';
+}
+
+
+}
+
+
+
+
+/// @nodoc
+
+
+class ValidStillFor extends RequiredValidity {
+  const ValidStillFor(this.period): super._();
+  
+
+ final  CalendarPeriod period;
+
+/// Create a copy of RequiredValidity
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$ValidStillForCopyWith<ValidStillFor> get copyWith => _$ValidStillForCopyWithImpl<ValidStillFor>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is ValidStillFor&&(identical(other.period, period) || other.period == period));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,period);
+}
+
+@override
+String toString() {
+    return 'RequiredValidity.stillFor(period: $period)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $ValidStillForCopyWith<$Res> implements $RequiredValidityCopyWith<$Res> {
+  factory $ValidStillForCopyWith(ValidStillFor value, $Res Function(ValidStillFor) _then) = _$ValidStillForCopyWithImpl;
+@useResult
+$Res call({
+ CalendarPeriod period
+});
+
+
+
+
+}
+/// @nodoc
+class _$ValidStillForCopyWithImpl<$Res>
+    implements $ValidStillForCopyWith<$Res> {
+  _$ValidStillForCopyWithImpl(this._self, this._then);
+
+  final ValidStillFor _self;
+  final $Res Function(ValidStillFor) _then;
+
+/// Create a copy of RequiredValidity
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? period = null,}) {
+  return _then(ValidStillFor(
+null == period ? _self.period : period // ignore: cast_nullable_to_non_nullable
+as CalendarPeriod,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
+class ExpiredWithin extends RequiredValidity {
+  const ExpiredWithin(this.period): super._();
+  
+
+ final  CalendarPeriod period;
+
+/// Create a copy of RequiredValidity
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$ExpiredWithinCopyWith<ExpiredWithin> get copyWith => _$ExpiredWithinCopyWithImpl<ExpiredWithin>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is ExpiredWithin&&(identical(other.period, period) || other.period == period));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,period);
+}
+
+@override
+String toString() {
+    return 'RequiredValidity.expiredWithin(period: $period)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $ExpiredWithinCopyWith<$Res> implements $RequiredValidityCopyWith<$Res> {
+  factory $ExpiredWithinCopyWith(ExpiredWithin value, $Res Function(ExpiredWithin) _then) = _$ExpiredWithinCopyWithImpl;
+@useResult
+$Res call({
+ CalendarPeriod period
+});
+
+
+
+
+}
+/// @nodoc
+class _$ExpiredWithinCopyWithImpl<$Res>
+    implements $ExpiredWithinCopyWith<$Res> {
+  _$ExpiredWithinCopyWithImpl(this._self, this._then);
+
+  final ExpiredWithin _self;
+  final $Res Function(ExpiredWithin) _then;
+
+/// Create a copy of RequiredValidity
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? period = null,}) {
+  return _then(ExpiredWithin(
+null == period ? _self.period : period // ignore: cast_nullable_to_non_nullable
+as CalendarPeriod,
+  ));
+}
+
+
+}
+
+/// @nodoc
 mixin _$Perk {
 
 /// Whose documents count.
  NonEmptyList<Issuer> get issuers;/// Which documents count.
  NonEmptyList<AcceptedDocument> get accepts;/// The way in it opens.
- EntryOption get option;/// How long the document must still be valid on the day of entry.
- Option<CalendarPeriod> get minValidity;/// A condition the app cannot check.
- Option<LocalizedText> get condition;
+ EntryOption get option;/// How fresh the document must be.
+ RequiredValidity get validity;
 /// Create a copy of Perk
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -878,20 +1216,20 @@ $PerkCopyWith<Perk> get copyWith => _$PerkCopyWithImpl<Perk>(this as Perk, _$ide
 @override
 bool operator ==(Object other) {
   final _this = this as Perk;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Perk&&(identical(other.issuers, _this.issuers) || other.issuers == _this.issuers)&&(identical(other.accepts, _this.accepts) || other.accepts == _this.accepts)&&(identical(other.option, _this.option) || other.option == _this.option)&&(identical(other.minValidity, _this.minValidity) || other.minValidity == _this.minValidity)&&(identical(other.condition, _this.condition) || other.condition == _this.condition));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Perk&&(identical(other.issuers, _this.issuers) || other.issuers == _this.issuers)&&(identical(other.accepts, _this.accepts) || other.accepts == _this.accepts)&&(identical(other.option, _this.option) || other.option == _this.option)&&(identical(other.validity, _this.validity) || other.validity == _this.validity));
 }
 
 
 @override
 int get hashCode {
   final _this = this as Perk;
-  return Object.hash(runtimeType,_this.issuers,_this.accepts,_this.option,_this.minValidity,_this.condition);
+  return Object.hash(runtimeType,_this.issuers,_this.accepts,_this.option,_this.validity);
 }
 
 @override
 String toString() {
   final _this = this as Perk;
-  return 'Perk(issuers: ${_this.issuers}, accepts: ${_this.accepts}, option: ${_this.option}, minValidity: ${_this.minValidity}, condition: ${_this.condition})';
+  return 'Perk(issuers: ${_this.issuers}, accepts: ${_this.accepts}, option: ${_this.option}, validity: ${_this.validity})';
 }
 
 
@@ -902,11 +1240,11 @@ abstract mixin class $PerkCopyWith<$Res>  {
   factory $PerkCopyWith(Perk value, $Res Function(Perk) _then) = _$PerkCopyWithImpl;
 @useResult
 $Res call({
- NonEmptyList<Issuer> issuers, NonEmptyList<AcceptedDocument> accepts, EntryOption option, Option<CalendarPeriod> minValidity, Option<LocalizedText> condition
+ NonEmptyList<Issuer> issuers, NonEmptyList<AcceptedDocument> accepts, EntryOption option, RequiredValidity validity
 });
 
 
-$EntryOptionCopyWith<$Res> get option;
+$EntryOptionCopyWith<$Res> get option;$RequiredValidityCopyWith<$Res> get validity;
 
 }
 /// @nodoc
@@ -919,14 +1257,13 @@ class _$PerkCopyWithImpl<$Res>
 
 /// Create a copy of Perk
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? issuers = null,Object? accepts = null,Object? option = null,Object? minValidity = null,Object? condition = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? issuers = null,Object? accepts = null,Object? option = null,Object? validity = null,}) {
   return _then(Perk(
 issuers: null == issuers ? _self.issuers : issuers // ignore: cast_nullable_to_non_nullable
 as NonEmptyList<Issuer>,accepts: null == accepts ? _self.accepts : accepts // ignore: cast_nullable_to_non_nullable
 as NonEmptyList<AcceptedDocument>,option: null == option ? _self.option : option // ignore: cast_nullable_to_non_nullable
-as EntryOption,minValidity: null == minValidity ? _self.minValidity : minValidity // ignore: cast_nullable_to_non_nullable
-as Option<CalendarPeriod>,condition: null == condition ? _self.condition : condition // ignore: cast_nullable_to_non_nullable
-as Option<LocalizedText>,
+as EntryOption,validity: null == validity ? _self.validity : validity // ignore: cast_nullable_to_non_nullable
+as RequiredValidity,
   ));
 }
 /// Create a copy of Perk
@@ -937,6 +1274,15 @@ $EntryOptionCopyWith<$Res> get option {
   
   return $EntryOptionCopyWith<$Res>(_self.option, (value) {
     return _then(_self.copyWith(option: value));
+  });
+}/// Create a copy of Perk
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$RequiredValidityCopyWith<$Res> get validity {
+  
+  return $RequiredValidityCopyWith<$Res>(_self.validity, (value) {
+    return _then(_self.copyWith(validity: value));
   });
 }
 }
@@ -1020,10 +1366,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( NonEmptyList<Issuer> issuers,  NonEmptyList<AcceptedDocument> accepts,  EntryOption option,  Option<CalendarPeriod> minValidity,  Option<LocalizedText> condition)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( NonEmptyList<Issuer> issuers,  NonEmptyList<AcceptedDocument> accepts,  EntryOption option,  RequiredValidity validity)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Perk() when $default != null:
-return $default(_that.issuers,_that.accepts,_that.option,_that.minValidity,_that.condition);case _:
+return $default(_that.issuers,_that.accepts,_that.option,_that.validity);case _:
   return orElse();
 
 }
@@ -1041,10 +1387,10 @@ return $default(_that.issuers,_that.accepts,_that.option,_that.minValidity,_that
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( NonEmptyList<Issuer> issuers,  NonEmptyList<AcceptedDocument> accepts,  EntryOption option,  Option<CalendarPeriod> minValidity,  Option<LocalizedText> condition)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( NonEmptyList<Issuer> issuers,  NonEmptyList<AcceptedDocument> accepts,  EntryOption option,  RequiredValidity validity)  $default,) {final _that = this;
 switch (_that) {
 case _Perk():
-return $default(_that.issuers,_that.accepts,_that.option,_that.minValidity,_that.condition);case _:
+return $default(_that.issuers,_that.accepts,_that.option,_that.validity);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -1061,10 +1407,10 @@ return $default(_that.issuers,_that.accepts,_that.option,_that.minValidity,_that
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( NonEmptyList<Issuer> issuers,  NonEmptyList<AcceptedDocument> accepts,  EntryOption option,  Option<CalendarPeriod> minValidity,  Option<LocalizedText> condition)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( NonEmptyList<Issuer> issuers,  NonEmptyList<AcceptedDocument> accepts,  EntryOption option,  RequiredValidity validity)?  $default,) {final _that = this;
 switch (_that) {
 case _Perk() when $default != null:
-return $default(_that.issuers,_that.accepts,_that.option,_that.minValidity,_that.condition);case _:
+return $default(_that.issuers,_that.accepts,_that.option,_that.validity);case _:
   return null;
 
 }
@@ -1076,7 +1422,7 @@ return $default(_that.issuers,_that.accepts,_that.option,_that.minValidity,_that
 
 
 class _Perk implements Perk {
-  const _Perk({required this.issuers, required this.accepts, required this.option, required this.minValidity, required this.condition});
+  const _Perk({required this.issuers, required this.accepts, required this.option, required this.validity});
   
 
 /// Whose documents count.
@@ -1085,10 +1431,8 @@ class _Perk implements Perk {
 @override final  NonEmptyList<AcceptedDocument> accepts;
 /// The way in it opens.
 @override final  EntryOption option;
-/// How long the document must still be valid on the day of entry.
-@override final  Option<CalendarPeriod> minValidity;
-/// A condition the app cannot check.
-@override final  Option<LocalizedText> condition;
+/// How fresh the document must be.
+@override final  RequiredValidity validity;
 
 /// Create a copy of Perk
 /// with the given fields replaced by the non-null parameter values.
@@ -1100,18 +1444,18 @@ _$PerkCopyWith<_Perk> get copyWith => __$PerkCopyWithImpl<_Perk>(this, _$identit
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Perk&&(identical(other.issuers, issuers) || other.issuers == issuers)&&(identical(other.accepts, accepts) || other.accepts == accepts)&&(identical(other.option, option) || other.option == option)&&(identical(other.minValidity, minValidity) || other.minValidity == minValidity)&&(identical(other.condition, condition) || other.condition == condition));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Perk&&(identical(other.issuers, issuers) || other.issuers == issuers)&&(identical(other.accepts, accepts) || other.accepts == accepts)&&(identical(other.option, option) || other.option == option)&&(identical(other.validity, validity) || other.validity == validity));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,issuers,accepts,option,minValidity,condition);
+    return Object.hash(runtimeType,issuers,accepts,option,validity);
 }
 
 @override
 String toString() {
-    return 'Perk(issuers: $issuers, accepts: $accepts, option: $option, minValidity: $minValidity, condition: $condition)';
+    return 'Perk(issuers: $issuers, accepts: $accepts, option: $option, validity: $validity)';
 }
 
 
@@ -1122,11 +1466,11 @@ abstract mixin class _$PerkCopyWith<$Res> implements $PerkCopyWith<$Res> {
   factory _$PerkCopyWith(_Perk value, $Res Function(_Perk) _then) = __$PerkCopyWithImpl;
 @override @useResult
 $Res call({
- NonEmptyList<Issuer> issuers, NonEmptyList<AcceptedDocument> accepts, EntryOption option, Option<CalendarPeriod> minValidity, Option<LocalizedText> condition
+ NonEmptyList<Issuer> issuers, NonEmptyList<AcceptedDocument> accepts, EntryOption option, RequiredValidity validity
 });
 
 
-@override $EntryOptionCopyWith<$Res> get option;
+@override $EntryOptionCopyWith<$Res> get option;@override $RequiredValidityCopyWith<$Res> get validity;
 
 }
 /// @nodoc
@@ -1139,14 +1483,13 @@ class __$PerkCopyWithImpl<$Res>
 
 /// Create a copy of Perk
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? issuers = null,Object? accepts = null,Object? option = null,Object? minValidity = null,Object? condition = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? issuers = null,Object? accepts = null,Object? option = null,Object? validity = null,}) {
   return _then(_Perk(
 issuers: null == issuers ? _self.issuers : issuers // ignore: cast_nullable_to_non_nullable
 as NonEmptyList<Issuer>,accepts: null == accepts ? _self.accepts : accepts // ignore: cast_nullable_to_non_nullable
 as NonEmptyList<AcceptedDocument>,option: null == option ? _self.option : option // ignore: cast_nullable_to_non_nullable
-as EntryOption,minValidity: null == minValidity ? _self.minValidity : minValidity // ignore: cast_nullable_to_non_nullable
-as Option<CalendarPeriod>,condition: null == condition ? _self.condition : condition // ignore: cast_nullable_to_non_nullable
-as Option<LocalizedText>,
+as EntryOption,validity: null == validity ? _self.validity : validity // ignore: cast_nullable_to_non_nullable
+as RequiredValidity,
   ));
 }
 
@@ -1158,6 +1501,15 @@ $EntryOptionCopyWith<$Res> get option {
   
   return $EntryOptionCopyWith<$Res>(_self.option, (value) {
     return _then(_self.copyWith(option: value));
+  });
+}/// Create a copy of Perk
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$RequiredValidityCopyWith<$Res> get validity {
+  
+  return $RequiredValidityCopyWith<$Res>(_self.validity, (value) {
+    return _then(_self.copyWith(validity: value));
   });
 }
 }

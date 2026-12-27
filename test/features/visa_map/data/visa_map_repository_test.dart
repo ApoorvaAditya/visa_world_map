@@ -180,6 +180,16 @@ void main() {
         _countries,
         edited(_countries, (j) => firstOf(j, 'places')['flag'] = 'ind'),
       ),
+      // Still valid for a while and expired: impossible.
+      (
+        _india,
+        edited(
+          _india,
+          (j) => firstOf(j, 'perks')
+            ..['minValidity'] = 'P6M'
+            ..['maxExpired'] = 'P1Y',
+        ),
+      ),
       // The same place twice.
       (
         _countries,

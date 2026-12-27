@@ -4,6 +4,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:visa_world_map/features/travel_documents/domain/entities/travel_document.dart';
 import 'package:visa_world_map/features/visa_map/domain/entities/visa_catalog.dart';
 import 'package:visa_world_map/features/visa_map/domain/value_objects/access_status.dart';
+import 'package:visa_world_map/features/visa_map/domain/value_objects/localized_text.dart';
 import 'package:visa_world_map/features/visa_map/domain/value_objects/stay.dart';
 
 part 'place_access.freezed.dart';
@@ -38,6 +39,13 @@ sealed class AccessWay with _$AccessWay {
     CoveredWay() => AccessStatus.covered,
     RuleWay(:final option) => option.type.status,
     PerkWay(:final perk) => perk.option.type.status,
+  };
+
+  /// What it asks for that the app cannot check.
+  Option<LocalizedText> get condition => switch (this) {
+    HomeWay() || CoveredWay() => const None(),
+    RuleWay(:final option) => option.condition,
+    PerkWay(:final perk) => perk.option.condition,
   };
 
   /// How long you may stay, when known.
@@ -87,6 +95,9 @@ abstract class PlaceAccess with _$PlaceAccess {
 
   /// How long the easiest way lets you stay, when known.
   Option<Stay> get stay => best.flatMap((way) => way.stay);
+
+  /// Whether the easiest way asks for something the app cannot check.
+  bool get hasCondition => best.flatMap((way) => way.condition).isSome();
 
   /// The groups a filter finds this place in.
   ///

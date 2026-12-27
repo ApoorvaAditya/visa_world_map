@@ -590,6 +590,78 @@
   "@editDocument": {
     "description": "Title of the form for an existing document."
   },
+  "statusWithCondition": "{status}, conditions apply",
+  "@statusWithCondition": {
+    "description": "How to enter a country, in a list, when it also asks for something the app cannot check, such as a hotel booking. Details are on the country's own page.",
+    "placeholders": {
+      "status": {
+        "type": "String",
+        "example": "No visa"
+      }
+    }
+  },
+  "documentValidUntil": "Your {document} is valid until {date}.",
+  "@documentValidUntil": {
+    "description": "Under a way into a country that depends on a visa or permit.",
+    "placeholders": {
+      "document": {
+        "type": "String",
+        "example": "United States visa"
+      },
+      "date": {
+        "type": "String",
+        "example": "Mar 14, 2027"
+      }
+    }
+  },
+  "documentExpiredOn": "Your {document} expired on {date}, but still counts here.",
+  "@documentExpiredOn": {
+    "description": "Under a way into a country that also accepts visas that have expired.",
+    "placeholders": {
+      "document": {
+        "type": "String",
+        "example": "United States visa"
+      },
+      "date": {
+        "type": "String",
+        "example": "Mar 14, 2027"
+      }
+    }
+  },
+  "maxExpired": "It may have expired up to {duration} ago.",
+  "@maxExpired": {
+    "description": "Under a way into a country: how long ago the visa may have expired.",
+    "placeholders": {
+      "duration": {
+        "type": "String",
+        "example": "10 years"
+      }
+    }
+  },
+  "easierTooShort": "Your {document} ends too soon, on {date}.",
+  "@easierTooShort": {
+    "description": "Under a suggestion for a visa that the user already has, but that is not valid for long enough.",
+    "placeholders": {
+      "document": {
+        "type": "String",
+        "example": "United States visa"
+      },
+      "date": {
+        "type": "String",
+        "example": "Mar 14, 2027"
+      }
+    }
+  },
+  "causeTooOld": "Your {document} expired too long ago to count anywhere",
+  "@causeTooOld": {
+    "description": "Reason for a change on the timeline.",
+    "placeholders": {
+      "document": {
+        "type": "String",
+        "example": "United States visa"
+      }
+    }
+  },
   "validUntil": "Valid until {date}",
   "@validUntil": {
     "description": "Expiry date of a document.",

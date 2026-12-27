@@ -18,6 +18,9 @@ sealed class TimelineCause with _$TimelineCause {
   /// ask.
   const factory tooShort(EntryDocument document) = DocumentTooShort;
 
+  /// [document] expired so long ago that it no longer counts anywhere.
+  const factory tooOld(EntryDocument document) = DocumentTooOld;
+
   /// Countries change their rules for holders of [passport].
   const factory newRules(Passport passport) = RulesChanged;
 }
@@ -82,6 +85,32 @@ sealed class TimelineEntry with _$TimelineEntry {
     AccessChanged(:final causes) => causes.items,
     NothingChanged(:final expired) => expired.items,
   };
+
+  /// Which of the [reasons] explains [change], when one of them does: the one
+  /// about a document that the old way in needed.
+  Option<TimelineCause> reasonFor(PlaceChange change) {
+    final needed = switch (change.before.best) {
+      Some(value: HomeWay(:final passport) || RuleWay(:final passport)) => [
+        passport,
+      ],
+      Some(value: CoveredWay(:final document)) => [document],
+      Some(value: PerkWay(:final passport, :final document)) => [
+        document,
+        passport,
+      ],
+      None() => const <TravelDocument>[],
+    };
+    return reasons
+        .where(
+          (reason) => needed.contains(switch (reason) {
+            DocumentExpired(:final document) => document,
+            DocumentTooShort(:final document) => document,
+            DocumentTooOld(:final document) => document,
+            RulesChanged(:final passport) => passport,
+          }),
+        )
+        .firstOption;
+  }
 
   /// Places with a different answer, if any.
   List<PlaceChange> get placeChanges => switch (this) {

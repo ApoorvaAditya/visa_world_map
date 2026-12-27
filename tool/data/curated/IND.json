@@ -1,4 +1,20 @@
 {
+  "options": {
+    "NIC": ["eVisa"]
+  },
+  "conditions": {
+    "AGO": {"visaFree": {"en": "Only for tourism, at most 90 days a year. You need a return or onward ticket, a confirmed hotel and a vaccination certificate.", "es": "Solo para turismo, como máximo 90 días al año. Necesitas un billete de vuelta o de salida, un hotel confirmado y un certificado de vacunación."}},
+    "ETH": {"visaOnArrival": {"en": "Only at Addis Ababa Bole airport.", "es": "Solo en el aeropuerto Bole de Adís Abeba."}},
+    "IDN": {"visaOnArrival": {"en": "Only for tourism. Costs 500,000 IDR.", "es": "Solo para turismo. Cuesta 500 000 IDR."}},
+    "JPN": {"eVisa": {"en": "If you live in India, you hand in your documents at a VFS centre instead.", "es": "Si vives en la India, los documentos se entregan en un centro VFS."}},
+    "KHM": {"visaOnArrival": {"en": "Costs 36 USD.", "es": "Cuesta 36 USD."}},
+    "LAO": {"visaOnArrival": {"en": "18 of the 33 border crossings do not offer it.", "es": "18 de los 33 pasos fronterizos no lo ofrecen."}},
+    "MMR": {"visaOnArrival": {"en": "Only for tourism, at Yangon, Nay Pyi Taw or Mandalay airport.", "es": "Solo para turismo, en los aeropuertos de Rangún, Naipyidó o Mandalay."}},
+    "MYS": {"visaFree": {"en": "Only for tourism.", "es": "Solo para turismo."}},
+    "PHL": {"visaFree": {"en": "Only for tourism.", "es": "Solo para turismo."}},
+    "QAT": {"visaFree": {"en": "You need a return ticket, and a hotel for the whole stay (two nights or more) booked on the Discover Qatar website.", "es": "Necesitas un billete de vuelta y un hotel para toda la estancia (dos noches o más) reservado en la web de Discover Qatar."}},
+    "THA": {"visaFree": {"en": "Fill in the digital arrival card up to three days before you arrive.", "es": "Rellena la tarjeta de llegada digital hasta tres días antes de llegar."}}
+  },
   "changes": [
     {"code": "MYS", "from": "2027-01-01", "options": [{"type": "visaRequired"}], "notes": ["Visa-free entry for Indian citizens ends on 31 December 2026."]}
   ],
@@ -49,7 +65,8 @@
     {"places": ["PHL"], "issuers": ["AUS", "CAN", "JPN", "schengen", "SGP", "GBR", "USA"], "accepts": ["singleVisa", "multipleVisa", "temporaryPermit", "permanentPermit"], "type": "visaFree", "stay": "P30D", "condition": {"en": "Only for tourism.", "es": "Solo para turismo."}},
     {"places": ["SAU"], "issuers": ["schengen", "GBR", "USA"], "accepts": ["singleVisa", "multipleVisa"], "type": "visaOnArrival", "stay": "P90D", "condition": {"en": "You must fly with a Saudi airline. Costs 440 SAR, paid by card.", "es": "Debes volar con una aerolínea saudí. Cuesta 440 SAR y se paga con tarjeta."}},
     {"places": ["SRB"], "issuers": ["eu", "schengen", "GBR", "USA"], "accepts": ["singleVisa", "multipleVisa", "temporaryPermit", "permanentPermit"], "type": "visaFree", "stay": "P90D"},
-    {"places": ["TWN"], "issuers": ["AUS", "CAN", "JPN", "NZL", "schengen", "GBR", "USA"], "accepts": ["singleVisa", "multipleVisa", "permanentPermit"], "type": "eta", "stay": "P14D", "condition": {"en": "Also accepts visas that expired less than 10 years ago.", "es": "También se aceptan visados caducados hace menos de 10 años."}},
+    {"places": ["TWN"], "issuers": ["AUS", "CAN", "JPN", "NZL", "schengen", "GBR", "USA"], "accepts": ["singleVisa", "multipleVisa"], "type": "eta", "stay": "P14D", "maxExpired": "P10Y", "condition": {"en": "Not with a visa marked “void” or “canceled”.", "es": "No vale un visado con la marca «void» o «canceled»."}},
+    {"places": ["TWN"], "issuers": ["AUS", "CAN", "JPN", "NZL", "schengen", "GBR", "USA"], "accepts": ["permanentPermit"], "type": "eta", "stay": "P14D"},
     {"places": ["TUR"], "issuers": ["schengen", "USA", "GBR", "IRL"], "accepts": ["singleVisa", "multipleVisa", "temporaryPermit", "permanentPermit"], "type": "eVisa", "stay": "P30D"},
     {"places": ["ARE"], "issuers": ["USA", "GBR", "eu"], "accepts": ["singleVisa", "multipleVisa", "temporaryPermit", "permanentPermit"], "type": "visaOnArrival", "stay": "P14D", "minValidity": "P6M", "condition": {"en": "Costs 100 AED.", "es": "Cuesta 100 AED."}},
     {"places": ["ARE"], "issuers": ["SGP", "JPN", "KOR", "AUS", "NZL", "CAN"], "accepts": ["temporaryPermit", "permanentPermit"], "type": "visaOnArrival", "stay": "P14D", "condition": {"en": "Costs 100 AED.", "es": "Cuesta 100 AED."}},
@@ -57,7 +74,7 @@
     {"places": ["UNK"], "issuers": ["schengen"], "accepts": ["multipleVisa", "temporaryPermit", "permanentPermit"], "type": "visaFree", "stay": "P15D"},
     {"places": ["AIA"], "issuers": ["USA", "GBR", "CAN"], "accepts": ["singleVisa", "multipleVisa", "temporaryPermit", "permanentPermit"], "type": "visaFree"},
     {"places": ["ABW", "BES", "CUW", "SXM"], "issuers": ["CAN", "IRL", "GBR", "USA", "schengen"], "accepts": ["multipleVisa", "temporaryPermit", "permanentPermit"], "type": "visaFree"},
-    {"places": ["BMU"], "issuers": ["CAN", "USA", "GBR"], "accepts": ["multipleVisa"], "type": "visaFree", "stay": "P3M", "minValidity": "P45D", "condition": {"en": "The visa must stay valid for 45 days after you leave Bermuda.", "es": "El visado debe seguir vigente 45 días después de salir de Bermudas."}},
+    {"places": ["BMU"], "issuers": ["CAN", "USA", "GBR"], "accepts": ["multipleVisa"], "type": "visaFree", "stay": "P3M", "minValidity": "P45D", "condition": {"en": "The 45 days count from the day you leave Bermuda.", "es": "Los 45 días cuentan desde el día en que sales de Bermudas."}},
     {"places": ["CYM"], "issuers": ["USA", "CAN", "GBR"], "accepts": ["singleVisa", "multipleVisa", "permanentPermit"], "type": "visaFree", "condition": {"en": "You must arrive directly from the country that issued it.", "es": "Debes llegar directamente desde el país que lo emitió."}},
     {"places": ["GIB"], "issuers": ["GBR"], "accepts": ["singleVisa", "multipleVisa"], "type": "visaFree", "condition": {"en": "Only visas issued for 6 months or more.", "es": "Solo visados emitidos para 6 meses o más."}},
     {"places": ["GIB"], "issuers": ["schengen"], "accepts": ["multipleVisa"], "type": "visaFree"},

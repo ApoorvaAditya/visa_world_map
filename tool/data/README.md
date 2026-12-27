@@ -21,7 +21,7 @@ python3 -I tool/data/build_passport.py /tmp/ind.html IND 1391489597 2026-12-14
 | File | Written by | Holds |
 |---|---|---|
 | `assets/data/countries.json` | hand | places, search names (including Wikipedia's spelling), who issues documents, zones, which places another country's visa also covers |
-| `tool/data/curated/<passport>.json` | hand | rules that sit in Wikipedia's prose: what other visas and permits unlock (`perks`), and announced changes with a date (`changes`) |
+| `tool/data/curated/<passport>.json` | hand | rules that sit in Wikipedia's prose: what other visas and permits unlock (`perks`), what a way in asks for besides the passport (`conditions`), where a note corrects its own row (`options`), and announced changes with a date (`changes`) |
 | `assets/data/passports/<passport>.json` | script | the page's tables plus the curated rules |
 | `assets/data/passports/index.json` | hand | passports that have data |
 
@@ -35,6 +35,10 @@ Choices made for the Indian passport:
 
 - A row's own note wins over the page's "Visa exemptions" lists. Singapore and
   South Korea (transit only), Nicaragua and Bolivia therefore have no perk.
+- Nicaragua's row says "visa required", but its note says how to get an e-visa
+  before departure, so it counts as an e-visa.
+- Taiwan also takes visas that expired up to 10 years ago (`maxExpired`): the
+  only place where an expired document still counts.
 - Offers for organised groups only (Tunisia, Réunion) count as "visa
   required"; the note explains the offer.
 - Schengen has 29 members. Cyprus is not one yet (checked December 2026):

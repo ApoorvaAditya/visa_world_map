@@ -824,6 +824,42 @@ abstract class AppLocalizations {
   /// **'Edit document'**
   String get editDocument;
 
+  /// How to enter a country, in a list, when it also asks for something the app cannot check, such as a hotel booking. Details are on the country's own page.
+  ///
+  /// In en, this message translates to:
+  /// **'{status}, conditions apply'**
+  String statusWithCondition(String status);
+
+  /// Under a way into a country that depends on a visa or permit.
+  ///
+  /// In en, this message translates to:
+  /// **'Your {document} is valid until {date}.'**
+  String documentValidUntil(String document, String date);
+
+  /// Under a way into a country that also accepts visas that have expired.
+  ///
+  /// In en, this message translates to:
+  /// **'Your {document} expired on {date}, but still counts here.'**
+  String documentExpiredOn(String document, String date);
+
+  /// Under a way into a country: how long ago the visa may have expired.
+  ///
+  /// In en, this message translates to:
+  /// **'It may have expired up to {duration} ago.'**
+  String maxExpired(String duration);
+
+  /// Under a suggestion for a visa that the user already has, but that is not valid for long enough.
+  ///
+  /// In en, this message translates to:
+  /// **'Your {document} ends too soon, on {date}.'**
+  String easierTooShort(String document, String date);
+
+  /// Reason for a change on the timeline.
+  ///
+  /// In en, this message translates to:
+  /// **'Your {document} expired too long ago to count anywhere'**
+  String causeTooOld(String document);
+
   /// Expiry date of a document.
   ///
   /// In en, this message translates to:

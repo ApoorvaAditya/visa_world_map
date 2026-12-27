@@ -406,6 +406,30 @@ class PseudoAppLocalizations extends AppLocalizationsEn {
   String get editDocument => pseudoLocalize(super.editDocument);
 
   @override
+  String statusWithCondition(String status) =>
+      pseudoLocalize(super.statusWithCondition(status));
+
+  @override
+  String documentValidUntil(String document, String date) =>
+      pseudoLocalize(super.documentValidUntil(document, date));
+
+  @override
+  String documentExpiredOn(String document, String date) =>
+      pseudoLocalize(super.documentExpiredOn(document, date));
+
+  @override
+  String maxExpired(String duration) =>
+      pseudoLocalize(super.maxExpired(duration));
+
+  @override
+  String easierTooShort(String document, String date) =>
+      pseudoLocalize(super.easierTooShort(document, date));
+
+  @override
+  String causeTooOld(String document) =>
+      pseudoLocalize(super.causeTooOld(document));
+
+  @override
   String validUntil(String date) => pseudoLocalize(super.validUntil(date));
 
   @override

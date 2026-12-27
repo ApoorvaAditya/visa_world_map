@@ -47,6 +47,7 @@ void main() {
           [
             TimelineCause.expired(visaOf('USA')),
             TimelineCause.tooShort(visaOf('USA')),
+            TimelineCause.tooOld(visaOf('USA')),
             TimelineCause.newRules(passportOf('IND')),
           ].map((c) => c.label(l10n, names)),
         );

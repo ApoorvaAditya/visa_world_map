@@ -6,6 +6,7 @@ import 'package:visa_world_map/features/places/domain/entities/place.dart';
 import 'package:visa_world_map/features/places/domain/value_objects/place_code.dart';
 import 'package:visa_world_map/features/places/presentation/l10n/place_names.dart';
 import 'package:visa_world_map/features/places/presentation/widgets/place_flag.dart';
+import 'package:visa_world_map/features/travel_documents/domain/value_objects/calendar_date.dart';
 import 'package:visa_world_map/features/visa_map/domain/entities/map_view.dart';
 import 'package:visa_world_map/features/visa_map/domain/entities/place_access.dart';
 import 'package:visa_world_map/features/visa_map/domain/entities/visa_catalog.dart';
@@ -142,12 +143,14 @@ class _Details extends StatelessWidget {
         if (access.ways case [final best, ...final others]) ...[
           _Card(
             tint: best.status.colorIn(context.mapColors),
-            children: [_Way(way: best, isBest: true)],
+            children: [_Way(way: best, date: view.date, isBest: true)],
           ),
           if (others.isNotEmpty)
             _Card(
               title: l10n.otherWaysTitle,
-              children: [for (final way in others) _Way(way: way)],
+              children: [
+                for (final way in others) _Way(way: way, date: view.date),
+              ],
             ),
         ] else
           _Card(
@@ -285,22 +288,22 @@ class _Card extends StatelessWidget {
 }
 
 class _Way extends StatelessWidget {
-  const new({required this.way, this.isBest = false});
+  const new({required this.way, required this.date, this.isBest = false});
 
   final AccessWay way;
+
+  /// The day shown.
+  final CalendarDate date;
   final bool isBest;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final condition = switch (way) {
-      PerkWay(:final perk) => perk.condition.toNullable(),
+    final required = switch (way) {
+      PerkWay(:final perk) => perk.validity.label(l10n),
       HomeWay() || CoveredWay() || RuleWay() => null,
     };
-    final minValidity = switch (way) {
-      PerkWay(:final perk) => perk.minValidity.toNullable(),
-      HomeWay() || CoveredWay() || RuleWay() => null,
-    };
+    final validity = way.validity(l10n, context.placeNames, date);
     final stay = switch (way) {
       HomeWay() => null,
       CoveredWay() || RuleWay() || PerkWay() => way.stay.toNullable(),
@@ -319,9 +322,10 @@ class _Way extends StatelessWidget {
         if (stay != null)
           Text(stay.label(l10n), style: context.textTheme.bodyLarge),
         _Small(way.source(l10n, context.placeNames)),
-        if (minValidity != null)
-          _Small(l10n.minValidity(minValidity.label(l10n))),
-        if (condition != null) _Condition(condition),
+        if (validity != null) _Small(validity),
+        if (required != null) _Small(required),
+        if (way.condition case Some(value: final condition))
+          _Condition(condition),
       ],
     );
   }
@@ -357,8 +361,17 @@ class _Suggestion extends StatelessWidget {
             ]),
           ),
         ),
-        if (suggestion.minValidity case Some(value: final period))
-          _Small(l10n.minValidity(period.label(l10n))),
+        if (suggestion.validity.label(l10n) case final String validity)
+          _Small(validity),
+        if (suggestion.tooShort case Some(
+          value: (:final document, :final lastDay),
+        ))
+          Text(
+            l10n.easierTooShort(
+              document.inSentence(l10n, names),
+              lastDay.label(l10n),
+            ),
+          ),
         if (suggestion.condition case Some(value: final condition))
           _Condition(condition),
       ],

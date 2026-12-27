@@ -64,10 +64,17 @@ _EntryOptionModel _$EntryOptionModelFromJson(Map<String, dynamic> json) =>
     _EntryOptionModel(
       type: json['type'] as String,
       stay: json['stay'] as String?,
+      condition: (json['condition'] as Map<String, dynamic>?)?.map(
+        (k, e) => MapEntry(k, e as String),
+      ),
     );
 
 Map<String, dynamic> _$EntryOptionModelToJson(_EntryOptionModel instance) =>
-    <String, dynamic>{'type': instance.type, 'stay': instance.stay};
+    <String, dynamic>{
+      'type': instance.type,
+      'stay': instance.stay,
+      'condition': instance.condition,
+    };
 
 _PerkModel _$PerkModelFromJson(Map<String, dynamic> json) => _PerkModel(
   places: (json['places'] as List<dynamic>).map((e) => e as String).toList(),
@@ -76,6 +83,7 @@ _PerkModel _$PerkModelFromJson(Map<String, dynamic> json) => _PerkModel(
   type: json['type'] as String,
   stay: json['stay'] as String?,
   minValidity: json['minValidity'] as String?,
+  maxExpired: json['maxExpired'] as String?,
   condition: (json['condition'] as Map<String, dynamic>?)?.map(
     (k, e) => MapEntry(k, e as String),
   ),
@@ -89,5 +97,6 @@ Map<String, dynamic> _$PerkModelToJson(_PerkModel instance) =>
       'type': instance.type,
       'stay': instance.stay,
       'minValidity': instance.minValidity,
+      'maxExpired': instance.maxExpired,
       'condition': instance.condition,
     };

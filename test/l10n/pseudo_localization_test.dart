@@ -172,8 +172,13 @@ void main() {
             final known = {
               ...data.catalog.places.keys.map(names.nameOf),
               for (final rules in data.catalog.passports.values)
-                for (final perk in rules.perks.values.expand((p) => p))
-                  ?perk.condition.toNullable()?.inLanguage('en'),
+                for (final option in [
+                  for (final perk in rules.perks.values.expand((p) => p))
+                    perk.option,
+                  for (final all in rules.requirements.values)
+                    for (final rule in all.items) ...rule.options.items,
+                ])
+                  ?option.condition.toNullable()?.inLanguage('en'),
             };
             expect(
               _unlocalized(tester).where(

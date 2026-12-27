@@ -214,6 +214,15 @@ def main(page, passport, revision, date):
     for code, note in extra_notes:
         rules[code].setdefault("notes", []).append(note)
 
+    for code, types in curated["options"].items():
+        rules[code]["options"] = [{"type": t} for t in types]
+    for code, by_type in curated["conditions"].items():
+        ways = {option["type"]: option for option in rules[code]["options"]}
+        for kind, text in by_type.items():
+            if kind not in ways:
+                sys.exit(f"{code} has no {kind} to put a condition on")
+            ways[kind]["condition"] = text
+
     known = {p["code"] for p in countries["places"]}
     issuers = known | set(countries["zones"])
     for perk in curated["perks"]:

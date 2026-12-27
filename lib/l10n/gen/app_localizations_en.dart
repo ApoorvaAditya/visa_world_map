@@ -466,6 +466,36 @@ class AppLocalizationsEn extends AppLocalizations {
   String get editDocument => 'Edit document';
 
   @override
+  String statusWithCondition(String status) {
+    return '$status, conditions apply';
+  }
+
+  @override
+  String documentValidUntil(String document, String date) {
+    return 'Your $document is valid until $date.';
+  }
+
+  @override
+  String documentExpiredOn(String document, String date) {
+    return 'Your $document expired on $date, but still counts here.';
+  }
+
+  @override
+  String maxExpired(String duration) {
+    return 'It may have expired up to $duration ago.';
+  }
+
+  @override
+  String easierTooShort(String document, String date) {
+    return 'Your $document ends too soon, on $date.';
+  }
+
+  @override
+  String causeTooOld(String document) {
+    return 'Your $document expired too long ago to count anywhere';
+  }
+
+  @override
   String validUntil(String date) {
     return 'Valid until $date';
   }

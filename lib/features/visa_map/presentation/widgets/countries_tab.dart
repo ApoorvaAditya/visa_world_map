@@ -166,7 +166,15 @@ class _CountryRow extends StatelessWidget {
                         context.placeNames.nameOf(place.code),
                         style: context.textTheme.titleMedium,
                       ),
-                      if (showStatus) StatusLabel(access.status),
+                      if (showStatus)
+                        StatusLabel(
+                          access.status,
+                          text: access.hasCondition
+                              ? l10n.statusWithCondition(
+                                  access.status.label(l10n),
+                                )
+                              : null,
+                        ),
                     ],
                   ),
                 ),

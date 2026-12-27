@@ -4,13 +4,15 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:visa_world_map/features/places/domain/value_objects/place_code.dart';
 import 'package:visa_world_map/features/travel_documents/domain/entities/travel_document.dart';
 import 'package:visa_world_map/features/travel_documents/domain/value_objects/calendar_date.dart';
-import 'package:visa_world_map/features/travel_documents/domain/value_objects/calendar_period.dart';
 import 'package:visa_world_map/features/visa_map/domain/entities/visa_catalog.dart';
 import 'package:visa_world_map/features/visa_map/domain/value_objects/access_status.dart';
 import 'package:visa_world_map/features/visa_map/domain/value_objects/localized_text.dart';
 import 'package:visa_world_map/features/visa_map/domain/value_objects/stay.dart';
 
 part 'ease_suggestions.freezed.dart';
+
+/// A document of yours and its last day.
+typedef EndingDocument = ({EntryDocument document, CalendarDate lastDay});
 
 /// Documents that would make a place easier to enter.
 @freezed
@@ -22,8 +24,11 @@ abstract class EaseSuggestion with _$EaseSuggestion {
     required Option<Stay> stay,
     required NonEmptyList<Issuer> issuers,
     required NonEmptyList<AcceptedDocument> accepts,
-    required Option<CalendarPeriod> minValidity,
+    required RequiredValidity validity,
     required Option<LocalizedText> condition,
+
+    /// The document of yours that would do if it did not end so soon.
+    required Option<EndingDocument> tooShort,
   }) = _EaseSuggestion;
 }
 
@@ -50,8 +55,20 @@ List<EaseSuggestion> easeSuggestions({
           stay: perk.option.stay,
           issuers: perk.issuers,
           accepts: perk.accepts,
-          minValidity: perk.minValidity,
-          condition: perk.condition,
+          validity: perk.validity,
+          condition: perk.option.condition,
+          tooShort: documents
+              .whereType<EntryDocument>()
+              .where(
+                (document) =>
+                    catalog.accepts(perk, document) && document.isValidOn(date),
+              )
+              .firstOption
+              .flatMap(
+                (document) => document.expiry.map(
+                  (day) => (document: document, lastDay: day),
+                ),
+              ),
         ),
     for (final rule in catalog.coverage)
       if (rule.covers.items.contains(place))
@@ -60,8 +77,9 @@ List<EaseSuggestion> easeSuggestions({
           stay: const None(),
           issuers: rule.issuers,
           accepts: _anyDocument,
-          minValidity: const None(),
+          validity: const RequiredValidity.onTheDay(),
           condition: const None(),
+          tooShort: const None(),
         ),
   };
   return suggestions

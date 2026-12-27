@@ -16,7 +16,8 @@ T _$identity<T>(T value) => value;
 mixin _$EaseSuggestion {
 
 /// How easy it would be.
- AccessStatus get status; Option<Stay> get stay; NonEmptyList<Issuer> get issuers; NonEmptyList<AcceptedDocument> get accepts; Option<CalendarPeriod> get minValidity; Option<LocalizedText> get condition;
+ AccessStatus get status; Option<Stay> get stay; NonEmptyList<Issuer> get issuers; NonEmptyList<AcceptedDocument> get accepts; RequiredValidity get validity; Option<LocalizedText> get condition;/// The document of yours that would do if it did not end so soon.
+ Option<EndingDocument> get tooShort;
 /// Create a copy of EaseSuggestion
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -28,20 +29,20 @@ $EaseSuggestionCopyWith<EaseSuggestion> get copyWith => _$EaseSuggestionCopyWith
 @override
 bool operator ==(Object other) {
   final _this = this as EaseSuggestion;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is EaseSuggestion&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.stay, _this.stay) || other.stay == _this.stay)&&(identical(other.issuers, _this.issuers) || other.issuers == _this.issuers)&&(identical(other.accepts, _this.accepts) || other.accepts == _this.accepts)&&(identical(other.minValidity, _this.minValidity) || other.minValidity == _this.minValidity)&&(identical(other.condition, _this.condition) || other.condition == _this.condition));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is EaseSuggestion&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.stay, _this.stay) || other.stay == _this.stay)&&(identical(other.issuers, _this.issuers) || other.issuers == _this.issuers)&&(identical(other.accepts, _this.accepts) || other.accepts == _this.accepts)&&(identical(other.validity, _this.validity) || other.validity == _this.validity)&&(identical(other.condition, _this.condition) || other.condition == _this.condition)&&(identical(other.tooShort, _this.tooShort) || other.tooShort == _this.tooShort));
 }
 
 
 @override
 int get hashCode {
   final _this = this as EaseSuggestion;
-  return Object.hash(runtimeType,_this.status,_this.stay,_this.issuers,_this.accepts,_this.minValidity,_this.condition);
+  return Object.hash(runtimeType,_this.status,_this.stay,_this.issuers,_this.accepts,_this.validity,_this.condition,_this.tooShort);
 }
 
 @override
 String toString() {
   final _this = this as EaseSuggestion;
-  return 'EaseSuggestion(status: ${_this.status}, stay: ${_this.stay}, issuers: ${_this.issuers}, accepts: ${_this.accepts}, minValidity: ${_this.minValidity}, condition: ${_this.condition})';
+  return 'EaseSuggestion(status: ${_this.status}, stay: ${_this.stay}, issuers: ${_this.issuers}, accepts: ${_this.accepts}, validity: ${_this.validity}, condition: ${_this.condition}, tooShort: ${_this.tooShort})';
 }
 
 
@@ -52,11 +53,11 @@ abstract mixin class $EaseSuggestionCopyWith<$Res>  {
   factory $EaseSuggestionCopyWith(EaseSuggestion value, $Res Function(EaseSuggestion) _then) = _$EaseSuggestionCopyWithImpl;
 @useResult
 $Res call({
- AccessStatus status, Option<Stay> stay, NonEmptyList<Issuer> issuers, NonEmptyList<AcceptedDocument> accepts, Option<CalendarPeriod> minValidity, Option<LocalizedText> condition
+ AccessStatus status, Option<Stay> stay, NonEmptyList<Issuer> issuers, NonEmptyList<AcceptedDocument> accepts, RequiredValidity validity, Option<LocalizedText> condition, Option<EndingDocument> tooShort
 });
 
 
-
+$RequiredValidityCopyWith<$Res> get validity;
 
 }
 /// @nodoc
@@ -69,18 +70,28 @@ class _$EaseSuggestionCopyWithImpl<$Res>
 
 /// Create a copy of EaseSuggestion
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? status = null,Object? stay = null,Object? issuers = null,Object? accepts = null,Object? minValidity = null,Object? condition = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? status = null,Object? stay = null,Object? issuers = null,Object? accepts = null,Object? validity = null,Object? condition = null,Object? tooShort = null,}) {
   return _then(EaseSuggestion(
 status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as AccessStatus,stay: null == stay ? _self.stay : stay // ignore: cast_nullable_to_non_nullable
 as Option<Stay>,issuers: null == issuers ? _self.issuers : issuers // ignore: cast_nullable_to_non_nullable
 as NonEmptyList<Issuer>,accepts: null == accepts ? _self.accepts : accepts // ignore: cast_nullable_to_non_nullable
-as NonEmptyList<AcceptedDocument>,minValidity: null == minValidity ? _self.minValidity : minValidity // ignore: cast_nullable_to_non_nullable
-as Option<CalendarPeriod>,condition: null == condition ? _self.condition : condition // ignore: cast_nullable_to_non_nullable
-as Option<LocalizedText>,
+as NonEmptyList<AcceptedDocument>,validity: null == validity ? _self.validity : validity // ignore: cast_nullable_to_non_nullable
+as RequiredValidity,condition: null == condition ? _self.condition : condition // ignore: cast_nullable_to_non_nullable
+as Option<LocalizedText>,tooShort: null == tooShort ? _self.tooShort : tooShort // ignore: cast_nullable_to_non_nullable
+as Option<EndingDocument>,
   ));
 }
-
+/// Create a copy of EaseSuggestion
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$RequiredValidityCopyWith<$Res> get validity {
+  
+  return $RequiredValidityCopyWith<$Res>(_self.validity, (value) {
+    return _then(_self.copyWith(validity: value));
+  });
+}
 }
 
 
@@ -162,10 +173,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( AccessStatus status,  Option<Stay> stay,  NonEmptyList<Issuer> issuers,  NonEmptyList<AcceptedDocument> accepts,  Option<CalendarPeriod> minValidity,  Option<LocalizedText> condition)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( AccessStatus status,  Option<Stay> stay,  NonEmptyList<Issuer> issuers,  NonEmptyList<AcceptedDocument> accepts,  RequiredValidity validity,  Option<LocalizedText> condition,  Option<EndingDocument> tooShort)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _EaseSuggestion() when $default != null:
-return $default(_that.status,_that.stay,_that.issuers,_that.accepts,_that.minValidity,_that.condition);case _:
+return $default(_that.status,_that.stay,_that.issuers,_that.accepts,_that.validity,_that.condition,_that.tooShort);case _:
   return orElse();
 
 }
@@ -183,10 +194,10 @@ return $default(_that.status,_that.stay,_that.issuers,_that.accepts,_that.minVal
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( AccessStatus status,  Option<Stay> stay,  NonEmptyList<Issuer> issuers,  NonEmptyList<AcceptedDocument> accepts,  Option<CalendarPeriod> minValidity,  Option<LocalizedText> condition)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( AccessStatus status,  Option<Stay> stay,  NonEmptyList<Issuer> issuers,  NonEmptyList<AcceptedDocument> accepts,  RequiredValidity validity,  Option<LocalizedText> condition,  Option<EndingDocument> tooShort)  $default,) {final _that = this;
 switch (_that) {
 case _EaseSuggestion():
-return $default(_that.status,_that.stay,_that.issuers,_that.accepts,_that.minValidity,_that.condition);case _:
+return $default(_that.status,_that.stay,_that.issuers,_that.accepts,_that.validity,_that.condition,_that.tooShort);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -203,10 +214,10 @@ return $default(_that.status,_that.stay,_that.issuers,_that.accepts,_that.minVal
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( AccessStatus status,  Option<Stay> stay,  NonEmptyList<Issuer> issuers,  NonEmptyList<AcceptedDocument> accepts,  Option<CalendarPeriod> minValidity,  Option<LocalizedText> condition)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( AccessStatus status,  Option<Stay> stay,  NonEmptyList<Issuer> issuers,  NonEmptyList<AcceptedDocument> accepts,  RequiredValidity validity,  Option<LocalizedText> condition,  Option<EndingDocument> tooShort)?  $default,) {final _that = this;
 switch (_that) {
 case _EaseSuggestion() when $default != null:
-return $default(_that.status,_that.stay,_that.issuers,_that.accepts,_that.minValidity,_that.condition);case _:
+return $default(_that.status,_that.stay,_that.issuers,_that.accepts,_that.validity,_that.condition,_that.tooShort);case _:
   return null;
 
 }
@@ -218,7 +229,7 @@ return $default(_that.status,_that.stay,_that.issuers,_that.accepts,_that.minVal
 
 
 class _EaseSuggestion implements EaseSuggestion {
-  const _EaseSuggestion({required this.status, required this.stay, required this.issuers, required this.accepts, required this.minValidity, required this.condition});
+  const _EaseSuggestion({required this.status, required this.stay, required this.issuers, required this.accepts, required this.validity, required this.condition, required this.tooShort});
   
 
 /// How easy it would be.
@@ -226,8 +237,10 @@ class _EaseSuggestion implements EaseSuggestion {
 @override final  Option<Stay> stay;
 @override final  NonEmptyList<Issuer> issuers;
 @override final  NonEmptyList<AcceptedDocument> accepts;
-@override final  Option<CalendarPeriod> minValidity;
+@override final  RequiredValidity validity;
 @override final  Option<LocalizedText> condition;
+/// The document of yours that would do if it did not end so soon.
+@override final  Option<EndingDocument> tooShort;
 
 /// Create a copy of EaseSuggestion
 /// with the given fields replaced by the non-null parameter values.
@@ -239,18 +252,18 @@ _$EaseSuggestionCopyWith<_EaseSuggestion> get copyWith => __$EaseSuggestionCopyW
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _EaseSuggestion&&(identical(other.status, status) || other.status == status)&&(identical(other.stay, stay) || other.stay == stay)&&(identical(other.issuers, issuers) || other.issuers == issuers)&&(identical(other.accepts, accepts) || other.accepts == accepts)&&(identical(other.minValidity, minValidity) || other.minValidity == minValidity)&&(identical(other.condition, condition) || other.condition == condition));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _EaseSuggestion&&(identical(other.status, status) || other.status == status)&&(identical(other.stay, stay) || other.stay == stay)&&(identical(other.issuers, issuers) || other.issuers == issuers)&&(identical(other.accepts, accepts) || other.accepts == accepts)&&(identical(other.validity, validity) || other.validity == validity)&&(identical(other.condition, condition) || other.condition == condition)&&(identical(other.tooShort, tooShort) || other.tooShort == tooShort));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,status,stay,issuers,accepts,minValidity,condition);
+    return Object.hash(runtimeType,status,stay,issuers,accepts,validity,condition,tooShort);
 }
 
 @override
 String toString() {
-    return 'EaseSuggestion(status: $status, stay: $stay, issuers: $issuers, accepts: $accepts, minValidity: $minValidity, condition: $condition)';
+    return 'EaseSuggestion(status: $status, stay: $stay, issuers: $issuers, accepts: $accepts, validity: $validity, condition: $condition, tooShort: $tooShort)';
 }
 
 
@@ -261,11 +274,11 @@ abstract mixin class _$EaseSuggestionCopyWith<$Res> implements $EaseSuggestionCo
   factory _$EaseSuggestionCopyWith(_EaseSuggestion value, $Res Function(_EaseSuggestion) _then) = __$EaseSuggestionCopyWithImpl;
 @override @useResult
 $Res call({
- AccessStatus status, Option<Stay> stay, NonEmptyList<Issuer> issuers, NonEmptyList<AcceptedDocument> accepts, Option<CalendarPeriod> minValidity, Option<LocalizedText> condition
+ AccessStatus status, Option<Stay> stay, NonEmptyList<Issuer> issuers, NonEmptyList<AcceptedDocument> accepts, RequiredValidity validity, Option<LocalizedText> condition, Option<EndingDocument> tooShort
 });
 
 
-
+@override $RequiredValidityCopyWith<$Res> get validity;
 
 }
 /// @nodoc
@@ -278,19 +291,29 @@ class __$EaseSuggestionCopyWithImpl<$Res>
 
 /// Create a copy of EaseSuggestion
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? status = null,Object? stay = null,Object? issuers = null,Object? accepts = null,Object? minValidity = null,Object? condition = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? status = null,Object? stay = null,Object? issuers = null,Object? accepts = null,Object? validity = null,Object? condition = null,Object? tooShort = null,}) {
   return _then(_EaseSuggestion(
 status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as AccessStatus,stay: null == stay ? _self.stay : stay // ignore: cast_nullable_to_non_nullable
 as Option<Stay>,issuers: null == issuers ? _self.issuers : issuers // ignore: cast_nullable_to_non_nullable
 as NonEmptyList<Issuer>,accepts: null == accepts ? _self.accepts : accepts // ignore: cast_nullable_to_non_nullable
-as NonEmptyList<AcceptedDocument>,minValidity: null == minValidity ? _self.minValidity : minValidity // ignore: cast_nullable_to_non_nullable
-as Option<CalendarPeriod>,condition: null == condition ? _self.condition : condition // ignore: cast_nullable_to_non_nullable
-as Option<LocalizedText>,
+as NonEmptyList<AcceptedDocument>,validity: null == validity ? _self.validity : validity // ignore: cast_nullable_to_non_nullable
+as RequiredValidity,condition: null == condition ? _self.condition : condition // ignore: cast_nullable_to_non_nullable
+as Option<LocalizedText>,tooShort: null == tooShort ? _self.tooShort : tooShort // ignore: cast_nullable_to_non_nullable
+as Option<EndingDocument>,
   ));
 }
 
-
+/// Create a copy of EaseSuggestion
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$RequiredValidityCopyWith<$Res> get validity {
+  
+  return $RequiredValidityCopyWith<$Res>(_self.validity, (value) {
+    return _then(_self.copyWith(validity: value));
+  });
+}
 }
 
 // dart format on

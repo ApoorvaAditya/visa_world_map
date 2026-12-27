@@ -52,6 +52,31 @@ void main() {
     expect(status('UMI', [india]), AccessStatus.noData);
   });
 
+  test('Taiwan takes visas for ten years after they expired', () {
+    final visa = visaOf('USA', expiry: '2020-01-31');
+    expect(status('TWN', [india, visa]), AccessStatus.online);
+    expect(status('MEX', [india, visa]), AccessStatus.embassy);
+    expect(status('TWN', [india, visa], on: '2030-01-31'), AccessStatus.online);
+    expect(
+      status('TWN', [india, visa], on: '2030-02-01'),
+      AccessStatus.embassy,
+    );
+    final permit = permitOf(
+      'USA',
+      expiry: '2020-01-31',
+      duration: PermitDuration.permanent,
+    );
+    expect(status('TWN', [india, permit]), AccessStatus.embassy);
+  });
+
+  test('conditions belong to the easiest way', () {
+    bool hasCondition(String place) =>
+        access([india])[placeOf(place)]!.hasCondition;
+    expect(hasCondition('QAT'), isTrue);
+    expect(hasCondition('MEX'), isFalse);
+    expect(hasCondition('IND'), isFalse);
+  });
+
   test('a passport without rules still has a home and covers', () {
     final documents = [passportOf('BRA'), visaOf('USA')];
     expect(status('BRA', documents), AccessStatus.home);
@@ -196,6 +221,16 @@ void main() {
         for (final s in suggest('ALB', [india])) s.status.index,
       ];
       expect(statuses, [...statuses]..sort());
+    });
+
+    test('names a document of yours that ends too soon', () {
+      final visa = visaOf('USA', expiry: '2027-02-14');
+      final peru = suggest('PER', [india, visa]).first;
+      expect(
+        peru.tooShort,
+        Some((document: visa, lastDay: dateOf('2027-02-14'))),
+      );
+      expect(suggest('PER', [india]).first.tooShort, const None());
     });
 
     test('says that a Schengen visa covers France', () {

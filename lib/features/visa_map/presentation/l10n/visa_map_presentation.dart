@@ -187,6 +187,16 @@ extension IssuerPresentation on Issuer {
   };
 }
 
+/// How the validity that a rule asks for reads.
+extension RequiredValidityPresentation on RequiredValidity {
+  /// A sentence, or `null` when the document only has to be valid.
+  String? label(AppLocalizations l10n) => switch (this) {
+    ValidOnTheDay() => null,
+    ValidStillFor(:final period) => l10n.minValidity(period.label(l10n)),
+    ExpiredWithin(:final period) => l10n.maxExpired(period.label(l10n)),
+  };
+}
+
 /// How a way in reads.
 extension AccessWayPresentation on AccessWay {
   /// What you need, exactly.
@@ -195,6 +205,26 @@ extension AccessWayPresentation on AccessWay {
     RuleWay(:final option) => option.type.label(l10n),
     PerkWay(:final perk) => perk.option.type.label(l10n),
   };
+
+  /// How long the document that gives it to you lasts, seen from [date].
+  /// `null` when it is not about one, or its last day is not known.
+  String? validity(AppLocalizations l10n, PlaceNames names, CalendarDate date) {
+    final document = switch (this) {
+      HomeWay() || RuleWay() => null,
+      CoveredWay(:final document) || PerkWay(:final document) => document,
+    };
+    return document?.expiry
+        .map(
+          (day) =>
+              (document.isValidOn(date)
+              ? l10n.documentValidUntil
+              : l10n.documentExpiredOn)(
+                document.inSentence(l10n, names),
+                day.label(l10n),
+              ),
+        )
+        .toNullable();
+  }
 
   /// Which of your documents give it to you.
   String source(AppLocalizations l10n, PlaceNames names) => switch (this) {
@@ -225,6 +255,9 @@ extension TimelineCausePresentation on TimelineCause {
       document.inSentence(l10n, names),
     ),
     DocumentTooShort(:final document) => l10n.causeTooShort(
+      document.inSentence(l10n, names),
+    ),
+    DocumentTooOld(:final document) => l10n.causeTooOld(
       document.inSentence(l10n, names),
     ),
     RulesChanged(:final passport) => l10n.causeRules(

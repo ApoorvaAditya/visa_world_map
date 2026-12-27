@@ -53,8 +53,13 @@ enum AcceptedDocument {
 @freezed
 abstract class EntryOption with _$EntryOption {
   /// Creates an option.
-  const factory({required VisaType type, required Option<Stay> stay}) =
-      _EntryOption;
+  const factory({
+    required VisaType type,
+    required Option<Stay> stay,
+
+    /// A condition the app cannot check.
+    required Option<LocalizedText> condition,
+  }) = _EntryOption;
 }
 
 /// What a place asks of a passport.
@@ -73,6 +78,33 @@ abstract class Requirement with _$Requirement {
   }) = _Requirement;
 }
 
+/// How long a document must still be valid on the day of entry, or may have
+/// been expired.
+@freezed
+sealed class RequiredValidity with _$RequiredValidity {
+  const new _();
+
+  /// Valid on the day itself.
+  const factory onTheDay() = ValidOnTheDay;
+
+  /// Still valid [period] later.
+  const factory stillFor(CalendarPeriod period) = ValidStillFor;
+
+  /// Valid, or expired no more than [period] ago.
+  const factory expiredWithin(CalendarPeriod period) = ExpiredWithin;
+
+  /// Whether a document that is valid until [expiry] is good enough on [date].
+  /// One without a known last day always is.
+  bool isMetBy(Option<CalendarDate> expiry, CalendarDate date) => expiry.match(
+    () => true,
+    (last) => switch (this) {
+      ValidOnTheDay() => !last.isBefore(date),
+      ValidStillFor(:final period) => !last.isBefore(date.add(period)),
+      ExpiredWithin(:final period) => !last.add(period).isBefore(date),
+    },
+  );
+}
+
 /// What another visa or permit unlocks for a passport.
 @freezed
 abstract class Perk with _$Perk {
@@ -87,11 +119,8 @@ abstract class Perk with _$Perk {
     /// The way in it opens.
     required EntryOption option,
 
-    /// How long the document must still be valid on the day of entry.
-    required Option<CalendarPeriod> minValidity,
-
-    /// A condition the app cannot check.
-    required Option<LocalizedText> condition,
+    /// How fresh the document must be.
+    required RequiredValidity validity,
   }) = _Perk;
 }
 
@@ -252,20 +281,20 @@ abstract class VisaCatalog with _$VisaCatalog {
       if (includes(rule.issuers, country)) ...rule.covers.items,
   };
 
+  /// Whether [perk] asks for a document such as [document], however long it is
+  /// valid.
+  bool accepts(Perk perk, EntryDocument document) =>
+      includes(perk.issuers, document.issuer) &&
+      perk.accepts.items.contains(switch (document) {
+        Visa(entries: VisaEntries.single) => AcceptedDocument.singleVisa,
+        Visa(entries: VisaEntries.multiple) => AcceptedDocument.multipleVisa,
+        ResidencePermit(duration: PermitDuration.temporary) =>
+          AcceptedDocument.temporaryPermit,
+        ResidencePermit(duration: PermitDuration.permanent) =>
+          AcceptedDocument.permanentPermit,
+      });
+
   /// Whether [document] unlocks [perk] on [date].
-  bool unlocks(EntryDocument document, Perk perk, CalendarDate date) {
-    final kind = switch (document) {
-      Visa(entries: VisaEntries.single) => AcceptedDocument.singleVisa,
-      Visa(entries: VisaEntries.multiple) => AcceptedDocument.multipleVisa,
-      ResidencePermit(duration: PermitDuration.temporary) =>
-        AcceptedDocument.temporaryPermit,
-      ResidencePermit(duration: PermitDuration.permanent) =>
-        AcceptedDocument.permanentPermit,
-    };
-    final neededUntil = perk.minValidity.match(() => date, date.add);
-    return perk.accepts.items.contains(kind) &&
-        includes(perk.issuers, document.issuer) &&
-        document.isValidOn(date) &&
-        document.isValidOn(neededUntil);
-  }
+  bool unlocks(EntryDocument document, Perk perk, CalendarDate date) =>
+      accepts(perk, document) && perk.validity.isMetBy(document.expiry, date);
 }

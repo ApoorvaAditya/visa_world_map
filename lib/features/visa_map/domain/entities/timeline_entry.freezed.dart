@@ -56,12 +56,13 @@ extension TimelineCausePatterns on TimelineCause {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( DocumentExpired value)?  expired,TResult Function( DocumentTooShort value)?  tooShort,TResult Function( RulesChanged value)?  newRules,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( DocumentExpired value)?  expired,TResult Function( DocumentTooShort value)?  tooShort,TResult Function( DocumentTooOld value)?  tooOld,TResult Function( RulesChanged value)?  newRules,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case DocumentExpired() when expired != null:
 return expired(_that);case DocumentTooShort() when tooShort != null:
-return tooShort(_that);case RulesChanged() when newRules != null:
+return tooShort(_that);case DocumentTooOld() when tooOld != null:
+return tooOld(_that);case RulesChanged() when newRules != null:
 return newRules(_that);case _:
   return orElse();
 
@@ -80,12 +81,13 @@ return newRules(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( DocumentExpired value)  expired,required TResult Function( DocumentTooShort value)  tooShort,required TResult Function( RulesChanged value)  newRules,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( DocumentExpired value)  expired,required TResult Function( DocumentTooShort value)  tooShort,required TResult Function( DocumentTooOld value)  tooOld,required TResult Function( RulesChanged value)  newRules,}){
 final _that = this;
 switch (_that) {
 case DocumentExpired():
 return expired(_that);case DocumentTooShort():
-return tooShort(_that);case RulesChanged():
+return tooShort(_that);case DocumentTooOld():
+return tooOld(_that);case RulesChanged():
 return newRules(_that);}
 }
 /// A variant of `map` that fallback to returning `null`.
@@ -100,12 +102,13 @@ return newRules(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( DocumentExpired value)?  expired,TResult? Function( DocumentTooShort value)?  tooShort,TResult? Function( RulesChanged value)?  newRules,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( DocumentExpired value)?  expired,TResult? Function( DocumentTooShort value)?  tooShort,TResult? Function( DocumentTooOld value)?  tooOld,TResult? Function( RulesChanged value)?  newRules,}){
 final _that = this;
 switch (_that) {
 case DocumentExpired() when expired != null:
 return expired(_that);case DocumentTooShort() when tooShort != null:
-return tooShort(_that);case RulesChanged() when newRules != null:
+return tooShort(_that);case DocumentTooOld() when tooOld != null:
+return tooOld(_that);case RulesChanged() when newRules != null:
 return newRules(_that);case _:
   return null;
 
@@ -123,11 +126,12 @@ return newRules(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( TravelDocument document)?  expired,TResult Function( EntryDocument document)?  tooShort,TResult Function( Passport passport)?  newRules,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( TravelDocument document)?  expired,TResult Function( EntryDocument document)?  tooShort,TResult Function( EntryDocument document)?  tooOld,TResult Function( Passport passport)?  newRules,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case DocumentExpired() when expired != null:
 return expired(_that.document);case DocumentTooShort() when tooShort != null:
-return tooShort(_that.document);case RulesChanged() when newRules != null:
+return tooShort(_that.document);case DocumentTooOld() when tooOld != null:
+return tooOld(_that.document);case RulesChanged() when newRules != null:
 return newRules(_that.passport);case _:
   return orElse();
 
@@ -146,11 +150,12 @@ return newRules(_that.passport);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( TravelDocument document)  expired,required TResult Function( EntryDocument document)  tooShort,required TResult Function( Passport passport)  newRules,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( TravelDocument document)  expired,required TResult Function( EntryDocument document)  tooShort,required TResult Function( EntryDocument document)  tooOld,required TResult Function( Passport passport)  newRules,}) {final _that = this;
 switch (_that) {
 case DocumentExpired():
 return expired(_that.document);case DocumentTooShort():
-return tooShort(_that.document);case RulesChanged():
+return tooShort(_that.document);case DocumentTooOld():
+return tooOld(_that.document);case RulesChanged():
 return newRules(_that.passport);}
 }
 /// A variant of `when` that fallback to returning `null`
@@ -165,11 +170,12 @@ return newRules(_that.passport);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( TravelDocument document)?  expired,TResult? Function( EntryDocument document)?  tooShort,TResult? Function( Passport passport)?  newRules,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( TravelDocument document)?  expired,TResult? Function( EntryDocument document)?  tooShort,TResult? Function( EntryDocument document)?  tooOld,TResult? Function( Passport passport)?  newRules,}) {final _that = this;
 switch (_that) {
 case DocumentExpired() when expired != null:
 return expired(_that.document);case DocumentTooShort() when tooShort != null:
-return tooShort(_that.document);case RulesChanged() when newRules != null:
+return tooShort(_that.document);case DocumentTooOld() when tooOld != null:
+return tooOld(_that.document);case RulesChanged() when newRules != null:
 return newRules(_that.passport);case _:
   return null;
 
@@ -315,6 +321,74 @@ class _$DocumentTooShortCopyWithImpl<$Res>
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') $Res call({Object? document = null,}) {
   return _then(DocumentTooShort(
+null == document ? _self.document : document // ignore: cast_nullable_to_non_nullable
+as EntryDocument,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
+class DocumentTooOld implements TimelineCause {
+  const DocumentTooOld(this.document);
+  
+
+ final  EntryDocument document;
+
+/// Create a copy of TimelineCause
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$DocumentTooOldCopyWith<DocumentTooOld> get copyWith => _$DocumentTooOldCopyWithImpl<DocumentTooOld>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is DocumentTooOld&&(identical(other.document, document) || other.document == document));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,document);
+}
+
+@override
+String toString() {
+    return 'TimelineCause.tooOld(document: $document)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $DocumentTooOldCopyWith<$Res> implements $TimelineCauseCopyWith<$Res> {
+  factory $DocumentTooOldCopyWith(DocumentTooOld value, $Res Function(DocumentTooOld) _then) = _$DocumentTooOldCopyWithImpl;
+@useResult
+$Res call({
+ EntryDocument document
+});
+
+
+
+
+}
+/// @nodoc
+class _$DocumentTooOldCopyWithImpl<$Res>
+    implements $DocumentTooOldCopyWith<$Res> {
+  _$DocumentTooOldCopyWithImpl(this._self, this._then);
+
+  final DocumentTooOld _self;
+  final $Res Function(DocumentTooOld) _then;
+
+/// Create a copy of TimelineCause
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? document = null,}) {
+  return _then(DocumentTooOld(
 null == document ? _self.document : document // ignore: cast_nullable_to_non_nullable
 as EntryDocument,
   ));

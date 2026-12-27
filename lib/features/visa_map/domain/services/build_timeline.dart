@@ -42,13 +42,21 @@ List<TimelineEntry> buildTimeline(
     }
     for (final perk in rules.perks.values.expand((perks) => perks)) {
       for (final document in documents.whereType<EntryDocument>()) {
-        if ((perk.minValidity, document.expiry) case (
-          Some(value: final period),
-          Some(value: final expiry),
-        )) {
-          final last = _lastDayWith(period, until: expiry);
-          if (catalog.unlocks(document, perk, last)) {
-            add(last.addDays(1), TimelineCause.tooShort(document));
+        if (!catalog.accepts(perk, document)) continue;
+        if (document.expiry case Some(value: final expiry)) {
+          switch (perk.validity) {
+            case ValidOnTheDay():
+              break;
+            case ValidStillFor(:final period):
+              add(
+                _lastDayWith(period, until: expiry).addDays(1),
+                TimelineCause.tooShort(document),
+              );
+            case ExpiredWithin(:final period):
+              add(
+                expiry.add(period).addDays(1),
+                TimelineCause.tooOld(document),
+              );
           }
         }
       }

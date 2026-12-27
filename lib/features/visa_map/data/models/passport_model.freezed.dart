@@ -1162,7 +1162,7 @@ as List<String>,
 /// @nodoc
 mixin _$EntryOptionModel {
 
- String get type; String? get stay;
+ String get type; String? get stay; Map<String, String>? get condition;
 /// Create a copy of EntryOptionModel
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -1176,20 +1176,20 @@ $EntryOptionModelCopyWith<EntryOptionModel> get copyWith => _$EntryOptionModelCo
 @override
 bool operator ==(Object other) {
   final _this = this as EntryOptionModel;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is EntryOptionModel&&(identical(other.type, _this.type) || other.type == _this.type)&&(identical(other.stay, _this.stay) || other.stay == _this.stay));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is EntryOptionModel&&(identical(other.type, _this.type) || other.type == _this.type)&&(identical(other.stay, _this.stay) || other.stay == _this.stay)&&const DeepCollectionEquality().equals(other.condition, _this.condition));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as EntryOptionModel;
-  return Object.hash(runtimeType,_this.type,_this.stay);
+  return Object.hash(runtimeType,_this.type,_this.stay,const DeepCollectionEquality().hash(_this.condition));
 }
 
 @override
 String toString() {
   final _this = this as EntryOptionModel;
-  return 'EntryOptionModel(type: ${_this.type}, stay: ${_this.stay})';
+  return 'EntryOptionModel(type: ${_this.type}, stay: ${_this.stay}, condition: ${_this.condition})';
 }
 
 
@@ -1200,7 +1200,7 @@ abstract mixin class $EntryOptionModelCopyWith<$Res>  {
   factory $EntryOptionModelCopyWith(EntryOptionModel value, $Res Function(EntryOptionModel) _then) = _$EntryOptionModelCopyWithImpl;
 @useResult
 $Res call({
- String type, String? stay
+ String type, String? stay, Map<String, String>? condition
 });
 
 
@@ -1217,11 +1217,12 @@ class _$EntryOptionModelCopyWithImpl<$Res>
 
 /// Create a copy of EntryOptionModel
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? type = null,Object? stay = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? type = null,Object? stay = freezed,Object? condition = freezed,}) {
   return _then(EntryOptionModel(
 type: null == type ? _self.type : type // ignore: cast_nullable_to_non_nullable
 as String,stay: freezed == stay ? _self.stay : stay // ignore: cast_nullable_to_non_nullable
-as String?,
+as String?,condition: freezed == condition ? _self.condition : condition // ignore: cast_nullable_to_non_nullable
+as Map<String, String>?,
   ));
 }
 
@@ -1306,10 +1307,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String type,  String? stay)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String type,  String? stay,  Map<String, String>? condition)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _EntryOptionModel() when $default != null:
-return $default(_that.type,_that.stay);case _:
+return $default(_that.type,_that.stay,_that.condition);case _:
   return orElse();
 
 }
@@ -1327,10 +1328,10 @@ return $default(_that.type,_that.stay);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String type,  String? stay)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String type,  String? stay,  Map<String, String>? condition)  $default,) {final _that = this;
 switch (_that) {
 case _EntryOptionModel():
-return $default(_that.type,_that.stay);case _:
+return $default(_that.type,_that.stay,_that.condition);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -1347,10 +1348,10 @@ return $default(_that.type,_that.stay);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String type,  String? stay)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String type,  String? stay,  Map<String, String>? condition)?  $default,) {final _that = this;
 switch (_that) {
 case _EntryOptionModel() when $default != null:
-return $default(_that.type,_that.stay);case _:
+return $default(_that.type,_that.stay,_that.condition);case _:
   return null;
 
 }
@@ -1362,11 +1363,20 @@ return $default(_that.type,_that.stay);case _:
 @JsonSerializable()
 
 class _EntryOptionModel extends EntryOptionModel {
-  const _EntryOptionModel({required this.type, this.stay}): super._();
+  const _EntryOptionModel({required this.type, this.stay,  Map<String, String>? condition}): _condition = condition,super._();
   factory _EntryOptionModel.fromJson(Map<String, dynamic> json) => _$EntryOptionModelFromJson(json);
 
 @override final  String type;
 @override final  String? stay;
+ final  Map<String, String>? _condition;
+@override Map<String, String>? get condition {
+  final value = _condition;
+  if (value == null) return null;
+  if (_condition is EqualUnmodifiableMapView) return _condition;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableMapView(value);
+}
+
 
 /// Create a copy of EntryOptionModel
 /// with the given fields replaced by the non-null parameter values.
@@ -1381,18 +1391,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _EntryOptionModel&&(identical(other.type, type) || other.type == type)&&(identical(other.stay, stay) || other.stay == stay));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _EntryOptionModel&&(identical(other.type, type) || other.type == type)&&(identical(other.stay, stay) || other.stay == stay)&&const DeepCollectionEquality().equals(other.condition, _condition));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,type,stay);
+    return Object.hash(runtimeType,type,stay,const DeepCollectionEquality().hash(_condition));
 }
 
 @override
 String toString() {
-    return 'EntryOptionModel(type: $type, stay: $stay)';
+    return 'EntryOptionModel(type: $type, stay: $stay, condition: $condition)';
 }
 
 
@@ -1403,7 +1413,7 @@ abstract mixin class _$EntryOptionModelCopyWith<$Res> implements $EntryOptionMod
   factory _$EntryOptionModelCopyWith(_EntryOptionModel value, $Res Function(_EntryOptionModel) _then) = __$EntryOptionModelCopyWithImpl;
 @override @useResult
 $Res call({
- String type, String? stay
+ String type, String? stay, Map<String, String>? condition
 });
 
 
@@ -1420,11 +1430,12 @@ class __$EntryOptionModelCopyWithImpl<$Res>
 
 /// Create a copy of EntryOptionModel
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? type = null,Object? stay = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? type = null,Object? stay = freezed,Object? condition = freezed,}) {
   return _then(_EntryOptionModel(
 type: null == type ? _self.type : type // ignore: cast_nullable_to_non_nullable
 as String,stay: freezed == stay ? _self.stay : stay // ignore: cast_nullable_to_non_nullable
-as String?,
+as String?,condition: freezed == condition ? _self._condition : condition // ignore: cast_nullable_to_non_nullable
+as Map<String, String>?,
   ));
 }
 
@@ -1435,7 +1446,7 @@ as String?,
 /// @nodoc
 mixin _$PerkModel {
 
- List<String> get places; List<String> get issuers; List<String> get accepts; String get type; String? get stay; String? get minValidity; Map<String, String>? get condition;
+ List<String> get places; List<String> get issuers; List<String> get accepts; String get type; String? get stay; String? get minValidity; String? get maxExpired; Map<String, String>? get condition;
 /// Create a copy of PerkModel
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -1449,20 +1460,20 @@ $PerkModelCopyWith<PerkModel> get copyWith => _$PerkModelCopyWithImpl<PerkModel>
 @override
 bool operator ==(Object other) {
   final _this = this as PerkModel;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is PerkModel&&const DeepCollectionEquality().equals(other.places, _this.places)&&const DeepCollectionEquality().equals(other.issuers, _this.issuers)&&const DeepCollectionEquality().equals(other.accepts, _this.accepts)&&(identical(other.type, _this.type) || other.type == _this.type)&&(identical(other.stay, _this.stay) || other.stay == _this.stay)&&(identical(other.minValidity, _this.minValidity) || other.minValidity == _this.minValidity)&&const DeepCollectionEquality().equals(other.condition, _this.condition));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PerkModel&&const DeepCollectionEquality().equals(other.places, _this.places)&&const DeepCollectionEquality().equals(other.issuers, _this.issuers)&&const DeepCollectionEquality().equals(other.accepts, _this.accepts)&&(identical(other.type, _this.type) || other.type == _this.type)&&(identical(other.stay, _this.stay) || other.stay == _this.stay)&&(identical(other.minValidity, _this.minValidity) || other.minValidity == _this.minValidity)&&(identical(other.maxExpired, _this.maxExpired) || other.maxExpired == _this.maxExpired)&&const DeepCollectionEquality().equals(other.condition, _this.condition));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as PerkModel;
-  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.places),const DeepCollectionEquality().hash(_this.issuers),const DeepCollectionEquality().hash(_this.accepts),_this.type,_this.stay,_this.minValidity,const DeepCollectionEquality().hash(_this.condition));
+  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.places),const DeepCollectionEquality().hash(_this.issuers),const DeepCollectionEquality().hash(_this.accepts),_this.type,_this.stay,_this.minValidity,_this.maxExpired,const DeepCollectionEquality().hash(_this.condition));
 }
 
 @override
 String toString() {
   final _this = this as PerkModel;
-  return 'PerkModel(places: ${_this.places}, issuers: ${_this.issuers}, accepts: ${_this.accepts}, type: ${_this.type}, stay: ${_this.stay}, minValidity: ${_this.minValidity}, condition: ${_this.condition})';
+  return 'PerkModel(places: ${_this.places}, issuers: ${_this.issuers}, accepts: ${_this.accepts}, type: ${_this.type}, stay: ${_this.stay}, minValidity: ${_this.minValidity}, maxExpired: ${_this.maxExpired}, condition: ${_this.condition})';
 }
 
 
@@ -1473,7 +1484,7 @@ abstract mixin class $PerkModelCopyWith<$Res>  {
   factory $PerkModelCopyWith(PerkModel value, $Res Function(PerkModel) _then) = _$PerkModelCopyWithImpl;
 @useResult
 $Res call({
- List<String> places, List<String> issuers, List<String> accepts, String type, String? stay, String? minValidity, Map<String, String>? condition
+ List<String> places, List<String> issuers, List<String> accepts, String type, String? stay, String? minValidity, String? maxExpired, Map<String, String>? condition
 });
 
 
@@ -1490,7 +1501,7 @@ class _$PerkModelCopyWithImpl<$Res>
 
 /// Create a copy of PerkModel
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? places = null,Object? issuers = null,Object? accepts = null,Object? type = null,Object? stay = freezed,Object? minValidity = freezed,Object? condition = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? places = null,Object? issuers = null,Object? accepts = null,Object? type = null,Object? stay = freezed,Object? minValidity = freezed,Object? maxExpired = freezed,Object? condition = freezed,}) {
   return _then(PerkModel(
 places: null == places ? _self.places : places // ignore: cast_nullable_to_non_nullable
 as List<String>,issuers: null == issuers ? _self.issuers : issuers // ignore: cast_nullable_to_non_nullable
@@ -1498,6 +1509,7 @@ as List<String>,accepts: null == accepts ? _self.accepts : accepts // ignore: ca
 as List<String>,type: null == type ? _self.type : type // ignore: cast_nullable_to_non_nullable
 as String,stay: freezed == stay ? _self.stay : stay // ignore: cast_nullable_to_non_nullable
 as String?,minValidity: freezed == minValidity ? _self.minValidity : minValidity // ignore: cast_nullable_to_non_nullable
+as String?,maxExpired: freezed == maxExpired ? _self.maxExpired : maxExpired // ignore: cast_nullable_to_non_nullable
 as String?,condition: freezed == condition ? _self.condition : condition // ignore: cast_nullable_to_non_nullable
 as Map<String, String>?,
   ));
@@ -1584,10 +1596,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<String> places,  List<String> issuers,  List<String> accepts,  String type,  String? stay,  String? minValidity,  Map<String, String>? condition)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<String> places,  List<String> issuers,  List<String> accepts,  String type,  String? stay,  String? minValidity,  String? maxExpired,  Map<String, String>? condition)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _PerkModel() when $default != null:
-return $default(_that.places,_that.issuers,_that.accepts,_that.type,_that.stay,_that.minValidity,_that.condition);case _:
+return $default(_that.places,_that.issuers,_that.accepts,_that.type,_that.stay,_that.minValidity,_that.maxExpired,_that.condition);case _:
   return orElse();
 
 }
@@ -1605,10 +1617,10 @@ return $default(_that.places,_that.issuers,_that.accepts,_that.type,_that.stay,_
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<String> places,  List<String> issuers,  List<String> accepts,  String type,  String? stay,  String? minValidity,  Map<String, String>? condition)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<String> places,  List<String> issuers,  List<String> accepts,  String type,  String? stay,  String? minValidity,  String? maxExpired,  Map<String, String>? condition)  $default,) {final _that = this;
 switch (_that) {
 case _PerkModel():
-return $default(_that.places,_that.issuers,_that.accepts,_that.type,_that.stay,_that.minValidity,_that.condition);case _:
+return $default(_that.places,_that.issuers,_that.accepts,_that.type,_that.stay,_that.minValidity,_that.maxExpired,_that.condition);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -1625,10 +1637,10 @@ return $default(_that.places,_that.issuers,_that.accepts,_that.type,_that.stay,_
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<String> places,  List<String> issuers,  List<String> accepts,  String type,  String? stay,  String? minValidity,  Map<String, String>? condition)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<String> places,  List<String> issuers,  List<String> accepts,  String type,  String? stay,  String? minValidity,  String? maxExpired,  Map<String, String>? condition)?  $default,) {final _that = this;
 switch (_that) {
 case _PerkModel() when $default != null:
-return $default(_that.places,_that.issuers,_that.accepts,_that.type,_that.stay,_that.minValidity,_that.condition);case _:
+return $default(_that.places,_that.issuers,_that.accepts,_that.type,_that.stay,_that.minValidity,_that.maxExpired,_that.condition);case _:
   return null;
 
 }
@@ -1640,7 +1652,7 @@ return $default(_that.places,_that.issuers,_that.accepts,_that.type,_that.stay,_
 @JsonSerializable()
 
 class _PerkModel extends PerkModel {
-  const _PerkModel({required  List<String> places, required  List<String> issuers, required  List<String> accepts, required this.type, this.stay, this.minValidity,  Map<String, String>? condition}): _places = places,_issuers = issuers,_accepts = accepts,_condition = condition,super._();
+  const _PerkModel({required  List<String> places, required  List<String> issuers, required  List<String> accepts, required this.type, this.stay, this.minValidity, this.maxExpired,  Map<String, String>? condition}): _places = places,_issuers = issuers,_accepts = accepts,_condition = condition,super._();
   factory _PerkModel.fromJson(Map<String, dynamic> json) => _$PerkModelFromJson(json);
 
  final  List<String> _places;
@@ -1667,6 +1679,7 @@ class _PerkModel extends PerkModel {
 @override final  String type;
 @override final  String? stay;
 @override final  String? minValidity;
+@override final  String? maxExpired;
  final  Map<String, String>? _condition;
 @override Map<String, String>? get condition {
   final value = _condition;
@@ -1690,18 +1703,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PerkModel&&const DeepCollectionEquality().equals(other.places, _places)&&const DeepCollectionEquality().equals(other.issuers, _issuers)&&const DeepCollectionEquality().equals(other.accepts, _accepts)&&(identical(other.type, type) || other.type == type)&&(identical(other.stay, stay) || other.stay == stay)&&(identical(other.minValidity, minValidity) || other.minValidity == minValidity)&&const DeepCollectionEquality().equals(other.condition, _condition));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PerkModel&&const DeepCollectionEquality().equals(other.places, _places)&&const DeepCollectionEquality().equals(other.issuers, _issuers)&&const DeepCollectionEquality().equals(other.accepts, _accepts)&&(identical(other.type, type) || other.type == type)&&(identical(other.stay, stay) || other.stay == stay)&&(identical(other.minValidity, minValidity) || other.minValidity == minValidity)&&(identical(other.maxExpired, maxExpired) || other.maxExpired == maxExpired)&&const DeepCollectionEquality().equals(other.condition, _condition));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_places),const DeepCollectionEquality().hash(_issuers),const DeepCollectionEquality().hash(_accepts),type,stay,minValidity,const DeepCollectionEquality().hash(_condition));
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_places),const DeepCollectionEquality().hash(_issuers),const DeepCollectionEquality().hash(_accepts),type,stay,minValidity,maxExpired,const DeepCollectionEquality().hash(_condition));
 }
 
 @override
 String toString() {
-    return 'PerkModel(places: $places, issuers: $issuers, accepts: $accepts, type: $type, stay: $stay, minValidity: $minValidity, condition: $condition)';
+    return 'PerkModel(places: $places, issuers: $issuers, accepts: $accepts, type: $type, stay: $stay, minValidity: $minValidity, maxExpired: $maxExpired, condition: $condition)';
 }
 
 
@@ -1712,7 +1725,7 @@ abstract mixin class _$PerkModelCopyWith<$Res> implements $PerkModelCopyWith<$Re
   factory _$PerkModelCopyWith(_PerkModel value, $Res Function(_PerkModel) _then) = __$PerkModelCopyWithImpl;
 @override @useResult
 $Res call({
- List<String> places, List<String> issuers, List<String> accepts, String type, String? stay, String? minValidity, Map<String, String>? condition
+ List<String> places, List<String> issuers, List<String> accepts, String type, String? stay, String? minValidity, String? maxExpired, Map<String, String>? condition
 });
 
 
@@ -1729,7 +1742,7 @@ class __$PerkModelCopyWithImpl<$Res>
 
 /// Create a copy of PerkModel
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? places = null,Object? issuers = null,Object? accepts = null,Object? type = null,Object? stay = freezed,Object? minValidity = freezed,Object? condition = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? places = null,Object? issuers = null,Object? accepts = null,Object? type = null,Object? stay = freezed,Object? minValidity = freezed,Object? maxExpired = freezed,Object? condition = freezed,}) {
   return _then(_PerkModel(
 places: null == places ? _self._places : places // ignore: cast_nullable_to_non_nullable
 as List<String>,issuers: null == issuers ? _self._issuers : issuers // ignore: cast_nullable_to_non_nullable
@@ -1737,6 +1750,7 @@ as List<String>,accepts: null == accepts ? _self._accepts : accepts // ignore: c
 as List<String>,type: null == type ? _self.type : type // ignore: cast_nullable_to_non_nullable
 as String,stay: freezed == stay ? _self.stay : stay // ignore: cast_nullable_to_non_nullable
 as String?,minValidity: freezed == minValidity ? _self.minValidity : minValidity // ignore: cast_nullable_to_non_nullable
+as String?,maxExpired: freezed == maxExpired ? _self.maxExpired : maxExpired // ignore: cast_nullable_to_non_nullable
 as String?,condition: freezed == condition ? _self._condition : condition // ignore: cast_nullable_to_non_nullable
 as Map<String, String>?,
   ));

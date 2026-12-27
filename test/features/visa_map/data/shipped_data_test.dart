@@ -91,8 +91,12 @@ void main() {
   });
 
   test('conditions exist in every language of the app', () {
-    for (final perk in india.perks.values.expand((p) => p)) {
-      if (perk.condition case Some(value: final text)) {
+    for (final option in [
+      for (final perk in india.perks.values.expand((p) => p)) perk.option,
+      for (final rule in india.requirements.values.expand((r) => r.items))
+        ...rule.options.items,
+    ]) {
+      if (option.condition case Some(value: final text)) {
         expect(
           {'en', ...text.others.keys},
           {for (final language in AppLanguage.values) language.code},

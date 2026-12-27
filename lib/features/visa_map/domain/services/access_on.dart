@@ -8,8 +8,8 @@ import 'package:visa_world_map/features/visa_map/domain/entities/visa_catalog.da
 
 /// How [documents] let you into every place on [date].
 ///
-/// Expired documents do not count. Visas and permits only count together with
-/// a valid passport.
+/// Expired documents do not count, unless a rule says that they do. Visas and
+/// permits only count together with a valid passport.
 Map<PlaceCode, PlaceAccess> accessOn(
   CalendarDate date,
   List<TravelDocument> documents,
@@ -20,9 +20,10 @@ Map<PlaceCode, PlaceAccess> accessOn(
   if (passports.isEmpty) {
     return {for (final place in catalog.places.keys) place: PlaceAccess.notSet};
   }
-  final others = valid.whereType<EntryDocument>().toList();
+  final others = documents.whereType<EntryDocument>().toList();
   final covered = {
-    for (final document in others) document: catalog.coveredBy(document.issuer),
+    for (final document in valid.whereType<EntryDocument>())
+      document: catalog.coveredBy(document.issuer),
   };
 
   PlaceAccess at(PlaceCode place) {
