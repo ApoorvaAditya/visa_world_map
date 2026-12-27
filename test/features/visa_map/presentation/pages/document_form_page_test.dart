@@ -148,7 +148,7 @@ void main() {
       '/documents/edit/${visa.id.value}',
       documents: [india, visa],
     );
-    expect(find.text('Edit document'), findsOneWidget);
+    expect(find.text('Edit document'), findsWidgets);
     expect(find.text('United States'), findsOneWidget);
     await tester.tap(find.byTooltip('Remove expiry date'));
     await tester.pumpAndSettle();

@@ -1,3 +1,4 @@
+import 'package:fpdart/fpdart.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:visa_world_map/features/places/domain/value_objects/place_code.dart';
 import 'package:visa_world_map/features/travel_documents/domain/entities/travel_document.dart';
@@ -29,6 +30,18 @@ abstract class PlaceChange with _$PlaceChange {
     required PlaceAccess before,
     required PlaceAccess after,
   }) = _PlaceChange;
+
+  const new _();
+
+  /// Whether you may enter in the same way, but not stay as long.
+  bool get hasShorterStay =>
+      before.status == after.status &&
+      switch ((before.stay, after.stay)) {
+        (Some(value: final old), Some(value: final now)) => old.isLongerThan(
+          now,
+        ),
+        _ => false,
+      };
 }
 
 /// A day on which what you can do changes.

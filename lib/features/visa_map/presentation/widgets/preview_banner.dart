@@ -20,7 +20,7 @@ class PreviewBanner extends StatelessWidget {
   Widget build(BuildContext context) => Semantics(
     liveRegion: true,
     container: true,
-    child: GlassPanel(
+    child: SolidPanel(
       radius: 24,
       child: Padding(
         padding: EdgeInsetsDirectional.only(

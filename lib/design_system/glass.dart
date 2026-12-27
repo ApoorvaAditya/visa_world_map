@@ -1,14 +1,23 @@
+import 'dart:math';
+
+import 'package:cupertino_native_better/cupertino_native_better.dart'
+    show CNSymbol, CNTabBar, CNTabBarItem;
 import 'package:flutter/foundation.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pointer_interceptor/pointer_interceptor.dart';
+import 'package:visa_world_map/design_system/adaptive_buttons.dart';
 import 'package:visa_world_map/design_system/app_icon.dart';
+import 'package:visa_world_map/design_system/ui_style.dart';
 import 'package:visa_world_map/theme/theme_context.dart';
 
 // The only file that knows `liquid_glass_widgets` (ADR 0016). Glass is for
-// what floats over the map. Text on it stays readable because the glass is
-// tinted with the surface colour.
+// controls that float; what people read lies on an opaque sheet or panel.
+//
+// On Apple platforms the glass is Apple's own, because only that follows what
+// the user chose in the system settings: Reduce Transparency, and how clear or
+// tinted Liquid Glass is. Flutter cannot read either.
 
 /// Prepares glass for everything below it. Goes around the whole app.
 class GlassScope extends StatelessWidget {
@@ -26,25 +35,6 @@ class GlassScope extends StatelessWidget {
     child: child,
   );
 }
-
-/// The full effect costs too much on Android's wide range of GPUs, and web
-/// always uses the simple one.
-GlassQuality get _quality => switch (defaultTargetPlatform) {
-  _ when kIsWeb => GlassQuality.standard,
-  TargetPlatform.iOS || TargetPlatform.macOS => GlassQuality.premium,
-  TargetPlatform.android ||
-  TargetPlatform.fuchsia ||
-  TargetPlatform.linux ||
-  TargetPlatform.windows => GlassQuality.standard,
-};
-
-LiquidGlassSettings _tinted(BuildContext context) => LiquidGlassSettings(
-  glassColor: context.colorScheme.surface.withValues(
-    // Browsers cannot blur the globe behind the panel.
-    alpha: kIsWeb ? 0.93 : 0.62,
-  ),
-  blur: 18,
-);
 
 /// How far a [GlassSheet] is pulled up.
 enum SheetHeight {
@@ -68,8 +58,7 @@ class SheetHeightRequest extends Notification {
   final SheetHeight height;
 }
 
-/// A glass sheet that always covers the bottom of [behind] and can be pulled
-/// up.
+/// A sheet that always covers the bottom of [behind] and can be pulled up.
 class GlassSheet extends HookWidget {
   /// Creates the sheet.
   const new({
@@ -85,7 +74,9 @@ class GlassSheet extends HookWidget {
   static const double halfFraction = 0.5;
 
   /// How many pixels [SheetHeight.peek] covers.
-  static const double peekHeight = 128;
+  static const double peekHeight = 188;
+
+  static const double _fullFraction = 0.86;
 
   /// What the sheet lies on, for the height the sheet rests at.
   final Widget Function(SheetHeight height) behind;
@@ -128,14 +119,14 @@ class GlassSheet extends HookWidget {
       },
       halfSize: halfFraction,
       // Stays below the settings button.
-      fullSize: 0.86,
+      fullSize: _fullFraction,
       peekSize: peekHeight,
-      quality: _quality,
-      settings: _tinted(context),
-      // The globe is a native view, which glass can only blur.
-      platformViewBackdrop: true,
-      expandedColor: context.colorScheme.surface,
-      expandedDarkColor: context.colorScheme.surface,
+      // Glass here would also lose touches on iOS: the globe is a native view,
+      // the blur over it is another one, and it goes away when the sheet is
+      // full. A finger that is still down on it is never reported as lifted.
+      surfaceStyle: GlassSurfaceStyle.solid,
+      expandedColor: context.colorScheme.surfaceContainerLow,
+      expandedDarkColor: context.colorScheme.surfaceContainerLow,
       // Its own handle tells screen readers, in English, that the sheet can
       // be dismissed. This one cannot.
       showDragIndicator: false,
@@ -162,7 +153,7 @@ class GlassSheet extends HookWidget {
               type: MaterialType.transparency,
               child: Stack(
                 children: [
-                  Positioned.fill(child: child),
+                  Positioned.fill(child: _OnScreen(child: child)),
                   PositionedDirectional(
                     start: 0,
                     end: 0,
@@ -178,6 +169,25 @@ class GlassSheet extends HookWidget {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// When full, the sheet sinks below the edge of the screen to hide its lower
+/// corners. This keeps [child] above that edge.
+class _OnScreen extends StatelessWidget {
+  const new({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final full = MediaQuery.sizeOf(context).height * GlassSheet._fullFraction;
+    return LayoutBuilder(
+      builder: (context, constraints) => Padding(
+        padding: EdgeInsets.only(bottom: max(0, constraints.maxHeight - full)),
+        child: child,
       ),
     );
   }
@@ -225,8 +235,10 @@ class _Handle extends StatelessWidget {
       onIncrease: higher == null ? null : () => onChanged(higher),
       onDecrease: lower == null ? null : () => onChanged(lower),
       child: IgnorePointer(
-        child: SizedBox(
+        // Hides what scrolls below it.
+        child: Container(
           height: 20,
+          color: context.colorScheme.surfaceContainerLow,
           child: Center(
             child: DecoratedBox(
               decoration: ShapeDecoration(
@@ -242,8 +254,8 @@ class _Handle extends StatelessWidget {
   }
 }
 
-/// A floating piece of glass with [child] on it.
-class GlassPanel extends StatelessWidget {
+/// An opaque panel with [child] on it, like a [GlassSheet] that does not move.
+class SolidPanel extends StatelessWidget {
   /// Creates a panel.
   const new({required this.child, this.radius = 28, super.key});
 
@@ -255,13 +267,13 @@ class GlassPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => _OverGlobe(
-    child: GlassContainer(
-      shape: LiquidRoundedSuperellipse(borderRadius: radius),
-      quality: _quality,
-      settings: _tinted(context),
-      platformViewBackdrop: true,
+    child: Material(
+      color: context.colorScheme.surfaceContainerLow,
+      shape: RoundedSuperellipseBorder(
+        borderRadius: BorderRadius.circular(radius),
+      ),
       clipBehavior: Clip.antiAlias,
-      child: Material(type: MaterialType.transparency, child: child),
+      child: child,
     ),
   );
 }
@@ -286,35 +298,49 @@ class GlassIconButton extends StatelessWidget {
   final VoidCallback onPressed;
 
   @override
-  Widget build(BuildContext context) => Tooltip(
-    message: label,
-    excludeFromSemantics: true,
-    child: _OverGlobe(
-      child: GlassButton(
-        icon: Icon(icon.material),
-        iconColor: context.colorScheme.onSurface,
-        label: label,
-        width: 48,
-        height: 48,
-        quality: _quality,
-        settings: _tinted(context),
-        platformViewBackdrop: true,
-        onTap: onPressed,
+  Widget build(BuildContext context) => switch (UiStyle.of(context)) {
+    UiStyle.apple => AdaptiveIconButton(
+      icon: icon,
+      label: label,
+      onPressed: onPressed,
+    ),
+    UiStyle.material => Tooltip(
+      message: label,
+      excludeFromSemantics: true,
+      child: _OverGlobe(
+        child: GlassButton(
+          icon: Icon(icon.material),
+          iconColor: context.colorScheme.onSurface,
+          label: label,
+          width: 48,
+          height: 48,
+          quality: GlassQuality.standard,
+          settings: _tinted(context),
+          onTap: onPressed,
+        ),
       ),
     ),
-  );
+  };
 }
 
-/// Tabs on glass: picks one of a few [values].
+/// Tabs in a floating bar of glass, with a round button for [action] next to
+/// it.
 class GlassTabs<T extends Enum> extends StatelessWidget {
   /// Creates the tabs.
   const new({
     required this.values,
     required this.selected,
     required this.labelOf,
+    required this.iconOf,
     required this.onChanged,
+    required this.action,
+    required this.actionLabel,
+    required this.onAction,
     super.key,
   });
+
+  /// Height of the bar with the space around it.
+  static const double height = 94;
 
   /// The choices.
   final List<T> values;
@@ -325,25 +351,107 @@ class GlassTabs<T extends Enum> extends StatelessWidget {
   /// Text of a choice.
   final String Function(T value) labelOf;
 
+  /// Icon of a choice.
+  final AppIcon Function(T value) iconOf;
+
   /// Called with the new choice.
   final ValueChanged<T> onChanged;
 
+  /// Icon of the round button.
+  final AppIcon action;
+
+  /// Screen reader label of the round button.
+  final String actionLabel;
+
+  /// Called when the round button is tapped.
+  final VoidCallback onAction;
+
   @override
   Widget build(BuildContext context) {
-    final style = context.textTheme.labelLarge?.copyWith(
-      color: context.colorScheme.onSurface,
+    final scheme = context.colorScheme;
+    // What scrolls below fades out, so it does not compete with the labels.
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          stops: const [0, 0.55],
+          colors: [
+            scheme.surfaceContainerLow.withValues(alpha: 0),
+            scheme.surfaceContainerLow,
+          ],
+        ),
+      ),
+      child: switch (UiStyle.of(context)) {
+        UiStyle.apple => Padding(
+          // The native bar brings its own space.
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          child: _native(scheme),
+        ),
+        UiStyle.material => MediaQuery.withClampedTextScaling(
+          // As in Apple's tab bars, the bar does not grow with the text.
+          maxScaleFactor: 1.2,
+          child: _drawn(context, scheme),
+        ),
+      },
     );
-    return GlassSegmentedControl(
-      // The segments are 4 less, and still large enough to hit.
-      height: 52,
-      quality: GlassQuality.standard,
-      segments: [
-        for (final value in values) GlassSegment(label: labelOf(value)),
+  }
+
+  Widget _native(ColorScheme scheme) => CNTabBar(
+    items: [
+      for (final value in values)
+        CNTabBarItem(
+          label: labelOf(value),
+          icon: CNSymbol(iconOf(value).sfSymbol, size: 20),
+        ),
+      CNTabBarItem(
+        semanticLabel: actionLabel,
+        icon: CNSymbol(action.sfSymbol, size: 20),
+        onPressed: onAction,
+      ),
+    ],
+    split: true,
+    tint: scheme.onSurface,
+    currentIndex: values.indexOf(selected),
+    onTap: (index) => onChanged(values[index]),
+  );
+
+  Widget _drawn(BuildContext context, ColorScheme scheme) {
+    final style = context.textTheme.labelSmall?.copyWith(
+      fontSize: 11,
+      fontWeight: FontWeight.w600,
+    );
+    return GlassTabBar.bottom(
+      tabs: [
+        for (final value in values)
+          GlassTab(icon: Icon(iconOf(value).material), label: labelOf(value)),
       ],
       selectedIndex: values.indexOf(selected),
-      selectedTextStyle: style?.copyWith(fontWeight: FontWeight.w700),
-      unselectedTextStyle: style,
-      onSegmentSelected: (index) => onChanged(values[index]),
+      onTabSelected: (index) => onChanged(values[index]),
+      extraButton: GlassTabBarExtraButton(
+        icon: Icon(action.material),
+        label: actionLabel,
+        onTap: onAction,
+        iconColor: scheme.onSurface,
+      ),
+      quality: GlassQuality.standard,
+      settings: _tinted(context),
+      indicatorColor: scheme.onSurface.withValues(alpha: 0.16),
+      horizontalPadding: 16,
+      verticalPadding: 16,
+      iconSize: 26,
+      iconLabelSpacing: 2,
+      selectedIconColor: scheme.onSurface,
+      selectedLabelColor: scheme.onSurface,
+      unselectedIconColor: scheme.onSurfaceVariant,
+      unselectedLabelColor: scheme.onSurfaceVariant,
+      selectedLabelStyle: style,
+      unselectedLabelStyle: style,
     );
   }
 }
+
+LiquidGlassSettings _tinted(BuildContext context) => LiquidGlassSettings(
+  glassColor: context.colorScheme.surfaceContainerHigh.withValues(alpha: 0.8),
+  blur: 12,
+);

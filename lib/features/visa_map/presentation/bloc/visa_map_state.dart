@@ -46,9 +46,10 @@ extension VisaMapReadyQueries on VisaMapReady {
   bool shows(PlaceCode place) =>
       filter.isEmpty || (access[place]?.groups.any(filter.contains) ?? false);
 
-  /// How many places are in the group [status].
+  /// How many places have [status] as their easiest way in. Every place counts
+  /// once, so the numbers add up.
   int countOf(AccessStatus status) =>
-      access.values.where((answer) => answer.groups.contains(status)).length;
+      access.values.where((answer) => answer.status == status).length;
 
   /// Places you can enter without an embassy visit, home not counted.
   int get reachable => access.values

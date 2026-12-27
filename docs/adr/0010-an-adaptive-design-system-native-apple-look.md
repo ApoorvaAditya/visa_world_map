@@ -1,6 +1,6 @@
 # 10. An adaptive design system: native Apple look
 
-Status: accepted
+Status: accepted. Applied to the bar and buttons over the map by [19](0019-a-solid-drawer-under-apples-own-glass.md).
 
 ## Context
 

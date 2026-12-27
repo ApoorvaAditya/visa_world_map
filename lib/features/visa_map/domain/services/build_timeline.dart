@@ -84,9 +84,7 @@ TimelineEntry? _entryOn(
 }
 
 bool _differs(PlaceAccess before, PlaceAccess after) =>
-    before.status != after.status ||
-    before.best.flatMap((way) => way.stay) !=
-        after.best.flatMap((way) => way.stay);
+    before.status != after.status || before.stay != after.stay;
 
 /// The last day on which a document valid [until] still has [period] left.
 CalendarDate _lastDayWith(

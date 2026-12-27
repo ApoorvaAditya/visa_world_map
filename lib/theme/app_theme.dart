@@ -33,6 +33,18 @@ abstract final class AppTheme {
       brightness: Brightness.dark,
       dynamicSchemeVariant: DynamicSchemeVariant.monochrome,
       contrastLevel: contrastLevel,
+      // The greys of Apple's dark mode: black pages, and lighter the closer
+      // something is.
+      surface: MapColors.space,
+      surfaceContainerLowest: MapColors.space,
+      surfaceContainerLow: const Color(0xFF1C1C1E),
+      surfaceContainer: const Color(0xFF242426),
+      surfaceContainerHigh: const Color(0xFF2C2C2E),
+      surfaceContainerHighest: const Color(0xFF3A3A3C),
+      onSurface: const Color(0xFFFFFFFF),
+      onSurfaceVariant: contrastLevel > 0
+          ? const Color(0xFFFFFFFF)
+          : const Color(0xFFA8A8AE),
     );
     return ThemeData(
       colorScheme: colorScheme,
@@ -68,20 +80,20 @@ abstract final class AppTheme {
   static const TextStyle _display = TextStyle(
     fontSize: 60,
     height: 1,
-    letterSpacing: -2.4,
+    letterSpacing: -1.8,
     fontWeight: FontWeight.w700,
     fontFeatures: [FontFeature.tabularFigures()],
   );
   static const TextStyle _headline = TextStyle(
     fontSize: 28,
     height: 1.15,
-    letterSpacing: -0.7,
+    letterSpacing: -0.4,
     fontWeight: FontWeight.w700,
   );
   static const TextStyle _headline2 = TextStyle(
     fontSize: 22,
     height: 1.2,
-    letterSpacing: -0.5,
+    letterSpacing: -0.3,
     fontWeight: FontWeight.w700,
   );
   static const TextStyle _title = TextStyle(

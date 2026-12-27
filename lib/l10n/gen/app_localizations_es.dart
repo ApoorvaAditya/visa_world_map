@@ -97,6 +97,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settingsColorsColorBlind => 'Para daltonismo';
 
   @override
+  String get settingsColorsHint =>
+      'De una visa que ya tienes a fronteras cerradas, como en el globo y las listas.';
+
+  @override
   String get settingsLanguageSection => 'Idioma';
 
   @override
@@ -338,8 +342,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get searchClear => 'Borrar búsqueda';
 
   @override
-  String get searchEmpty =>
-      'Ningún país coincide. Prueba con otro nombre o quita un filtro.';
+  String get searchEmpty => 'Ningún país coincide. Prueba con otro nombre.';
 
   @override
   String filterWithCount(String status, int count) {
@@ -470,6 +473,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get noExpiry => 'Sin fecha de caducidad';
 
   @override
+  String get addExpiry => 'Añadir fecha de caducidad';
+
+  @override
   String expiredOn(String date) {
     return 'Caducó el $date';
   }
@@ -552,8 +558,19 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String timelineDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'días',
+      one: 'día',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String causeExpired(String document) {
-    return 'Tu $document ha caducado';
+    return 'Tu $document ya no sirve';
   }
 
   @override
@@ -589,6 +606,17 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String timelineShorter(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count países te dejan quedarte menos tiempo',
+      one: '1 país te deja quedarte menos tiempo',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String timelineSameStatus(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -617,7 +645,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get showLess => 'Mostrar menos';
 
   @override
-  String get showMapAfter => 'Ver el mapa después de esta fecha';
+  String showMapAfter(String date) {
+    return 'Ver mapa el $date';
+  }
 
   @override
   String previewBanner(String date) {

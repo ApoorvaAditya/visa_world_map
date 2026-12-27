@@ -16,14 +16,25 @@ import 'package:visa_world_map/features/visa_map/presentation/widgets/status_mar
 import 'package:visa_world_map/l10n/l10n.dart';
 import 'package:visa_world_map/theme/theme_context.dart';
 
-/// Every country in one line each, with search and filters. The filters are
-/// also the legend of the map. A sliver.
+/// Every country in one line each, with filters that are also the legend of
+/// the map. While searching, a field takes their place. A sliver.
 class CountriesTab extends HookWidget {
   /// Creates the tab.
-  const new({required this.state, super.key});
+  const new({
+    required this.state,
+    required this.isSearching,
+    required this.onSearchClosed,
+    super.key,
+  });
 
   /// What the map shows.
   final VisaMapReady state;
+
+  /// Whether the user looks for a country by name.
+  final bool isSearching;
+
+  /// Called when they are done with that.
+  final VoidCallback onSearchClosed;
 
   @override
   Widget build(BuildContext context) {
@@ -34,16 +45,45 @@ class CountriesTab extends HookWidget {
       () => state.catalog.search(query.value, names: names, l10n: l10n),
       [state.catalog, query.value, names, l10n],
     );
-    final shown = found.where((place) => state.shows(place.code)).toList();
+    // A name finds a country whatever the filters say.
+    final shown = isSearching
+        ? found
+        : found.where((place) => state.shows(place.code)).toList();
     final hasPassport = state.documents.any(
       (document) => document is Passport && document.isValidOn(state.date),
     );
-    final side = EdgeInsets.symmetric(horizontal: context.spacing.lg);
+    final side = EdgeInsets.symmetric(horizontal: context.spacing.lg - 4);
     return SliverMainAxisGroup(
       slivers: [
         SliverList.list(
           children: [
-            if (hasPassport)
+            if (isSearching)
+              Padding(
+                padding: EdgeInsets.fromLTRB(
+                  context.spacing.lg,
+                  context.spacing.lg,
+                  context.spacing.sm,
+                  context.spacing.sm,
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: PlaceSearchField(
+                        autofocus: true,
+                        onChanged: (text) => query.value = text,
+                      ),
+                    ),
+                    TextButton(
+                      onPressed: () {
+                        query.value = '';
+                        onSearchClosed();
+                      },
+                      child: Text(l10n.cancelButton),
+                    ),
+                  ],
+                ),
+              )
+            else if (hasPassport)
               Padding(
                 padding: side,
                 child: AccessBar(state: state),
@@ -53,11 +93,6 @@ class CountriesTab extends HookWidget {
                 padding: EdgeInsets.symmetric(vertical: context.spacing.sm),
                 child: const Center(child: AddPassportButton()),
               ),
-            SizedBox(height: context.spacing.sm),
-            Padding(
-              padding: side,
-              child: PlaceSearchField(onChanged: (text) => query.value = text),
-            ),
             SizedBox(height: context.spacing.sm),
             if (shown.isEmpty)
               Padding(

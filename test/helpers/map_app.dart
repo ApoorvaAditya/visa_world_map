@@ -151,6 +151,14 @@ class MapApp {
   }
 }
 
+/// The tab [label] in the bar, which may be next to a title that is the same.
+Finder tabNamed(String label) => find
+    .descendant(
+      of: find.byWidgetPredicate((widget) => widget is GlassTabs),
+      matching: find.text(label),
+    )
+    .first;
+
 /// Provides [data] and [documents], as of 2 January 2027, to a [child] that
 /// is shown without the map.
 Widget withMapData(

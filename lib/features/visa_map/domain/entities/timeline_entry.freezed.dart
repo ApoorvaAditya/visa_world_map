@@ -628,8 +628,8 @@ return $default(_that.place,_that.before,_that.after);case _:
 /// @nodoc
 
 
-class _PlaceChange implements PlaceChange {
-  const _PlaceChange({required this.place, required this.before, required this.after});
+class _PlaceChange extends PlaceChange {
+  const _PlaceChange({required this.place, required this.before, required this.after}): super._();
   
 
 @override final  PlaceCode place;

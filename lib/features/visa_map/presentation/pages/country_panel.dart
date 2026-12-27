@@ -90,7 +90,7 @@ class _Title extends StatelessWidget {
         const Spacer(),
       IconButton.filledTonal(
         tooltip: context.l10n.backToList,
-        icon: Icon(AppIcons.close.material),
+        icon: Icon(AppIcons.close.of(context)),
         onPressed: () => const MapRoute().go(context),
       ),
     ],
@@ -200,7 +200,7 @@ class _Details extends StatelessWidget {
           Align(
             alignment: AlignmentDirectional.centerStart,
             child: TextButton.icon(
-              icon: Icon(AppIcons.link.material),
+              icon: Icon(AppIcons.link.of(context)),
               label: Text(l10n.aboutRulesSource(source.date.label(l10n))),
               onPressed: () => openLink(context, source.url),
             ),

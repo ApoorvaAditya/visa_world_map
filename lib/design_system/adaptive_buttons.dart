@@ -1,8 +1,9 @@
 import 'package:cupertino_native_better/cupertino_native_better.dart'
-    show CNButton, CNButtonConfig, CNButtonStyle, CNSymbol;
+    show CNButton, CNButtonConfig, CNSymbol;
 import 'package:material_ui/material_ui.dart';
 import 'package:visa_world_map/design_system/app_icon.dart';
 import 'package:visa_world_map/design_system/ui_style.dart';
+import 'package:visa_world_map/theme/theme_context.dart';
 
 /// Visual weight of a button.
 enum ButtonEmphasis {
@@ -14,6 +15,9 @@ enum ButtonEmphasis {
 
   /// The primary action of its area.
   prominent,
+
+  /// Deletes something, so it is red.
+  destructive,
 }
 
 /// Icon-only button: Liquid Glass on Apple platforms, a Material icon button
@@ -48,11 +52,11 @@ class AdaptiveIconButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => switch (UiStyle.of(context)) {
     UiStyle.apple => CNButton.icon(
-      icon: CNSymbol(icon.sfSymbol),
+      icon: CNSymbol(icon.sfSymbol, size: 20),
       semanticLabel: label,
       enabled: onPressed != null,
       onPressed: onPressed,
-      config: CNButtonConfig(style: _appleStyle),
+      config: _appleConfig(context, emphasis),
     ),
     UiStyle.material => switch (emphasis) {
       ButtonEmphasis.subtle => IconButton(
@@ -70,16 +74,31 @@ class AdaptiveIconButton extends StatelessWidget {
         onPressed: onPressed,
         icon: Icon(icon.material),
       ),
+      ButtonEmphasis.destructive => IconButton.filledTonal(
+        tooltip: label,
+        onPressed: onPressed,
+        style: IconButton.styleFrom(
+          backgroundColor: context.colorScheme.surfaceContainerHigh,
+          foregroundColor: context.colorScheme.error,
+        ),
+        icon: Icon(icon.material),
+      ),
     },
   };
-
-  CNButtonStyle get _appleStyle => _glassStyle(emphasis);
 }
 
-CNButtonStyle _glassStyle(ButtonEmphasis emphasis) => switch (emphasis) {
-  ButtonEmphasis.subtle || ButtonEmphasis.standard => CNButtonStyle.glass,
-  ButtonEmphasis.prominent => CNButtonStyle.prominentGlass,
-};
+CNButtonConfig _appleConfig(BuildContext context, ButtonEmphasis emphasis) =>
+    switch (emphasis) {
+      ButtonEmphasis.subtle ||
+      ButtonEmphasis.standard => const CNButtonConfig(),
+      ButtonEmphasis.prominent => CNButtonConfig(
+        style: .prominentGlass,
+        labelColor: context.colorScheme.onPrimary,
+      ),
+      ButtonEmphasis.destructive => CNButtonConfig(
+        labelColor: context.colorScheme.error,
+      ),
+    };
 
 /// Text button: Liquid Glass on Apple platforms, a Material button elsewhere.
 class AdaptiveButton extends StatelessWidget {
@@ -107,7 +126,10 @@ class AdaptiveButton extends StatelessWidget {
       semanticLabel: label,
       enabled: onPressed != null,
       onPressed: onPressed,
-      config: CNButtonConfig(style: _glassStyle(emphasis)),
+      tint: emphasis == ButtonEmphasis.prominent
+          ? context.colorScheme.primary
+          : null,
+      config: _appleConfig(context, emphasis),
     ),
     UiStyle.material => switch (emphasis) {
       ButtonEmphasis.subtle => TextButton(
@@ -120,6 +142,14 @@ class AdaptiveButton extends StatelessWidget {
       ),
       ButtonEmphasis.prominent => FilledButton(
         onPressed: onPressed,
+        child: Text(label),
+      ),
+      ButtonEmphasis.destructive => FilledButton.tonal(
+        onPressed: onPressed,
+        style: FilledButton.styleFrom(
+          backgroundColor: context.colorScheme.surfaceContainerHigh,
+          foregroundColor: context.colorScheme.error,
+        ),
         child: Text(label),
       ),
     },

@@ -1,3 +1,5 @@
+import 'package:cupertino_native_better/cupertino_native_better.dart'
+    show CNButton, CNTabBar;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:visa_world_map/design_system/app_icon.dart';
@@ -134,7 +136,7 @@ void main() {
           child: Scaffold(
             body: Column(
               children: [
-                const GlassPanel(child: Text('panel')),
+                const SolidPanel(child: Text('panel')),
                 GlassIconButton(
                   icon: AppIcons.settings,
                   label: 'Open settings',
@@ -146,31 +148,78 @@ void main() {
         ),
       );
       await tester.pump(const Duration(seconds: 1));
-      expect(find.semantics.byLabel('Open settings'), findsOneWidget);
-      await tester.tap(find.byIcon(Icons.settings_outlined));
+      // Apple's own button, which follows the system's transparency.
+      final native = tester.widgetList<CNButton>(find.byType(CNButton));
+      if (platform case TargetPlatform.iOS || TargetPlatform.macOS) {
+        expect(native.single.semanticLabel, 'Open settings');
+        native.single.onPressed?.call();
+      } else {
+        expect(native, isEmpty);
+        expect(find.semantics.byLabel('Open settings'), findsOneWidget);
+        await tester.tap(find.byIcon(Icons.settings_outlined));
+      }
       await tester.pumpAndSettle();
       expect(taps, 1);
       semantics.dispose();
     }, variant: TargetPlatformVariant.only(platform));
   }
 
-  testWidgets('tabs report the choice', (tester) async {
+  group('tabs', () {
     _Tab? chosen;
-    await tester.pumpApp(
-      GlassScope(
-        child: Scaffold(
-          body: GlassTabs<_Tab>(
-            values: _Tab.values,
-            selected: _Tab.first,
-            labelOf: (tab) => tab.name,
-            onChanged: (tab) => chosen = tab,
+    var searches = 0;
+
+    Future<void> pumpTabs(WidgetTester tester) async {
+      chosen = null;
+      searches = 0;
+      await tester.pumpApp(
+        GlassScope(
+          child: Scaffold(
+            body: Align(
+              alignment: Alignment.bottomCenter,
+              child: GlassTabs<_Tab>(
+                values: _Tab.values,
+                selected: _Tab.first,
+                labelOf: (tab) => tab.name,
+                iconOf: (tab) => AppIcons.globe,
+                onChanged: (tab) => chosen = tab,
+                action: AppIcons.search,
+                actionLabel: 'Search',
+                onAction: () => searches++,
+              ),
+            ),
           ),
         ),
-      ),
+      );
+      await tester.pump(const Duration(seconds: 1));
+    }
+
+    testWidgets('report the choice and the action', (tester) async {
+      await pumpTabs(tester);
+      expect(find.byType(CNTabBar), findsNothing);
+      await tester.tap(find.text('second').first);
+      await tester.pumpAndSettle();
+      expect(chosen, _Tab.second);
+      await tester.tap(find.byIcon(Icons.search));
+      await tester.pumpAndSettle();
+      expect(searches, 1);
+    });
+
+    testWidgets(
+      "are Apple's own bar on its platforms",
+      (tester) async {
+        await pumpTabs(tester);
+        final bar = tester.widget<CNTabBar>(find.byType(CNTabBar));
+        expect(bar.items.map((item) => item.label), ['first', 'second', null]);
+        expect(bar.currentIndex, 0);
+        bar.onTap(1);
+        expect(chosen, _Tab.second);
+        bar.items.last.onPressed?.call();
+        expect(searches, 1);
+      },
+      variant: const TargetPlatformVariant({
+        TargetPlatform.iOS,
+        TargetPlatform.macOS,
+      }),
     );
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('second'));
-    await tester.pumpAndSettle();
-    expect(chosen, _Tab.second);
   });
 }

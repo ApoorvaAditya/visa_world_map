@@ -2,6 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:fpdart/fpdart.dart' hide State;
 import 'package:material_ui/material_ui.dart';
+import 'package:visa_world_map/design_system/app_icon.dart';
 import 'package:visa_world_map/design_system/glass.dart';
 import 'package:visa_world_map/features/places/domain/entities/place.dart';
 import 'package:visa_world_map/features/places/presentation/l10n/place_names.dart';
@@ -26,7 +27,7 @@ class TimelineTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SliverPadding(
-    padding: EdgeInsets.all(context.spacing.md),
+    padding: EdgeInsets.symmetric(horizontal: context.spacing.lg),
     sliver: SliverList.list(
       children: [
         if (state.timeline.isEmpty)
@@ -37,16 +38,17 @@ class TimelineTab extends StatelessWidget {
               textAlign: TextAlign.center,
             ),
           ),
-        for (final (index, entry) in state.timeline.indexed)
+        for (final (index, entry) in state.timeline.indexed) ...[
+          if (index > 0) const Divider(height: 0.5, thickness: 0.5),
           _Entry(
             // The date is unique, and keeps an open list open.
             key: ValueKey(entry.date),
             entry: entry,
             today: state.today,
             catalog: state.catalog,
-            isLast: index == state.timeline.length - 1,
             isShown: state.preview == Some(entry.date),
           ),
+        ],
       ],
     ),
   );
@@ -57,24 +59,21 @@ class _Entry extends HookWidget {
     required this.entry,
     required this.today,
     required this.catalog,
-    required this.isLast,
     required this.isShown,
     super.key,
   });
 
-  static const int _short = 4;
+  static const int _short = 3;
 
   final TimelineEntry entry;
   final CalendarDate today;
   final VisaCatalog catalog;
-  final bool isLast;
   final bool isShown;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final names = context.placeNames;
-    final scheme = context.colorScheme;
     final showAll = useState(false);
     final changes = {for (final change in entry.changes) change.place: change};
     final sorted = names.sorted(changes.keys);
@@ -84,80 +83,72 @@ class _Entry extends HookWidget {
     final easier = entry.changes
         .where((c) => c.after.status.isEasierThan(c.before.status))
         .length;
-    final other = entry.changes.length - harder - easier;
-    return IntrinsicHeight(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+    final shorter = entry.changes.where((c) => c.hasShorterStay).length;
+    final other = entry.changes.length - harder - easier - shorter;
+    final large = context.hasLargeText;
+    return Padding(
+      padding: EdgeInsets.symmetric(vertical: context.spacing.md),
+      child: Flex(
+        direction: large ? Axis.vertical : Axis.horizontal,
+        crossAxisAlignment: large
+            ? CrossAxisAlignment.stretch
+            : CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
         spacing: context.spacing.md,
         children: [
-          _Rail(isLast: isLast),
-          Expanded(
-            child: Padding(
-              padding: EdgeInsets.only(bottom: context.spacing.lg),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: context.spacing.xs,
-                children: [
-                  Wrap(
-                    alignment: WrapAlignment.spaceBetween,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    spacing: context.spacing.sm,
-                    children: [
-                      Semantics(
-                        header: true,
-                        child: Text(
-                          entry.date.label(l10n),
-                          style: context.textTheme.headlineSmall,
-                        ),
-                      ),
-                      Text(
-                        l10n.timelineIn(today.daysUntil(entry.date)),
-                        style: context.textTheme.bodyMedium?.copyWith(
-                          color: scheme.onSurfaceVariant,
-                        ),
-                      ),
-                    ],
+          _Countdown(today.daysUntil(entry.date)),
+          Flexible(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: context.spacing.xs,
+              children: [
+                Semantics(
+                  header: true,
+                  child: Text(
+                    entry.date.label(l10n),
+                    style: context.textTheme.headlineSmall,
                   ),
-                  for (final cause in entry.causes)
-                    Text(
-                      cause.label(l10n, names),
-                      style: context.textTheme.bodyMedium,
+                ),
+                for (final cause in entry.causes)
+                  Text(
+                    cause.label(l10n, names),
+                    style: context.textTheme.bodyMedium?.copyWith(
+                      color: context.colorScheme.onSurfaceVariant,
                     ),
-                  for (final line in [
-                    if (harder > 0) l10n.timelineHarder(harder),
-                    if (easier > 0) l10n.timelineEasier(easier),
-                    if (other > 0) l10n.timelineSameStatus(other),
-                    if (entry.changes.isEmpty) l10n.timelineNoChange,
-                  ])
-                    Text(line, style: context.textTheme.titleSmall),
-                  for (final code
-                      in showAll.value ? sorted : sorted.take(_short))
-                    if ((catalog.places[code], changes[code]) case (
-                      final Place place,
-                      final PlaceChange change,
-                    ))
-                      _ChangeRow(place: place, change: change),
-                  if (sorted.length > _short)
-                    Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: TextButton(
-                        onPressed: () => showAll.value = !showAll.value,
-                        child: Text(
-                          showAll.value
-                              ? l10n.showLess
-                              : l10n.showAll(sorted.length),
-                        ),
-                      ),
-                    ),
-                  if (entry.changes.isNotEmpty)
-                    FilledButton.tonal(
-                      onPressed: () => _preview(context),
+                  ),
+                for (final line in [
+                  if (harder > 0) l10n.timelineHarder(harder),
+                  if (easier > 0) l10n.timelineEasier(easier),
+                  if (shorter > 0) l10n.timelineShorter(shorter),
+                  if (other > 0) l10n.timelineSameStatus(other),
+                  if (entry.changes.isEmpty) l10n.timelineNoChange,
+                ])
+                  Text(line, style: context.textTheme.titleSmall),
+                if (entry.changes.isNotEmpty)
+                  _MapButton(
+                    date: entry.date,
+                    isShown: isShown,
+                    onPressed: () => _preview(context),
+                  ),
+                for (final code in showAll.value ? sorted : sorted.take(_short))
+                  if ((catalog.places[code], changes[code]) case (
+                    final Place place,
+                    final PlaceChange change,
+                  ))
+                    _ChangeRow(place: place, change: change),
+                if (sorted.length > _short)
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: TextButton(
+                      onPressed: () => showAll.value = !showAll.value,
                       child: Text(
-                        isShown ? l10n.backToToday : l10n.showMapAfter,
+                        showAll.value
+                            ? l10n.showLess
+                            : l10n.showAll(sorted.length),
                       ),
                     ),
-                ],
-              ),
+                  ),
+              ],
             ),
           ),
         ],
@@ -174,31 +165,87 @@ class _Entry extends HookWidget {
   }
 }
 
-class _Rail extends StatelessWidget {
-  const new({required this.isLast});
+/// The days that are left, large enough to read down the list.
+class _Countdown extends StatelessWidget {
+  const new(this.days);
 
-  final bool isLast;
+  final int days;
 
   @override
-  Widget build(BuildContext context) => Column(
-    children: [
-      const SizedBox(height: 6),
-      DecoratedBox(
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          border: Border.all(color: context.colorScheme.primary, width: 3),
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return Semantics(
+      label: l10n.timelineIn(days),
+      excludeSemantics: true,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minWidth: 56),
+        child: Column(
+          crossAxisAlignment: context.hasLargeText
+              ? CrossAxisAlignment.start
+              : CrossAxisAlignment.center,
+          children: [
+            Text(
+              l10n.number(days),
+              style: context.textTheme.headlineMedium?.copyWith(
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            ),
+            Text(
+              l10n.timelineDays(days),
+              style: context.textTheme.bodySmall?.copyWith(
+                color: context.colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ],
         ),
-        child: const SizedBox.square(dimension: 14),
       ),
-      if (!isLast)
-        Expanded(
-          child: ColoredBox(
-            color: context.colorScheme.outlineVariant,
-            child: const SizedBox(width: 2),
+    );
+  }
+}
+
+/// Shows the globe as it will be on [date], and goes back to today. White
+/// while it is on.
+class _MapButton extends StatelessWidget {
+  const new({
+    required this.date,
+    required this.isShown,
+    required this.onPressed,
+  });
+
+  final CalendarDate date;
+  final bool isShown;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final scheme = context.colorScheme;
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: Padding(
+        padding: EdgeInsets.only(top: context.spacing.sm),
+        child: FilledButton.icon(
+          style: FilledButton.styleFrom(
+            minimumSize: const Size(0, 44),
+            padding: const EdgeInsetsDirectional.only(start: 12, end: 16),
+            backgroundColor: isShown
+                ? scheme.onSurface
+                : scheme.surfaceContainerHigh,
+            foregroundColor: isShown ? scheme.surface : scheme.onSurface,
+            textStyle: context.textTheme.labelLarge,
+          ),
+          onPressed: onPressed,
+          icon: Icon(
+            (isShown ? AppIcons.close : AppIcons.globe).of(context),
+            size: 20,
+          ),
+          label: Text(
+            isShown ? l10n.backToToday : l10n.showMapAfter(date.label(l10n)),
           ),
         ),
-    ],
-  );
+      ),
+    );
+  }
 }
 
 class _ChangeRow extends StatelessWidget {
@@ -208,48 +255,30 @@ class _ChangeRow extends StatelessWidget {
   final PlaceChange change;
 
   @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final PlaceChange(:before, :after) = change;
-    // Same status: the stay is what changes.
-    final sameStatus = before.status == after.status;
-    String words(String? stay, String status) =>
-        sameStatus ? stay ?? status : status;
-    return MergeSemantics(
-      child: InkWell(
-        onTap: () => CountryRoute(code: place.code.value).go(context),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 48),
-          child: Row(
-            spacing: context.spacing.sm,
-            children: [
-              PlaceFlag(place, size: 22),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      context.placeNames.nameOf(place.code),
-                      style: context.textTheme.titleMedium,
-                    ),
-                    StatusLabel(
-                      after.status,
-                      before: sameStatus ? null : before.status,
-                      text: l10n.timelineChange(
-                        words(
-                          before.stayLabel(l10n),
-                          before.status.label(l10n),
-                        ),
-                        words(after.stayLabel(l10n), after.status.label(l10n)),
-                      ),
-                    ),
-                  ],
-                ),
+  Widget build(BuildContext context) => MergeSemantics(
+    child: InkWell(
+      onTap: () => CountryRoute(code: place.code.value).go(context),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 52),
+        child: Row(
+          spacing: context.spacing.md,
+          children: [
+            PlaceFlag(place, size: 22),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    context.placeNames.nameOf(place.code),
+                    style: context.textTheme.titleMedium,
+                  ),
+                  StatusChange(before: change.before, after: change.after),
+                ],
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
-    );
-  }
+    ),
+  );
 }

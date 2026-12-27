@@ -27,7 +27,12 @@ Future<void> main() async {
   Widget list(Widget sliver) => CustomScrollView(slivers: [sliver]);
 
   for (final (name, panel) in [
-    ('countries', list(CountriesTab(state: state))),
+    (
+      'countries',
+      list(
+        CountriesTab(state: state, isSearching: false, onSearchClosed: () {}),
+      ),
+    ),
     ('documents', list(DocumentsTab(state: state))),
     ('timeline', list(TimelineTab(state: state))),
     ('country', const CountryPanel(code: 'MEX')),

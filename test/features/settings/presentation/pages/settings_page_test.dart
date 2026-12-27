@@ -88,6 +88,8 @@ void main() {
     await pump(tester, const SettingsState.ready(AppSettings.defaults));
 
     await tester.tap(find.text('Color-blind friendly'));
+    await tester.ensureVisible(find.text('Español'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Español'));
 
     verify(

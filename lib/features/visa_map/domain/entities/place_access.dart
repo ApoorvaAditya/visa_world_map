@@ -61,6 +61,9 @@ abstract class PlaceAccess with _$PlaceAccess {
   /// The easiest way in, when there is any.
   Option<AccessWay> get best => ways.firstOption;
 
+  /// How long the easiest way lets you stay, when known.
+  Option<Stay> get stay => best.flatMap((way) => way.stay);
+
   /// The groups a filter finds this place in.
   ///
   /// A place that offers two ways to everyone (a visa on arrival or an eVisa)

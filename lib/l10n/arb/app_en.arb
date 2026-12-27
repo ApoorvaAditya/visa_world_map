@@ -104,6 +104,10 @@
   "@settingsColorsColorBlind": {
     "description": "Map color option that is easy to tell apart for color-blind people."
   },
+  "settingsColorsHint": "From a visa you hold to closed borders, as on the globe and in the lists.",
+  "@settingsColorsHint": {
+    "description": "Explains the order of the color samples in settings."
+  },
   "settingsLanguageSection": "Language",
   "@settingsLanguageSection": {
     "description": "Heading of the language options."
@@ -385,7 +389,7 @@
   "@searchClear": {
     "description": "Label of the button that empties the search field."
   },
-  "searchEmpty": "No country matches. Try another name or remove a filter.",
+  "searchEmpty": "No country matches. Try another name.",
   "@searchEmpty": {
     "description": "Shown when search and filters leave nothing."
   },
@@ -599,6 +603,10 @@
   "@noExpiry": {
     "description": "The document has no expiry date."
   },
+  "addExpiry": "Add expiry date",
+  "@addExpiry": {
+    "description": "On a document whose expiry date the user has not entered."
+  },
   "expiredOn": "Expired on {date}",
   "@expiredOn": {
     "description": "The document no longer counts.",
@@ -694,7 +702,16 @@
       }
     }
   },
-  "causeExpired": "Your {document} has expired",
+  "timelineDays": "{count, plural, =1{day} other{days}}",
+  "@timelineDays": {
+    "description": "Unit below the number of days until a change.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "causeExpired": "Your {document} is no longer valid",
   "@causeExpired": {
     "description": "Why access changes on a day. The document comes from the document messages.",
     "placeholders": {
@@ -739,6 +756,15 @@
       }
     }
   },
+  "timelineShorter": "{count, plural, =1{1 country lets you stay less long} other{{count} countries let you stay less long}}",
+  "@timelineShorter": {
+    "description": "Countries you can enter as before, but for a shorter time.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "timelineSameStatus": "{count, plural, =1{1 country allows a different stay} other{{count} countries allow a different stay}}",
   "@timelineSameStatus": {
     "description": "How many countries keep their status but change the length of stay.",
@@ -777,9 +803,14 @@
   "@showLess": {
     "description": "Button that shortens the list."
   },
-  "showMapAfter": "Show map after this date",
+  "showMapAfter": "See map on {date}",
   "@showMapAfter": {
-    "description": "Button that previews the map."
+    "description": "Button that previews the map on a future day.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
   },
   "previewBanner": "Map as of {date}",
   "@previewBanner": {

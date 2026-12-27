@@ -1,5 +1,6 @@
 import 'package:fpdart/fpdart.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:visa_world_map/design_system/app_icon.dart';
 import 'package:visa_world_map/features/places/domain/entities/place.dart';
 
 /// The flag of a place, for decoration: the name always stands next to it.
@@ -29,7 +30,7 @@ class PlaceFlag extends StatelessWidget {
             textScaler: TextScaler.noScaling,
             style: TextStyle(fontSize: size, height: 1),
           ),
-          None() => Icon(Icons.public, size: size * 0.8),
+          None() => Icon(AppIcons.globe.of(context), size: size * 0.8),
         },
       ),
     ),

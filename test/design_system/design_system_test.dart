@@ -115,6 +115,7 @@ void main() {
         ButtonEmphasis.prominent: FilledButton,
         ButtonEmphasis.standard: FilledButton,
         ButtonEmphasis.subtle: TextButton,
+        ButtonEmphasis.destructive: FilledButton,
       };
       for (final MapEntry(key: emphasis, value: type) in expected.entries) {
         await pumpOn(
@@ -139,6 +140,29 @@ void main() {
       button.onPressed?.call();
       expect(taps, 1);
     });
+  });
+
+  group('native buttons have readable labels', () {
+    for (final emphasis in ButtonEmphasis.values) {
+      testWidgets(emphasis.name, (tester) async {
+        await pumpOn(
+          tester,
+          TargetPlatform.iOS,
+          AdaptiveButton(label: 'Go', emphasis: emphasis, onPressed: () {}),
+        );
+        final button = tester.widget<CNButton>(find.byType(CNButton));
+        final colors = Theme.of(tester.element(find.byType(CNButton)))
+            .colorScheme;
+        expect(
+          (button.tint, button.config.labelColor),
+          switch (emphasis) {
+            ButtonEmphasis.subtle || ButtonEmphasis.standard => (null, null),
+            ButtonEmphasis.prominent => (colors.primary, colors.onPrimary),
+            ButtonEmphasis.destructive => (null, colors.error),
+          },
+        );
+      });
+    }
   });
 
   group('AdaptiveSegmentedControl', () {

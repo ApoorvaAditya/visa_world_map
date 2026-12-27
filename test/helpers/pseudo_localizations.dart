@@ -100,6 +100,9 @@ class PseudoAppLocalizations extends AppLocalizationsEn {
       pseudoLocalize(super.settingsColorsColorBlind);
 
   @override
+  String get settingsColorsHint => pseudoLocalize(super.settingsColorsHint);
+
+  @override
   String get settingsLanguageSection =>
       pseudoLocalize(super.settingsLanguageSection);
 
@@ -409,6 +412,9 @@ class PseudoAppLocalizations extends AppLocalizationsEn {
   String get noExpiry => pseudoLocalize(super.noExpiry);
 
   @override
+  String get addExpiry => pseudoLocalize(super.addExpiry);
+
+  @override
   String expiredOn(String date) => pseudoLocalize(super.expiredOn(date));
 
   @override
@@ -471,6 +477,9 @@ class PseudoAppLocalizations extends AppLocalizationsEn {
   String timelineIn(int count) => pseudoLocalize(super.timelineIn(count));
 
   @override
+  String timelineDays(int count) => pseudoLocalize(super.timelineDays(count));
+
+  @override
   String causeExpired(String document) =>
       pseudoLocalize(super.causeExpired(document));
 
@@ -491,6 +500,10 @@ class PseudoAppLocalizations extends AppLocalizationsEn {
       pseudoLocalize(super.timelineEasier(count));
 
   @override
+  String timelineShorter(int count) =>
+      pseudoLocalize(super.timelineShorter(count));
+
+  @override
   String timelineSameStatus(int count) =>
       pseudoLocalize(super.timelineSameStatus(count));
 
@@ -508,7 +521,7 @@ class PseudoAppLocalizations extends AppLocalizationsEn {
   String get showLess => pseudoLocalize(super.showLess);
 
   @override
-  String get showMapAfter => pseudoLocalize(super.showMapAfter);
+  String showMapAfter(String date) => pseudoLocalize(super.showMapAfter(date));
 
   @override
   String previewBanner(String date) =>

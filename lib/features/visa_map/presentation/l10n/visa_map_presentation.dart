@@ -213,8 +213,7 @@ extension AccessWayPresentation on AccessWay {
 /// How an access reads in one line.
 extension PlaceAccessPresentation on PlaceAccess {
   /// The longest stay, when known.
-  String? stayLabel(AppLocalizations l10n) =>
-      best.flatMap((way) => way.stay).toNullable()?.label(l10n);
+  String? stayLabel(AppLocalizations l10n) => stay.toNullable()?.label(l10n);
 }
 
 /// How the reason for a change reads.

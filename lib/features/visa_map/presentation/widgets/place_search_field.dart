@@ -1,7 +1,6 @@
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:visa_world_map/design_system/app_icon.dart';
-import 'package:visa_world_map/design_system/glass.dart';
 import 'package:visa_world_map/features/places/domain/entities/place.dart';
 import 'package:visa_world_map/features/places/presentation/l10n/place_names.dart';
 import 'package:visa_world_map/features/visa_map/domain/entities/visa_catalog.dart';
@@ -9,7 +8,7 @@ import 'package:visa_world_map/features/visa_map/presentation/l10n/visa_map_pres
 import 'package:visa_world_map/l10n/l10n.dart';
 import 'package:visa_world_map/theme/theme_context.dart';
 
-/// Searches places by name. Pulls the sheet up while typing.
+/// Searches places by name.
 class PlaceSearchField extends HookWidget {
   /// Creates the field.
   const new({required this.onChanged, this.autofocus = false, super.key});
@@ -29,12 +28,10 @@ class PlaceSearchField extends HookWidget {
       autofocus: autofocus,
       autocorrect: false,
       textInputAction: TextInputAction.search,
-      onTap: () => const SheetHeightRequest(SheetHeight.full).dispatch(context),
       onChanged: onChanged,
       decoration: InputDecoration(
-        labelText: context.l10n.searchPlaces,
-        floatingLabelBehavior: FloatingLabelBehavior.never,
-        prefixIcon: Icon(AppIcons.search.material),
+        hintText: context.l10n.searchPlaces,
+        prefixIcon: Icon(AppIcons.search.of(context)),
         filled: true,
         fillColor: context.colorScheme.onSurface.withValues(alpha: 0.1),
         isDense: true,
@@ -47,7 +44,7 @@ class PlaceSearchField extends HookWidget {
             ? null
             : IconButton(
                 tooltip: context.l10n.searchClear,
-                icon: Icon(AppIcons.close.material),
+                icon: Icon(AppIcons.close.of(context)),
                 onPressed: () {
                   controller.clear();
                   onChanged('');

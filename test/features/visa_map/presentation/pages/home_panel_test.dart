@@ -37,11 +37,16 @@ void main() {
     final app = MapApp(right(data), documents: documents, today: today);
     await app.pump(tester, size: size, locale: locale);
     if (tab != null) {
-      await tester.tap(find.text(tab));
+      await tester.tap(tabNamed(tab));
       await tester.pumpAndSettle();
     }
     return app;
   }
+
+  /// What screen readers say in place of numbers and arrows.
+  Finder labelled(String label) => find.byWidgetPredicate(
+    (widget) => widget is Semantics && widget.properties.label == label,
+  );
 
   /// Scrolls [finder] to the middle, clear of what floats at the edges.
   Future<void> show(WidgetTester tester, Finder finder) async {
@@ -90,6 +95,9 @@ void main() {
 
     testWidgets('can be searched', (tester) async {
       await open(tester, [india]);
+      await tester.tap(find.byIcon(Icons.search));
+      await tester.pumpAndSettle();
+      expect(find.byType(AccessBar), findsNothing);
       await tester.enterText(find.byType(TextField), 'thai');
       await tester.pumpAndSettle();
       expect(find.text('Thailand'), findsOneWidget);
@@ -102,6 +110,13 @@ void main() {
 
       await tester.tap(find.byTooltip('Clear search'));
       await tester.pumpAndSettle();
+      expect(find.text('Afghanistan'), findsOneWidget);
+
+      await tester.enterText(find.byType(TextField), 'thai');
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+      expect(find.byType(AccessBar), findsOneWidget);
       expect(find.text('Afghanistan'), findsOneWidget);
     });
 
@@ -119,7 +134,7 @@ void main() {
 
       final restricted = find.descendant(
         of: find.byType(AccessBar),
-        matching: find.text('Restricted'),
+        matching: find.text('$count Restricted', findRichText: true),
       );
       await show(tester, restricted);
       await tester.tap(restricted);
@@ -160,7 +175,9 @@ void main() {
       ]) {
         expect(find.text(text), findsOneWidget, reason: text);
       }
-      expect(find.text('No expiry date'), findsNWidgets(2));
+      // Only permanent residence needs no date.
+      expect(find.text('No expiry date'), findsOneWidget);
+      expect(find.text('Add expiry date'), findsOneWidget);
     });
 
     testWidgets('open for changes; new ones start as a visa', (tester) async {
@@ -172,7 +189,7 @@ void main() {
 
       app.router.pop();
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Add document'));
+      await tester.tap(find.byTooltip('Add document'));
       await tester.pumpAndSettle();
       expect(app.router.state.uri.path, '/documents/new');
     });
@@ -192,8 +209,11 @@ void main() {
         visaOf('USA', expiry: '2027-02-14'),
       ], tab: 'Timeline');
       expect(find.text('Feb 15, 2027'), findsOneWidget);
-      expect(find.text('In 44 days'), findsOneWidget);
-      expect(find.text('Your United States visa has expired'), findsOneWidget);
+      expect(find.text('44'), findsOneWidget);
+      expect(
+        find.text('Your United States visa is no longer valid'),
+        findsOneWidget,
+      );
       expect(find.text('Mexico'), findsNothing);
 
       final showAll = find.textContaining('Show all').last;
@@ -201,13 +221,13 @@ void main() {
       await tester.tap(showAll);
       await tester.pumpAndSettle();
       expect(find.text('Mexico'), findsOneWidget);
-      expect(find.text('No visa, then Embassy'), findsWidgets);
+      expect(labelled('No visa, then Embassy'), findsWidgets);
       await show(tester, find.text('Show less'));
       await tester.tap(find.text('Show less'));
       await tester.pumpAndSettle();
       expect(find.text('Mexico'), findsNothing);
 
-      final showMap = find.text('Show map after this date').last;
+      final showMap = find.text('See map on Feb 15, 2027');
       await show(tester, showMap);
       await tester.tap(showMap);
       await tester.pumpAndSettle();
@@ -234,11 +254,11 @@ void main() {
         tab: 'Timeline',
         today: DateTime(2026, 12, 31),
       );
-      expect(find.text('Tomorrow'), findsOneWidget);
+      expect(labelled('Tomorrow'), findsOneWidget);
       expect(find.text('New rules for your India passport'), findsOneWidget);
       expect(find.text('1 country gets harder'), findsOneWidget);
 
-      await tester.tap(find.text('Show map after this date'));
+      await tester.tap(find.text('See map on Jan 1, 2027'));
       await tester.pumpAndSettle();
       expect(stateOf(app).preview, Some(dateOf('2027-01-01')));
       await tester.tap(find.text('Back to today').last);
@@ -259,13 +279,13 @@ void main() {
       expect(find.textContaining('make up for it'), findsWidgets);
     });
 
-    testWidgets('names a different stay', (tester) async {
+    testWidgets('names a shorter stay', (tester) async {
       // With a British visa Indians may stay in some places for longer.
       await open(tester, [
         india,
         visaOf('GBR', expiry: '2027-02-14'),
       ], tab: 'Timeline');
-      expect(find.textContaining('a different stay'), findsWidgets);
+      expect(find.textContaining('stay less long'), findsWidgets);
     });
 
     testWidgets('puts changes in order', (tester) async {
@@ -287,9 +307,9 @@ void main() {
       india,
       visaOf('USA', expiry: '2027-02-14'),
     ], locale: const Locale('es'));
-    expect(find.text('Países'), findsOneWidget);
+    expect(tabNamed('Países'), findsOneWidget);
     expect(find.text('Alemania'), findsOneWidget);
-    await tester.tap(find.text('Documentos'));
+    await tester.tap(tabNamed('Documentos'));
     await tester.pumpAndSettle();
     expect(find.text('Estados Unidos'), findsOneWidget);
     expect(find.textContaining('14 feb 2027'), findsOneWidget);

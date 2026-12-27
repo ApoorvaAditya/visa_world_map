@@ -1,3 +1,5 @@
+import 'package:cupertino_native_better/cupertino_native_better.dart'
+    show CNButton;
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart' hide State;
@@ -152,10 +154,16 @@ void main() {
   testWidgets('zooms with buttons, within limits', (tester) async {
     await pump(tester, covered: const EdgeInsets.only(left: 432));
     final far = map(tester).initialCamera.distance;
-    await tester.tap(find.byIcon(Icons.remove));
+    // Native buttons, which synthetic taps do not reach.
+    void zoom(String label) => tester
+        .widgetList<CNButton>(find.byType(CNButton))
+        .firstWhere((button) => button.semanticLabel == label)
+        .onPressed
+        ?.call();
+    zoom('Zoom out');
     await tester.pumpAndSettle();
     expect(host.cameras.single.$1.distance, far);
-    await tester.tap(find.byIcon(Icons.add));
+    zoom('Zoom in');
     await tester.pumpAndSettle();
     expect(host.cameras.last.$1.distance, far / 2);
   }, variant: iOS);

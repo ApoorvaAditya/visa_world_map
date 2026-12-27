@@ -27,7 +27,7 @@ class DocumentsTab extends StatelessWidget {
     final l10n = context.l10n;
     final hasPassport = state.documents.any((d) => d is Passport);
     return SliverPadding(
-      padding: EdgeInsets.all(context.spacing.md),
+      padding: EdgeInsets.symmetric(horizontal: context.spacing.md),
       sliver: SliverList.list(
         children: [
           if (state.documents.isEmpty)
@@ -50,15 +50,7 @@ class DocumentsTab extends StatelessWidget {
                 },
               ),
             ),
-          Center(
-            child: hasPassport
-                ? FilledButton(
-                    onPressed: () =>
-                        const NewDocumentRoute().push<void>(context),
-                    child: Text(l10n.addDocument),
-                  )
-                : const AddPassportButton(),
-          ),
+          if (!hasPassport) const Center(child: AddPassportButton()),
         ],
       ),
     );
@@ -100,7 +92,9 @@ class DocumentCard extends StatelessWidget {
     final scheme = context.colorScheme;
     final expired = !document.isValidOn(today);
     // The stub grows with the text, so the notches stay on its edge.
-    final stubHeight = MediaQuery.textScalerOf(context).scale(_stubHeight);
+    // Large text takes a line more.
+    final stubHeight = MediaQuery.textScalerOf(context)
+        .scale(context.hasLargeText ? _stubHeight * 1.5 : _stubHeight);
     final flag = issuer;
     return Material(
       color: scheme.surfaceContainerHigh,
@@ -141,7 +135,10 @@ class DocumentCard extends StatelessWidget {
                       ],
                     ),
                   ),
-                  Icon(document.icon.material, color: scheme.onSurfaceVariant),
+                  Icon(
+                    document.icon.of(context),
+                    color: scheme.onSurfaceVariant,
+                  ),
                 ],
               ),
             ),
@@ -187,7 +184,11 @@ class _TimeLeft extends StatelessWidget {
       case None():
         return Align(
           alignment: AlignmentDirectional.centerStart,
-          child: Text(l10n.noExpiry, style: style),
+          child: Text(switch (document) {
+            ResidencePermit(duration: PermitDuration.permanent) =>
+              l10n.noExpiry,
+            Passport() || Visa() || ResidencePermit() => l10n.addExpiry,
+          }, style: style),
         );
       case Some(value: final expiry):
         final date = expiry.label(l10n);
@@ -204,27 +205,33 @@ class _TimeLeft extends StatelessWidget {
             ),
           );
         }
+        final until = Text(
+          l10n.validUntil(date),
+          style: style,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        );
+        final left = Text(
+          l10n.daysLeft(days),
+          style: style?.copyWith(fontWeight: FontWeight.w600),
+          maxLines: 1,
+        );
         return Column(
           mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: context.spacing.xs,
           children: [
-            Row(
-              spacing: context.spacing.sm,
-              children: [
-                Expanded(
-                  child: Text(
-                    l10n.validUntil(date),
-                    style: style,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-                Text(
-                  l10n.daysLeft(days),
-                  style: style?.copyWith(fontWeight: FontWeight.w600),
-                ),
-              ],
-            ),
+            if (context.hasLargeText) ...[
+              Flexible(child: until),
+              Flexible(child: left),
+            ] else
+              Row(
+                spacing: context.spacing.sm,
+                children: [
+                  Expanded(child: until),
+                  left,
+                ],
+              ),
             // Full with a year or more to go.
             ExcludeSemantics(
               child: LinearProgressIndicator(

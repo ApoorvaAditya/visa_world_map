@@ -254,6 +254,12 @@ abstract class AppLocalizations {
   /// **'Color-blind friendly'**
   String get settingsColorsColorBlind;
 
+  /// Explains the order of the color samples in settings.
+  ///
+  /// In en, this message translates to:
+  /// **'From a visa you hold to closed borders, as on the globe and in the lists.'**
+  String get settingsColorsHint;
+
   /// Heading of the language options.
   ///
   /// In en, this message translates to:
@@ -617,7 +623,7 @@ abstract class AppLocalizations {
   /// Shown when search and filters leave nothing.
   ///
   /// In en, this message translates to:
-  /// **'No country matches. Try another name or remove a filter.'**
+  /// **'No country matches. Try another name.'**
   String get searchEmpty;
 
   /// Screen reader label of a filter: its status and how many countries it has.
@@ -830,6 +836,12 @@ abstract class AppLocalizations {
   /// **'No expiry date'**
   String get noExpiry;
 
+  /// On a document whose expiry date the user has not entered.
+  ///
+  /// In en, this message translates to:
+  /// **'Add expiry date'**
+  String get addExpiry;
+
   /// The document no longer counts.
   ///
   /// In en, this message translates to:
@@ -950,10 +962,16 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{Tomorrow} other{In {count} days}}'**
   String timelineIn(int count);
 
+  /// Unit below the number of days until a change.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{day} other{days}}'**
+  String timelineDays(int count);
+
   /// Why access changes on a day. The document comes from the document messages.
   ///
   /// In en, this message translates to:
-  /// **'Your {document} has expired'**
+  /// **'Your {document} is no longer valid'**
   String causeExpired(String document);
 
   /// Why access changes on a day.
@@ -979,6 +997,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 country gets easier} other{{count} countries get easier}}'**
   String timelineEasier(int count);
+
+  /// Countries you can enter as before, but for a shorter time.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 country lets you stay less long} other{{count} countries let you stay less long}}'**
+  String timelineShorter(int count);
 
   /// How many countries keep their status but change the length of stay.
   ///
@@ -1010,11 +1034,11 @@ abstract class AppLocalizations {
   /// **'Show less'**
   String get showLess;
 
-  /// Button that previews the map.
+  /// Button that previews the map on a future day.
   ///
   /// In en, this message translates to:
-  /// **'Show map after this date'**
-  String get showMapAfter;
+  /// **'See map on {date}'**
+  String showMapAfter(String date);
 
   /// Banner while the map shows a future day.
   ///

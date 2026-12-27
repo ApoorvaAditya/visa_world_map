@@ -30,9 +30,9 @@ class AccessBar extends StatelessWidget {
       children: [
         ExcludeSemantics(
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(6),
+            borderRadius: BorderRadius.circular(4),
             child: SizedBox(
-              height: 12,
+              height: 8,
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: 2,
@@ -110,43 +110,44 @@ class _Part extends StatelessWidget {
       onTap: toggle,
       excludeSemantics: true,
       child: Material(
-        type: MaterialType.transparency,
+        color: isSelected
+            ? context.colorScheme.surfaceContainerHighest
+            : context.colorScheme.surfaceContainerLow,
+        shape: const RoundedSuperellipseBorder(
+          borderRadius: BorderRadius.all(Radius.circular(12)),
+        ),
+        clipBehavior: Clip.antiAlias,
         child: InkWell(
-          borderRadius: BorderRadius.circular(12),
           onTap: toggle,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 5),
-            child: Row(
-              spacing: 8,
-              children: [
-                StatusDot(status),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        l10n.number(count),
-                        style: context.textTheme.titleMedium?.copyWith(
-                          height: 1.15,
-                          fontFeatures: const [FontFeature.tabularFigures()],
-                          color: isShown
-                              ? null
-                              : context.colorScheme.onSurfaceVariant,
-                        ),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 48),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+              child: Row(
+                spacing: 5,
+                children: [
+                  StatusDot(status),
+                  Expanded(
+                    child: Text.rich(
+                      TextSpan(
+                        children: [
+                          TextSpan(
+                            text: l10n.number(count),
+                            style: const TextStyle(fontWeight: FontWeight.w700),
+                          ),
+                          TextSpan(text: ' ${status.label(l10n)}'),
+                        ],
                       ),
-                      Text(
-                        status.label(l10n),
-                        style: context.textTheme.bodySmall?.copyWith(
-                          color: isSelected
-                              ? context.colorScheme.onSurface
-                              : context.colorScheme.onSurfaceVariant,
-                          fontWeight: isSelected ? FontWeight.w700 : null,
-                        ),
+                      style: context.textTheme.bodyMedium?.copyWith(
+                        height: 1.15,
+                        color: isShown
+                            ? null
+                            : context.colorScheme.onSurfaceVariant,
                       ),
-                    ],
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

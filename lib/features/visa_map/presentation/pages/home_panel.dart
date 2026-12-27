@@ -1,6 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:visa_world_map/design_system/app_icon.dart';
 import 'package:visa_world_map/design_system/glass.dart';
 import 'package:visa_world_map/features/travel_documents/domain/entities/travel_document.dart';
 import 'package:visa_world_map/features/visa_map/presentation/bloc/visa_map_bloc.dart';
@@ -21,55 +22,127 @@ class HomePanel extends HookWidget {
   @override
   Widget build(BuildContext context) {
     final tab = useState(_Tab.countries);
+    final scroll = useScrollController();
+    final isSearching = useState(false);
     final l10n = context.l10n;
+    void show(_Tab value) {
+      tab.value = value;
+      isSearching.value = false;
+      if (scroll.hasClients) scroll.jumpTo(0);
+    }
+
     return BlocBuilder<VisaMapBloc, VisaMapState>(
       builder: (context, state) => switch (state) {
         VisaMapLoading() || VisaMapFailed() => const SizedBox.shrink(),
-        // One scroll view for everything: the panel can be too low, and the
-        // text too large, for a header that stays.
-        final VisaMapReady ready => CustomScrollView(
-          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-          slivers: [
-            SliverList.list(
-              children: [
-                Padding(
-                  padding: EdgeInsets.fromLTRB(
-                    context.spacing.lg,
-                    context.spacing.lg + 4,
-                    context.spacing.lg,
-                    context.spacing.md,
+        final VisaMapReady ready => Stack(
+          children: [
+            Positioned.fill(
+              // The title scrolls too: the panel can be too low, and the text
+              // too large, for one that stays.
+              child: CustomScrollView(
+                controller: scroll,
+                keyboardDismissBehavior:
+                    ScrollViewKeyboardDismissBehavior.onDrag,
+                slivers: [
+                  if (!isSearching.value)
+                    SliverToBoxAdapter(
+                      child: Padding(
+                        padding: EdgeInsets.fromLTRB(
+                          context.spacing.lg,
+                          context.spacing.lg + 4,
+                          context.spacing.lg,
+                          context.spacing.md,
+                        ),
+                        child: switch (tab.value) {
+                          _Tab.countries => _Headline(ready),
+                          _Tab.documents => _Title(
+                            l10n.tabDocuments,
+                            action: IconButton.filledTonal(
+                              tooltip: l10n.addDocument,
+                              icon: Icon(AppIcons.add.of(context)),
+                              onPressed: () =>
+                                  const NewDocumentRoute().push<void>(context),
+                            ),
+                          ),
+                          _Tab.timeline => _Title(l10n.tabTimeline),
+                        },
+                      ),
+                    ),
+                  switch (tab.value) {
+                    _Tab.countries => CountriesTab(
+                      state: ready,
+                      isSearching: isSearching.value,
+                      onSearchClosed: () => isSearching.value = false,
+                    ),
+                    _Tab.documents => DocumentsTab(state: ready),
+                    _Tab.timeline => TimelineTab(state: ready),
+                  },
+                  const SliverSafeArea(
+                    top: false,
+                    sliver: SliverToBoxAdapter(
+                      child: SizedBox(height: GlassTabs.height),
+                    ),
                   ),
-                  child: _Headline(ready),
-                ),
-                Padding(
-                  padding: EdgeInsets.symmetric(horizontal: context.spacing.md),
-                  child: GlassTabs<_Tab>(
-                    values: _Tab.values,
-                    selected: tab.value,
-                    labelOf: (value) => switch (value) {
-                      _Tab.countries => l10n.tabCountries,
-                      _Tab.documents => l10n.tabDocuments,
-                      _Tab.timeline => l10n.tabTimeline,
-                    },
-                    onChanged: (value) => tab.value = value,
-                  ),
-                ),
-                SizedBox(height: context.spacing.md),
-              ],
+                ],
+              ),
             ),
-            SliverSafeArea(
-              top: false,
-              sliver: switch (tab.value) {
-                _Tab.countries => CountriesTab(state: ready),
-                _Tab.documents => DocumentsTab(state: ready),
-                _Tab.timeline => TimelineTab(state: ready),
-              },
-            ),
+            // Nothing between the keyboard and what it searches.
+            if (MediaQuery.viewInsetsOf(context).bottom == 0)
+              Align(
+                alignment: Alignment.bottomCenter,
+                child: GlassTabs<_Tab>(
+                  values: _Tab.values,
+                  selected: tab.value,
+                  labelOf: (value) => switch (value) {
+                    _Tab.countries => l10n.tabCountries,
+                    _Tab.documents => l10n.tabDocuments,
+                    _Tab.timeline => l10n.tabTimeline,
+                  },
+                  iconOf: (value) => switch (value) {
+                    _Tab.countries => AppIcons.globe,
+                    _Tab.documents => AppIcons.documents,
+                    _Tab.timeline => AppIcons.timeline,
+                  },
+                  onChanged: show,
+                  action: AppIcons.search,
+                  actionLabel: l10n.searchPlaces,
+                  onAction: () {
+                    show(_Tab.countries);
+                    isSearching.value = true;
+                    const SheetHeightRequest(SheetHeight.full)
+                        .dispatch(context);
+                  },
+                ),
+              ),
           ],
         ),
       },
     );
   }
+}
+
+class _Title extends StatelessWidget {
+  const new(this.text, {this.action});
+
+  final String text;
+  final Widget? action;
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(minHeight: 48),
+    child: Row(
+      spacing: context.spacing.md,
+      children: [
+        Expanded(
+          child: Semantics(
+            header: true,
+            child: Text(text, style: context.textTheme.headlineMedium),
+          ),
+        ),
+        ?action,
+      ],
+    ),
+  );
 }
 
 class _Headline extends StatelessWidget {

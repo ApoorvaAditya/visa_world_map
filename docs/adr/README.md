@@ -22,6 +22,7 @@ Short records of the decisions this template is built on: what the situation was
 | 16 | [Liquid Glass over the map on every platform](0016-liquid-glass-over-the-map-on-every-platform.md) |
 | 17 | [Visa rules are bundled data, read by one function](0017-visa-rules-are-bundled-data-read-by-one-function.md) |
 | 18 | [A real globe, dark, with colours to choose](0018-a-real-globe-dark-with-colours-to-choose.md) |
+| 19 | [A solid drawer under Apple's own glass](0019-a-solid-drawer-under-apples-own-glass.md) |
 
 ## Adding one
 

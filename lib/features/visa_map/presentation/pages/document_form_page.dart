@@ -1,5 +1,4 @@
 import 'package:app_core/app_core.dart';
-import 'package:app_responsive/app_responsive.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:fpdart/fpdart.dart' hide State;
@@ -8,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:visa_world_map/design_system/adaptive_buttons.dart';
 import 'package:visa_world_map/design_system/adaptive_segmented_control.dart';
 import 'package:visa_world_map/design_system/app_icon.dart';
+import 'package:visa_world_map/design_system/grouped_list.dart';
 import 'package:visa_world_map/di/injection.dart';
 import 'package:visa_world_map/features/places/domain/entities/place.dart';
 import 'package:visa_world_map/features/places/domain/value_objects/place_code.dart';
@@ -36,16 +36,11 @@ class DocumentFormPage extends StatelessWidget {
   final DocumentKind kind;
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(
-      title: Text(
-        id == null ? context.l10n.addDocument : context.l10n.editDocument,
-      ),
-    ),
-    body: ConstrainedContent(
-      maxWidth: 560,
+  Widget build(BuildContext context) => GroupedPage(
+    title: id == null ? context.l10n.addDocument : context.l10n.editDocument,
+    children: [
       // The first load only: an address can lead straight to this page.
-      child: BlocBuilder<TravelDocumentsBloc, TravelDocumentsState>(
+      BlocBuilder<TravelDocumentsBloc, TravelDocumentsState>(
         buildWhen: (previous, _) => previous is TravelDocumentsInitial,
         builder: (context, stored) => BlocBuilder<VisaMapBloc, VisaMapState>(
           buildWhen: (previous, _) => previous is! VisaMapReady,
@@ -66,7 +61,7 @@ class DocumentFormPage extends StatelessWidget {
           },
         ),
       ),
-    ),
+    ],
   );
 }
 
@@ -137,11 +132,11 @@ class _Form extends HookWidget {
     }
 
     final chosen = issuer.value;
-    return ListView(
-      padding: EdgeInsets.all(context.spacing.md),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _Field(
-          label: l10n.fieldKind,
+        Padding(
+          padding: EdgeInsets.only(bottom: context.spacing.xl),
           child: AdaptiveSegmentedControl<DocumentKind>(
             values: DocumentKind.values,
             selected: kind.value,
@@ -154,26 +149,28 @@ class _Form extends HookWidget {
             onChanged: (value) => kind.value = value,
           ),
         ),
-        _Field(
-          label: l10n.fieldIssuer,
-          child: _IssuerTile(
-            place: chosen == null ? null : state.catalog.places[chosen],
-            hasRules:
-                kind.value != DocumentKind.passport ||
-                state.catalog.passports.containsKey(chosen),
-            onTap: () async {
-              final picked = await pickIssuer(
-                context,
-                catalog: state.catalog,
-                forPassport: kind.value == DocumentKind.passport,
-              );
-              if (picked != null && context.mounted) issuer.value = picked;
-            },
-          ),
+        GroupedSection(
+          header: l10n.fieldIssuer,
+          children: [
+            _IssuerRow(
+              place: chosen == null ? null : state.catalog.places[chosen],
+              hasRules:
+                  kind.value != DocumentKind.passport ||
+                  state.catalog.passports.containsKey(chosen),
+              onTap: () async {
+                final picked = await pickIssuer(
+                  context,
+                  catalog: state.catalog,
+                  forPassport: kind.value == DocumentKind.passport,
+                );
+                if (picked != null && context.mounted) issuer.value = picked;
+              },
+            ),
+          ],
         ),
         switch (kind.value) {
           DocumentKind.passport => const SizedBox.shrink(),
-          DocumentKind.visa => _Field(
+          DocumentKind.visa => _Labelled(
             label: l10n.fieldEntries,
             child: AdaptiveSegmentedControl<VisaEntries>(
               values: VisaEntries.values,
@@ -183,7 +180,7 @@ class _Form extends HookWidget {
               onChanged: (value) => entries.value = value,
             ),
           ),
-          DocumentKind.permit => _Field(
+          DocumentKind.permit => _Labelled(
             label: l10n.fieldPermit,
             child: AdaptiveSegmentedControl<PermitDuration>(
               values: PermitDuration.values,
@@ -194,15 +191,16 @@ class _Form extends HookWidget {
             ),
           ),
         },
-        _Field(
-          label: l10n.fieldExpiry,
-          child: _ExpiryTile(
-            expiry: expiry.value,
-            today: state.today,
-            onChanged: (value) => expiry.value = value,
-          ),
+        GroupedSection(
+          header: l10n.fieldExpiry,
+          children: [
+            _ExpiryRow(
+              expiry: expiry.value,
+              today: state.today,
+              onChanged: (value) => expiry.value = value,
+            ),
+          ],
         ),
-        SizedBox(height: context.spacing.sm),
         AdaptiveButton(
           label: l10n.saveButton,
           onPressed: chosen == null ? null : () => save(chosen),
@@ -211,7 +209,7 @@ class _Form extends HookWidget {
           SizedBox(height: context.spacing.sm),
           AdaptiveButton(
             label: l10n.deleteButton,
-            emphasis: ButtonEmphasis.subtle,
+            emphasis: ButtonEmphasis.destructive,
             onPressed: () => delete(old.id),
           ),
         ],
@@ -240,7 +238,8 @@ Future<bool> _confirmDelete(BuildContext context) async =>
     ) ??
     false;
 
-class _Field extends StatelessWidget {
+/// A control under its name, placed like a [GroupedSection].
+class _Labelled extends StatelessWidget {
   const new({required this.label, required this.child});
 
   final String label;
@@ -248,19 +247,27 @@ class _Field extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: EdgeInsets.only(bottom: context.spacing.lg),
+    padding: EdgeInsets.only(bottom: context.spacing.xl),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: context.spacing.sm,
       children: [
-        Text(label, style: context.textTheme.titleSmall),
+        Padding(
+          padding: EdgeInsets.symmetric(horizontal: context.spacing.md),
+          child: Text(
+            label,
+            style: context.textTheme.titleSmall?.copyWith(
+              color: context.colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ),
         child,
       ],
     ),
   );
 }
 
-class _IssuerTile extends StatelessWidget {
+class _IssuerRow extends StatelessWidget {
   const new({required this.place, required this.hasRules, required this.onTap});
 
   final Place? place;
@@ -270,23 +277,23 @@ class _IssuerTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return _Tile(
+    return GroupedRow(
       leading: switch (place) {
         null => null,
         final Place place => PlaceFlag(place),
       },
-      title: switch (place) {
+      title: Text(switch (place) {
         null => l10n.fieldIssuerHint,
         final Place place => context.placeNames.nameOf(place.code),
-      },
-      subtitle: place != null && !hasRules ? l10n.passportNoData : null,
-      trailing: Icon(AppIcons.choose.material),
+      }),
+      subtitle: place != null && !hasRules ? Text(l10n.passportNoData) : null,
+      trailing: Icon(AppIcons.choose.of(context)),
       onTap: onTap,
     );
   }
 }
 
-class _ExpiryTile extends StatelessWidget {
+class _ExpiryRow extends StatelessWidget {
   const new({
     required this.expiry,
     required this.today,
@@ -300,17 +307,16 @@ class _ExpiryTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return _Tile(
-      leading: Icon(AppIcons.calendar.material),
-      title: expiry.match(
-        () => l10n.fieldExpiryHint,
-        (date) => date.label(l10n),
+    return GroupedRow(
+      leading: Icon(AppIcons.calendar.of(context)),
+      title: Text(
+        expiry.match(() => l10n.fieldExpiryHint, (date) => date.label(l10n)),
       ),
       trailing: expiry.isNone()
           ? null
           : IconButton(
               tooltip: l10n.fieldExpiryClear,
-              icon: Icon(AppIcons.close.material),
+              icon: Icon(AppIcons.close.of(context)),
               onPressed: () => onChanged(const None()),
             ),
       onTap: () async {
@@ -326,37 +332,4 @@ class _ExpiryTile extends StatelessWidget {
       },
     );
   }
-}
-
-class _Tile extends StatelessWidget {
-  const new({
-    required this.title,
-    required this.onTap,
-    this.subtitle,
-    this.leading,
-    this.trailing,
-  });
-
-  final String title;
-  final String? subtitle;
-  final Widget? leading;
-  final Widget? trailing;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => Material(
-    color: context.colorScheme.surfaceContainerHigh,
-    borderRadius: BorderRadius.circular(16),
-    clipBehavior: Clip.antiAlias,
-    child: ListTile(
-      leading: leading,
-      title: Text(title),
-      subtitle: switch (subtitle) {
-        null => null,
-        final String text => Text(text),
-      },
-      trailing: trailing,
-      onTap: onTap,
-    ),
-  );
 }

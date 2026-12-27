@@ -1,8 +1,7 @@
-import 'package:app_responsive/app_responsive.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:visa_world_map/features/settings/domain/entities/app_settings.dart';
+import 'package:visa_world_map/design_system/grouped_list.dart';
 import 'package:visa_world_map/features/settings/domain/failures/settings_failure.dart';
 import 'package:visa_world_map/features/settings/domain/value_objects/app_language.dart';
 import 'package:visa_world_map/features/settings/domain/value_objects/locale_preference.dart';
@@ -23,10 +22,8 @@ class SettingsPage extends StatelessWidget {
   const new({super.key});
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(context.l10n.settingsTitle)),
-    body: ConstrainedContent(
-      child: BlocConsumer<SettingsBloc, SettingsState>(
+  Widget build(BuildContext context) =>
+      BlocConsumer<SettingsBloc, SettingsState>(
         listenWhen: (previous, current) =>
             previous != current && _failureOf(current).isSome(),
         listener: (context, state) {
@@ -38,13 +35,18 @@ class SettingsPage extends StatelessWidget {
               SnackBar(content: Text(failure.message(context.l10n))),
             );
         },
-        builder: (context, state) => switch (state) {
-          SettingsInitial() => const SizedBox.shrink(),
-          SettingsReady(:final settings) => _SettingsList(settings: settings),
-        },
-      ),
-    ),
-  );
+        builder: (context, state) => GroupedPage(
+          title: context.l10n.settingsTitle,
+          children: switch (state) {
+            SettingsInitial() => const [],
+            SettingsReady(:final settings) => [
+              _Colors(chosen: settings.palette),
+              _Language(chosen: settings.locale),
+              const AboutData(),
+            ],
+          },
+        ),
+      );
 }
 
 /// The failure of the last operation, if the state carries one.
@@ -53,63 +55,62 @@ Option<SettingsFailure> _failureOf(SettingsState state) => switch (state) {
   SettingsInitial() => const None(),
 };
 
-class _SettingsList extends StatelessWidget {
-  const new({required this.settings});
+class _Colors extends StatelessWidget {
+  const new({required this.chosen});
 
-  final AppSettings settings;
+  final MapPalette chosen;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final bloc = context.read<SettingsBloc>();
-    return SafeArea(
-      child: ListView(
-        padding: EdgeInsets.symmetric(vertical: context.spacing.sm),
-        children: [
-          _SectionHeader(l10n.settingsColorsSection),
-          RadioGroup<MapPalette>(
-            groupValue: settings.palette,
-            onChanged: (palette) => palette == null
-                ? null
-                : bloc.add(SettingsEvent.paletteChanged(palette)),
-            child: Column(
-              children: [
-                for (final palette in MapPalette.values)
-                  RadioListTile<MapPalette>(
-                    value: palette,
-                    title: Text(palette.label(l10n)),
-                    subtitle: _PaletteSample(palette.colors),
-                  ),
-              ],
+    return GroupedSection(
+      header: l10n.settingsColorsSection,
+      footer: l10n.settingsColorsHint,
+      children: [
+        for (final palette in MapPalette.values)
+          GroupedRow.choice(
+            title: Text(palette.label(l10n)),
+            subtitle: _PaletteSample(palette.colors),
+            isChosen: palette == chosen,
+            onTap: () => context.read<SettingsBloc>().add(
+              SettingsEvent.paletteChanged(palette),
             ),
           ),
-          const Divider(),
-          _SectionHeader(l10n.settingsLanguageSection),
-          RadioGroup<LocalePreference>(
-            groupValue: settings.locale,
-            onChanged: (locale) => locale == null
-                ? null
-                : bloc.add(SettingsEvent.localeChanged(locale)),
-            child: Column(
-              children: [
-                RadioListTile<LocalePreference>(
-                  value: const LocalePreference.system(),
-                  title: Text(l10n.settingsLanguageSystem),
-                ),
-                // One option per shipped translation, named in itself.
-                for (final language in AppLanguage.values)
-                  RadioListTile<LocalePreference>(
-                    value: LocalePreference.language(language),
-                    title: _LanguageName(language.locale),
-                  ),
-              ],
-            ),
+      ],
+    );
+  }
+}
+
+class _Language extends StatelessWidget {
+  const new({required this.chosen});
+
+  final LocalePreference chosen;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    GroupedRow choice(LocalePreference locale, Widget name) =>
+        GroupedRow.choice(
+          title: name,
+          isChosen: locale == chosen,
+          onTap: () => context.read<SettingsBloc>().add(
+            SettingsEvent.localeChanged(locale),
           ),
-          const Divider(),
-          _SectionHeader(l10n.aboutSection),
-          const AboutData(),
-        ],
-      ),
+        );
+    return GroupedSection(
+      header: l10n.settingsLanguageSection,
+      children: [
+        choice(
+          const LocalePreference.system(),
+          Text(l10n.settingsLanguageSystem),
+        ),
+        // One option per shipped translation, named in itself.
+        for (final language in AppLanguage.values)
+          choice(
+            LocalePreference.language(language),
+            _LanguageName(language.locale),
+          ),
+      ],
     );
   }
 }
@@ -157,29 +158,4 @@ class _LanguageName extends StatelessWidget {
   @override
   Widget build(BuildContext context) =>
       Text(lookupAppLocalizations(locale).languageName, locale: locale);
-}
-
-class _SectionHeader extends StatelessWidget {
-  const new(this.title);
-
-  final String title;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: EdgeInsetsDirectional.fromSTEB(
-      context.spacing.md,
-      context.spacing.md,
-      context.spacing.md,
-      context.spacing.xs,
-    ),
-    child: Semantics(
-      header: true,
-      child: Text(
-        title,
-        style: context.textTheme.titleSmall?.copyWith(
-          color: context.colorScheme.primary,
-        ),
-      ),
-    ),
-  );
 }

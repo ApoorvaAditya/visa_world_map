@@ -144,7 +144,7 @@ class MapPage extends HookWidget {
           width: _panelWidth + 32,
           child: SafeArea(
             minimum: const EdgeInsets.all(16),
-            child: GlassPanel(child: panel),
+            child: SolidPanel(child: panel),
           ),
         ),
       ],
@@ -189,6 +189,27 @@ class _MapWithControls extends HookWidget {
             onSelected: (code) => code.match(
               () => const MapRoute().go(context),
               (code) => CountryRoute(code: code.value).go(context),
+            ),
+          ),
+        ),
+        // Names on the globe must not run into the clock.
+        PositionedDirectional(
+          start: 0,
+          end: 0,
+          top: 0,
+          height: MediaQuery.paddingOf(context).top + 40,
+          child: IgnorePointer(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    MapColors.space.withValues(alpha: 0.7),
+                    MapColors.space.withValues(alpha: 0),
+                  ],
+                ),
+              ),
             ),
           ),
         ),

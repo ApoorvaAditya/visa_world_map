@@ -162,7 +162,7 @@ void main() {
               final l10n = AppLocalizations.of(
                 tester.element(find.byType(HomePanel)),
               );
-              await tester.tap(find.text(tab(l10n)));
+              await tester.tap(tabNamed(tab(l10n)));
             }
             await tester.pumpAndSettle();
             expect(tester.takeException(), isNull, reason: 'no overflow');

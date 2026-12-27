@@ -1,5 +1,5 @@
 import 'package:cupertino_native_better/cupertino_native_better.dart'
-    show CNButton;
+    show CNButton, CNTabBar;
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -40,7 +40,7 @@ void defineAppFlowTest({VoidCallback? beforeStart}) {
     await tester.pumpAndSettle();
     await tester.tap(find.text('English'));
     await tester.pumpAndSettle();
-    await tester.pageBack();
+    await tester.tap(find.byType(BackButton));
     // Waits for the route transition to finish.
     await tester.pumpAndSettle();
 
@@ -60,18 +60,20 @@ void defineAppFlowTest({VoidCallback? beforeStart}) {
     await tester.pumpAndSettle();
 
     // It is a card among the documents. Leave no trace of it.
-    await tester.tap(find.text('Documents'));
+    await tester.openTab('Documents');
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('No expiry date'));
+    await tester.ensureVisible(find.text('Add expiry date'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('No expiry date'));
+    await tester.tap(find.text('Add expiry date'));
     await tester.pumpAndSettle();
     await tester.ensureVisible(buttonLabelled('Delete'));
     await tester.pumpAndSettle();
     await tester.pressButton('Delete');
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(TextButton, 'Delete').last);
-    await tester.pumpUntilFound(find.text('See where your passport takes you'));
+    await tester.pumpUntilFound(
+      find.textContaining('They stay on this device'),
+    );
     await tester.pumpAndSettle();
 
     // Leave the device as we found it: follow the system again.
@@ -114,6 +116,19 @@ extension on WidgetTester {
     } else {
       await tap(finder);
     }
+  }
+
+  /// Opens the tab named [label] in the bar at the bottom, which is a native
+  /// `CNTabBar` on Apple platforms.
+  Future<void> openTab(String label) async {
+    final bars = widgetList<CNTabBar>(find.byType(CNTabBar));
+    if (bars.isEmpty) {
+      await tap(find.text(label).first);
+      return;
+    }
+    final bar = bars.first;
+    bar.onTap(bar.items.indexWhere((item) => item.label == label));
+    await pump();
   }
 
   /// Pumps frames until [condition] holds, failing after [timeout].

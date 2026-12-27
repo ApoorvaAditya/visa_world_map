@@ -455,12 +455,17 @@ views cannot embed in a browser).
   (emphasis: `subtle` / `standard` / `prominent`) and
   `AdaptiveSegmentedControl<T extends Enum>`. Don't use raw
   `IconButton`/`FilledButton`/`SegmentedButton` in feature code.
-- What floats over the map is glass on every platform: use the wrappers in
-  `lib/design_system/glass.dart`, the only file that may import
-  `liquid_glass_widgets` (ADR 0016). The globe is `WorldMap`: `AppleGlobe` on
+- What floats over the map comes from `lib/design_system/glass.dart`, the only
+  file that may import `liquid_glass_widgets`. The drawer (`GlassSheet`) and
+  `SolidPanel` are opaque. The bar (`GlassTabs`) and round buttons
+  (`GlassIconButton`) are Apple's own controls on Apple platforms, so they
+  follow Reduce Transparency by themselves; Android and web get a lookalike
+  (ADR 0019). The globe is `WorldMap`: `AppleGlobe` on
   Apple platforms, `WebGlobe` with the page in `assets/globe/` elsewhere
-  (ADR 0018). Buttons that lie on glass are plain
+  (ADR 0018). Buttons that lie on the drawer are plain
   `FilledButton`/`TextButton`: a native view would show its edge there.
+- Full pages (settings, document form) are a `GroupedPage` of
+  `GroupedSection`s, like Apple's settings (`grouped_list.dart`).
 - `UiStyle` (`material` | `apple`) is the single decision point; adaptive
   widgets `switch` over it exhaustively, so a new style cannot be half
   implemented.
@@ -481,10 +486,9 @@ views cannot embed in a browser).
   start internal timers, so pump ~1 second after building them.
 - In the e2e flow the native views are not reachable by Flutter's
   synthetic taps or semantics finder: call the `CNButton` /
-  `CNSegmentedControl` callbacks directly (see `pressButton` /
-  `selectSegment` in `test/e2e/app_flow.dart`).
-- The app bar and navigation are still Flutter-drawn. A native glass nav/tab
-  bar (`CNTabBar` etc.) can be added the same way when the app needs one.
+  `CNSegmentedControl` / `CNTabBar` callbacks directly (see `pressButton` and
+  `openTab` in `test/e2e/app_flow.dart`).
+- The app bar is still Flutter-drawn.
 
 ### 13. Accessibility is a first-class requirement
 

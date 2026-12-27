@@ -125,7 +125,7 @@ void main() {
     expect(app.theme?.extension<MapColors>(), MapColors.greenToRed);
     // The stored passport reached the map, and everything is in Spanish.
     await tester.pumpAndSettle();
-    expect(find.text('Países'), findsOneWidget);
+    expect(tabNamed('Países'), findsOneWidget);
     expect(find.byType(AccessBar), findsOneWidget);
   });
 }

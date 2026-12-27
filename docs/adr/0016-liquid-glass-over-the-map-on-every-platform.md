@@ -1,6 +1,6 @@
 # 16. Liquid Glass over the map on every platform
 
-Status: accepted. Amends [10](0010-an-adaptive-design-system-native-apple-look.md).
+Status: accepted. Amends [10](0010-an-adaptive-design-system-native-apple-look.md). Superseded in part by [18](0018-a-real-globe-dark-with-colours-to-choose.md) (the map) and [19](0019-a-solid-drawer-under-apples-own-glass.md) (drawer, bar and buttons).
 
 ## Context
 

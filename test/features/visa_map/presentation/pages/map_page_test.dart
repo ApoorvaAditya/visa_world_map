@@ -63,11 +63,23 @@ void main() {
 
   testWidgets('searching pulls the sheet up', (tester) async {
     await MapApp(right(data)).pump(tester);
-    final field = find.byType(TextField);
-    final before = tester.getTopLeft(field).dy;
-    await tester.tap(field);
+    await tester.tap(find.byIcon(Icons.search));
     await tester.pumpAndSettle();
-    expect(tester.getTopLeft(field).dy, lessThan(before - 200));
+    expect(tester.getTopLeft(find.byType(TextField)).dy, lessThan(844 / 3));
+    expect(tester.testTextInput.isVisible, isTrue);
+  });
+
+  testWidgets('the tabs stay on the screen when the sheet is full', (
+    tester,
+  ) async {
+    await MapApp(right(data)).pump(tester);
+    final bar = find.byWidgetPredicate((widget) => widget is GlassTabs);
+    await tester.dragFrom(
+      const Offset(195, 844 / 2 + 8),
+      const Offset(0, -300),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.getBottomLeft(bar).dy, closeTo(844, 1));
   });
 
   testWidgets('colours follow the documents and the filter', (tester) async {
@@ -82,7 +94,9 @@ void main() {
     expect(globe.fillOf('MEX'), fill(MapColors.standard.noVisa));
     expect(globe.fillOf('USA'), fill(MapColors.standard.covered));
 
-    await tester.tap(find.text('On arrival').first);
+    await tester.tap(
+      find.textContaining('On arrival', findRichText: true).first,
+    );
     await tester.pumpAndSettle();
     expect(globe.fillOf('MEX'), isNull);
     expect(globe.fillOf('LKA'), fill(MapColors.standard.onArrival));

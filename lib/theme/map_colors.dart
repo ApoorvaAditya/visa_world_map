@@ -34,16 +34,16 @@ final class MapColors extends ThemeExtension<MapColors> {
     onArrival: Color(0xFFF9E301),
     online: Color(0xFFF4851B),
     embassy: Color(0xFFDB2A2F),
-    restricted: Color(0xFF802469),
+    restricted: Color(0xFF955376),
   );
 
   /// As far apart as possible for red-, green- and blue-blind people.
   static const MapColors colorBlind = MapColors._(
-    noVisa: Color(0xFFDECE00),
-    covered: Color(0xFFF75732),
+    noVisa: Color(0xFFDFCF00),
+    covered: Color(0xFFFC4F1D),
     onArrival: Color(0xFF84BDDF),
-    online: Color(0xFF250AF8),
-    restricted: Color(0xFF90519D),
+    online: Color(0xFF2054FF),
+    restricted: Color(0xFF9C4A94),
   );
 
   /// A document with little time left.

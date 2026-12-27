@@ -21,6 +21,7 @@ dependencies:
     path: packages/app_url
   bloc_concurrency: ^0.3.0
   connectivity_plus: ^7.3.2
+  cupertino_icons: ^1.0.8
   cupertino_native_better: ^2.7.0
   cupertino_ui: ^1.1.6
   dio: ^5.11.1
