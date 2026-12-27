@@ -16,6 +16,8 @@ import 'package:visa_world_map/features/visa_map/application/load_visa_map.dart'
 import 'package:visa_world_map/features/visa_map/domain/entities/visa_map_data.dart';
 import 'package:visa_world_map/features/visa_map/domain/failures/visa_map_failure.dart';
 import 'package:visa_world_map/features/visa_map/domain/repositories/i_visa_map_repository.dart';
+import 'package:visa_world_map/features/visa_map/domain/services/access_on.dart';
+import 'package:visa_world_map/features/visa_map/domain/services/build_timeline.dart';
 import 'package:visa_world_map/features/visa_map/presentation/bloc/visa_map_bloc.dart';
 import 'package:visa_world_map/features/visa_map/presentation/routes/map_route.dart';
 import 'package:visa_world_map/l10n/l10n.dart';
@@ -149,26 +151,19 @@ class MapApp {
   }
 }
 
-/// Provides [data] to a [child] that is not part of the map, such as the
-/// settings.
+/// Provides [data] and [documents], as of 2 January 2027, to a [child] that
+/// is shown without the map.
 Widget withMapData(
   VisaMapData data, {
   required Widget child,
   UrlService? links,
+  List<TravelDocument> documents = const [],
 }) {
   final bloc = MockVisaMapBloc();
   whenListen(
     bloc,
     const Stream<VisaMapState>.empty(),
-    initialState: VisaMapState.ready(
-      data: data,
-      documents: const [],
-      today: CalendarDate.of(DateTime(2027, 1, 2)),
-      preview: const None(),
-      access: const {},
-      timeline: const [],
-      filter: const {},
-    ),
+    initialState: readyMap(data, documents),
   );
   return MultiBlocProvider(
     providers: [
@@ -176,5 +171,19 @@ Widget withMapData(
       RepositoryProvider<UrlService>.value(value: links ?? MockUrlService()),
     ],
     child: child,
+  );
+}
+
+/// The state of the map with [documents] on 2 January 2027.
+VisaMapReady readyMap(VisaMapData data, List<TravelDocument> documents) {
+  final today = CalendarDate.of(DateTime(2027, 1, 2));
+  return VisaMapReady(
+    data: data,
+    documents: documents,
+    today: today,
+    preview: const None(),
+    access: accessOn(today, documents, data.catalog),
+    timeline: buildTimeline(today, documents, data.catalog),
+    filter: const {},
   );
 }

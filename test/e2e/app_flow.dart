@@ -7,7 +7,7 @@ import 'package:visa_world_map/app/app.dart';
 import 'package:visa_world_map/bootstrap.dart';
 
 /// Registers the end-to-end flow: start the real app (real DI, real storage),
-/// change theme and language in settings, restore.
+/// change theme and language in settings, add a passport, restore.
 ///
 /// Shared by the device run (`integration_test/app_test.dart`) and the
 /// headless run (`test/e2e/app_flow_headless_test.dart`). The binding must
@@ -57,6 +57,42 @@ void defineAppFlowTest({VoidCallback? beforeStart}) {
     await tester.selectSegment('System default');
     await tester.pumpAndSettle();
     // The language option (the last "System default" on screen).
+    // Not yet: the rest of the flow reads English.
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    // An Indian passport fills the map.
+    await tester.tap(find.text('Add your passport'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Choose a country'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'indi');
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(ListTile, 'India'));
+    await tester.pumpAndSettle();
+    await tester.pressButton('Save');
+    await tester.pumpUntilFound(
+      find.textContaining('places without an embassy visit'),
+    );
+    await tester.pumpAndSettle();
+
+    // It is a card among the documents. Leave no trace of it.
+    await tester.tap(find.text('Documents'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('No expiry date'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('No expiry date'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(buttonLabelled('Delete'));
+    await tester.pumpAndSettle();
+    await tester.pressButton('Delete');
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(TextButton, 'Delete').last);
+    await tester.pumpUntilFound(find.text('See where your passport takes you'));
+    await tester.pumpAndSettle();
+
+    await tester.pressButton('Open settings');
+    await tester.pumpAndSettle();
     await tester.tap(find.text('System default').last);
     await tester.pumpAndSettle();
 
@@ -71,7 +107,10 @@ void defineAppFlowTest({VoidCallback? beforeStart}) {
 Finder buttonLabelled(String label) => find.byWidgetPredicate(
   (widget) =>
       (widget is CNButton && widget.semanticLabel == label) ||
-      (widget is Tooltip && widget.message == label),
+      (widget is Tooltip && widget.message == label) ||
+      (widget is ButtonStyleButton &&
+          widget.child is Text &&
+          (widget.child! as Text).data == label),
   description: 'button "$label"',
 );
 
