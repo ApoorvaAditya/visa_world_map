@@ -1,3 +1,4 @@
+import 'package:app_core/app_core.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:visa_world_map/design_system/app_icon.dart';
@@ -143,13 +144,13 @@ extension PermitDurationPresentation on PermitDuration {
 }
 
 /// How the documents that a rule accepts read.
-extension AcceptedDocumentsPresentation on Set<AcceptedDocument> {
+extension AcceptedDocumentsPresentation on NonEmptyList<AcceptedDocument> {
   /// A phrase such as "a visa or a residence permit".
   String label(AppLocalizations l10n) {
-    final single = contains(AcceptedDocument.singleVisa);
-    final multiple = contains(AcceptedDocument.multipleVisa);
-    final temporary = contains(AcceptedDocument.temporaryPermit);
-    final permanent = contains(AcceptedDocument.permanentPermit);
+    final single = items.contains(AcceptedDocument.singleVisa);
+    final multiple = items.contains(AcceptedDocument.multipleVisa);
+    final temporary = items.contains(AcceptedDocument.temporaryPermit);
+    final permanent = items.contains(AcceptedDocument.permanentPermit);
     return joinOr(l10n, [
       if (single && multiple)
         l10n.acceptedVisa

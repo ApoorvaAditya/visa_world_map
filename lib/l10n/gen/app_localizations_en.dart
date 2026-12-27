@@ -540,6 +540,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your documents couldn\'t be saved. Please try again.';
 
   @override
+  String get documentsErrorRead =>
+      'Your saved documents couldn\'t be read. Please try again.';
+
+  @override
+  String get unknownDocument => 'This document isn\'t on this device.';
+
+  @override
   String get documentsErrorCorrupted =>
       'Your saved documents couldn\'t be read. Please add them again.';
 

@@ -42,6 +42,7 @@ sealed class TravelDocument with _$TravelDocument {
   }) = Passport;
 
   /// A visa for [issuer].
+  @Implements<EntryDocument>()
   const factory visa({
     required UniqueId id,
     required PlaceCode issuer,
@@ -52,6 +53,7 @@ sealed class TravelDocument with _$TravelDocument {
   }) = Visa;
 
   /// Permission to live in [issuer].
+  @Implements<EntryDocument>()
   const factory residencePermit({
     required UniqueId id,
     required PlaceCode issuer,
@@ -66,3 +68,7 @@ sealed class TravelDocument with _$TravelDocument {
   bool isValidOn(CalendarDate date) =>
       expiry.match(() => true, (last) => !last.isBefore(date));
 }
+
+/// A [Visa] or a [ResidencePermit]: what lets you into a country that is not
+/// your own. A [Passport] is not one.
+sealed class EntryDocument implements TravelDocument;

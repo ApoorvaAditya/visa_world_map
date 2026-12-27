@@ -55,7 +55,7 @@ $Res call({
 });
 
 
-$VisaCatalogCopyWith<$Res> get catalog;$WorldOutlineCopyWith<$Res> get outline;
+$WorldOutlineCopyWith<$Res> get outline;
 
 }
 /// @nodoc
@@ -76,15 +76,6 @@ as WorldOutline,
   ));
 }
 /// Create a copy of VisaMapData
-/// with the given fields replaced by the non-null parameter values.
-@override
-@pragma('vm:prefer-inline')
-$VisaCatalogCopyWith<$Res> get catalog {
-  
-  return $VisaCatalogCopyWith<$Res>(_self.catalog, (value) {
-    return _then(_self.copyWith(catalog: value));
-  });
-}/// Create a copy of VisaMapData
 /// with the given fields replaced by the non-null parameter values.
 @override
 @pragma('vm:prefer-inline')
@@ -273,7 +264,7 @@ $Res call({
 });
 
 
-@override $VisaCatalogCopyWith<$Res> get catalog;@override $WorldOutlineCopyWith<$Res> get outline;
+@override $WorldOutlineCopyWith<$Res> get outline;
 
 }
 /// @nodoc
@@ -295,15 +286,6 @@ as WorldOutline,
 }
 
 /// Create a copy of VisaMapData
-/// with the given fields replaced by the non-null parameter values.
-@override
-@pragma('vm:prefer-inline')
-$VisaCatalogCopyWith<$Res> get catalog {
-  
-  return $VisaCatalogCopyWith<$Res>(_self.catalog, (value) {
-    return _then(_self.copyWith(catalog: value));
-  });
-}/// Create a copy of VisaMapData
 /// with the given fields replaced by the non-null parameter values.
 @override
 @pragma('vm:prefer-inline')

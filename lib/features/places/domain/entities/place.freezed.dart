@@ -15,8 +15,8 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$Place {
 
- PlaceCode get code;/// Two-letter code of its flag, when it has one of its own.
- Option<String> get flag;/// Extra names to find it by, besides its name in the app's language.
+ PlaceCode get code;/// Its flag, when it has one of its own.
+ Option<FlagCode> get flag;/// Extra names to find it by, besides its name in the app's language.
  List<String> get searchNames;/// Whether it issues passports, visas and residence permits.
  bool get issuesDocuments;
 /// Create a copy of Place
@@ -54,7 +54,7 @@ abstract mixin class $PlaceCopyWith<$Res>  {
   factory $PlaceCopyWith(Place value, $Res Function(Place) _then) = _$PlaceCopyWithImpl;
 @useResult
 $Res call({
- PlaceCode code, Option<String> flag, List<String> searchNames, bool issuesDocuments
+ PlaceCode code, Option<FlagCode> flag, List<String> searchNames, bool issuesDocuments
 });
 
 
@@ -75,7 +75,7 @@ class _$PlaceCopyWithImpl<$Res>
   return _then(Place(
 code: null == code ? _self.code : code // ignore: cast_nullable_to_non_nullable
 as PlaceCode,flag: null == flag ? _self.flag : flag // ignore: cast_nullable_to_non_nullable
-as Option<String>,searchNames: null == searchNames ? _self.searchNames : searchNames // ignore: cast_nullable_to_non_nullable
+as Option<FlagCode>,searchNames: null == searchNames ? _self.searchNames : searchNames // ignore: cast_nullable_to_non_nullable
 as List<String>,issuesDocuments: null == issuesDocuments ? _self.issuesDocuments : issuesDocuments // ignore: cast_nullable_to_non_nullable
 as bool,
   ));
@@ -162,7 +162,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( PlaceCode code,  Option<String> flag,  List<String> searchNames,  bool issuesDocuments)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( PlaceCode code,  Option<FlagCode> flag,  List<String> searchNames,  bool issuesDocuments)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Place() when $default != null:
 return $default(_that.code,_that.flag,_that.searchNames,_that.issuesDocuments);case _:
@@ -183,7 +183,7 @@ return $default(_that.code,_that.flag,_that.searchNames,_that.issuesDocuments);c
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( PlaceCode code,  Option<String> flag,  List<String> searchNames,  bool issuesDocuments)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( PlaceCode code,  Option<FlagCode> flag,  List<String> searchNames,  bool issuesDocuments)  $default,) {final _that = this;
 switch (_that) {
 case _Place():
 return $default(_that.code,_that.flag,_that.searchNames,_that.issuesDocuments);case _:
@@ -203,7 +203,7 @@ return $default(_that.code,_that.flag,_that.searchNames,_that.issuesDocuments);c
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( PlaceCode code,  Option<String> flag,  List<String> searchNames,  bool issuesDocuments)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( PlaceCode code,  Option<FlagCode> flag,  List<String> searchNames,  bool issuesDocuments)?  $default,) {final _that = this;
 switch (_that) {
 case _Place() when $default != null:
 return $default(_that.code,_that.flag,_that.searchNames,_that.issuesDocuments);case _:
@@ -222,8 +222,8 @@ class _Place implements Place {
   
 
 @override final  PlaceCode code;
-/// Two-letter code of its flag, when it has one of its own.
-@override final  Option<String> flag;
+/// Its flag, when it has one of its own.
+@override final  Option<FlagCode> flag;
 /// Extra names to find it by, besides its name in the app's language.
  final  List<String> _searchNames;
 /// Extra names to find it by, besides its name in the app's language.
@@ -268,7 +268,7 @@ abstract mixin class _$PlaceCopyWith<$Res> implements $PlaceCopyWith<$Res> {
   factory _$PlaceCopyWith(_Place value, $Res Function(_Place) _then) = __$PlaceCopyWithImpl;
 @override @useResult
 $Res call({
- PlaceCode code, Option<String> flag, List<String> searchNames, bool issuesDocuments
+ PlaceCode code, Option<FlagCode> flag, List<String> searchNames, bool issuesDocuments
 });
 
 
@@ -289,7 +289,7 @@ class __$PlaceCopyWithImpl<$Res>
   return _then(_Place(
 code: null == code ? _self.code : code // ignore: cast_nullable_to_non_nullable
 as PlaceCode,flag: null == flag ? _self.flag : flag // ignore: cast_nullable_to_non_nullable
-as Option<String>,searchNames: null == searchNames ? _self._searchNames : searchNames // ignore: cast_nullable_to_non_nullable
+as Option<FlagCode>,searchNames: null == searchNames ? _self._searchNames : searchNames // ignore: cast_nullable_to_non_nullable
 as List<String>,issuesDocuments: null == issuesDocuments ? _self.issuesDocuments : issuesDocuments // ignore: cast_nullable_to_non_nullable
 as bool,
   ));

@@ -8,6 +8,7 @@ import 'package:visa_world_map/features/places/domain/entities/place.dart';
 import 'package:visa_world_map/features/places/presentation/l10n/place_names.dart';
 import 'package:visa_world_map/features/places/presentation/widgets/place_flag.dart';
 import 'package:visa_world_map/features/travel_documents/domain/value_objects/calendar_date.dart';
+import 'package:visa_world_map/features/visa_map/domain/entities/map_view.dart';
 import 'package:visa_world_map/features/visa_map/domain/entities/timeline_entry.dart';
 import 'package:visa_world_map/features/visa_map/domain/entities/visa_catalog.dart';
 import 'package:visa_world_map/features/visa_map/presentation/bloc/visa_map_bloc.dart';
@@ -20,17 +21,17 @@ import 'package:visa_world_map/theme/theme_context.dart';
 /// What will change, and when. A sliver.
 class TimelineTab extends StatelessWidget {
   /// Creates the tab.
-  const new({required this.state, super.key});
+  const new({required this.view, super.key});
 
   /// What the map shows.
-  final VisaMapReady state;
+  final MapView view;
 
   @override
   Widget build(BuildContext context) => SliverPadding(
     padding: EdgeInsets.symmetric(horizontal: context.spacing.lg),
     sliver: SliverList.list(
       children: [
-        if (state.timeline.isEmpty)
+        if (view.timeline.isEmpty)
           Padding(
             padding: EdgeInsets.all(context.spacing.md),
             child: Text(
@@ -38,15 +39,15 @@ class TimelineTab extends StatelessWidget {
               textAlign: TextAlign.center,
             ),
           ),
-        for (final (index, entry) in state.timeline.indexed) ...[
+        for (final (index, entry) in view.timeline.indexed) ...[
           if (index > 0) const Divider(height: 0.5, thickness: 0.5),
           _Entry(
             // The date is unique, and keeps an open list open.
             key: ValueKey(entry.date),
             entry: entry,
-            today: state.today,
-            catalog: state.catalog,
-            isShown: state.preview == Some(entry.date),
+            today: view.today,
+            catalog: view.catalog,
+            isShown: view.preview == Some(entry.date),
           ),
         ],
       ],
@@ -75,16 +76,18 @@ class _Entry extends HookWidget {
     final l10n = context.l10n;
     final names = context.placeNames;
     final showAll = useState(false);
-    final changes = {for (final change in entry.changes) change.place: change};
+    final changes = {
+      for (final change in entry.placeChanges) change.place: change,
+    };
     final sorted = names.sorted(changes.keys);
-    final harder = entry.changes
+    final harder = entry.placeChanges
         .where((c) => c.before.status.isEasierThan(c.after.status))
         .length;
-    final easier = entry.changes
+    final easier = entry.placeChanges
         .where((c) => c.after.status.isEasierThan(c.before.status))
         .length;
-    final shorter = entry.changes.where((c) => c.hasShorterStay).length;
-    final other = entry.changes.length - harder - easier - shorter;
+    final shorter = entry.placeChanges.where((c) => c.hasShorterStay).length;
+    final other = entry.placeChanges.length - harder - easier - shorter;
     final large = context.hasLargeText;
     return Padding(
       padding: EdgeInsets.symmetric(vertical: context.spacing.md),
@@ -109,7 +112,7 @@ class _Entry extends HookWidget {
                     style: context.textTheme.headlineSmall,
                   ),
                 ),
-                for (final cause in entry.causes)
+                for (final cause in entry.reasons)
                   Text(
                     cause.label(l10n, names),
                     style: context.textTheme.bodyMedium?.copyWith(
@@ -121,10 +124,10 @@ class _Entry extends HookWidget {
                   if (easier > 0) l10n.timelineEasier(easier),
                   if (shorter > 0) l10n.timelineShorter(shorter),
                   if (other > 0) l10n.timelineSameStatus(other),
-                  if (entry.changes.isEmpty) l10n.timelineNoChange,
+                  if (entry.placeChanges.isEmpty) l10n.timelineNoChange,
                 ])
                   Text(line, style: context.textTheme.titleSmall),
-                if (entry.changes.isNotEmpty)
+                if (entry.placeChanges.isNotEmpty)
                   _MapButton(
                     date: entry.date,
                     isShown: isShown,

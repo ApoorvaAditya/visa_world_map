@@ -79,10 +79,10 @@ abstract class Perk with _$Perk {
   /// Creates a perk.
   const factory({
     /// Whose documents count.
-    required List<Issuer> issuers,
+    required NonEmptyList<Issuer> issuers,
 
     /// Which documents count.
-    required Set<AcceptedDocument> accepts,
+    required NonEmptyList<AcceptedDocument> accepts,
 
     /// The way in it opens.
     required EntryOption option,
@@ -104,10 +104,13 @@ abstract class RulesSource with _$RulesSource {
 }
 
 /// All rules for holders of one passport.
-@freezed
+///
+/// `copyWith` is disabled: it would let callers skip validation.
+@Freezed(copyWith: false)
 abstract class PassportRules with _$PassportRules {
-  /// Creates the rules.
-  const factory({
+  const new _();
+
+  const factory _internal({
     required RulesSource source,
 
     /// Per place, in the order in which they apply.
@@ -117,7 +120,48 @@ abstract class PassportRules with _$PassportRules {
     required Map<PlaceCode, List<Perk>> perks,
   }) = _PassportRules;
 
-  const new _();
+  /// Puts the [requirements] of each place in the order in which they apply.
+  ///
+  /// `None` when a place has none, or two that start on the same day: nobody
+  /// could say which one counts.
+  static Option<PassportRules> create({
+    required RulesSource source,
+    required Map<PlaceCode, List<Requirement>> requirements,
+    required Map<PlaceCode, List<Perk>> perks,
+  }) => Option.Do(
+    ($) => PassportRules._internal(
+      source: source,
+      requirements: {
+        for (final MapEntry(key: place, value: all) in requirements.entries)
+          place: $(
+            Option.fromPredicate(
+              all.sortWith((requirement) => requirement, _earliestFirst),
+              (sorted) =>
+                  {for (final r in sorted) r.from}.length == sorted.length,
+            ).flatMap(NonEmptyList.fromList),
+          ),
+      },
+      perks: perks,
+    ),
+  );
+
+  /// What already applies comes before what starts on a day.
+  static final Order<Requirement> _earliestFirst = Order.from(
+    (a, b) => switch ((a.from, b.from)) {
+      (Some(value: final x), Some(value: final y)) => x.compareTo(y),
+      (Some(), None()) => 1,
+      (None(), Some()) => -1,
+      (None(), None()) => 0,
+    },
+  );
+
+  /// Every place that the rules name.
+  Set<PlaceCode> get _places => {
+    ...requirements.keys,
+    ...perks.keys,
+    for (final all in perks.values)
+      for (final perk in all) ...perk.issuers.items.expand(_countriesIn),
+  };
 
   /// What [place] asks on [date], when the rules say.
   Option<Requirement> requirementOn(CalendarDate date, PlaceCode place) =>
@@ -133,16 +177,25 @@ abstract class PassportRules with _$PassportRules {
 abstract class Coverage with _$Coverage {
   /// Creates a coverage rule.
   const factory({
-    required List<Issuer> issuers,
-    required Set<PlaceCode> covers,
+    required NonEmptyList<Issuer> issuers,
+    required NonEmptyList<PlaceCode> covers,
   }) = _Coverage;
 }
 
+/// The country that [issuer] names, if it is one.
+Iterable<PlaceCode> _countriesIn(Issuer issuer) => switch (issuer) {
+  IssuerCountry(:final code) => [code],
+  IssuerZone() => const [],
+};
+
 /// Everything the app knows about places and entry rules.
-@freezed
+///
+/// `copyWith` is disabled: it would let callers skip validation.
+@Freezed(copyWith: false)
 abstract class VisaCatalog with _$VisaCatalog {
-  /// Creates a catalog.
-  const factory({
+  const new _();
+
+  const factory _internal({
     required Map<PlaceCode, Place> places,
     required Map<Zone, Set<PlaceCode>> zones,
     required List<Coverage> coverage,
@@ -151,27 +204,57 @@ abstract class VisaCatalog with _$VisaCatalog {
     required Map<PlaceCode, PassportRules> passports,
   }) = _VisaCatalog;
 
-  const new _();
+  /// `None` when a place is there twice, a zone is missing, or anything names
+  /// a place that is not in [places].
+  static Option<VisaCatalog> create({
+    required List<Place> places,
+    required Map<Zone, Set<PlaceCode>> zones,
+    required List<Coverage> coverage,
+    required Map<PlaceCode, PassportRules> passports,
+  }) {
+    final byCode = {for (final place in places) place.code: place};
+    final named = [
+      ...zones.values.expand((members) => members),
+      for (final rule in coverage) ...[
+        ...rule.covers.items,
+        ...rule.issuers.items.expand(_countriesIn),
+      ],
+      ...passports.keys,
+      for (final rules in passports.values) ...rules._places,
+    ];
+    return byCode.length == places.length &&
+            zones.length == Zone.values.length &&
+            named.every(byCode.containsKey)
+        ? Some(
+            VisaCatalog._internal(
+              places: byCode,
+              zones: zones,
+              coverage: coverage,
+              passports: passports,
+            ),
+          )
+        : const None();
+  }
 
   /// Whether [issuers] include [country], by itself or through a zone.
-  bool includes(List<Issuer> issuers, PlaceCode country) => issuers.any(
-    (issuer) => switch (issuer) {
-      IssuerCountry(:final code) => code == country,
-      IssuerZone(:final zone) => zones[zone]?.contains(country) ?? false,
-    },
-  );
+  bool includes(NonEmptyList<Issuer> issuers, PlaceCode country) =>
+      issuers.items.any(
+        (issuer) => switch (issuer) {
+          IssuerCountry(:final code) => code == country,
+          IssuerZone(:final zone) => zones[zone]?.contains(country) ?? false,
+        },
+      );
 
   /// Every place that a visa or permit issued by [country] admits you to.
   Set<PlaceCode> coveredBy(PlaceCode country) => {
     country,
     for (final rule in coverage)
-      if (includes(rule.issuers, country)) ...rule.covers,
+      if (includes(rule.issuers, country)) ...rule.covers.items,
   };
 
   /// Whether [document] unlocks [perk] on [date].
-  bool unlocks(TravelDocument document, Perk perk, CalendarDate date) {
+  bool unlocks(EntryDocument document, Perk perk, CalendarDate date) {
     final kind = switch (document) {
-      Passport() => null,
       Visa(entries: VisaEntries.single) => AcceptedDocument.singleVisa,
       Visa(entries: VisaEntries.multiple) => AcceptedDocument.multipleVisa,
       ResidencePermit(duration: PermitDuration.temporary) =>
@@ -180,7 +263,7 @@ abstract class VisaCatalog with _$VisaCatalog {
         AcceptedDocument.permanentPermit,
     };
     final neededUntil = perk.minValidity.match(() => date, date.add);
-    return perk.accepts.contains(kind) &&
+    return perk.accepts.items.contains(kind) &&
         includes(perk.issuers, document.issuer) &&
         document.isValidOn(date) &&
         document.isValidOn(neededUntil);

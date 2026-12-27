@@ -112,6 +112,10 @@ void main() {
             {...valid, ...change},
           ],
         }),
+      // Which of the two would an edit change?
+      jsonEncode({
+        'documents': [valid, valid],
+      }),
     ];
     for (final raw in broken) {
       storage.data[TravelDocumentsLocalDataSourceImpl.key] = raw;
@@ -125,6 +129,19 @@ void main() {
     }
   });
 
+  test('damaged data can be set aside, and stays there', () async {
+    expect((await repository.setAside()).isRight(), isTrue);
+    expect(storage.data, isEmpty);
+
+    storage.data[TravelDocumentsLocalDataSourceImpl.key] = 'not json';
+    expect((await repository.setAside()).isRight(), isTrue);
+    expect((await repository.saveAll(documents)).isRight(), isTrue);
+    expect(
+      storage.data[TravelDocumentsLocalDataSourceImpl.setAsideKey],
+      'not json',
+    );
+  });
+
   test('storage failures are returned', () async {
     storage.failAll(const Some(StorageFailure.unavailable()));
     const failure = TravelDocumentsFailure.storage();
@@ -134,6 +151,10 @@ void main() {
     );
     expect(
       await repository.saveAll(documents),
+      left<TravelDocumentsFailure, Unit>(failure),
+    );
+    expect(
+      await repository.setAside(),
       left<TravelDocumentsFailure, Unit>(failure),
     );
   });

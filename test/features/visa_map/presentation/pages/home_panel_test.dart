@@ -3,8 +3,12 @@ import 'package:app_core/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart' hide State;
 import 'package:material_ui/material_ui.dart';
+import 'package:mocktail/mocktail.dart';
 import 'package:visa_world_map/di/injection.dart';
 import 'package:visa_world_map/features/travel_documents/domain/entities/travel_document.dart';
+import 'package:visa_world_map/features/travel_documents/domain/failures/travel_documents_failure.dart';
+import 'package:visa_world_map/features/travel_documents/presentation/bloc/travel_documents_bloc.dart';
+import 'package:visa_world_map/features/visa_map/domain/entities/map_view.dart';
 import 'package:visa_world_map/features/visa_map/domain/entities/visa_map_data.dart';
 import 'package:visa_world_map/features/visa_map/domain/value_objects/access_status.dart';
 import 'package:visa_world_map/features/visa_map/presentation/bloc/visa_map_bloc.dart';
@@ -54,8 +58,8 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  VisaMapReady stateOf(MapApp app) => switch (app.map.state) {
-    final VisaMapReady state => state,
+  MapView viewOf(MapApp app) => switch (app.map.state) {
+    VisaMapReady(:final view) => view,
     final other => fail('$other'),
   };
 
@@ -66,7 +70,7 @@ void main() {
 
       app.map.add(VisaMapEvent.documentsChanged([india]));
       await tester.pumpAndSettle();
-      expect(find.text('${stateOf(app).reachable}'), findsOneWidget);
+      expect(find.text('${viewOf(app).reachable}'), findsOneWidget);
       expect(find.text('places without an embassy visit'), findsOneWidget);
     });
 
@@ -120,12 +124,26 @@ void main() {
       expect(find.text('Afghanistan'), findsOneWidget);
     });
 
+    testWidgets('are all there again after another tab', (tester) async {
+      await open(tester, [india]);
+      await tester.tap(find.byIcon(Icons.search));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), 'thai');
+      await tester.pumpAndSettle();
+      expect(find.text('Afghanistan'), findsNothing);
+      await tester.tap(tabNamed('Documents'));
+      await tester.pumpAndSettle();
+      await tester.tap(tabNamed('Countries'));
+      await tester.pumpAndSettle();
+      expect(find.text('Afghanistan'), findsOneWidget);
+    });
+
     testWidgets('can be filtered, with a finger or a screen reader', (
       tester,
     ) async {
       final semantics = tester.ensureSemantics();
       final app = await open(tester, [india]);
-      final count = stateOf(app).countOf(AccessStatus.restricted);
+      final count = viewOf(app).countOf(AccessStatus.restricted);
       final chip = find.semantics.byLabel('Restricted, $count');
       tester.semantics.tap(chip);
       await tester.pumpAndSettle();
@@ -141,6 +159,39 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Albania'), findsOneWidget);
       semantics.dispose();
+    });
+  });
+
+  group('documents that cannot be read', () {
+    testWidgets('are not the same as none', (tester) async {
+      final app = MapApp(right(data))
+        ..answerDocuments(
+          const Stream.empty(),
+          initial: const TravelDocumentsState.unavailable(
+            TravelDocumentsFailure.storage(),
+          ),
+        );
+      await app.pump(tester);
+      expect(
+        find.text("Your saved documents couldn't be read. Please try again."),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('Try again'));
+      verify(() => app.documents.add(const TravelDocumentsEvent.started()))
+          .called(1);
+    });
+
+    testWidgets('have to be added again when they are damaged', (tester) async {
+      final app = MapApp(right(data))
+        ..answerDocuments(
+          const Stream.empty(),
+          initial: const TravelDocumentsState.unavailable(
+            TravelDocumentsFailure.corruptedData(),
+          ),
+        );
+      await app.pump(tester);
+      expect(find.textContaining('Please add them again'), findsOneWidget);
+      expect(find.text('Try again'), findsNothing);
     });
   });
 
@@ -231,7 +282,7 @@ void main() {
       await show(tester, showMap);
       await tester.tap(showMap);
       await tester.pumpAndSettle();
-      expect(stateOf(app).date, dateOf('2027-02-15'));
+      expect(viewOf(app).date, dateOf('2027-02-15'));
       expect(find.text('Map as of Feb 15, 2027'), findsOneWidget);
 
       await tester.tap(
@@ -242,7 +293,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.byType(PreviewBanner), findsNothing);
-      expect(stateOf(app).date, dateOf('2027-01-02'));
+      expect(viewOf(app).date, dateOf('2027-01-02'));
     });
 
     testWidgets('its entry also goes back to today, and rows open', (
@@ -260,10 +311,10 @@ void main() {
 
       await tester.tap(find.text('See map on Jan 1, 2027'));
       await tester.pumpAndSettle();
-      expect(stateOf(app).preview, Some(dateOf('2027-01-01')));
+      expect(viewOf(app).preview, Some(dateOf('2027-01-01')));
       await tester.tap(find.text('Back to today').last);
       await tester.pumpAndSettle();
-      expect(stateOf(app).preview, const None());
+      expect(viewOf(app).preview, const None());
 
       await tester.tap(find.text('Malaysia'));
       await tester.pumpAndSettle();

@@ -1,3 +1,4 @@
+import 'package:app_core/app_core.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:visa_world_map/features/places/domain/value_objects/place_code.dart';
@@ -19,8 +20,8 @@ abstract class EaseSuggestion with _$EaseSuggestion {
     /// How easy it would be.
     required AccessStatus status,
     required Option<Stay> stay,
-    required List<Issuer> issuers,
-    required Set<AcceptedDocument> accepts,
+    required NonEmptyList<Issuer> issuers,
+    required NonEmptyList<AcceptedDocument> accepts,
     required Option<CalendarPeriod> minValidity,
     required Option<LocalizedText> condition,
   }) = _EaseSuggestion;
@@ -53,12 +54,12 @@ List<EaseSuggestion> easeSuggestions({
           condition: perk.condition,
         ),
     for (final rule in catalog.coverage)
-      if (rule.covers.contains(place))
+      if (rule.covers.items.contains(place))
         EaseSuggestion(
           status: AccessStatus.covered,
           stay: const None(),
           issuers: rule.issuers,
-          accepts: AcceptedDocument.values.toSet(),
+          accepts: _anyDocument,
           minValidity: const None(),
           condition: const None(),
         ),
@@ -68,3 +69,12 @@ List<EaseSuggestion> easeSuggestions({
       .toList()
       .sortWith((suggestion) => suggestion.status.index, Order.orderInt);
 }
+
+final NonEmptyList<AcceptedDocument> _anyDocument = NonEmptyList.of(
+  AcceptedDocument.singleVisa,
+  const [
+    AcceptedDocument.multipleVisa,
+    AcceptedDocument.temporaryPermit,
+    AcceptedDocument.permanentPermit,
+  ],
+);

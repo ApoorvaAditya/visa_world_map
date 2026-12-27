@@ -6,6 +6,7 @@ import 'package:visa_world_map/features/places/domain/entities/place.dart';
 import 'package:visa_world_map/features/places/domain/value_objects/place_code.dart';
 import 'package:visa_world_map/features/places/presentation/l10n/place_names.dart';
 import 'package:visa_world_map/features/places/presentation/widgets/place_flag.dart';
+import 'package:visa_world_map/features/visa_map/domain/entities/map_view.dart';
 import 'package:visa_world_map/features/visa_map/domain/entities/place_access.dart';
 import 'package:visa_world_map/features/visa_map/domain/entities/visa_catalog.dart';
 import 'package:visa_world_map/features/visa_map/domain/services/ease_suggestions.dart';
@@ -25,21 +26,20 @@ class CountryPanel extends StatelessWidget {
   /// Creates the panel for the place with [code].
   const new({required this.code, super.key});
 
-  /// Code of the place, as it is in the address.
-  final String code;
+  /// Which place; `None` when the address makes no sense.
+  final Option<PlaceCode> code;
 
   @override
   Widget build(BuildContext context) => BlocBuilder<VisaMapBloc, VisaMapState>(
     builder: (context, state) => switch (state) {
       VisaMapLoading() || VisaMapFailed() => const SizedBox.shrink(),
-      final VisaMapReady ready => _content(context, ready),
+      VisaMapReady(:final view) => _content(context, view),
     },
   );
 
-  Widget _content(BuildContext context, VisaMapReady state) {
-    final place = PlaceCode.create(code.toUpperCase())
-        .toOption()
-        .flatMap((code) => Option.fromNullable(state.catalog.places[code]))
+  Widget _content(BuildContext context, MapView view) {
+    final place = code
+        .flatMap((code) => Option.fromNullable(view.catalog.places[code]))
         .toNullable();
     return ListView(
       padding: EdgeInsets.only(
@@ -56,7 +56,7 @@ class CountryPanel extends StatelessWidget {
             child: Text(context.l10n.unknownPlace),
           )
         else
-          _Details(place: place, state: state),
+          _Details(place: place, view: view),
       ],
     );
   }
@@ -98,28 +98,26 @@ class _Title extends StatelessWidget {
 }
 
 class _Details extends StatelessWidget {
-  const new({required this.place, required this.state});
+  const new({required this.place, required this.view});
 
   final Place place;
-  final VisaMapReady state;
+  final MapView view;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final access =
-        state.access[place.code] ??
-        const PlaceAccess(status: AccessStatus.noData, ways: []);
+    final access = view.access[place.code] ?? PlaceAccess.noData;
     final suggestions = easeSuggestions(
       place: place.code,
       current: access.status,
-      date: state.date,
-      documents: state.documents,
-      catalog: state.catalog,
+      date: view.date,
+      documents: view.documents,
+      catalog: view.catalog,
     );
     final changes = [
-      for (final entry in state.timeline)
-        for (final change in entry.changes)
-          if (change.place == place.code && entry.date.isAfter(state.date))
+      for (final entry in view.timeline)
+        for (final change in entry.placeChanges)
+          if (change.place == place.code && entry.date.isAfter(view.date))
             (entry.date, change.after),
     ];
     // Notes belong to the passport that gives the best way in.
@@ -127,14 +125,14 @@ class _Details extends StatelessWidget {
         .flatMap(
           (way) => switch (way) {
             RuleWay(:final passport) || PerkWay(:final passport) =>
-              Option.fromNullable(state.catalog.passports[passport.issuer]),
+              Option.fromNullable(view.catalog.passports[passport.issuer]),
             HomeWay() || CoveredWay() => const None(),
           },
         )
         .toNullable();
     final notes =
         rules
-            ?.requirementOn(state.date, place.code)
+            ?.requirementOn(view.date, place.code)
             .match(() => const <String>[], (r) => r.notes) ??
         const <String>[];
     return Column(
@@ -354,7 +352,7 @@ class _Suggestion extends StatelessWidget {
           l10n.easierItem(
             suggestion.accepts.label(l10n),
             joinOr(l10n, [
-              for (final issuer in suggestion.issuers)
+              for (final issuer in suggestion.issuers.items)
                 issuer.label(l10n, names),
             ]),
           ),

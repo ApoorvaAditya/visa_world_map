@@ -27,6 +27,7 @@ void main() {
     when(() => repository.getAll())
         .thenAnswer((_) async => right([passport, visa]));
     when(() => repository.saveAll(any())).thenAnswer((_) async => right(unit));
+    when(() => repository.setAside()).thenAnswer((_) async => right(unit));
   });
 
   TravelDocumentsBloc build() => TravelDocumentsBloc(
@@ -102,12 +103,33 @@ void main() {
       ..add(const TravelDocumentsEvent.started())
       ..add(TravelDocumentsEvent.saved(passport)),
     expect: () => [
-      const TravelDocumentsState.ready(
-        [],
-        failure: Some(TravelDocumentsFailure.corruptedData()),
+      const TravelDocumentsState.unavailable(
+        TravelDocumentsFailure.corruptedData(),
       ),
       TravelDocumentsState.ready([passport]),
     ],
+    verify: (_) => verifyInOrder([
+      () => repository.setAside(),
+      () => repository.saveAll([passport]),
+    ]),
+  );
+
+  blocTest<TravelDocumentsBloc, TravelDocumentsState>(
+    'does not save over damaged documents without a copy of them',
+    setUp: () {
+      when(() => repository.getAll()).thenAnswer(
+        (_) async => left(const TravelDocumentsFailure.corruptedData()),
+      );
+      when(
+        () => repository.setAside(),
+      ).thenAnswer((_) async => left(const TravelDocumentsFailure.storage()));
+    },
+    build: build,
+    act: (bloc) => bloc.add(TravelDocumentsEvent.saved(passport)),
+    expect: () => [
+      const TravelDocumentsState.unavailable(TravelDocumentsFailure.storage()),
+    ],
+    verify: (_) => verifyNever(() => repository.saveAll(any())),
   );
 
   blocTest<TravelDocumentsBloc, TravelDocumentsState>(
@@ -117,10 +139,7 @@ void main() {
     build: build,
     act: (bloc) => bloc.add(TravelDocumentsEvent.saved(passport)),
     expect: () => [
-      const TravelDocumentsState.ready(
-        [],
-        failure: Some(TravelDocumentsFailure.storage()),
-      ),
+      const TravelDocumentsState.unavailable(TravelDocumentsFailure.storage()),
     ],
     verify: (_) => verifyNever(() => repository.saveAll(any())),
   );

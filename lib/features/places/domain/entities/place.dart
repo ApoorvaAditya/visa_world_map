@@ -1,5 +1,6 @@
 import 'package:fpdart/fpdart.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:visa_world_map/features/places/domain/value_objects/flag_code.dart';
 import 'package:visa_world_map/features/places/domain/value_objects/place_code.dart';
 
 part 'place.freezed.dart';
@@ -11,8 +12,8 @@ abstract class Place with _$Place {
   const factory({
     required PlaceCode code,
 
-    /// Two-letter code of its flag, when it has one of its own.
-    required Option<String> flag,
+    /// Its flag, when it has one of its own.
+    required Option<FlagCode> flag,
 
     /// Extra names to find it by, besides its name in the app's language.
     required List<String> searchNames,

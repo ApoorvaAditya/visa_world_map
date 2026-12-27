@@ -14,19 +14,14 @@ class PlaceFlag extends StatelessWidget {
   /// Height in logical pixels. It does not grow with the text size.
   final double size;
 
-  /// The emoji for a two-letter [country] code.
-  static String emojiOf(String country) => String.fromCharCodes([
-    for (final letter in country.codeUnits) 0x1F1E6 + letter - 0x41,
-  ]);
-
   @override
   Widget build(BuildContext context) => ExcludeSemantics(
     child: SizedBox(
       width: size * 1.3,
       child: Center(
         child: switch (place.flag) {
-          Some(value: final country) => Text(
-            emojiOf(country),
+          Some(value: final flag) => Text(
+            flag.emoji,
             textScaler: TextScaler.noScaling,
             style: TextStyle(fontSize: size, height: 1),
           ),

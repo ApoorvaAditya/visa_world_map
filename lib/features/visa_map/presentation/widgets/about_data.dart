@@ -21,9 +21,9 @@ class AboutData extends StatelessWidget {
         header: l10n.aboutSection,
         footer: l10n.aboutDisclaimer,
         children: [
-          if (state is VisaMapReady)
+          if (state case VisaMapReady(:final view))
             for (final MapEntry(key: passport, value: rules)
-                in state.catalog.passports.entries)
+                in view.catalog.passports.entries)
               GroupedRow(
                 title: Text(
                   l10n.aboutRules(context.placeNames.nameOf(passport)),

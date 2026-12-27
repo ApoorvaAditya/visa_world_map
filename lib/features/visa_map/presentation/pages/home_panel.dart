@@ -1,18 +1,51 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:fpdart/fpdart.dart' hide State;
 import 'package:material_ui/material_ui.dart';
 import 'package:visa_world_map/design_system/app_icon.dart';
 import 'package:visa_world_map/design_system/glass.dart';
-import 'package:visa_world_map/features/travel_documents/domain/entities/travel_document.dart';
+import 'package:visa_world_map/features/visa_map/domain/entities/map_view.dart';
 import 'package:visa_world_map/features/visa_map/presentation/bloc/visa_map_bloc.dart';
 import 'package:visa_world_map/features/visa_map/presentation/routes/map_route.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/countries_tab.dart';
+import 'package:visa_world_map/features/visa_map/presentation/widgets/documents_notice.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/documents_tab.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/timeline_tab.dart';
 import 'package:visa_world_map/l10n/l10n.dart';
 import 'package:visa_world_map/theme/theme_context.dart';
 
 enum _Tab { countries, documents, timeline }
+
+/// What the panel shows. Only a search has a text, and only the countries can
+/// be searched.
+sealed class _Showing {
+  const new();
+
+  /// The tab it belongs to.
+  _Tab get tab => switch (this) {
+    _Countries() || _Searching() => _Tab.countries,
+    _Documents() => _Tab.documents,
+    _Timeline() => _Tab.timeline,
+  };
+}
+
+final class _Countries extends _Showing {
+  const new();
+}
+
+final class _Searching extends _Showing {
+  const new(this.query);
+
+  final String query;
+}
+
+final class _Documents extends _Showing {
+  const new();
+}
+
+final class _Timeline extends _Showing {
+  const new();
+}
 
 /// The panel over the map when no country is open.
 class HomePanel extends HookWidget {
@@ -21,20 +54,25 @@ class HomePanel extends HookWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tab = useState(_Tab.countries);
+    final showing = useState<_Showing>(const _Countries());
     final scroll = useScrollController();
-    final isSearching = useState(false);
     final l10n = context.l10n;
-    void show(_Tab value) {
-      tab.value = value;
-      isSearching.value = false;
+    void show(_Showing value) {
+      showing.value = value;
       if (scroll.hasClients) scroll.jumpTo(0);
     }
+
+    Widget countriesOf(MapView view, Option<String> query) => CountriesTab(
+      view: view,
+      query: query,
+      onQueryChanged: (query) =>
+          showing.value = query.match(() => const _Countries(), _Searching.new),
+    );
 
     return BlocBuilder<VisaMapBloc, VisaMapState>(
       builder: (context, state) => switch (state) {
         VisaMapLoading() || VisaMapFailed() => const SizedBox.shrink(),
-        final VisaMapReady ready => Stack(
+        VisaMapReady(:final view) => Stack(
           children: [
             Positioned.fill(
               // The title scrolls too: the panel can be too low, and the text
@@ -44,7 +82,21 @@ class HomePanel extends HookWidget {
                 keyboardDismissBehavior:
                     ScrollViewKeyboardDismissBehavior.onDrag,
                 slivers: [
-                  if (!isSearching.value)
+                  if (switch (showing.value) {
+                        _Searching() => null,
+                        _Countries() => _Headline(view),
+                        _Documents() => _Title(
+                          l10n.tabDocuments,
+                          action: IconButton.filledTonal(
+                            tooltip: l10n.addDocument,
+                            icon: Icon(AppIcons.add.of(context)),
+                            onPressed: () =>
+                                const NewDocumentRoute().push<void>(context),
+                          ),
+                        ),
+                        _Timeline() => _Title(l10n.tabTimeline),
+                      }
+                      case final Widget title)
                     SliverToBoxAdapter(
                       child: Padding(
                         padding: EdgeInsets.fromLTRB(
@@ -53,29 +105,15 @@ class HomePanel extends HookWidget {
                           context.spacing.lg,
                           context.spacing.md,
                         ),
-                        child: switch (tab.value) {
-                          _Tab.countries => _Headline(ready),
-                          _Tab.documents => _Title(
-                            l10n.tabDocuments,
-                            action: IconButton.filledTonal(
-                              tooltip: l10n.addDocument,
-                              icon: Icon(AppIcons.add.of(context)),
-                              onPressed: () =>
-                                  const NewDocumentRoute().push<void>(context),
-                            ),
-                          ),
-                          _Tab.timeline => _Title(l10n.tabTimeline),
-                        },
+                        child: title,
                       ),
                     ),
-                  switch (tab.value) {
-                    _Tab.countries => CountriesTab(
-                      state: ready,
-                      isSearching: isSearching.value,
-                      onSearchClosed: () => isSearching.value = false,
-                    ),
-                    _Tab.documents => DocumentsTab(state: ready),
-                    _Tab.timeline => TimelineTab(state: ready),
+                  const SliverToBoxAdapter(child: DocumentsNotice()),
+                  switch (showing.value) {
+                    _Countries() => countriesOf(view, const None()),
+                    _Searching(:final query) => countriesOf(view, Some(query)),
+                    _Documents() => DocumentsTab(view: view),
+                    _Timeline() => TimelineTab(view: view),
                   },
                   const SliverSafeArea(
                     top: false,
@@ -92,7 +130,7 @@ class HomePanel extends HookWidget {
                 alignment: Alignment.bottomCenter,
                 child: GlassTabs<_Tab>(
                   values: _Tab.values,
-                  selected: tab.value,
+                  selected: showing.value.tab,
                   labelOf: (value) => switch (value) {
                     _Tab.countries => l10n.tabCountries,
                     _Tab.documents => l10n.tabDocuments,
@@ -103,12 +141,15 @@ class HomePanel extends HookWidget {
                     _Tab.documents => AppIcons.documents,
                     _Tab.timeline => AppIcons.timeline,
                   },
-                  onChanged: show,
+                  onChanged: (tab) => show(switch (tab) {
+                    _Tab.countries => const _Countries(),
+                    _Tab.documents => const _Documents(),
+                    _Tab.timeline => const _Timeline(),
+                  }),
                   action: AppIcons.search,
                   actionLabel: l10n.searchPlaces,
                   onAction: () {
-                    show(_Tab.countries);
-                    isSearching.value = true;
+                    show(const _Searching(''));
                     const SheetHeightRequest(SheetHeight.full)
                         .dispatch(context);
                   },
@@ -146,18 +187,16 @@ class _Title extends StatelessWidget {
 }
 
 class _Headline extends StatelessWidget {
-  const new(this.state);
+  const new(this.view);
 
-  final VisaMapReady state;
+  final MapView view;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final passports = state.documents.whereType<Passport>().where(
-      (passport) => passport.isValidOn(state.date),
-    );
+    final passports = view.passports;
     final hasRules = passports.any(
-      (passport) => state.catalog.passports.containsKey(passport.issuer),
+      (passport) => view.catalog.passports.containsKey(passport.issuer),
     );
     if (passports.isEmpty || !hasRules) {
       return Semantics(
@@ -170,7 +209,7 @@ class _Headline extends StatelessWidget {
     }
     return Semantics(
       header: true,
-      label: l10n.headlineReachable(state.reachable),
+      label: l10n.headlineReachable(view.reachable),
       excludeSemantics: true,
       child: Flex(
         direction: context.hasLargeText ? Axis.vertical : Axis.horizontal,
@@ -181,7 +220,7 @@ class _Headline extends StatelessWidget {
         spacing: context.hasLargeText ? 0 : context.spacing.md,
         children: [
           Text(
-            l10n.number(state.reachable),
+            l10n.number(view.reachable),
             style: context.textTheme.displaySmall,
             // Large as it is. More would push the tabs out of sight.
             textScaler: MediaQuery.textScalerOf(context)
@@ -189,7 +228,7 @@ class _Headline extends StatelessWidget {
           ),
           Flexible(
             child: Text(
-              l10n.headlineReachableCaption(state.reachable),
+              l10n.headlineReachableCaption(view.reachable),
               style: context.textTheme.titleMedium?.copyWith(
                 color: context.colorScheme.onSurfaceVariant,
               ),

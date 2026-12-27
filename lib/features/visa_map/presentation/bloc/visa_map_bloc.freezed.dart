@@ -467,66 +467,30 @@ String toString() {
 /// @nodoc
 mixin _$VisaMapState {
 
- List<TravelDocument> get documents;
-/// Create a copy of VisaMapState
-/// with the given fields replaced by the non-null parameter values.
-@JsonKey(includeFromJson: false, includeToJson: false)
-@pragma('vm:prefer-inline')
-$VisaMapStateCopyWith<VisaMapState> get copyWith => _$VisaMapStateCopyWithImpl<VisaMapState>(this as VisaMapState, _$identity);
+
 
 
 
 @override
 bool operator ==(Object other) {
-  final _this = this as VisaMapState;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is VisaMapState&&const DeepCollectionEquality().equals(other.documents, _this.documents));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is VisaMapState);
 }
 
 
 @override
-int get hashCode {
-  final _this = this as VisaMapState;
-  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.documents));
-}
+int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-  final _this = this as VisaMapState;
-  return 'VisaMapState(documents: ${_this.documents})';
+    return 'VisaMapState()';
 }
 
 
 }
 
 /// @nodoc
-abstract mixin class $VisaMapStateCopyWith<$Res>  {
-  factory $VisaMapStateCopyWith(VisaMapState value, $Res Function(VisaMapState) _then) = _$VisaMapStateCopyWithImpl;
-@useResult
-$Res call({
- List<TravelDocument> documents
-});
-
-
-
-
-}
-/// @nodoc
-class _$VisaMapStateCopyWithImpl<$Res>
-    implements $VisaMapStateCopyWith<$Res> {
-  _$VisaMapStateCopyWithImpl(this._self, this._then);
-
-  final VisaMapState _self;
-  final $Res Function(VisaMapState) _then;
-
-/// Create a copy of VisaMapState
-/// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? documents = null,}) {
-  return _then(_self.copyWith(
-documents: null == documents ? _self.documents : documents // ignore: cast_nullable_to_non_nullable
-as List<TravelDocument>,
-  ));
-}
-
+class $VisaMapStateCopyWith<$Res>  {
+$VisaMapStateCopyWith(VisaMapState _, $Res Function(VisaMapState) __);
 }
 
 
@@ -611,12 +575,12 @@ return ready(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( List<TravelDocument> documents)?  loading,TResult Function( VisaMapFailure failure,  List<TravelDocument> documents)?  failed,TResult Function( VisaMapData data,  List<TravelDocument> documents,  CalendarDate today,  Option<CalendarDate> preview,  Map<PlaceCode, PlaceAccess> access,  List<TimelineEntry> timeline,  Set<AccessStatus> filter)?  ready,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( List<TravelDocument> documents)?  loading,TResult Function( VisaMapFailure failure,  List<TravelDocument> documents)?  failed,TResult Function( MapView view)?  ready,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case VisaMapLoading() when loading != null:
 return loading(_that.documents);case VisaMapFailed() when failed != null:
 return failed(_that.failure,_that.documents);case VisaMapReady() when ready != null:
-return ready(_that.data,_that.documents,_that.today,_that.preview,_that.access,_that.timeline,_that.filter);case _:
+return ready(_that.view);case _:
   return orElse();
 
 }
@@ -634,12 +598,12 @@ return ready(_that.data,_that.documents,_that.today,_that.preview,_that.access,_
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( List<TravelDocument> documents)  loading,required TResult Function( VisaMapFailure failure,  List<TravelDocument> documents)  failed,required TResult Function( VisaMapData data,  List<TravelDocument> documents,  CalendarDate today,  Option<CalendarDate> preview,  Map<PlaceCode, PlaceAccess> access,  List<TimelineEntry> timeline,  Set<AccessStatus> filter)  ready,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( List<TravelDocument> documents)  loading,required TResult Function( VisaMapFailure failure,  List<TravelDocument> documents)  failed,required TResult Function( MapView view)  ready,}) {final _that = this;
 switch (_that) {
 case VisaMapLoading():
 return loading(_that.documents);case VisaMapFailed():
 return failed(_that.failure,_that.documents);case VisaMapReady():
-return ready(_that.data,_that.documents,_that.today,_that.preview,_that.access,_that.timeline,_that.filter);}
+return ready(_that.view);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -653,12 +617,12 @@ return ready(_that.data,_that.documents,_that.today,_that.preview,_that.access,_
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( List<TravelDocument> documents)?  loading,TResult? Function( VisaMapFailure failure,  List<TravelDocument> documents)?  failed,TResult? Function( VisaMapData data,  List<TravelDocument> documents,  CalendarDate today,  Option<CalendarDate> preview,  Map<PlaceCode, PlaceAccess> access,  List<TimelineEntry> timeline,  Set<AccessStatus> filter)?  ready,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( List<TravelDocument> documents)?  loading,TResult? Function( VisaMapFailure failure,  List<TravelDocument> documents)?  failed,TResult? Function( MapView view)?  ready,}) {final _that = this;
 switch (_that) {
 case VisaMapLoading() when loading != null:
 return loading(_that.documents);case VisaMapFailed() when failed != null:
 return failed(_that.failure,_that.documents);case VisaMapReady() when ready != null:
-return ready(_that.data,_that.documents,_that.today,_that.preview,_that.access,_that.timeline,_that.filter);case _:
+return ready(_that.view);case _:
   return null;
 
 }
@@ -674,7 +638,7 @@ class VisaMapLoading implements VisaMapState {
   
 
  final  List<TravelDocument> _documents;
-@override@JsonKey() List<TravelDocument> get documents {
+@JsonKey() List<TravelDocument> get documents {
   if (_documents is EqualUnmodifiableListView) return _documents;
   // ignore: implicit_dynamic_type
   return EqualUnmodifiableListView(_documents);
@@ -683,7 +647,7 @@ class VisaMapLoading implements VisaMapState {
 
 /// Create a copy of VisaMapState
 /// with the given fields replaced by the non-null parameter values.
-@override @JsonKey(includeFromJson: false, includeToJson: false)
+@JsonKey(includeFromJson: false, includeToJson: false)
 @pragma('vm:prefer-inline')
 $VisaMapLoadingCopyWith<VisaMapLoading> get copyWith => _$VisaMapLoadingCopyWithImpl<VisaMapLoading>(this, _$identity);
 
@@ -711,7 +675,7 @@ String toString() {
 /// @nodoc
 abstract mixin class $VisaMapLoadingCopyWith<$Res> implements $VisaMapStateCopyWith<$Res> {
   factory $VisaMapLoadingCopyWith(VisaMapLoading value, $Res Function(VisaMapLoading) _then) = _$VisaMapLoadingCopyWithImpl;
-@override @useResult
+@useResult
 $Res call({
  List<TravelDocument> documents
 });
@@ -730,7 +694,7 @@ class _$VisaMapLoadingCopyWithImpl<$Res>
 
 /// Create a copy of VisaMapState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? documents = null,}) {
+@pragma('vm:prefer-inline') $Res call({Object? documents = null,}) {
   return _then(VisaMapLoading(
 documents: null == documents ? _self._documents : documents // ignore: cast_nullable_to_non_nullable
 as List<TravelDocument>,
@@ -749,7 +713,7 @@ class VisaMapFailed implements VisaMapState {
 
  final  VisaMapFailure failure;
  final  List<TravelDocument> _documents;
-@override List<TravelDocument> get documents {
+ List<TravelDocument> get documents {
   if (_documents is EqualUnmodifiableListView) return _documents;
   // ignore: implicit_dynamic_type
   return EqualUnmodifiableListView(_documents);
@@ -758,7 +722,7 @@ class VisaMapFailed implements VisaMapState {
 
 /// Create a copy of VisaMapState
 /// with the given fields replaced by the non-null parameter values.
-@override @JsonKey(includeFromJson: false, includeToJson: false)
+@JsonKey(includeFromJson: false, includeToJson: false)
 @pragma('vm:prefer-inline')
 $VisaMapFailedCopyWith<VisaMapFailed> get copyWith => _$VisaMapFailedCopyWithImpl<VisaMapFailed>(this, _$identity);
 
@@ -786,7 +750,7 @@ String toString() {
 /// @nodoc
 abstract mixin class $VisaMapFailedCopyWith<$Res> implements $VisaMapStateCopyWith<$Res> {
   factory $VisaMapFailedCopyWith(VisaMapFailed value, $Res Function(VisaMapFailed) _then) = _$VisaMapFailedCopyWithImpl;
-@override @useResult
+@useResult
 $Res call({
  VisaMapFailure failure, List<TravelDocument> documents
 });
@@ -805,7 +769,7 @@ class _$VisaMapFailedCopyWithImpl<$Res>
 
 /// Create a copy of VisaMapState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? failure = null,Object? documents = null,}) {
+@pragma('vm:prefer-inline') $Res call({Object? failure = null,Object? documents = null,}) {
   return _then(VisaMapFailed(
 null == failure ? _self.failure : failure // ignore: cast_nullable_to_non_nullable
 as VisaMapFailure,documents: null == documents ? _self._documents : documents // ignore: cast_nullable_to_non_nullable
@@ -829,51 +793,14 @@ $VisaMapFailureCopyWith<$Res> get failure {
 
 
 class VisaMapReady implements VisaMapState {
-  const VisaMapReady({required this.data, required  List<TravelDocument> documents, required this.today, required this.preview, required  Map<PlaceCode, PlaceAccess> access, required  List<TimelineEntry> timeline, required  Set<AccessStatus> filter}): _documents = documents,_access = access,_timeline = timeline,_filter = filter;
+  const VisaMapReady(this.view);
   
 
- final  VisaMapData data;
- final  List<TravelDocument> _documents;
-@override List<TravelDocument> get documents {
-  if (_documents is EqualUnmodifiableListView) return _documents;
-  // ignore: implicit_dynamic_type
-  return EqualUnmodifiableListView(_documents);
-}
-
- final  CalendarDate today;
-/// A later day to show instead of today.
- final  Option<CalendarDate> preview;
-/// Per place, on the day shown.
- final  Map<PlaceCode, PlaceAccess> _access;
-/// Per place, on the day shown.
- Map<PlaceCode, PlaceAccess> get access {
-  if (_access is EqualUnmodifiableMapView) return _access;
-  // ignore: implicit_dynamic_type
-  return EqualUnmodifiableMapView(_access);
-}
-
-/// What will change after today.
- final  List<TimelineEntry> _timeline;
-/// What will change after today.
- List<TimelineEntry> get timeline {
-  if (_timeline is EqualUnmodifiableListView) return _timeline;
-  // ignore: implicit_dynamic_type
-  return EqualUnmodifiableListView(_timeline);
-}
-
-/// Only show these. Empty shows everything.
- final  Set<AccessStatus> _filter;
-/// Only show these. Empty shows everything.
- Set<AccessStatus> get filter {
-  if (_filter is EqualUnmodifiableSetView) return _filter;
-  // ignore: implicit_dynamic_type
-  return EqualUnmodifiableSetView(_filter);
-}
-
+ final  MapView view;
 
 /// Create a copy of VisaMapState
 /// with the given fields replaced by the non-null parameter values.
-@override @JsonKey(includeFromJson: false, includeToJson: false)
+@JsonKey(includeFromJson: false, includeToJson: false)
 @pragma('vm:prefer-inline')
 $VisaMapReadyCopyWith<VisaMapReady> get copyWith => _$VisaMapReadyCopyWithImpl<VisaMapReady>(this, _$identity);
 
@@ -881,18 +808,18 @@ $VisaMapReadyCopyWith<VisaMapReady> get copyWith => _$VisaMapReadyCopyWithImpl<V
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is VisaMapReady&&(identical(other.data, data) || other.data == data)&&const DeepCollectionEquality().equals(other.documents, _documents)&&(identical(other.today, today) || other.today == today)&&(identical(other.preview, preview) || other.preview == preview)&&const DeepCollectionEquality().equals(other.access, _access)&&const DeepCollectionEquality().equals(other.timeline, _timeline)&&const DeepCollectionEquality().equals(other.filter, _filter));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is VisaMapReady&&(identical(other.view, view) || other.view == view));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,data,const DeepCollectionEquality().hash(_documents),today,preview,const DeepCollectionEquality().hash(_access),const DeepCollectionEquality().hash(_timeline),const DeepCollectionEquality().hash(_filter));
+    return Object.hash(runtimeType,view);
 }
 
 @override
 String toString() {
-    return 'VisaMapState.ready(data: $data, documents: $documents, today: $today, preview: $preview, access: $access, timeline: $timeline, filter: $filter)';
+    return 'VisaMapState.ready(view: $view)';
 }
 
 
@@ -901,13 +828,13 @@ String toString() {
 /// @nodoc
 abstract mixin class $VisaMapReadyCopyWith<$Res> implements $VisaMapStateCopyWith<$Res> {
   factory $VisaMapReadyCopyWith(VisaMapReady value, $Res Function(VisaMapReady) _then) = _$VisaMapReadyCopyWithImpl;
-@override @useResult
+@useResult
 $Res call({
- VisaMapData data, List<TravelDocument> documents, CalendarDate today, Option<CalendarDate> preview, Map<PlaceCode, PlaceAccess> access, List<TimelineEntry> timeline, Set<AccessStatus> filter
+ MapView view
 });
 
 
-$VisaMapDataCopyWith<$Res> get data;
+
 
 }
 /// @nodoc
@@ -920,29 +847,14 @@ class _$VisaMapReadyCopyWithImpl<$Res>
 
 /// Create a copy of VisaMapState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? data = null,Object? documents = null,Object? today = null,Object? preview = null,Object? access = null,Object? timeline = null,Object? filter = null,}) {
+@pragma('vm:prefer-inline') $Res call({Object? view = null,}) {
   return _then(VisaMapReady(
-data: null == data ? _self.data : data // ignore: cast_nullable_to_non_nullable
-as VisaMapData,documents: null == documents ? _self._documents : documents // ignore: cast_nullable_to_non_nullable
-as List<TravelDocument>,today: null == today ? _self.today : today // ignore: cast_nullable_to_non_nullable
-as CalendarDate,preview: null == preview ? _self.preview : preview // ignore: cast_nullable_to_non_nullable
-as Option<CalendarDate>,access: null == access ? _self._access : access // ignore: cast_nullable_to_non_nullable
-as Map<PlaceCode, PlaceAccess>,timeline: null == timeline ? _self._timeline : timeline // ignore: cast_nullable_to_non_nullable
-as List<TimelineEntry>,filter: null == filter ? _self._filter : filter // ignore: cast_nullable_to_non_nullable
-as Set<AccessStatus>,
+null == view ? _self.view : view // ignore: cast_nullable_to_non_nullable
+as MapView,
   ));
 }
 
-/// Create a copy of VisaMapState
-/// with the given fields replaced by the non-null parameter values.
-@override
-@pragma('vm:prefer-inline')
-$VisaMapDataCopyWith<$Res> get data {
-  
-  return $VisaMapDataCopyWith<$Res>(_self.data, (value) {
-    return _then(_self.copyWith(data: value));
-  });
-}
+
 }
 
 // dart format on

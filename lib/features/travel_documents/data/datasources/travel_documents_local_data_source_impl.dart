@@ -18,6 +18,9 @@ final class TravelDocumentsLocalDataSourceImpl
   /// Key of the documents.
   static const String key = 'documents';
 
+  /// Key of the copy that [setAside] makes.
+  static const String setAsideKey = 'documents_unreadable';
+
   final KeyValueStorage _storage;
 
   @override
@@ -32,6 +35,17 @@ final class TravelDocumentsLocalDataSourceImpl
             ),
         },
       );
+
+  @override
+  Future<Either<StorageFailure, Unit>> setAside() =>
+      TaskEither(() => _storage.read(key))
+          .flatMap(
+            (stored) => stored.match(
+              () => TaskEither<StorageFailure, Unit>.right(unit),
+              (raw) => TaskEither(() => _storage.write(setAsideKey, raw)),
+            ),
+          )
+          .run();
 
   @override
   Future<Either<StorageFailure, Unit>> write(TravelDocumentsModel model) =>

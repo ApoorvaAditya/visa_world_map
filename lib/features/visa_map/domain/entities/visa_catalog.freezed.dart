@@ -862,8 +862,8 @@ as List<String>,
 mixin _$Perk {
 
 /// Whose documents count.
- List<Issuer> get issuers;/// Which documents count.
- Set<AcceptedDocument> get accepts;/// The way in it opens.
+ NonEmptyList<Issuer> get issuers;/// Which documents count.
+ NonEmptyList<AcceptedDocument> get accepts;/// The way in it opens.
  EntryOption get option;/// How long the document must still be valid on the day of entry.
  Option<CalendarPeriod> get minValidity;/// A condition the app cannot check.
  Option<LocalizedText> get condition;
@@ -878,14 +878,14 @@ $PerkCopyWith<Perk> get copyWith => _$PerkCopyWithImpl<Perk>(this as Perk, _$ide
 @override
 bool operator ==(Object other) {
   final _this = this as Perk;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Perk&&const DeepCollectionEquality().equals(other.issuers, _this.issuers)&&const DeepCollectionEquality().equals(other.accepts, _this.accepts)&&(identical(other.option, _this.option) || other.option == _this.option)&&(identical(other.minValidity, _this.minValidity) || other.minValidity == _this.minValidity)&&(identical(other.condition, _this.condition) || other.condition == _this.condition));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Perk&&(identical(other.issuers, _this.issuers) || other.issuers == _this.issuers)&&(identical(other.accepts, _this.accepts) || other.accepts == _this.accepts)&&(identical(other.option, _this.option) || other.option == _this.option)&&(identical(other.minValidity, _this.minValidity) || other.minValidity == _this.minValidity)&&(identical(other.condition, _this.condition) || other.condition == _this.condition));
 }
 
 
 @override
 int get hashCode {
   final _this = this as Perk;
-  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.issuers),const DeepCollectionEquality().hash(_this.accepts),_this.option,_this.minValidity,_this.condition);
+  return Object.hash(runtimeType,_this.issuers,_this.accepts,_this.option,_this.minValidity,_this.condition);
 }
 
 @override
@@ -902,7 +902,7 @@ abstract mixin class $PerkCopyWith<$Res>  {
   factory $PerkCopyWith(Perk value, $Res Function(Perk) _then) = _$PerkCopyWithImpl;
 @useResult
 $Res call({
- List<Issuer> issuers, Set<AcceptedDocument> accepts, EntryOption option, Option<CalendarPeriod> minValidity, Option<LocalizedText> condition
+ NonEmptyList<Issuer> issuers, NonEmptyList<AcceptedDocument> accepts, EntryOption option, Option<CalendarPeriod> minValidity, Option<LocalizedText> condition
 });
 
 
@@ -922,8 +922,8 @@ class _$PerkCopyWithImpl<$Res>
 @pragma('vm:prefer-inline') @override $Res call({Object? issuers = null,Object? accepts = null,Object? option = null,Object? minValidity = null,Object? condition = null,}) {
   return _then(Perk(
 issuers: null == issuers ? _self.issuers : issuers // ignore: cast_nullable_to_non_nullable
-as List<Issuer>,accepts: null == accepts ? _self.accepts : accepts // ignore: cast_nullable_to_non_nullable
-as Set<AcceptedDocument>,option: null == option ? _self.option : option // ignore: cast_nullable_to_non_nullable
+as NonEmptyList<Issuer>,accepts: null == accepts ? _self.accepts : accepts // ignore: cast_nullable_to_non_nullable
+as NonEmptyList<AcceptedDocument>,option: null == option ? _self.option : option // ignore: cast_nullable_to_non_nullable
 as EntryOption,minValidity: null == minValidity ? _self.minValidity : minValidity // ignore: cast_nullable_to_non_nullable
 as Option<CalendarPeriod>,condition: null == condition ? _self.condition : condition // ignore: cast_nullable_to_non_nullable
 as Option<LocalizedText>,
@@ -1020,7 +1020,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<Issuer> issuers,  Set<AcceptedDocument> accepts,  EntryOption option,  Option<CalendarPeriod> minValidity,  Option<LocalizedText> condition)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( NonEmptyList<Issuer> issuers,  NonEmptyList<AcceptedDocument> accepts,  EntryOption option,  Option<CalendarPeriod> minValidity,  Option<LocalizedText> condition)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Perk() when $default != null:
 return $default(_that.issuers,_that.accepts,_that.option,_that.minValidity,_that.condition);case _:
@@ -1041,7 +1041,7 @@ return $default(_that.issuers,_that.accepts,_that.option,_that.minValidity,_that
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<Issuer> issuers,  Set<AcceptedDocument> accepts,  EntryOption option,  Option<CalendarPeriod> minValidity,  Option<LocalizedText> condition)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( NonEmptyList<Issuer> issuers,  NonEmptyList<AcceptedDocument> accepts,  EntryOption option,  Option<CalendarPeriod> minValidity,  Option<LocalizedText> condition)  $default,) {final _that = this;
 switch (_that) {
 case _Perk():
 return $default(_that.issuers,_that.accepts,_that.option,_that.minValidity,_that.condition);case _:
@@ -1061,7 +1061,7 @@ return $default(_that.issuers,_that.accepts,_that.option,_that.minValidity,_that
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<Issuer> issuers,  Set<AcceptedDocument> accepts,  EntryOption option,  Option<CalendarPeriod> minValidity,  Option<LocalizedText> condition)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( NonEmptyList<Issuer> issuers,  NonEmptyList<AcceptedDocument> accepts,  EntryOption option,  Option<CalendarPeriod> minValidity,  Option<LocalizedText> condition)?  $default,) {final _that = this;
 switch (_that) {
 case _Perk() when $default != null:
 return $default(_that.issuers,_that.accepts,_that.option,_that.minValidity,_that.condition);case _:
@@ -1076,27 +1076,13 @@ return $default(_that.issuers,_that.accepts,_that.option,_that.minValidity,_that
 
 
 class _Perk implements Perk {
-  const _Perk({required  List<Issuer> issuers, required  Set<AcceptedDocument> accepts, required this.option, required this.minValidity, required this.condition}): _issuers = issuers,_accepts = accepts;
+  const _Perk({required this.issuers, required this.accepts, required this.option, required this.minValidity, required this.condition});
   
 
 /// Whose documents count.
- final  List<Issuer> _issuers;
-/// Whose documents count.
-@override List<Issuer> get issuers {
-  if (_issuers is EqualUnmodifiableListView) return _issuers;
-  // ignore: implicit_dynamic_type
-  return EqualUnmodifiableListView(_issuers);
-}
-
+@override final  NonEmptyList<Issuer> issuers;
 /// Which documents count.
- final  Set<AcceptedDocument> _accepts;
-/// Which documents count.
-@override Set<AcceptedDocument> get accepts {
-  if (_accepts is EqualUnmodifiableSetView) return _accepts;
-  // ignore: implicit_dynamic_type
-  return EqualUnmodifiableSetView(_accepts);
-}
-
+@override final  NonEmptyList<AcceptedDocument> accepts;
 /// The way in it opens.
 @override final  EntryOption option;
 /// How long the document must still be valid on the day of entry.
@@ -1114,13 +1100,13 @@ _$PerkCopyWith<_Perk> get copyWith => __$PerkCopyWithImpl<_Perk>(this, _$identit
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Perk&&const DeepCollectionEquality().equals(other.issuers, _issuers)&&const DeepCollectionEquality().equals(other.accepts, _accepts)&&(identical(other.option, option) || other.option == option)&&(identical(other.minValidity, minValidity) || other.minValidity == minValidity)&&(identical(other.condition, condition) || other.condition == condition));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Perk&&(identical(other.issuers, issuers) || other.issuers == issuers)&&(identical(other.accepts, accepts) || other.accepts == accepts)&&(identical(other.option, option) || other.option == option)&&(identical(other.minValidity, minValidity) || other.minValidity == minValidity)&&(identical(other.condition, condition) || other.condition == condition));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_issuers),const DeepCollectionEquality().hash(_accepts),option,minValidity,condition);
+    return Object.hash(runtimeType,issuers,accepts,option,minValidity,condition);
 }
 
 @override
@@ -1136,7 +1122,7 @@ abstract mixin class _$PerkCopyWith<$Res> implements $PerkCopyWith<$Res> {
   factory _$PerkCopyWith(_Perk value, $Res Function(_Perk) _then) = __$PerkCopyWithImpl;
 @override @useResult
 $Res call({
- List<Issuer> issuers, Set<AcceptedDocument> accepts, EntryOption option, Option<CalendarPeriod> minValidity, Option<LocalizedText> condition
+ NonEmptyList<Issuer> issuers, NonEmptyList<AcceptedDocument> accepts, EntryOption option, Option<CalendarPeriod> minValidity, Option<LocalizedText> condition
 });
 
 
@@ -1155,9 +1141,9 @@ class __$PerkCopyWithImpl<$Res>
 /// with the given fields replaced by the non-null parameter values.
 @override @pragma('vm:prefer-inline') $Res call({Object? issuers = null,Object? accepts = null,Object? option = null,Object? minValidity = null,Object? condition = null,}) {
   return _then(_Perk(
-issuers: null == issuers ? _self._issuers : issuers // ignore: cast_nullable_to_non_nullable
-as List<Issuer>,accepts: null == accepts ? _self._accepts : accepts // ignore: cast_nullable_to_non_nullable
-as Set<AcceptedDocument>,option: null == option ? _self.option : option // ignore: cast_nullable_to_non_nullable
+issuers: null == issuers ? _self.issuers : issuers // ignore: cast_nullable_to_non_nullable
+as NonEmptyList<Issuer>,accepts: null == accepts ? _self.accepts : accepts // ignore: cast_nullable_to_non_nullable
+as NonEmptyList<AcceptedDocument>,option: null == option ? _self.option : option // ignore: cast_nullable_to_non_nullable
 as EntryOption,minValidity: null == minValidity ? _self.minValidity : minValidity // ignore: cast_nullable_to_non_nullable
 as Option<CalendarPeriod>,condition: null == condition ? _self.condition : condition // ignore: cast_nullable_to_non_nullable
 as Option<LocalizedText>,
@@ -1449,11 +1435,6 @@ mixin _$PassportRules {
  RulesSource get source;/// Per place, in the order in which they apply.
  Map<PlaceCode, NonEmptyList<Requirement>> get requirements;/// Per place.
  Map<PlaceCode, List<Perk>> get perks;
-/// Create a copy of PassportRules
-/// with the given fields replaced by the non-null parameter values.
-@JsonKey(includeFromJson: false, includeToJson: false)
-@pragma('vm:prefer-inline')
-$PassportRulesCopyWith<PassportRules> get copyWith => _$PassportRulesCopyWithImpl<PassportRules>(this as PassportRules, _$identity);
 
 
 
@@ -1479,178 +1460,9 @@ String toString() {
 
 }
 
-/// @nodoc
-abstract mixin class $PassportRulesCopyWith<$Res>  {
-  factory $PassportRulesCopyWith(PassportRules value, $Res Function(PassportRules) _then) = _$PassportRulesCopyWithImpl;
-@useResult
-$Res call({
- RulesSource source, Map<PlaceCode, NonEmptyList<Requirement>> requirements, Map<PlaceCode, List<Perk>> perks
-});
 
 
-$RulesSourceCopyWith<$Res> get source;
 
-}
-/// @nodoc
-class _$PassportRulesCopyWithImpl<$Res>
-    implements $PassportRulesCopyWith<$Res> {
-  _$PassportRulesCopyWithImpl(this._self, this._then);
-
-  final PassportRules _self;
-  final $Res Function(PassportRules) _then;
-
-/// Create a copy of PassportRules
-/// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? source = null,Object? requirements = null,Object? perks = null,}) {
-  return _then(PassportRules(
-source: null == source ? _self.source : source // ignore: cast_nullable_to_non_nullable
-as RulesSource,requirements: null == requirements ? _self.requirements : requirements // ignore: cast_nullable_to_non_nullable
-as Map<PlaceCode, NonEmptyList<Requirement>>,perks: null == perks ? _self.perks : perks // ignore: cast_nullable_to_non_nullable
-as Map<PlaceCode, List<Perk>>,
-  ));
-}
-/// Create a copy of PassportRules
-/// with the given fields replaced by the non-null parameter values.
-@override
-@pragma('vm:prefer-inline')
-$RulesSourceCopyWith<$Res> get source {
-  
-  return $RulesSourceCopyWith<$Res>(_self.source, (value) {
-    return _then(_self.copyWith(source: value));
-  });
-}
-}
-
-
-/// Adds pattern-matching-related methods to [PassportRules].
-extension PassportRulesPatterns on PassportRules {
-/// A variant of `map` that fallback to returning `orElse`.
-///
-/// It is equivalent to doing:
-/// ```dart
-/// switch (sealedClass) {
-///   case final Subclass value:
-///     return ...;
-///   case _:
-///     return orElse();
-/// }
-/// ```
-
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _PassportRules value)?  $default,{required TResult orElse(),}){
-final _that = this;
-switch (_that) {
-case _PassportRules() when $default != null:
-return $default(_that);case _:
-  return orElse();
-
-}
-}
-/// A `switch`-like method, using callbacks.
-///
-/// Callbacks receives the raw object, upcasted.
-/// It is equivalent to doing:
-/// ```dart
-/// switch (sealedClass) {
-///   case final Subclass value:
-///     return ...;
-///   case final Subclass2 value:
-///     return ...;
-/// }
-/// ```
-
-@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _PassportRules value)  $default,){
-final _that = this;
-switch (_that) {
-case _PassportRules():
-return $default(_that);case _:
-  throw StateError('Unexpected subclass');
-
-}
-}
-/// A variant of `map` that fallback to returning `null`.
-///
-/// It is equivalent to doing:
-/// ```dart
-/// switch (sealedClass) {
-///   case final Subclass value:
-///     return ...;
-///   case _:
-///     return null;
-/// }
-/// ```
-
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _PassportRules value)?  $default,){
-final _that = this;
-switch (_that) {
-case _PassportRules() when $default != null:
-return $default(_that);case _:
-  return null;
-
-}
-}
-/// A variant of `when` that fallback to an `orElse` callback.
-///
-/// It is equivalent to doing:
-/// ```dart
-/// switch (sealedClass) {
-///   case Subclass(:final field):
-///     return ...;
-///   case _:
-///     return orElse();
-/// }
-/// ```
-
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( RulesSource source,  Map<PlaceCode, NonEmptyList<Requirement>> requirements,  Map<PlaceCode, List<Perk>> perks)?  $default,{required TResult orElse(),}) {final _that = this;
-switch (_that) {
-case _PassportRules() when $default != null:
-return $default(_that.source,_that.requirements,_that.perks);case _:
-  return orElse();
-
-}
-}
-/// A `switch`-like method, using callbacks.
-///
-/// As opposed to `map`, this offers destructuring.
-/// It is equivalent to doing:
-/// ```dart
-/// switch (sealedClass) {
-///   case Subclass(:final field):
-///     return ...;
-///   case Subclass2(:final field2):
-///     return ...;
-/// }
-/// ```
-
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( RulesSource source,  Map<PlaceCode, NonEmptyList<Requirement>> requirements,  Map<PlaceCode, List<Perk>> perks)  $default,) {final _that = this;
-switch (_that) {
-case _PassportRules():
-return $default(_that.source,_that.requirements,_that.perks);case _:
-  throw StateError('Unexpected subclass');
-
-}
-}
-/// A variant of `when` that fallback to returning `null`
-///
-/// It is equivalent to doing:
-/// ```dart
-/// switch (sealedClass) {
-///   case Subclass(:final field):
-///     return ...;
-///   case _:
-///     return null;
-/// }
-/// ```
-
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( RulesSource source,  Map<PlaceCode, NonEmptyList<Requirement>> requirements,  Map<PlaceCode, List<Perk>> perks)?  $default,) {final _that = this;
-switch (_that) {
-case _PassportRules() when $default != null:
-return $default(_that.source,_that.requirements,_that.perks);case _:
-  return null;
-
-}
-}
-
-}
 
 /// @nodoc
 
@@ -1679,11 +1491,6 @@ class _PassportRules extends PassportRules {
 }
 
 
-/// Create a copy of PassportRules
-/// with the given fields replaced by the non-null parameter values.
-@override @JsonKey(includeFromJson: false, includeToJson: false)
-@pragma('vm:prefer-inline')
-_$PassportRulesCopyWith<_PassportRules> get copyWith => __$PassportRulesCopyWithImpl<_PassportRules>(this, _$identity);
 
 
 
@@ -1700,59 +1507,19 @@ int get hashCode {
 
 @override
 String toString() {
-    return 'PassportRules(source: $source, requirements: $requirements, perks: $perks)';
+    return 'PassportRules._internal(source: $source, requirements: $requirements, perks: $perks)';
 }
 
 
 }
 
-/// @nodoc
-abstract mixin class _$PassportRulesCopyWith<$Res> implements $PassportRulesCopyWith<$Res> {
-  factory _$PassportRulesCopyWith(_PassportRules value, $Res Function(_PassportRules) _then) = __$PassportRulesCopyWithImpl;
-@override @useResult
-$Res call({
- RulesSource source, Map<PlaceCode, NonEmptyList<Requirement>> requirements, Map<PlaceCode, List<Perk>> perks
-});
 
 
-@override $RulesSourceCopyWith<$Res> get source;
-
-}
-/// @nodoc
-class __$PassportRulesCopyWithImpl<$Res>
-    implements _$PassportRulesCopyWith<$Res> {
-  __$PassportRulesCopyWithImpl(this._self, this._then);
-
-  final _PassportRules _self;
-  final $Res Function(_PassportRules) _then;
-
-/// Create a copy of PassportRules
-/// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? source = null,Object? requirements = null,Object? perks = null,}) {
-  return _then(_PassportRules(
-source: null == source ? _self.source : source // ignore: cast_nullable_to_non_nullable
-as RulesSource,requirements: null == requirements ? _self._requirements : requirements // ignore: cast_nullable_to_non_nullable
-as Map<PlaceCode, NonEmptyList<Requirement>>,perks: null == perks ? _self._perks : perks // ignore: cast_nullable_to_non_nullable
-as Map<PlaceCode, List<Perk>>,
-  ));
-}
-
-/// Create a copy of PassportRules
-/// with the given fields replaced by the non-null parameter values.
-@override
-@pragma('vm:prefer-inline')
-$RulesSourceCopyWith<$Res> get source {
-  
-  return $RulesSourceCopyWith<$Res>(_self.source, (value) {
-    return _then(_self.copyWith(source: value));
-  });
-}
-}
 
 /// @nodoc
 mixin _$Coverage {
 
- List<Issuer> get issuers; Set<PlaceCode> get covers;
+ NonEmptyList<Issuer> get issuers; NonEmptyList<PlaceCode> get covers;
 /// Create a copy of Coverage
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -1764,14 +1531,14 @@ $CoverageCopyWith<Coverage> get copyWith => _$CoverageCopyWithImpl<Coverage>(thi
 @override
 bool operator ==(Object other) {
   final _this = this as Coverage;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Coverage&&const DeepCollectionEquality().equals(other.issuers, _this.issuers)&&const DeepCollectionEquality().equals(other.covers, _this.covers));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Coverage&&(identical(other.issuers, _this.issuers) || other.issuers == _this.issuers)&&(identical(other.covers, _this.covers) || other.covers == _this.covers));
 }
 
 
 @override
 int get hashCode {
   final _this = this as Coverage;
-  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.issuers),const DeepCollectionEquality().hash(_this.covers));
+  return Object.hash(runtimeType,_this.issuers,_this.covers);
 }
 
 @override
@@ -1788,7 +1555,7 @@ abstract mixin class $CoverageCopyWith<$Res>  {
   factory $CoverageCopyWith(Coverage value, $Res Function(Coverage) _then) = _$CoverageCopyWithImpl;
 @useResult
 $Res call({
- List<Issuer> issuers, Set<PlaceCode> covers
+ NonEmptyList<Issuer> issuers, NonEmptyList<PlaceCode> covers
 });
 
 
@@ -1808,8 +1575,8 @@ class _$CoverageCopyWithImpl<$Res>
 @pragma('vm:prefer-inline') @override $Res call({Object? issuers = null,Object? covers = null,}) {
   return _then(Coverage(
 issuers: null == issuers ? _self.issuers : issuers // ignore: cast_nullable_to_non_nullable
-as List<Issuer>,covers: null == covers ? _self.covers : covers // ignore: cast_nullable_to_non_nullable
-as Set<PlaceCode>,
+as NonEmptyList<Issuer>,covers: null == covers ? _self.covers : covers // ignore: cast_nullable_to_non_nullable
+as NonEmptyList<PlaceCode>,
   ));
 }
 
@@ -1894,7 +1661,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<Issuer> issuers,  Set<PlaceCode> covers)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( NonEmptyList<Issuer> issuers,  NonEmptyList<PlaceCode> covers)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Coverage() when $default != null:
 return $default(_that.issuers,_that.covers);case _:
@@ -1915,7 +1682,7 @@ return $default(_that.issuers,_that.covers);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<Issuer> issuers,  Set<PlaceCode> covers)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( NonEmptyList<Issuer> issuers,  NonEmptyList<PlaceCode> covers)  $default,) {final _that = this;
 switch (_that) {
 case _Coverage():
 return $default(_that.issuers,_that.covers);case _:
@@ -1935,7 +1702,7 @@ return $default(_that.issuers,_that.covers);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<Issuer> issuers,  Set<PlaceCode> covers)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( NonEmptyList<Issuer> issuers,  NonEmptyList<PlaceCode> covers)?  $default,) {final _that = this;
 switch (_that) {
 case _Coverage() when $default != null:
 return $default(_that.issuers,_that.covers);case _:
@@ -1950,23 +1717,11 @@ return $default(_that.issuers,_that.covers);case _:
 
 
 class _Coverage implements Coverage {
-  const _Coverage({required  List<Issuer> issuers, required  Set<PlaceCode> covers}): _issuers = issuers,_covers = covers;
+  const _Coverage({required this.issuers, required this.covers});
   
 
- final  List<Issuer> _issuers;
-@override List<Issuer> get issuers {
-  if (_issuers is EqualUnmodifiableListView) return _issuers;
-  // ignore: implicit_dynamic_type
-  return EqualUnmodifiableListView(_issuers);
-}
-
- final  Set<PlaceCode> _covers;
-@override Set<PlaceCode> get covers {
-  if (_covers is EqualUnmodifiableSetView) return _covers;
-  // ignore: implicit_dynamic_type
-  return EqualUnmodifiableSetView(_covers);
-}
-
+@override final  NonEmptyList<Issuer> issuers;
+@override final  NonEmptyList<PlaceCode> covers;
 
 /// Create a copy of Coverage
 /// with the given fields replaced by the non-null parameter values.
@@ -1978,13 +1733,13 @@ _$CoverageCopyWith<_Coverage> get copyWith => __$CoverageCopyWithImpl<_Coverage>
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Coverage&&const DeepCollectionEquality().equals(other.issuers, _issuers)&&const DeepCollectionEquality().equals(other.covers, _covers));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Coverage&&(identical(other.issuers, issuers) || other.issuers == issuers)&&(identical(other.covers, covers) || other.covers == covers));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_issuers),const DeepCollectionEquality().hash(_covers));
+    return Object.hash(runtimeType,issuers,covers);
 }
 
 @override
@@ -2000,7 +1755,7 @@ abstract mixin class _$CoverageCopyWith<$Res> implements $CoverageCopyWith<$Res>
   factory _$CoverageCopyWith(_Coverage value, $Res Function(_Coverage) _then) = __$CoverageCopyWithImpl;
 @override @useResult
 $Res call({
- List<Issuer> issuers, Set<PlaceCode> covers
+ NonEmptyList<Issuer> issuers, NonEmptyList<PlaceCode> covers
 });
 
 
@@ -2019,9 +1774,9 @@ class __$CoverageCopyWithImpl<$Res>
 /// with the given fields replaced by the non-null parameter values.
 @override @pragma('vm:prefer-inline') $Res call({Object? issuers = null,Object? covers = null,}) {
   return _then(_Coverage(
-issuers: null == issuers ? _self._issuers : issuers // ignore: cast_nullable_to_non_nullable
-as List<Issuer>,covers: null == covers ? _self._covers : covers // ignore: cast_nullable_to_non_nullable
-as Set<PlaceCode>,
+issuers: null == issuers ? _self.issuers : issuers // ignore: cast_nullable_to_non_nullable
+as NonEmptyList<Issuer>,covers: null == covers ? _self.covers : covers // ignore: cast_nullable_to_non_nullable
+as NonEmptyList<PlaceCode>,
   ));
 }
 
@@ -2033,11 +1788,6 @@ mixin _$VisaCatalog {
 
  Map<PlaceCode, Place> get places; Map<Zone, Set<PlaceCode>> get zones; List<Coverage> get coverage;/// Rules per passport. Passports without rules are missing.
  Map<PlaceCode, PassportRules> get passports;
-/// Create a copy of VisaCatalog
-/// with the given fields replaced by the non-null parameter values.
-@JsonKey(includeFromJson: false, includeToJson: false)
-@pragma('vm:prefer-inline')
-$VisaCatalogCopyWith<VisaCatalog> get copyWith => _$VisaCatalogCopyWithImpl<VisaCatalog>(this as VisaCatalog, _$identity);
 
 
 
@@ -2063,170 +1813,9 @@ String toString() {
 
 }
 
-/// @nodoc
-abstract mixin class $VisaCatalogCopyWith<$Res>  {
-  factory $VisaCatalogCopyWith(VisaCatalog value, $Res Function(VisaCatalog) _then) = _$VisaCatalogCopyWithImpl;
-@useResult
-$Res call({
- Map<PlaceCode, Place> places, Map<Zone, Set<PlaceCode>> zones, List<Coverage> coverage, Map<PlaceCode, PassportRules> passports
-});
 
 
 
-
-}
-/// @nodoc
-class _$VisaCatalogCopyWithImpl<$Res>
-    implements $VisaCatalogCopyWith<$Res> {
-  _$VisaCatalogCopyWithImpl(this._self, this._then);
-
-  final VisaCatalog _self;
-  final $Res Function(VisaCatalog) _then;
-
-/// Create a copy of VisaCatalog
-/// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? places = null,Object? zones = null,Object? coverage = null,Object? passports = null,}) {
-  return _then(VisaCatalog(
-places: null == places ? _self.places : places // ignore: cast_nullable_to_non_nullable
-as Map<PlaceCode, Place>,zones: null == zones ? _self.zones : zones // ignore: cast_nullable_to_non_nullable
-as Map<Zone, Set<PlaceCode>>,coverage: null == coverage ? _self.coverage : coverage // ignore: cast_nullable_to_non_nullable
-as List<Coverage>,passports: null == passports ? _self.passports : passports // ignore: cast_nullable_to_non_nullable
-as Map<PlaceCode, PassportRules>,
-  ));
-}
-
-}
-
-
-/// Adds pattern-matching-related methods to [VisaCatalog].
-extension VisaCatalogPatterns on VisaCatalog {
-/// A variant of `map` that fallback to returning `orElse`.
-///
-/// It is equivalent to doing:
-/// ```dart
-/// switch (sealedClass) {
-///   case final Subclass value:
-///     return ...;
-///   case _:
-///     return orElse();
-/// }
-/// ```
-
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _VisaCatalog value)?  $default,{required TResult orElse(),}){
-final _that = this;
-switch (_that) {
-case _VisaCatalog() when $default != null:
-return $default(_that);case _:
-  return orElse();
-
-}
-}
-/// A `switch`-like method, using callbacks.
-///
-/// Callbacks receives the raw object, upcasted.
-/// It is equivalent to doing:
-/// ```dart
-/// switch (sealedClass) {
-///   case final Subclass value:
-///     return ...;
-///   case final Subclass2 value:
-///     return ...;
-/// }
-/// ```
-
-@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _VisaCatalog value)  $default,){
-final _that = this;
-switch (_that) {
-case _VisaCatalog():
-return $default(_that);case _:
-  throw StateError('Unexpected subclass');
-
-}
-}
-/// A variant of `map` that fallback to returning `null`.
-///
-/// It is equivalent to doing:
-/// ```dart
-/// switch (sealedClass) {
-///   case final Subclass value:
-///     return ...;
-///   case _:
-///     return null;
-/// }
-/// ```
-
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _VisaCatalog value)?  $default,){
-final _that = this;
-switch (_that) {
-case _VisaCatalog() when $default != null:
-return $default(_that);case _:
-  return null;
-
-}
-}
-/// A variant of `when` that fallback to an `orElse` callback.
-///
-/// It is equivalent to doing:
-/// ```dart
-/// switch (sealedClass) {
-///   case Subclass(:final field):
-///     return ...;
-///   case _:
-///     return orElse();
-/// }
-/// ```
-
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( Map<PlaceCode, Place> places,  Map<Zone, Set<PlaceCode>> zones,  List<Coverage> coverage,  Map<PlaceCode, PassportRules> passports)?  $default,{required TResult orElse(),}) {final _that = this;
-switch (_that) {
-case _VisaCatalog() when $default != null:
-return $default(_that.places,_that.zones,_that.coverage,_that.passports);case _:
-  return orElse();
-
-}
-}
-/// A `switch`-like method, using callbacks.
-///
-/// As opposed to `map`, this offers destructuring.
-/// It is equivalent to doing:
-/// ```dart
-/// switch (sealedClass) {
-///   case Subclass(:final field):
-///     return ...;
-///   case Subclass2(:final field2):
-///     return ...;
-/// }
-/// ```
-
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( Map<PlaceCode, Place> places,  Map<Zone, Set<PlaceCode>> zones,  List<Coverage> coverage,  Map<PlaceCode, PassportRules> passports)  $default,) {final _that = this;
-switch (_that) {
-case _VisaCatalog():
-return $default(_that.places,_that.zones,_that.coverage,_that.passports);case _:
-  throw StateError('Unexpected subclass');
-
-}
-}
-/// A variant of `when` that fallback to returning `null`
-///
-/// It is equivalent to doing:
-/// ```dart
-/// switch (sealedClass) {
-///   case Subclass(:final field):
-///     return ...;
-///   case _:
-///     return null;
-/// }
-/// ```
-
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( Map<PlaceCode, Place> places,  Map<Zone, Set<PlaceCode>> zones,  List<Coverage> coverage,  Map<PlaceCode, PassportRules> passports)?  $default,) {final _that = this;
-switch (_that) {
-case _VisaCatalog() when $default != null:
-return $default(_that.places,_that.zones,_that.coverage,_that.passports);case _:
-  return null;
-
-}
-}
-
-}
 
 /// @nodoc
 
@@ -2266,11 +1855,6 @@ class _VisaCatalog extends VisaCatalog {
 }
 
 
-/// Create a copy of VisaCatalog
-/// with the given fields replaced by the non-null parameter values.
-@override @JsonKey(includeFromJson: false, includeToJson: false)
-@pragma('vm:prefer-inline')
-_$VisaCatalogCopyWith<_VisaCatalog> get copyWith => __$VisaCatalogCopyWithImpl<_VisaCatalog>(this, _$identity);
 
 
 
@@ -2287,45 +1871,13 @@ int get hashCode {
 
 @override
 String toString() {
-    return 'VisaCatalog(places: $places, zones: $zones, coverage: $coverage, passports: $passports)';
+    return 'VisaCatalog._internal(places: $places, zones: $zones, coverage: $coverage, passports: $passports)';
 }
 
 
 }
 
-/// @nodoc
-abstract mixin class _$VisaCatalogCopyWith<$Res> implements $VisaCatalogCopyWith<$Res> {
-  factory _$VisaCatalogCopyWith(_VisaCatalog value, $Res Function(_VisaCatalog) _then) = __$VisaCatalogCopyWithImpl;
-@override @useResult
-$Res call({
- Map<PlaceCode, Place> places, Map<Zone, Set<PlaceCode>> zones, List<Coverage> coverage, Map<PlaceCode, PassportRules> passports
-});
 
 
-
-
-}
-/// @nodoc
-class __$VisaCatalogCopyWithImpl<$Res>
-    implements _$VisaCatalogCopyWith<$Res> {
-  __$VisaCatalogCopyWithImpl(this._self, this._then);
-
-  final _VisaCatalog _self;
-  final $Res Function(_VisaCatalog) _then;
-
-/// Create a copy of VisaCatalog
-/// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? places = null,Object? zones = null,Object? coverage = null,Object? passports = null,}) {
-  return _then(_VisaCatalog(
-places: null == places ? _self._places : places // ignore: cast_nullable_to_non_nullable
-as Map<PlaceCode, Place>,zones: null == zones ? _self._zones : zones // ignore: cast_nullable_to_non_nullable
-as Map<Zone, Set<PlaceCode>>,coverage: null == coverage ? _self._coverage : coverage // ignore: cast_nullable_to_non_nullable
-as List<Coverage>,passports: null == passports ? _self._passports : passports // ignore: cast_nullable_to_non_nullable
-as Map<PlaceCode, PassportRules>,
-  ));
-}
-
-
-}
 
 // dart format on

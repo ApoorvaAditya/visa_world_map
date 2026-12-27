@@ -1,12 +1,12 @@
 import 'package:fpdart/fpdart.dart' hide State;
 import 'package:material_ui/material_ui.dart';
 import 'package:visa_world_map/design_system/ticket_border.dart';
-import 'package:visa_world_map/features/places/domain/entities/place.dart';
 import 'package:visa_world_map/features/places/presentation/l10n/place_names.dart';
 import 'package:visa_world_map/features/places/presentation/widgets/place_flag.dart';
 import 'package:visa_world_map/features/travel_documents/domain/entities/travel_document.dart';
 import 'package:visa_world_map/features/travel_documents/domain/value_objects/calendar_date.dart';
-import 'package:visa_world_map/features/visa_map/presentation/bloc/visa_map_bloc.dart';
+import 'package:visa_world_map/features/visa_map/domain/entities/map_view.dart';
+import 'package:visa_world_map/features/visa_map/domain/entities/visa_catalog.dart';
 import 'package:visa_world_map/features/visa_map/presentation/l10n/visa_map_presentation.dart';
 import 'package:visa_world_map/features/visa_map/presentation/pages/home_panel.dart';
 import 'package:visa_world_map/features/visa_map/presentation/routes/map_route.dart';
@@ -17,37 +17,31 @@ import 'package:visa_world_map/theme/theme_context.dart';
 /// The user's passports, visas and permits. A sliver.
 class DocumentsTab extends StatelessWidget {
   /// Creates the tab.
-  const new({required this.state, super.key});
+  const new({required this.view, super.key});
 
   /// What the map shows.
-  final VisaMapReady state;
+  final MapView view;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final hasPassport = state.documents.any((d) => d is Passport);
+    final hasPassport = view.documents.any((d) => d is Passport);
     return SliverPadding(
       padding: EdgeInsets.symmetric(horizontal: context.spacing.md),
       sliver: SliverList.list(
         children: [
-          if (state.documents.isEmpty)
+          if (view.documents.isEmpty)
             Padding(
               padding: EdgeInsets.only(bottom: context.spacing.md),
               child: Text(l10n.documentsEmpty, textAlign: TextAlign.center),
             ),
-          for (final document in state.documents)
+          for (final document in view.documents)
             Padding(
               padding: EdgeInsets.only(bottom: context.spacing.md),
               child: DocumentCard(
                 document: document,
-                issuer: state.catalog.places[document.issuer],
-                today: state.today,
-                hasRules: switch (document) {
-                  Passport() => state.catalog.passports.containsKey(
-                    document.issuer,
-                  ),
-                  Visa() || ResidencePermit() => true,
-                },
+                catalog: view.catalog,
+                today: view.today,
               ),
             ),
           if (!hasPassport) const Center(child: AddPassportButton()),
@@ -63,9 +57,8 @@ class DocumentCard extends StatelessWidget {
   /// Creates the card.
   const new({
     required this.document,
-    required this.issuer,
+    required this.catalog,
     required this.today,
-    required this.hasRules,
     super.key,
   });
 
@@ -77,14 +70,11 @@ class DocumentCard extends StatelessWidget {
   /// The document.
   final TravelDocument document;
 
-  /// The country it is from, when known.
-  final Place? issuer;
+  /// Knows its country, and whether there are rules for it.
+  final VisaCatalog catalog;
 
   /// The first day that counts.
   final CalendarDate today;
-
-  /// Whether the app has visa rules for it. Only a passport can lack them.
-  final bool hasRules;
 
   @override
   Widget build(BuildContext context) {
@@ -95,7 +85,12 @@ class DocumentCard extends StatelessWidget {
     // Large text takes a line more.
     final stubHeight = MediaQuery.textScalerOf(context)
         .scale(context.hasLargeText ? _stubHeight * 1.5 : _stubHeight);
-    final flag = issuer;
+    final flag = catalog.places[document.issuer];
+    // Only a passport can lack rules.
+    final hasRules = switch (document) {
+      Passport() => catalog.passports.containsKey(document.issuer),
+      Visa() || ResidencePermit() => true,
+    };
     return Material(
       color: scheme.surfaceContainerHigh,
       shape: TicketBorder(stubHeight: stubHeight),

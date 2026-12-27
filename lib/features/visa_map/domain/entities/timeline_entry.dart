@@ -1,3 +1,4 @@
+import 'package:app_core/app_core.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:visa_world_map/features/places/domain/value_objects/place_code.dart';
@@ -15,23 +16,33 @@ sealed class TimelineCause with _$TimelineCause {
 
   /// [document] is still valid, but no longer for as long as some countries
   /// ask.
-  const factory tooShort(TravelDocument document) = DocumentTooShort;
+  const factory tooShort(EntryDocument document) = DocumentTooShort;
 
   /// Countries change their rules for holders of [passport].
-  const factory newRules(TravelDocument passport) = RulesChanged;
+  const factory newRules(Passport passport) = RulesChanged;
 }
 
 /// A place whose access changes.
-@freezed
+///
+/// `copyWith` is disabled: it would let callers make both sides the same.
+@Freezed(copyWith: false)
 abstract class PlaceChange with _$PlaceChange {
-  /// Creates a change.
-  const factory({
-    required PlaceCode place,
+  const new _();
+
+  const factory _internal(
+    PlaceCode place,
+    PlaceAccess before,
+    PlaceAccess after,
+  ) = _PlaceChange;
+
+  /// `None` when you may enter [place] in the same way and stay as long.
+  static Option<PlaceChange> between(
+    PlaceCode place, {
     required PlaceAccess before,
     required PlaceAccess after,
-  }) = _PlaceChange;
-
-  const new _();
+  }) => before.status == after.status && before.stay == after.stay
+      ? const None()
+      : Some(PlaceChange._internal(place, before, after));
 
   /// Whether you may enter in the same way, but not stay as long.
   bool get hasShorterStay =>
@@ -44,17 +55,37 @@ abstract class PlaceChange with _$PlaceChange {
       };
 }
 
-/// A day on which what you can do changes.
+/// A day that matters for your documents.
 @freezed
-abstract class TimelineEntry with _$TimelineEntry {
-  /// Creates an entry.
-  const factory({
+sealed class TimelineEntry with _$TimelineEntry {
+  const new _();
+
+  /// What you can do changes.
+  const factory changed({
     /// First day of the new situation.
     required CalendarDate date,
-    required List<TimelineCause> causes,
+    required NonEmptyList<TimelineCause> causes,
 
-    /// Places with a different answer. Empty when other documents make up for
-    /// it.
-    required List<PlaceChange> changes,
-  }) = _TimelineEntry;
+    /// Places with a different answer.
+    required NonEmptyList<PlaceChange> changes,
+  }) = AccessChanged;
+
+  /// Documents expire, but others make up for all of them.
+  const factory noEffect({
+    /// First day without them.
+    required CalendarDate date,
+    required NonEmptyList<DocumentExpired> expired,
+  }) = NothingChanged;
+
+  /// Why the day is listed.
+  List<TimelineCause> get reasons => switch (this) {
+    AccessChanged(:final causes) => causes.items,
+    NothingChanged(:final expired) => expired.items,
+  };
+
+  /// Places with a different answer, if any.
+  List<PlaceChange> get placeChanges => switch (this) {
+    AccessChanged(:final changes) => changes.items,
+    NothingChanged() => const [],
+  };
 }

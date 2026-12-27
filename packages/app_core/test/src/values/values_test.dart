@@ -99,6 +99,11 @@ void main() {
       expect(NonEmptyList.fromList(<int>[]), const None());
     });
 
+    test('a first element is enough', () {
+      expect(NonEmptyList.of(1).items, [1]);
+      expect(NonEmptyList.of(1, [2, 3]).items, [1, 2, 3]);
+    });
+
     test('keeps the elements, in order, and compares by value', () {
       final list = NonEmptyList.fromList([3, 1, 2]).toNullable()!;
       expect(list.items, [3, 1, 2]);

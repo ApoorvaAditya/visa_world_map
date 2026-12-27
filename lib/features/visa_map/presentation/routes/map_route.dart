@@ -1,5 +1,7 @@
 import 'package:flutter/widgets.dart';
+import 'package:fpdart/fpdart.dart' hide State;
 import 'package:go_router/go_router.dart';
+import 'package:visa_world_map/features/places/domain/value_objects/place_code.dart';
 import 'package:visa_world_map/features/visa_map/presentation/pages/country_panel.dart';
 import 'package:visa_world_map/features/visa_map/presentation/pages/document_form_page.dart';
 import 'package:visa_world_map/features/visa_map/presentation/pages/home_panel.dart';
@@ -22,7 +24,11 @@ class MapShellRoute extends ShellRouteData {
 
   @override
   Widget builder(BuildContext context, GoRouterState state, Widget navigator) =>
-      MapPage(selected: state.pathParameters['code'], panel: navigator);
+      MapPage(
+        selected: Option.fromNullable(state.pathParameters['code'])
+            .flatMap(_placeIn),
+        panel: navigator,
+      );
 }
 
 /// `/`: lists of countries, documents and changes.
@@ -45,8 +51,12 @@ class CountryRoute extends GoRouteData with $CountryRoute {
 
   @override
   Page<void> buildPage(BuildContext context, GoRouterState state) =>
-      _panel(state, CountryPanel(code: code));
+      _panel(state, CountryPanel(code: _placeIn(code)));
 }
+
+/// The place that an address names, in any case of letters.
+Option<PlaceCode> _placeIn(String code) =>
+    PlaceCode.create(code.toUpperCase()).toOption();
 
 /// Panels swap with a short fade: they share one sheet, so sliding would
 /// look as if the sheet itself moved.
@@ -84,7 +94,7 @@ class NewDocumentRoute extends GoRouteData with $NewDocumentRoute {
 
   @override
   Widget build(BuildContext context, GoRouterState state) =>
-      DocumentFormPage(kind: kind);
+      DocumentFormPage(DocumentFormTarget.newDocument(kind));
 }
 
 /// `/documents/edit/<id>`: form for an existing document.
@@ -98,5 +108,5 @@ class EditDocumentRoute extends GoRouteData with $EditDocumentRoute {
 
   @override
   Widget build(BuildContext context, GoRouterState state) =>
-      DocumentFormPage(id: id);
+      DocumentFormPage(DocumentFormTarget.existing(id));
 }

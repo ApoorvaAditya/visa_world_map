@@ -1,3 +1,4 @@
+import 'package:app_core/app_core.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:visa_world_map/features/places/domain/value_objects/place_code.dart';
 import 'package:visa_world_map/features/travel_documents/domain/value_objects/calendar_period.dart';
@@ -26,6 +27,12 @@ Option<Issuer> issuerFromWire(String wire) =>
 /// Reads a list of place codes.
 Option<List<PlaceCode>> placesFromWire(List<String> wire) =>
     Option.traverseList(wire, (code) => PlaceCode.create(code).toOption());
+
+/// Reads a list that must have something in it.
+Option<NonEmptyList<T>> nonEmptyFromWire<W, T>(
+  List<W> wire,
+  Option<T> Function(W wire) read,
+) => Option.traverseList(wire, read).flatMap(NonEmptyList.fromList);
 
 /// Reads a kind of document.
 Option<AcceptedDocument> acceptedFromWire(String wire) => switch (wire) {

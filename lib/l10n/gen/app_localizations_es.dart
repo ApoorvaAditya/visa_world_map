@@ -539,6 +539,13 @@ class AppLocalizationsEs extends AppLocalizations {
       'No se han podido guardar tus documentos. Inténtalo de nuevo.';
 
   @override
+  String get documentsErrorRead =>
+      'No se han podido leer tus documentos guardados. Inténtalo de nuevo.';
+
+  @override
+  String get unknownDocument => 'Este documento no está en este dispositivo.';
+
+  @override
   String get documentsErrorCorrupted =>
       'No se han podido leer tus documentos guardados. Vuelve a añadirlos.';
 

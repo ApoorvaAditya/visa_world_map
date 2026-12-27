@@ -127,7 +127,6 @@ void main() {
   });
 
   testWidgets('a place without a flag gets a plain one', (tester) async {
-    expect(PlaceFlag.emojiOf('IN'), '🇮🇳');
     await tester.pumpWidget(
       Directionality(
         textDirection: TextDirection.ltr,

@@ -399,11 +399,12 @@ extension TravelDocumentsStatePatterns on TravelDocumentsState {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( TravelDocumentsInitial value)?  initial,TResult Function( TravelDocumentsReady value)?  ready,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( TravelDocumentsInitial value)?  initial,TResult Function( TravelDocumentsUnavailable value)?  unavailable,TResult Function( TravelDocumentsReady value)?  ready,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case TravelDocumentsInitial() when initial != null:
-return initial(_that);case TravelDocumentsReady() when ready != null:
+return initial(_that);case TravelDocumentsUnavailable() when unavailable != null:
+return unavailable(_that);case TravelDocumentsReady() when ready != null:
 return ready(_that);case _:
   return orElse();
 
@@ -422,11 +423,12 @@ return ready(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( TravelDocumentsInitial value)  initial,required TResult Function( TravelDocumentsReady value)  ready,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( TravelDocumentsInitial value)  initial,required TResult Function( TravelDocumentsUnavailable value)  unavailable,required TResult Function( TravelDocumentsReady value)  ready,}){
 final _that = this;
 switch (_that) {
 case TravelDocumentsInitial():
-return initial(_that);case TravelDocumentsReady():
+return initial(_that);case TravelDocumentsUnavailable():
+return unavailable(_that);case TravelDocumentsReady():
 return ready(_that);}
 }
 /// A variant of `map` that fallback to returning `null`.
@@ -441,11 +443,12 @@ return ready(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( TravelDocumentsInitial value)?  initial,TResult? Function( TravelDocumentsReady value)?  ready,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( TravelDocumentsInitial value)?  initial,TResult? Function( TravelDocumentsUnavailable value)?  unavailable,TResult? Function( TravelDocumentsReady value)?  ready,}){
 final _that = this;
 switch (_that) {
 case TravelDocumentsInitial() when initial != null:
-return initial(_that);case TravelDocumentsReady() when ready != null:
+return initial(_that);case TravelDocumentsUnavailable() when unavailable != null:
+return unavailable(_that);case TravelDocumentsReady() when ready != null:
 return ready(_that);case _:
   return null;
 
@@ -463,10 +466,11 @@ return ready(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  initial,TResult Function( List<TravelDocument> documents,  Option<TravelDocumentsFailure> failure)?  ready,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  initial,TResult Function( TravelDocumentsFailure failure)?  unavailable,TResult Function( List<TravelDocument> documents,  Option<TravelDocumentsFailure> failure)?  ready,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case TravelDocumentsInitial() when initial != null:
-return initial();case TravelDocumentsReady() when ready != null:
+return initial();case TravelDocumentsUnavailable() when unavailable != null:
+return unavailable(_that.failure);case TravelDocumentsReady() when ready != null:
 return ready(_that.documents,_that.failure);case _:
   return orElse();
 
@@ -485,10 +489,11 @@ return ready(_that.documents,_that.failure);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  initial,required TResult Function( List<TravelDocument> documents,  Option<TravelDocumentsFailure> failure)  ready,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  initial,required TResult Function( TravelDocumentsFailure failure)  unavailable,required TResult Function( List<TravelDocument> documents,  Option<TravelDocumentsFailure> failure)  ready,}) {final _that = this;
 switch (_that) {
 case TravelDocumentsInitial():
-return initial();case TravelDocumentsReady():
+return initial();case TravelDocumentsUnavailable():
+return unavailable(_that.failure);case TravelDocumentsReady():
 return ready(_that.documents,_that.failure);}
 }
 /// A variant of `when` that fallback to returning `null`
@@ -503,10 +508,11 @@ return ready(_that.documents,_that.failure);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  initial,TResult? Function( List<TravelDocument> documents,  Option<TravelDocumentsFailure> failure)?  ready,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  initial,TResult? Function( TravelDocumentsFailure failure)?  unavailable,TResult? Function( List<TravelDocument> documents,  Option<TravelDocumentsFailure> failure)?  ready,}) {final _that = this;
 switch (_that) {
 case TravelDocumentsInitial() when initial != null:
-return initial();case TravelDocumentsReady() when ready != null:
+return initial();case TravelDocumentsUnavailable() when unavailable != null:
+return unavailable(_that.failure);case TravelDocumentsReady() when ready != null:
 return ready(_that.documents,_that.failure);case _:
   return null;
 
@@ -546,6 +552,83 @@ String toString() {
 
 
 
+
+/// @nodoc
+
+
+class TravelDocumentsUnavailable implements TravelDocumentsState {
+  const TravelDocumentsUnavailable(this.failure);
+  
+
+ final  TravelDocumentsFailure failure;
+
+/// Create a copy of TravelDocumentsState
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$TravelDocumentsUnavailableCopyWith<TravelDocumentsUnavailable> get copyWith => _$TravelDocumentsUnavailableCopyWithImpl<TravelDocumentsUnavailable>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is TravelDocumentsUnavailable&&(identical(other.failure, failure) || other.failure == failure));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,failure);
+}
+
+@override
+String toString() {
+    return 'TravelDocumentsState.unavailable(failure: $failure)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $TravelDocumentsUnavailableCopyWith<$Res> implements $TravelDocumentsStateCopyWith<$Res> {
+  factory $TravelDocumentsUnavailableCopyWith(TravelDocumentsUnavailable value, $Res Function(TravelDocumentsUnavailable) _then) = _$TravelDocumentsUnavailableCopyWithImpl;
+@useResult
+$Res call({
+ TravelDocumentsFailure failure
+});
+
+
+$TravelDocumentsFailureCopyWith<$Res> get failure;
+
+}
+/// @nodoc
+class _$TravelDocumentsUnavailableCopyWithImpl<$Res>
+    implements $TravelDocumentsUnavailableCopyWith<$Res> {
+  _$TravelDocumentsUnavailableCopyWithImpl(this._self, this._then);
+
+  final TravelDocumentsUnavailable _self;
+  final $Res Function(TravelDocumentsUnavailable) _then;
+
+/// Create a copy of TravelDocumentsState
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? failure = null,}) {
+  return _then(TravelDocumentsUnavailable(
+null == failure ? _self.failure : failure // ignore: cast_nullable_to_non_nullable
+as TravelDocumentsFailure,
+  ));
+}
+
+/// Create a copy of TravelDocumentsState
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$TravelDocumentsFailureCopyWith<$Res> get failure {
+  
+  return $TravelDocumentsFailureCopyWith<$Res>(_self.failure, (value) {
+    return _then(_self.copyWith(failure: value));
+  });
+}
+}
 
 /// @nodoc
 

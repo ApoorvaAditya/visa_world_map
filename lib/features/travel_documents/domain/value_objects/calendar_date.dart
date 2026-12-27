@@ -38,7 +38,7 @@ abstract class CalendarDate
     DateTime.utc(moment.year, moment.month, moment.day),
   );
 
-  /// `2027-03-14`.
+  /// `2027-03-14`. Four digits hold every year a document can name.
   String get iso => utcMidnight.toIso8601String().substring(0, 10);
 
   /// This day as a local [DateTime] at midnight, for formatting and pickers.

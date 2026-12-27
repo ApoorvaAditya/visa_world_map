@@ -141,6 +141,8 @@
   "deleteMessage": "El mapa dejará de tenerlo en cuenta.",
   "cancelButton": "Cancelar",
   "documentsErrorStorage": "No se han podido guardar tus documentos. Inténtalo de nuevo.",
+  "documentsErrorRead": "No se han podido leer tus documentos guardados. Inténtalo de nuevo.",
+  "unknownDocument": "Este documento no está en este dispositivo.",
   "documentsErrorCorrupted": "No se han podido leer tus documentos guardados. Vuelve a añadirlos.",
   "timelineEmpty": "Nada cambia a partir de ahora. Añade fechas de caducidad a tus documentos para ver qué perderás y cuándo.",
   "timelineIn": "{count, plural, =1{Mañana} other{En {count} días}}",

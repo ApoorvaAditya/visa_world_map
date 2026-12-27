@@ -15,7 +15,16 @@ void main() {
     });
 
     test('rejects zero, several units and other text', () {
-      for (final input in ['', 'P0D', 'P1Y2M', '30D', 'P30', 'PT5H', 'P-1D']) {
+      for (final input in [
+        '',
+        'P0D',
+        'P1Y2M',
+        '30D',
+        'P30',
+        'P1X',
+        'PT5H',
+        'P-1D',
+      ]) {
         expect(CalendarPeriod.parse(input).isLeft(), isTrue, reason: input);
       }
     });

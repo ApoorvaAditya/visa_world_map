@@ -20,7 +20,7 @@ void main() {
   }) => buildTimeline(dateOf(today), documents, catalog);
 
   Set<String> places(TimelineEntry entry) => {
-    for (final change in entry.changes) change.place.value,
+    for (final change in entry.placeChanges) change.place.value,
   };
 
   test('is empty when nothing ends', () {
@@ -31,10 +31,10 @@ void main() {
   test('announced rule changes are on it until they happen', () {
     final entry = timeline([india], today: '2026-12-27').single;
     expect(entry.date, dateOf('2027-01-01'));
-    expect(entry.causes, [TimelineCause.newRules(india)]);
+    expect(entry.reasons, [TimelineCause.newRules(india)]);
     expect(places(entry), {'MYS'});
-    expect(entry.changes.single.before.status, AccessStatus.noVisa);
-    expect(entry.changes.single.after.status, AccessStatus.embassy);
+    expect(entry.placeChanges.single.before.status, AccessStatus.noVisa);
+    expect(entry.placeChanges.single.after.status, AccessStatus.embassy);
     expect(timeline([india], today: '2027-01-01'), isEmpty);
   });
 
@@ -49,7 +49,7 @@ void main() {
     // Panama asks for a year, Peru, Chile and the Emirates for six months.
     final panama = entries.firstWhere((e) => places(e).contains('PAN'));
     expect(panama.date, dateOf('2027-07-01'));
-    expect(panama.causes, [TimelineCause.tooShort(visa)]);
+    expect(panama.reasons, [TimelineCause.tooShort(visa)]);
     final peru = entries.firstWhere((e) => places(e).contains('PER'));
     // Six months after 31 December is the last day of June, so that day
     // still counts.
@@ -58,7 +58,7 @@ void main() {
 
     final last = entries.last;
     expect(last.date, dateOf('2028-07-01'));
-    expect(last.causes, [TimelineCause.expired(visa)]);
+    expect(last.reasons, [TimelineCause.expired(visa)]);
     expect(places(last), containsAll(['USA', 'PRI', 'MEX']));
     expect(places(last), isNot(contains('PER')));
   });
@@ -77,7 +77,9 @@ void main() {
   test('a shorter stay is a change too', () {
     // Dominica: six months with a US visa, otherwise 21 days.
     final entry = timeline([india, visaOf('USA', expiry: '2027-03-14')]).last;
-    final dominica = entry.changes.firstWhere((c) => c.place.value == 'DMA');
+    final dominica = entry.placeChanges.firstWhere(
+      (c) => c.place.value == 'DMA',
+    );
     expect(dominica.before.status, dominica.after.status);
   });
 
@@ -85,7 +87,7 @@ void main() {
     final passport = passportOf('IND', expiry: '2027-03-14');
     final entry = timeline([passport, visaOf('USA')]).single;
     expect(entry.date, dateOf('2027-03-15'));
-    expect(entry.changes.map((c) => c.after.status).toSet(), {
+    expect(entry.placeChanges.map((c) => c.after.status).toSet(), {
       AccessStatus.notSet,
     });
   });
@@ -94,7 +96,7 @@ void main() {
     final uk = visaOf('GBR', expiry: '2027-03-14');
     final us = visaOf('USA', expiry: '2027-03-14');
     final entry = timeline([india, uk, us]).last;
-    expect(entry.causes, [
+    expect(entry.reasons, [
       TimelineCause.expired(uk),
       TimelineCause.expired(us),
     ]);
@@ -106,7 +108,9 @@ void main() {
       visaOf('USA'),
       permitOf('USA', expiry: '2027-03-14'),
     ]).last;
+    expect(entry, isA<NothingChanged>());
     expect(entry.date, dateOf('2027-03-15'));
+    expect(entry.placeChanges, isEmpty);
   });
 
   test('documents that already expired are not listed', () {

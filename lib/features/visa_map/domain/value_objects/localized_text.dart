@@ -11,14 +11,22 @@ part 'localized_text.freezed.dart';
 abstract class LocalizedText with _$LocalizedText {
   const new _();
 
-  const factory _internal(String english, Map<String, String> byLanguage) =
+  /// [others] has every language but English.
+  const factory _internal(String english, Map<String, String> others) =
       _LocalizedText;
 
-  /// `None` when [byLanguage] (language code to text) has no `en`.
+  /// `None` when [byLanguage] (language code to text) has no `en`, or a text
+  /// is blank.
   static Option<LocalizedText> create(Map<String, String> byLanguage) =>
       Option.fromNullable(byLanguage['en'])
-          .map((english) => LocalizedText._internal(english, byLanguage));
+          .filter((_) => byLanguage.values.every((t) => t.trim().isNotEmpty))
+          .map(
+            (english) => LocalizedText._internal(
+              english,
+              Map.of(byLanguage)..remove('en'),
+            ),
+          );
 
   /// The text in the language with [code], or in English.
-  String inLanguage(String code) => byLanguage[code] ?? english;
+  String inLanguage(String code) => others[code] ?? english;
 }

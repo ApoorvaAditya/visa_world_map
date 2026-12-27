@@ -291,7 +291,7 @@ void main() {
     await tester.pumpAndSettle();
     final state = app.map.state;
     expect(state, isA<VisaMapReady>());
-    expect((state as VisaMapReady).today, dateOf('2027-01-03'));
+    expect((state as VisaMapReady).view.today, dateOf('2027-01-03'));
   });
 
   for (final (name, theme) in [

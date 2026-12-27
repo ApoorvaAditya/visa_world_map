@@ -11,6 +11,7 @@ import 'package:visa_world_map/features/places/domain/value_objects/place_code.d
 import 'package:visa_world_map/features/settings/presentation/routes/settings_route.dart';
 import 'package:visa_world_map/features/travel_documents/domain/entities/travel_document.dart';
 import 'package:visa_world_map/features/travel_documents/presentation/bloc/travel_documents_bloc.dart';
+import 'package:visa_world_map/features/visa_map/domain/entities/map_view.dart';
 import 'package:visa_world_map/features/visa_map/presentation/bloc/visa_map_bloc.dart';
 import 'package:visa_world_map/features/visa_map/presentation/l10n/visa_map_presentation.dart';
 import 'package:visa_world_map/features/visa_map/presentation/routes/map_route.dart';
@@ -28,8 +29,8 @@ class MapPage extends HookWidget {
 
   static const double _panelWidth = 400;
 
-  /// Code of the country that [panel] is about, as it is in the address.
-  final String? selected;
+  /// The country that [panel] is about.
+  final Option<PlaceCode> selected;
 
   /// What floats over the map.
   final Widget panel;
@@ -74,9 +75,9 @@ class MapPage extends HookWidget {
               VisaMapFailed() => _LoadError(
                 onRetry: () => bloc.add(const VisaMapEvent.started()),
               ),
-              final VisaMapReady ready => ResponsiveBuilder(
+              VisaMapReady(:final view) => ResponsiveBuilder(
                 builder: (context, window) =>
-                    _layout(context, window, ready, mapKey),
+                    _layout(context, window, view, mapKey),
               ),
             },
           ),
@@ -88,12 +89,10 @@ class MapPage extends HookWidget {
   Widget _layout(
     BuildContext context,
     WindowClass window,
-    VisaMapReady state,
+    MapView view,
     GlobalKey mapKey,
   ) {
     final l10n = context.l10n;
-    final code = Option.fromNullable(selected)
-        .flatMap((raw) => PlaceCode.create(raw.toUpperCase()).toOption());
     final isWide = switch ((window.width, window.height)) {
       (WindowWidthClass.compact, _) => false,
       // A phone on its side has no height for a sheet.
@@ -110,8 +109,8 @@ class MapPage extends HookWidget {
     Widget map({required EdgeInsets covered, required double controlsStart}) =>
         _MapWithControls(
           key: mapKey,
-          state: state,
-          selected: code,
+          view: view,
+          selected: selected,
           covered: covered,
           controlsStart: controlsStart,
         );
@@ -123,7 +122,7 @@ class MapPage extends HookWidget {
           SheetHeight.half => l10n.sheetHalf,
           SheetHeight.full => l10n.sheetFull,
         },
-        showing: code.toNullable(),
+        showing: selected.toNullable(),
         behind: (height) => map(
           covered: EdgeInsets.only(
             top: MediaQuery.paddingOf(context).top,
@@ -164,14 +163,14 @@ class MapPage extends HookWidget {
 
 class _MapWithControls extends HookWidget {
   const new({
-    required this.state,
+    required this.view,
     required this.selected,
     required this.covered,
     required this.controlsStart,
     super.key,
   });
 
-  final VisaMapReady state;
+  final MapView view;
   final Option<PlaceCode> selected;
   final EdgeInsets covered;
   final double controlsStart;
@@ -181,19 +180,19 @@ class _MapWithControls extends HookWidget {
     final palette = context.mapColors;
     final lit = useMemoized(
       () => {
-        for (final MapEntry(key: code, value: access) in state.access.entries)
-          if (state.shows(code)) code: ?access.status.colorIn(palette),
+        for (final MapEntry(key: code, value: access) in view.access.entries)
+          if (view.shows(code)) code: ?access.status.colorIn(palette),
       },
-      [state.access, state.filter, palette],
+      [view.access, view.filter, palette],
     );
     return Stack(
       children: [
         Positioned.fill(
           child: WorldMap(
-            outline: state.data.outline,
+            outline: view.data.outline,
             lit: lit,
             selected: selected,
-            start: state.documents.whereType<Passport>().firstOption.map(
+            start: view.documents.whereType<Passport>().firstOption.map(
               (passport) => passport.issuer,
             ),
             covered: covered,
@@ -234,7 +233,7 @@ class _MapWithControls extends HookWidget {
               spacing: context.spacing.sm,
               children: [
                 Expanded(
-                  child: state.preview.match(
+                  child: view.preview.match(
                     () => const SizedBox.shrink(),
                     (date) => PreviewBanner(date: date),
                   ),

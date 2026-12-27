@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:visa_world_map/di/injection.dart';
 import 'package:visa_world_map/features/travel_documents/domain/entities/travel_document.dart';
+import 'package:visa_world_map/features/travel_documents/domain/failures/travel_documents_failure.dart';
 import 'package:visa_world_map/features/travel_documents/presentation/bloc/travel_documents_bloc.dart';
 import 'package:visa_world_map/features/visa_map/domain/entities/visa_map_data.dart';
 import 'package:visa_world_map/features/visa_map/domain/failures/visa_map_failure.dart';
@@ -215,6 +216,27 @@ void main() {
     await app.pump(tester, location: '/documents/edit/${india.id.value}');
     await tester.pumpAndSettle();
     expect(find.text('India'), findsOneWidget);
+  });
+
+  testWidgets('says so when there is no such document', (tester) async {
+    await MapApp(
+      right(data),
+      documents: [india],
+    ).pump(tester, location: '/documents/edit/${visaOf('USA').id.value}');
+    expect(find.text("This document isn't on this device."), findsOneWidget);
+    expect(find.text('Save'), findsNothing);
+  });
+
+  testWidgets('a new document needs no old ones', (tester) async {
+    final app = MapApp(right(data))
+      ..answerDocuments(
+        const Stream.empty(),
+        initial: const TravelDocumentsState.unavailable(
+          TravelDocumentsFailure.corruptedData(),
+        ),
+      );
+    await app.pump(tester, location: '/documents/new');
+    expect(find.text('Issued by'), findsOneWidget);
   });
 
   testWidgets('waits for the rules when it is opened first', (tester) async {

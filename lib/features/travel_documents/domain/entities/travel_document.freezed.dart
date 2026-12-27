@@ -293,7 +293,7 @@ as Option<CalendarDate>,
 /// @nodoc
 
 
-class Visa extends TravelDocument {
+class Visa extends TravelDocument implements EntryDocument {
   const Visa({required this.id, required this.issuer, required this.expiry, required this.entries}): super._();
   
 
@@ -368,7 +368,7 @@ as VisaEntries,
 /// @nodoc
 
 
-class ResidencePermit extends TravelDocument {
+class ResidencePermit extends TravelDocument implements EntryDocument {
   const ResidencePermit({required this.id, required this.issuer, required this.expiry, required this.duration}): super._();
   
 

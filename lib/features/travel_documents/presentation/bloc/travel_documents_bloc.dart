@@ -18,7 +18,8 @@ part 'travel_documents_state.dart';
 /// map and the document form use them.
 ///
 /// Once loaded it is always [TravelDocumentsReady]: a failure keeps the last
-/// good documents and exposes the failure for the UI to report.
+/// good documents and exposes the failure for the UI to report. Until then a
+/// failure leaves it [TravelDocumentsUnavailable].
 @injectable
 class TravelDocumentsBloc
     extends Bloc<TravelDocumentsEvent, TravelDocumentsState> {
@@ -57,14 +58,17 @@ class TravelDocumentsBloc
     Future<Either<TravelDocumentsFailure, List<TravelDocument>>> result,
     Emitter<TravelDocumentsState> emit,
   ) async {
-    final previous = switch (state) {
-      TravelDocumentsInitial() => const <TravelDocument>[],
-      TravelDocumentsReady(:final documents) => documents,
-    };
+    final previous = state;
     emit(
       (await result).match(
-        (failure) =>
-            TravelDocumentsState.ready(previous, failure: Some(failure)),
+        (failure) => switch (previous) {
+          TravelDocumentsInitial() || TravelDocumentsUnavailable() =>
+            TravelDocumentsState.unavailable(failure),
+          TravelDocumentsReady(:final documents) => TravelDocumentsState.ready(
+            documents,
+            failure: Some(failure),
+          ),
+        },
         TravelDocumentsState.ready,
       ),
     );

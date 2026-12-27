@@ -26,10 +26,18 @@ const _equalityAllowlist = <String, String>{
       'constructible)',
 };
 
+/// Classes whose public constructors derive every field, and why.
+const _derivedConstructorAllowlist = <String, String>{
+  'GlobeAim': 'whole/place compute the limits from the outline',
+};
+
 final _smartConstructor = RegExp(
   r'static\s+(?:Either|Option)<[^;{]*>\s+'
-  r'(?:create|fromCode|fromList|parse)\b',
+  r'(?:create|fromCode|fromList|parse|between)\b',
 );
+
+// The mark of a type that is only built by its own checks or derivations.
+final _privateConstructor = RegExp(r'(?:factory|new)\s+_internal\b');
 
 // A constructor that takes arguments and is not library-private.
 final _publicConstructorWithParams = RegExp(
@@ -82,17 +90,36 @@ void main() {
     final validated = <(String, String, String)>[
       for (final f in files)
         for (final (name, text) in _classes(f.readAsStringSync()))
-          if (_smartConstructor.hasMatch(text)) (f.path, name, text),
+          if (_smartConstructor.hasMatch(text) ||
+              _privateConstructor.hasMatch(text))
+            (f.path, name, text),
     ];
 
     test('are found', () {
-      expect(validated.length, greaterThan(12));
+      expect(validated.length, greaterThan(20));
+      // These hold what follows from something else, or what must fit
+      // together. Losing one from the scan would go unnoticed.
+      expect(
+        validated.map((type) => type.$2),
+        containsAll([
+          'MapView',
+          'PlaceAccess',
+          'PlaceChange',
+          'PassportRules',
+          'VisaCatalog',
+          'LocalizedText',
+          'GlobeAim',
+          'FlagCode',
+        ]),
+      );
     });
 
     test('have no public constructor that takes arguments', () {
       final offenders = [
         for (final (path, name, text) in validated)
-          if (_publicConstructorWithParams.hasMatch(text)) '$name ($path)',
+          if (_publicConstructorWithParams.hasMatch(text) &&
+              !_derivedConstructorAllowlist.containsKey(name))
+            '$name ($path)',
       ];
       expect(
         offenders,

@@ -1,3 +1,4 @@
+import 'package:app_core/app_core.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:visa_world_map/features/travel_documents/domain/entities/travel_document.dart';
 import 'package:visa_world_map/features/travel_documents/domain/value_objects/calendar_date.dart';
@@ -40,7 +41,7 @@ List<TimelineEntry> buildTimeline(
       }
     }
     for (final perk in rules.perks.values.expand((perks) => perks)) {
-      for (final document in documents) {
+      for (final document in documents.whereType<EntryDocument>()) {
         if ((perk.minValidity, document.expiry) case (
           Some(value: final period),
           Some(value: final expiry),
@@ -70,21 +71,24 @@ TimelineEntry? _entryOn(
   final after = accessOn(date, documents, catalog);
   final changes = [
     for (final MapEntry(key: place, value: old) in before.entries)
-      if (after[place] case final PlaceAccess now when _differs(old, now))
-        PlaceChange(place: place, before: old, after: now),
+      if (after[place] case final PlaceAccess now)
+        ?PlaceChange.between(place, before: old, after: now).toNullable(),
   ];
-  // An expired document is worth knowing about even when nothing changes.
-  final expired = causes.whereType<DocumentExpired>().toList();
-  if (changes.isEmpty && expired.isEmpty) return null;
-  return TimelineEntry(
-    date: date,
-    causes: changes.isEmpty ? expired : causes,
-    changes: changes,
-  );
+  return switch ((
+    NonEmptyList.fromList(causes),
+    NonEmptyList.fromList(changes),
+    // An expired document is worth knowing about even when nothing changes.
+    NonEmptyList.fromList(causes.whereType<DocumentExpired>().toList()),
+  )) {
+    (Some(value: final causes), Some(value: final changes), _) =>
+      TimelineEntry.changed(date: date, causes: causes, changes: changes),
+    (_, None(), Some(value: final expired)) => TimelineEntry.noEffect(
+      date: date,
+      expired: expired,
+    ),
+    _ => null,
+  };
 }
-
-bool _differs(PlaceAccess before, PlaceAccess after) =>
-    before.status != after.status || before.stay != after.stay;
 
 /// The last day on which a document valid [until] still has [period] left.
 CalendarDate _lastDayWith(

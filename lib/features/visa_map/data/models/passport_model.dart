@@ -52,13 +52,12 @@ abstract class PassportModel with _$PassportModel {
         perksByPlace.putIfAbsent(place, () => []).add(perk);
       }
     }
-    return PassportRules(
-      source: $(source.toDomain()),
-      requirements: {
-        for (final MapEntry(key: place, value: list) in byPlace.entries)
-          place: $(NonEmptyList.fromList(list)),
-      },
-      perks: perksByPlace,
+    return $(
+      PassportRules.create(
+        source: $(source.toDomain()),
+        requirements: byPlace,
+        perks: perksByPlace,
+      ),
     );
   });
 }
@@ -104,12 +103,7 @@ abstract class RequirementModel with _$RequirementModel {
       from: $(
         optionalFromWire(from, (raw) => CalendarDate.parse(raw).toOption()),
       ),
-      options: $(
-        Option.traverseList(
-          options,
-          (model) => model.toDomain(),
-        ).flatMap(NonEmptyList.fromList),
-      ),
+      options: $(nonEmptyFromWire(options, (model) => model.toDomain())),
       notes: notes,
     ),
   );
@@ -156,8 +150,8 @@ abstract class PerkModel with _$PerkModel {
   /// Validates the raw data.
   Option<Perk> toDomain() => Option.Do(
     ($) => Perk(
-      issuers: $(Option.traverseList(issuers, issuerFromWire)),
-      accepts: $(Option.traverseList(accepts, acceptedFromWire)).toSet(),
+      issuers: $(nonEmptyFromWire(issuers, issuerFromWire)),
+      accepts: $(nonEmptyFromWire(accepts, acceptedFromWire)),
       option: $(EntryOptionModel(type: type, stay: stay).toDomain()),
       minValidity: $(
         optionalFromWire(

@@ -9,6 +9,11 @@ abstract interface class ITravelDocumentsRepository {
   @useResult
   Future<Either<TravelDocumentsFailure, List<TravelDocument>>> getAll();
 
+  /// Keeps a copy of what is saved, for when it cannot be read: saving after
+  /// that would lose it for good.
+  @useResult
+  Future<Either<TravelDocumentsFailure, Unit>> setAside();
+
   /// Replaces the saved documents with [documents].
   @useResult
   Future<Either<TravelDocumentsFailure, Unit>> saveAll(

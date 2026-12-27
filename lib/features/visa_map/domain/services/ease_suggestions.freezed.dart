@@ -16,7 +16,7 @@ T _$identity<T>(T value) => value;
 mixin _$EaseSuggestion {
 
 /// How easy it would be.
- AccessStatus get status; Option<Stay> get stay; List<Issuer> get issuers; Set<AcceptedDocument> get accepts; Option<CalendarPeriod> get minValidity; Option<LocalizedText> get condition;
+ AccessStatus get status; Option<Stay> get stay; NonEmptyList<Issuer> get issuers; NonEmptyList<AcceptedDocument> get accepts; Option<CalendarPeriod> get minValidity; Option<LocalizedText> get condition;
 /// Create a copy of EaseSuggestion
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -28,14 +28,14 @@ $EaseSuggestionCopyWith<EaseSuggestion> get copyWith => _$EaseSuggestionCopyWith
 @override
 bool operator ==(Object other) {
   final _this = this as EaseSuggestion;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is EaseSuggestion&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.stay, _this.stay) || other.stay == _this.stay)&&const DeepCollectionEquality().equals(other.issuers, _this.issuers)&&const DeepCollectionEquality().equals(other.accepts, _this.accepts)&&(identical(other.minValidity, _this.minValidity) || other.minValidity == _this.minValidity)&&(identical(other.condition, _this.condition) || other.condition == _this.condition));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is EaseSuggestion&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.stay, _this.stay) || other.stay == _this.stay)&&(identical(other.issuers, _this.issuers) || other.issuers == _this.issuers)&&(identical(other.accepts, _this.accepts) || other.accepts == _this.accepts)&&(identical(other.minValidity, _this.minValidity) || other.minValidity == _this.minValidity)&&(identical(other.condition, _this.condition) || other.condition == _this.condition));
 }
 
 
 @override
 int get hashCode {
   final _this = this as EaseSuggestion;
-  return Object.hash(runtimeType,_this.status,_this.stay,const DeepCollectionEquality().hash(_this.issuers),const DeepCollectionEquality().hash(_this.accepts),_this.minValidity,_this.condition);
+  return Object.hash(runtimeType,_this.status,_this.stay,_this.issuers,_this.accepts,_this.minValidity,_this.condition);
 }
 
 @override
@@ -52,7 +52,7 @@ abstract mixin class $EaseSuggestionCopyWith<$Res>  {
   factory $EaseSuggestionCopyWith(EaseSuggestion value, $Res Function(EaseSuggestion) _then) = _$EaseSuggestionCopyWithImpl;
 @useResult
 $Res call({
- AccessStatus status, Option<Stay> stay, List<Issuer> issuers, Set<AcceptedDocument> accepts, Option<CalendarPeriod> minValidity, Option<LocalizedText> condition
+ AccessStatus status, Option<Stay> stay, NonEmptyList<Issuer> issuers, NonEmptyList<AcceptedDocument> accepts, Option<CalendarPeriod> minValidity, Option<LocalizedText> condition
 });
 
 
@@ -74,8 +74,8 @@ class _$EaseSuggestionCopyWithImpl<$Res>
 status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as AccessStatus,stay: null == stay ? _self.stay : stay // ignore: cast_nullable_to_non_nullable
 as Option<Stay>,issuers: null == issuers ? _self.issuers : issuers // ignore: cast_nullable_to_non_nullable
-as List<Issuer>,accepts: null == accepts ? _self.accepts : accepts // ignore: cast_nullable_to_non_nullable
-as Set<AcceptedDocument>,minValidity: null == minValidity ? _self.minValidity : minValidity // ignore: cast_nullable_to_non_nullable
+as NonEmptyList<Issuer>,accepts: null == accepts ? _self.accepts : accepts // ignore: cast_nullable_to_non_nullable
+as NonEmptyList<AcceptedDocument>,minValidity: null == minValidity ? _self.minValidity : minValidity // ignore: cast_nullable_to_non_nullable
 as Option<CalendarPeriod>,condition: null == condition ? _self.condition : condition // ignore: cast_nullable_to_non_nullable
 as Option<LocalizedText>,
   ));
@@ -162,7 +162,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( AccessStatus status,  Option<Stay> stay,  List<Issuer> issuers,  Set<AcceptedDocument> accepts,  Option<CalendarPeriod> minValidity,  Option<LocalizedText> condition)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( AccessStatus status,  Option<Stay> stay,  NonEmptyList<Issuer> issuers,  NonEmptyList<AcceptedDocument> accepts,  Option<CalendarPeriod> minValidity,  Option<LocalizedText> condition)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _EaseSuggestion() when $default != null:
 return $default(_that.status,_that.stay,_that.issuers,_that.accepts,_that.minValidity,_that.condition);case _:
@@ -183,7 +183,7 @@ return $default(_that.status,_that.stay,_that.issuers,_that.accepts,_that.minVal
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( AccessStatus status,  Option<Stay> stay,  List<Issuer> issuers,  Set<AcceptedDocument> accepts,  Option<CalendarPeriod> minValidity,  Option<LocalizedText> condition)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( AccessStatus status,  Option<Stay> stay,  NonEmptyList<Issuer> issuers,  NonEmptyList<AcceptedDocument> accepts,  Option<CalendarPeriod> minValidity,  Option<LocalizedText> condition)  $default,) {final _that = this;
 switch (_that) {
 case _EaseSuggestion():
 return $default(_that.status,_that.stay,_that.issuers,_that.accepts,_that.minValidity,_that.condition);case _:
@@ -203,7 +203,7 @@ return $default(_that.status,_that.stay,_that.issuers,_that.accepts,_that.minVal
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( AccessStatus status,  Option<Stay> stay,  List<Issuer> issuers,  Set<AcceptedDocument> accepts,  Option<CalendarPeriod> minValidity,  Option<LocalizedText> condition)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( AccessStatus status,  Option<Stay> stay,  NonEmptyList<Issuer> issuers,  NonEmptyList<AcceptedDocument> accepts,  Option<CalendarPeriod> minValidity,  Option<LocalizedText> condition)?  $default,) {final _that = this;
 switch (_that) {
 case _EaseSuggestion() when $default != null:
 return $default(_that.status,_that.stay,_that.issuers,_that.accepts,_that.minValidity,_that.condition);case _:
@@ -218,26 +218,14 @@ return $default(_that.status,_that.stay,_that.issuers,_that.accepts,_that.minVal
 
 
 class _EaseSuggestion implements EaseSuggestion {
-  const _EaseSuggestion({required this.status, required this.stay, required  List<Issuer> issuers, required  Set<AcceptedDocument> accepts, required this.minValidity, required this.condition}): _issuers = issuers,_accepts = accepts;
+  const _EaseSuggestion({required this.status, required this.stay, required this.issuers, required this.accepts, required this.minValidity, required this.condition});
   
 
 /// How easy it would be.
 @override final  AccessStatus status;
 @override final  Option<Stay> stay;
- final  List<Issuer> _issuers;
-@override List<Issuer> get issuers {
-  if (_issuers is EqualUnmodifiableListView) return _issuers;
-  // ignore: implicit_dynamic_type
-  return EqualUnmodifiableListView(_issuers);
-}
-
- final  Set<AcceptedDocument> _accepts;
-@override Set<AcceptedDocument> get accepts {
-  if (_accepts is EqualUnmodifiableSetView) return _accepts;
-  // ignore: implicit_dynamic_type
-  return EqualUnmodifiableSetView(_accepts);
-}
-
+@override final  NonEmptyList<Issuer> issuers;
+@override final  NonEmptyList<AcceptedDocument> accepts;
 @override final  Option<CalendarPeriod> minValidity;
 @override final  Option<LocalizedText> condition;
 
@@ -251,13 +239,13 @@ _$EaseSuggestionCopyWith<_EaseSuggestion> get copyWith => __$EaseSuggestionCopyW
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _EaseSuggestion&&(identical(other.status, status) || other.status == status)&&(identical(other.stay, stay) || other.stay == stay)&&const DeepCollectionEquality().equals(other.issuers, _issuers)&&const DeepCollectionEquality().equals(other.accepts, _accepts)&&(identical(other.minValidity, minValidity) || other.minValidity == minValidity)&&(identical(other.condition, condition) || other.condition == condition));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _EaseSuggestion&&(identical(other.status, status) || other.status == status)&&(identical(other.stay, stay) || other.stay == stay)&&(identical(other.issuers, issuers) || other.issuers == issuers)&&(identical(other.accepts, accepts) || other.accepts == accepts)&&(identical(other.minValidity, minValidity) || other.minValidity == minValidity)&&(identical(other.condition, condition) || other.condition == condition));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,status,stay,const DeepCollectionEquality().hash(_issuers),const DeepCollectionEquality().hash(_accepts),minValidity,condition);
+    return Object.hash(runtimeType,status,stay,issuers,accepts,minValidity,condition);
 }
 
 @override
@@ -273,7 +261,7 @@ abstract mixin class _$EaseSuggestionCopyWith<$Res> implements $EaseSuggestionCo
   factory _$EaseSuggestionCopyWith(_EaseSuggestion value, $Res Function(_EaseSuggestion) _then) = __$EaseSuggestionCopyWithImpl;
 @override @useResult
 $Res call({
- AccessStatus status, Option<Stay> stay, List<Issuer> issuers, Set<AcceptedDocument> accepts, Option<CalendarPeriod> minValidity, Option<LocalizedText> condition
+ AccessStatus status, Option<Stay> stay, NonEmptyList<Issuer> issuers, NonEmptyList<AcceptedDocument> accepts, Option<CalendarPeriod> minValidity, Option<LocalizedText> condition
 });
 
 
@@ -294,9 +282,9 @@ class __$EaseSuggestionCopyWithImpl<$Res>
   return _then(_EaseSuggestion(
 status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as AccessStatus,stay: null == stay ? _self.stay : stay // ignore: cast_nullable_to_non_nullable
-as Option<Stay>,issuers: null == issuers ? _self._issuers : issuers // ignore: cast_nullable_to_non_nullable
-as List<Issuer>,accepts: null == accepts ? _self._accepts : accepts // ignore: cast_nullable_to_non_nullable
-as Set<AcceptedDocument>,minValidity: null == minValidity ? _self.minValidity : minValidity // ignore: cast_nullable_to_non_nullable
+as Option<Stay>,issuers: null == issuers ? _self.issuers : issuers // ignore: cast_nullable_to_non_nullable
+as NonEmptyList<Issuer>,accepts: null == accepts ? _self.accepts : accepts // ignore: cast_nullable_to_non_nullable
+as NonEmptyList<AcceptedDocument>,minValidity: null == minValidity ? _self.minValidity : minValidity // ignore: cast_nullable_to_non_nullable
 as Option<CalendarPeriod>,condition: null == condition ? _self.condition : condition // ignore: cast_nullable_to_non_nullable
 as Option<LocalizedText>,
   ));

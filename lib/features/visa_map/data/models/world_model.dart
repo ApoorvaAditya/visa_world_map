@@ -59,22 +59,22 @@ abstract class ShapeModel with _$ShapeModel {
 
   static Option<OutlinePolygon> _polygon(List<List<int>> rings) =>
       switch (rings) {
-        [final border, ...final holes] => Some(
-          OutlinePolygon(
-            border: _ring(border),
-            holes: holes.map(_ring).toList(),
-          ),
+        [final border, ...final holes] => _ring(border).map2(
+          Option.traverseList(holes, _ring),
+          (border, holes) => OutlinePolygon(border: border, holes: holes),
         ),
         _ => const None(),
       };
 
-  static List<GeoPoint> _ring(List<int> deltas) {
+  static Option<List<GeoPoint>> _ring(List<int> deltas) {
+    // Three points at least, or it encloses nothing.
+    if (deltas.length < 6 || deltas.length.isOdd) return const None();
     var lng = 0;
     var lat = 0;
-    return [
-      for (var i = 0; i + 1 < deltas.length; i += 2)
+    return Some([
+      for (var i = 0; i < deltas.length; i += 2)
         (lng: (lng += deltas[i]) / 100, lat: (lat += deltas[i + 1]) / 100),
-    ];
+    ]).filter((points) => points.every(_isOnEarth));
   }
 }
 
@@ -95,14 +95,25 @@ abstract class PositionModel with _$PositionModel {
 
   /// Validates the raw data.
   Option<PlacePosition> toDomain() => switch ((center, bounds)) {
-    ([final lat, final lng], [final w, final s, final e, final n]) => Some(
-      PlacePosition(
-        center: (lat: lat, lng: lng),
-        southWest: (lat: s, lng: w),
-        northEast: (lat: n, lng: e),
-        isDot: dot,
+    ([final lat, final lng], [final w, final s, final e, final n])
+        when w <= e &&
+            s <= n &&
+            [
+              (lat: lat, lng: lng),
+              (lat: s, lng: w),
+              (lat: n, lng: e),
+            ].every(_isOnEarth) =>
+      Some(
+        PlacePosition(
+          center: (lat: lat, lng: lng),
+          southWest: (lat: s, lng: w),
+          northEast: (lat: n, lng: e),
+          isDot: dot,
+        ),
       ),
-    ),
     _ => const None(),
   };
 }
+
+bool _isOnEarth(GeoPoint point) =>
+    point.lat.abs() <= 90 && point.lng.abs() <= 180;

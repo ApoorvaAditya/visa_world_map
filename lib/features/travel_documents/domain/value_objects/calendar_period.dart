@@ -28,24 +28,25 @@ abstract class CalendarPeriod with _$CalendarPeriod {
 
   const factory _internal(int count, PeriodUnit unit) = _CalendarPeriod;
 
-  static final RegExp _pattern = RegExp(r'^P([1-9]\d{0,3})([DWMY])$');
+  static final RegExp _pattern = RegExp(r'^P([1-9]\d{0,3})([A-Z])$');
 
   /// Reads an ISO 8601 duration with a single unit: `P30D`, `P6W`, `P3M`,
   /// `P1Y`.
   static Either<ValueFailure<String>, CalendarPeriod> parse(String input) =>
       switch (_pattern.firstMatch(input)?.groups([1, 2])) {
-        [final String count, final String unit] => right(
-          CalendarPeriod._internal(int.parse(count), _unitOf(unit)),
+        [final String count, final String letter] => Either.fromOption(
+          Option.fromNullable(_units[letter])
+              .map((unit) => CalendarPeriod._internal(int.parse(count), unit)),
+          () => ValueFailure.invalidFormat(failedValue: input),
         ),
         _ => left(ValueFailure.invalidFormat(failedValue: input)),
       };
 
-  static PeriodUnit _unitOf(String letter) => switch (letter) {
-    'D' => PeriodUnit.days,
-    'W' => PeriodUnit.weeks,
-    'M' => PeriodUnit.months,
-    // The pattern allows no other letter.
-    _ => PeriodUnit.years,
+  static const Map<String, PeriodUnit> _units = {
+    'D': PeriodUnit.days,
+    'W': PeriodUnit.weeks,
+    'M': PeriodUnit.months,
+    'Y': PeriodUnit.years,
   };
 
   /// Rough length, to compare two periods.

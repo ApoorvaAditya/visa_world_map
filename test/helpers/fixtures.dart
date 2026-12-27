@@ -33,19 +33,18 @@ Option<CalendarDate> _expiryOf(String? iso) =>
     Option.fromNullable(iso).map(dateOf);
 
 /// A passport of [issuer], valid until [expiry] (`yyyy-mm-dd`).
-TravelDocument passportOf(String issuer, {String? expiry}) =>
-    TravelDocument.passport(
-      id: idOf('passport $issuer'),
-      issuer: placeOf(issuer),
-      expiry: _expiryOf(expiry),
-    );
+Passport passportOf(String issuer, {String? expiry}) => Passport(
+  id: idOf('passport $issuer'),
+  issuer: placeOf(issuer),
+  expiry: _expiryOf(expiry),
+);
 
 /// A visa for [issuer], valid until [expiry] (`yyyy-mm-dd`).
-TravelDocument visaOf(
+EntryDocument visaOf(
   String issuer, {
   String? expiry,
   VisaEntries entries = VisaEntries.multiple,
-}) => TravelDocument.visa(
+}) => Visa(
   id: idOf('visa $issuer'),
   issuer: placeOf(issuer),
   expiry: _expiryOf(expiry),
@@ -53,11 +52,11 @@ TravelDocument visaOf(
 );
 
 /// A residence permit of [issuer], valid until [expiry] (`yyyy-mm-dd`).
-TravelDocument permitOf(
+EntryDocument permitOf(
   String issuer, {
   String? expiry,
   PermitDuration duration = PermitDuration.temporary,
-}) => TravelDocument.residencePermit(
+}) => ResidencePermit(
   id: idOf('permit $issuer'),
   issuer: placeOf(issuer),
   expiry: _expiryOf(expiry),

@@ -47,6 +47,13 @@ final class TravelDocumentsRepositoryImpl
             return _failureOf(failure);
           });
 
+  @override
+  Future<Either<TravelDocumentsFailure, Unit>> setAside() async =>
+      (await _localDataSource.setAside()).mapLeft((failure) {
+        _logger.error('Failed to set travel documents aside: $failure');
+        return _failureOf(failure);
+      });
+
   static TravelDocumentsFailure _failureOf(StorageFailure failure) =>
       switch (failure) {
         StorageUnavailable() => const TravelDocumentsFailure.storage(),

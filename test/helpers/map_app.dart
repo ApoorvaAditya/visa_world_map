@@ -13,11 +13,10 @@ import 'package:visa_world_map/features/travel_documents/domain/entities/travel_
 import 'package:visa_world_map/features/travel_documents/domain/value_objects/calendar_date.dart';
 import 'package:visa_world_map/features/travel_documents/presentation/bloc/travel_documents_bloc.dart';
 import 'package:visa_world_map/features/visa_map/application/load_visa_map.dart';
+import 'package:visa_world_map/features/visa_map/domain/entities/map_view.dart';
 import 'package:visa_world_map/features/visa_map/domain/entities/visa_map_data.dart';
 import 'package:visa_world_map/features/visa_map/domain/failures/visa_map_failure.dart';
 import 'package:visa_world_map/features/visa_map/domain/repositories/i_visa_map_repository.dart';
-import 'package:visa_world_map/features/visa_map/domain/services/access_on.dart';
-import 'package:visa_world_map/features/visa_map/domain/services/build_timeline.dart';
 import 'package:visa_world_map/features/visa_map/presentation/bloc/visa_map_bloc.dart';
 import 'package:visa_world_map/features/visa_map/presentation/routes/map_route.dart';
 import 'package:visa_world_map/l10n/l10n.dart';
@@ -171,7 +170,7 @@ Widget withMapData(
   whenListen(
     bloc,
     const Stream<VisaMapState>.empty(),
-    initialState: readyMap(data, documents),
+    initialState: VisaMapState.ready(readyMap(data, documents)),
   );
   return MultiBlocProvider(
     providers: [
@@ -182,16 +181,10 @@ Widget withMapData(
   );
 }
 
-/// The state of the map with [documents] on 2 January 2027.
-VisaMapReady readyMap(VisaMapData data, List<TravelDocument> documents) {
-  final today = CalendarDate.of(DateTime(2027, 1, 2));
-  return VisaMapReady(
-    data: data,
-    documents: documents,
-    today: today,
-    preview: const None(),
-    access: accessOn(today, documents, data.catalog),
-    timeline: buildTimeline(today, documents, data.catalog),
-    filter: const {},
-  );
-}
+/// What the map shows with [documents] on 2 January 2027.
+MapView readyMap(VisaMapData data, List<TravelDocument> documents) =>
+    MapView.of(
+      data: data,
+      documents: documents,
+      today: CalendarDate.of(DateTime(2027, 1, 2)),
+    );

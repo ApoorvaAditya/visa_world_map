@@ -467,6 +467,12 @@ class PseudoAppLocalizations extends AppLocalizationsEn {
       pseudoLocalize(super.documentsErrorStorage);
 
   @override
+  String get documentsErrorRead => pseudoLocalize(super.documentsErrorRead);
+
+  @override
+  String get unknownDocument => pseudoLocalize(super.unknownDocument);
+
+  @override
   String get documentsErrorCorrupted =>
       pseudoLocalize(super.documentsErrorCorrupted);
 

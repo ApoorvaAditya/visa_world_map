@@ -2,6 +2,7 @@ import 'package:app_core/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:visa_world_map/features/visa_map/application/load_visa_map.dart';
+import 'package:visa_world_map/features/visa_map/domain/entities/map_view.dart';
 import 'package:visa_world_map/features/visa_map/domain/entities/visa_map_data.dart';
 import 'package:visa_world_map/features/visa_map/domain/failures/visa_map_failure.dart';
 import 'package:visa_world_map/features/visa_map/domain/value_objects/access_status.dart';
@@ -34,14 +35,14 @@ void main() {
     return bloc.state;
   }
 
-  Future<VisaMapReady> ready(List<VisaMapEvent> events) async =>
+  Future<MapView> ready(List<VisaMapEvent> events) async =>
       switch (await after(events)) {
-        final VisaMapReady state => state,
+        VisaMapReady(:final view) => view,
         final other => fail('$other'),
       };
 
-  AccessStatus? statusOf(VisaMapReady state, String place) =>
-      state.access[placeOf(place)]?.status;
+  AccessStatus? statusOf(MapView view, String place) =>
+      view.access[placeOf(place)]?.status;
 
   test('documents that arrive before the data are not lost', () async {
     final waiting = await after([
@@ -112,6 +113,42 @@ void main() {
 
     final back = await ready([const VisaMapEvent.previewed(None())]);
     expect(back, before);
+  });
+
+  test('a filter needs a passport that counts', () async {
+    final passport = passportOf('IND', expiry: '2027-02-01');
+    final filtered = await ready([
+      const VisaMapEvent.started(),
+      VisaMapEvent.documentsChanged([passport]),
+      const VisaMapEvent.filterToggled(AccessStatus.noVisa),
+    ]);
+    expect(filtered.filter, {AccessStatus.noVisa});
+
+    // Otherwise the list would be empty, with nothing to clear the filter.
+    final expired = await ready([
+      VisaMapEvent.previewed(Some(dateOf('2027-02-02'))),
+    ]);
+    expect(expired.filter, isEmpty);
+    expect(expired.shows(placeOf('THA')), isTrue);
+
+    final none = await ready([
+      const VisaMapEvent.previewed(None()),
+      const VisaMapEvent.filterToggled(AccessStatus.noVisa),
+      const VisaMapEvent.documentsChanged([]),
+    ]);
+    expect(none.filter, isEmpty);
+    final ignored = await ready([
+      const VisaMapEvent.filterToggled(AccessStatus.noVisa),
+    ]);
+    expect(ignored.filter, isEmpty);
+  });
+
+  test('loading again keeps the documents', () async {
+    await ready([
+      const VisaMapEvent.started(),
+      VisaMapEvent.documentsChanged([india]),
+    ]);
+    expect((await ready([const VisaMapEvent.started()])).documents, [india]);
   });
 
   test('today and earlier days are not a preview', () async {

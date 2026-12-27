@@ -6,6 +6,11 @@ sealed class TravelDocumentsState with _$TravelDocumentsState {
   /// Documents have not been loaded yet.
   const factory initial() = TravelDocumentsInitial;
 
+  /// The saved documents could not be read, which is not the same as having
+  /// none.
+  const factory unavailable(TravelDocumentsFailure failure) =
+      TravelDocumentsUnavailable;
+
   /// The user's [documents]. [failure] holds the last failed operation, if
   /// any, for the UI to report.
   const factory ready(

@@ -11,6 +11,11 @@ abstract interface class TravelDocumentsLocalDataSource {
   @useResult
   Future<Either<StorageFailure, Option<TravelDocumentsModel>>> read();
 
+  /// Copies what is stored, as it is, to a place where [write] leaves it
+  /// alone.
+  @useResult
+  Future<Either<StorageFailure, Unit>> setAside();
+
   /// Stores [model], replacing what was stored.
   @useResult
   Future<Either<StorageFailure, Unit>> write(TravelDocumentsModel model);

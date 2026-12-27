@@ -685,6 +685,14 @@
   "@documentsErrorStorage": {
     "description": "Shown when documents cannot be read or written."
   },
+  "documentsErrorRead": "Your saved documents couldn't be read. Please try again.",
+  "@documentsErrorRead": {
+    "description": "Shown above the lists when the device did not give access to the stored documents. A button to try again follows."
+  },
+  "unknownDocument": "This document isn't on this device.",
+  "@unknownDocument": {
+    "description": "Shown instead of the form when an address points to a document that does not exist, for example because it was deleted."
+  },
   "documentsErrorCorrupted": "Your saved documents couldn't be read. Please add them again.",
   "@documentsErrorCorrupted": {
     "description": "Shown when stored documents are invalid."

@@ -26,9 +26,12 @@ abstract class TravelDocumentsModel with _$TravelDocumentsModel {
   factory fromJson(Map<String, dynamic> json) =>
       _$TravelDocumentsModelFromJson(json);
 
-  /// Validates the raw data. `None` when any document is invalid.
+  /// Validates the raw data. `None` when any document is invalid, or two have
+  /// the same id.
   Option<List<TravelDocument>> toDomain() =>
-      Option.traverseList(documents, (model) => model.toDomain());
+      Option.traverseList(documents, (model) => model.toDomain()).filter(
+        (all) => {for (final document in all) document.id}.length == all.length,
+      );
 }
 
 /// Storage representation of a [TravelDocument]. Raw and unvalidated: which

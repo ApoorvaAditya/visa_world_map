@@ -1,3 +1,4 @@
+import 'package:app_core/app_core.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:visa_world_map/features/travel_documents/domain/entities/travel_document.dart';
@@ -13,21 +14,21 @@ sealed class AccessWay with _$AccessWay {
   const new _();
 
   /// Your [passport] is from here.
-  const factory home(TravelDocument passport) = HomeWay;
+  const factory home(Passport passport) = HomeWay;
 
   /// Your visa or permit [document] is for here.
-  const factory covered(TravelDocument document) = CoveredWay;
+  const factory covered(EntryDocument document) = CoveredWay;
 
   /// What the place asks of your [passport] anyway.
   const factory rule({
-    required TravelDocument passport,
+    required Passport passport,
     required EntryOption option,
   }) = RuleWay;
 
   /// What your [passport] gets because you also hold [document].
   const factory perk({
-    required TravelDocument passport,
-    required TravelDocument document,
+    required Passport passport,
+    required EntryDocument document,
     required Perk perk,
   }) = PerkWay;
 
@@ -49,14 +50,37 @@ sealed class AccessWay with _$AccessWay {
 }
 
 /// Whether and how you can enter a place on a certain day.
-@freezed
+///
+/// `copyWith` is disabled: it would let callers give a status that none of the
+/// ways has.
+@Freezed(copyWith: false)
 abstract class PlaceAccess with _$PlaceAccess {
-  /// Creates the answer. [ways] go from easiest to hardest, and [status] is
-  /// that of the first one.
-  const factory({required AccessStatus status, required List<AccessWay> ways}) =
+  const new _();
+
+  /// [ways] go from easiest to hardest, and [status] is that of the first one.
+  const factory _internal(AccessStatus status, List<AccessWay> ways) =
       _PlaceAccess;
 
-  const new _();
+  /// You have no valid passport, so nothing is known yet.
+  static const PlaceAccess notSet = PlaceAccess._internal(
+    AccessStatus.notSet,
+    [],
+  );
+
+  /// None of your passports has rules for the place.
+  static const PlaceAccess noData = PlaceAccess._internal(
+    AccessStatus.noData,
+    [],
+  );
+
+  /// The answer when there are [ways] in, in any order.
+  // ignore: prefer_constructors_over_static_methods (a public constructor with arguments would look like it skips validation; this one sorts the ways and reads the status off them)
+  static PlaceAccess of(NonEmptyList<AccessWay> ways) => PlaceAccess._internal(
+    ways.items
+        .map((way) => way.status)
+        .reduce((a, b) => a.isEasierThan(b) ? a : b),
+    ways.items.sortWith((way) => way, _easiestFirst),
+  );
 
   /// The easiest way in, when there is any.
   Option<AccessWay> get best => ways.firstOption;
@@ -77,3 +101,20 @@ abstract class PlaceAccess with _$PlaceAccess {
           way.status,
   };
 }
+
+/// By group, then by longest stay. An unknown stay comes last.
+final Order<AccessWay> _easiestFirst = Order.from((a, b) {
+  final byStatus = a.status.index.compareTo(b.status.index);
+  if (byStatus != 0) return byStatus;
+  return switch ((a.stay, b.stay)) {
+    (Some(value: final x), Some(value: final y)) =>
+      x.isLongerThan(y)
+          ? -1
+          : y.isLongerThan(x)
+          ? 1
+          : 0,
+    (Some(), None()) => -1,
+    (None(), Some()) => 1,
+    (None(), None()) => 0,
+  };
+});

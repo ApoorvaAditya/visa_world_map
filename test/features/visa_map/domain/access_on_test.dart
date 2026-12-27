@@ -188,7 +188,10 @@ void main() {
     test('names what would help, easiest first', () {
       final mexico = suggest('MEX', [india]);
       expect(mexico.single.status, AccessStatus.noVisa);
-      expect(mexico.single.issuers, contains(Issuer.country(placeOf('USA'))));
+      expect(
+        mexico.single.issuers.items,
+        contains(Issuer.country(placeOf('USA'))),
+      );
       final statuses = [
         for (final s in suggest('ALB', [india])) s.status.index,
       ];
@@ -198,7 +201,7 @@ void main() {
     test('says that a Schengen visa covers France', () {
       final france = suggest('FRA', [india]).single;
       expect(france.status, AccessStatus.covered);
-      expect(france.issuers, [const Issuer.zone(Zone.schengen)]);
+      expect(france.issuers.items, [const Issuer.zone(Zone.schengen)]);
     });
 
     test('is empty when nothing would be easier, or without a passport', () {

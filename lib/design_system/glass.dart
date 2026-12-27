@@ -344,7 +344,7 @@ class GlassIconButton extends StatelessWidget {
 /// it.
 class GlassTabs<T extends Enum> extends StatelessWidget {
   /// Creates the tabs.
-  const new({
+  new({
     required this.values,
     required this.selected,
     required this.labelOf,
@@ -354,7 +354,7 @@ class GlassTabs<T extends Enum> extends StatelessWidget {
     required this.actionLabel,
     required this.onAction,
     super.key,
-  });
+  }) : assert(values.contains(selected), 'selected must be in values');
 
   /// Height of the bar with the space around it.
   static const double height = 94;

@@ -944,6 +944,18 @@ abstract class AppLocalizations {
   /// **'Your documents couldn\'t be saved. Please try again.'**
   String get documentsErrorStorage;
 
+  /// Shown above the lists when the device did not give access to the stored documents. A button to try again follows.
+  ///
+  /// In en, this message translates to:
+  /// **'Your saved documents couldn\'t be read. Please try again.'**
+  String get documentsErrorRead;
+
+  /// Shown instead of the form when an address points to a document that does not exist, for example because it was deleted.
+  ///
+  /// In en, this message translates to:
+  /// **'This document isn\'t on this device.'**
+  String get unknownDocument;
+
   /// Shown when stored documents are invalid.
   ///
   /// In en, this message translates to:

@@ -2,6 +2,7 @@ import 'package:app_core/app_core.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:fpdart/fpdart.dart' hide State;
+import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:visa_world_map/design_system/adaptive_buttons.dart';
@@ -16,6 +17,7 @@ import 'package:visa_world_map/features/places/presentation/widgets/place_flag.d
 import 'package:visa_world_map/features/travel_documents/domain/entities/travel_document.dart';
 import 'package:visa_world_map/features/travel_documents/domain/value_objects/calendar_date.dart';
 import 'package:visa_world_map/features/travel_documents/presentation/bloc/travel_documents_bloc.dart';
+import 'package:visa_world_map/features/visa_map/domain/entities/map_view.dart';
 import 'package:visa_world_map/features/visa_map/presentation/bloc/visa_map_bloc.dart';
 import 'package:visa_world_map/features/visa_map/presentation/l10n/visa_map_presentation.dart';
 import 'package:visa_world_map/features/visa_map/presentation/routes/map_route.dart';
@@ -23,21 +25,32 @@ import 'package:visa_world_map/features/visa_map/presentation/widgets/place_pick
 import 'package:visa_world_map/l10n/l10n.dart';
 import 'package:visa_world_map/theme/theme_context.dart';
 
-/// Form for a passport, visa or residence permit: a new one, or the one with
-/// [id].
+part 'document_form_page.freezed.dart';
+
+/// What a form is about.
+@freezed
+sealed class DocumentFormTarget with _$DocumentFormTarget {
+  /// A document that does not exist yet and starts as [kind].
+  const factory newDocument(DocumentKind kind) = NewDocument;
+
+  /// The document with [id], as it is in the address. There may be none.
+  const factory existing(String id) = ExistingDocument;
+}
+
+/// Form for a passport, visa or residence permit.
 class DocumentFormPage extends StatelessWidget {
   /// Creates the page.
-  const new({this.id, this.kind = DocumentKind.visa, super.key});
+  const new(this.target, {super.key});
 
-  /// Identifier of an existing document.
-  final String? id;
-
-  /// What a new document starts as.
-  final DocumentKind kind;
+  /// What the form is about.
+  final DocumentFormTarget target;
 
   @override
   Widget build(BuildContext context) => GroupedPage(
-    title: id == null ? context.l10n.addDocument : context.l10n.editDocument,
+    title: switch (target) {
+      NewDocument() => context.l10n.addDocument,
+      ExistingDocument() => context.l10n.editDocument,
+    },
     children: [
       // The first load only: an address can lead straight to this page.
       BlocBuilder<TravelDocumentsBloc, TravelDocumentsState>(
@@ -45,44 +58,67 @@ class DocumentFormPage extends StatelessWidget {
         builder: (context, stored) => BlocBuilder<VisaMapBloc, VisaMapState>(
           buildWhen: (previous, _) => previous is! VisaMapReady,
           builder: (context, state) => switch ((stored, state)) {
+            (TravelDocumentsInitial(), _) ||
+            (_, VisaMapLoading() || VisaMapFailed()) => const SizedBox.shrink(),
             (
               TravelDocumentsReady(:final documents),
-              final VisaMapReady ready,
+              VisaMapReady(:final view),
             ) =>
-              _Form(
-                state: ready,
-                existing: documents
-                    .where((document) => document.id.value == id)
-                    .firstOption
-                    .toNullable(),
-                kind: kind,
-              ),
-            _ => const SizedBox.shrink(),
+              _formFor(context, view, documents),
+            (TravelDocumentsUnavailable(), VisaMapReady(:final view)) =>
+              _formFor(context, view, const []),
           },
         ),
       ),
     ],
   );
+
+  Widget _formFor(
+    BuildContext context,
+    MapView view,
+    List<TravelDocument> documents,
+  ) => switch (target) {
+    NewDocument(:final kind) => _Form(view: view, start: left(kind)),
+    ExistingDocument(:final id) =>
+      documents
+          .where((document) => document.id.value == id)
+          .firstOption
+          .match(
+            () => Padding(
+              padding: EdgeInsets.all(context.spacing.md),
+              child: Text(
+                context.l10n.unknownDocument,
+                textAlign: TextAlign.center,
+              ),
+            ),
+            (document) => _Form(view: view, start: right(document)),
+          ),
+  };
 }
 
 class _Form extends HookWidget {
-  const new({required this.state, required this.existing, required this.kind});
+  const new({required this.view, required this.start});
 
-  final VisaMapReady state;
-  final TravelDocument? existing;
-  final DocumentKind kind;
+  final MapView view;
+
+  /// The kind of a new document, or the document to change.
+  final Either<DocumentKind, TravelDocument> start;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final old = existing;
+    final old = start.toOption().toNullable();
     final id = useMemoized(() => old?.id ?? getIt<IdGenerator>().next());
-    final kind = useState(switch (old) {
-      null => this.kind,
-      Passport() => DocumentKind.passport,
-      Visa() => DocumentKind.visa,
-      ResidencePermit() => DocumentKind.permit,
-    });
+    final kind = useState(
+      start.match(
+        (kind) => kind,
+        (document) => switch (document) {
+          Passport() => DocumentKind.passport,
+          Visa() => DocumentKind.visa,
+          ResidencePermit() => DocumentKind.permit,
+        },
+      ),
+    );
     final issuer = useState<PlaceCode?>(old?.issuer);
     final expiry = useState(old?.expiry ?? const None());
     final entries = useState(switch (old) {
@@ -153,14 +189,14 @@ class _Form extends HookWidget {
           header: l10n.fieldIssuer,
           children: [
             _IssuerRow(
-              place: chosen == null ? null : state.catalog.places[chosen],
+              place: chosen == null ? null : view.catalog.places[chosen],
               hasRules:
                   kind.value != DocumentKind.passport ||
-                  state.catalog.passports.containsKey(chosen),
+                  view.catalog.passports.containsKey(chosen),
               onTap: () async {
                 final picked = await pickIssuer(
                   context,
-                  catalog: state.catalog,
+                  catalog: view.catalog,
                   forPassport: kind.value == DocumentKind.passport,
                 );
                 if (picked != null && context.mounted) issuer.value = picked;
@@ -196,7 +232,7 @@ class _Form extends HookWidget {
           children: [
             _ExpiryRow(
               expiry: expiry.value,
-              today: state.today,
+              today: view.today,
               onChanged: (value) => expiry.value = value,
             ),
           ],

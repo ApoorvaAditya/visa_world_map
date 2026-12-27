@@ -1,12 +1,12 @@
 import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:fpdart/fpdart.dart' hide State;
 import 'package:material_ui/material_ui.dart';
 import 'package:visa_world_map/features/places/domain/entities/place.dart';
 import 'package:visa_world_map/features/places/presentation/l10n/place_names.dart';
 import 'package:visa_world_map/features/places/presentation/widgets/place_flag.dart';
-import 'package:visa_world_map/features/travel_documents/domain/entities/travel_document.dart';
+import 'package:visa_world_map/features/visa_map/domain/entities/map_view.dart';
 import 'package:visa_world_map/features/visa_map/domain/entities/place_access.dart';
 import 'package:visa_world_map/features/visa_map/domain/value_objects/access_status.dart';
-import 'package:visa_world_map/features/visa_map/presentation/bloc/visa_map_bloc.dart';
 import 'package:visa_world_map/features/visa_map/presentation/l10n/visa_map_presentation.dart';
 import 'package:visa_world_map/features/visa_map/presentation/pages/home_panel.dart';
 import 'package:visa_world_map/features/visa_map/presentation/routes/map_route.dart';
@@ -21,37 +21,39 @@ import 'package:visa_world_map/theme/theme_context.dart';
 class CountriesTab extends HookWidget {
   /// Creates the tab.
   const new({
-    required this.state,
-    required this.isSearching,
-    required this.onSearchClosed,
+    required this.view,
+    required this.query,
+    required this.onQueryChanged,
     super.key,
   });
 
   /// What the map shows.
-  final VisaMapReady state;
+  final MapView view;
 
-  /// Whether the user looks for a country by name.
-  final bool isSearching;
+  /// The name the user looks for, while they do.
+  final Option<String> query;
 
-  /// Called when they are done with that.
-  final VoidCallback onSearchClosed;
+  /// Called when they type, and with `None` when they are done searching.
+  final ValueChanged<Option<String>> onQueryChanged;
 
   @override
   Widget build(BuildContext context) {
-    final query = useState('');
     final l10n = context.l10n;
     final names = context.placeNames;
     final found = useMemoized(
-      () => state.catalog.search(query.value, names: names, l10n: l10n),
-      [state.catalog, query.value, names, l10n],
+      () => view.catalog.search(
+        query.getOrElse(() => ''),
+        names: names,
+        l10n: l10n,
+      ),
+      [view.catalog, query, names, l10n],
     );
     // A name finds a country whatever the filters say.
+    final isSearching = query.isSome();
     final shown = isSearching
         ? found
-        : found.where((place) => state.shows(place.code)).toList();
-    final hasPassport = state.documents.any(
-      (document) => document is Passport && document.isValidOn(state.date),
-    );
+        : found.where((place) => view.shows(place.code)).toList();
+    final hasPassport = view.passports.isNotEmpty;
     final side = EdgeInsets.symmetric(horizontal: context.spacing.lg - 4);
     return SliverMainAxisGroup(
       slivers: [
@@ -70,14 +72,11 @@ class CountriesTab extends HookWidget {
                     Expanded(
                       child: PlaceSearchField(
                         autofocus: true,
-                        onChanged: (text) => query.value = text,
+                        onChanged: (text) => onQueryChanged(Some(text)),
                       ),
                     ),
                     TextButton(
-                      onPressed: () {
-                        query.value = '';
-                        onSearchClosed();
-                      },
+                      onPressed: () => onQueryChanged(const None()),
                       child: Text(l10n.cancelButton),
                     ),
                   ],
@@ -86,7 +85,7 @@ class CountriesTab extends HookWidget {
             else if (hasPassport)
               Padding(
                 padding: side,
-                child: AccessBar(state: state),
+                child: AccessBar(view: view),
               )
             else
               Padding(
@@ -111,9 +110,7 @@ class CountriesTab extends HookWidget {
           ),
           itemBuilder: (context, index) => _CountryRow(
             place: shown[index],
-            access:
-                state.access[shown[index].code] ??
-                const PlaceAccess(status: AccessStatus.noData, ways: []),
+            access: view.access[shown[index].code] ?? PlaceAccess.noData,
             showStatus: hasPassport,
           ),
         ),

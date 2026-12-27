@@ -11,10 +11,17 @@ part 'globe_aim.freezed.dart';
 ///
 /// Every aim is a new wish, also one for the same place: whoever opens a
 /// country again wants to see it again. So two aims are never equal.
-@Freezed(equal: false)
+///
+/// `copyWith` is disabled: it would let callers skip the limits below.
+@Freezed(
+  equal: false,
+  copyWith: false,
+  // Its other constructors are not variants to tell apart.
+  map: FreezedMapOptions.none,
+  when: FreezedWhenOptions.none,
+)
 abstract class GlobeAim with _$GlobeAim {
-  /// Creates an aim.
-  const factory({
+  const factory _internal({
     required GeoPoint center,
 
     /// How many degrees fit; `None` for the whole globe.
@@ -22,24 +29,25 @@ abstract class GlobeAim with _$GlobeAim {
   }) = _GlobeAim;
 
   /// The whole globe, with [place] in front.
-  factory whole(WorldOutline outline, Option<PlaceCode> place) => GlobeAim(
-    center: place
-        .flatMap((code) => Option.fromNullable(outline.positions[code]))
-        .match(
-          () => (lat: 20, lng: 20),
-          // Close to a pole, the globe would show mostly ice.
-          (position) => (
-            lat: position.center.lat.clamp(-_maxTilt, _maxTilt),
-            lng: position.center.lng,
-          ),
-        ),
-    span: const None(),
-  );
+  factory whole(WorldOutline outline, Option<PlaceCode> place) =>
+      GlobeAim._internal(
+        center: place
+            .flatMap((code) => Option.fromNullable(outline.positions[code]))
+            .match(
+              () => (lat: 20, lng: 20),
+              // Close to a pole, the globe would show mostly ice.
+              (position) => (
+                lat: position.center.lat.clamp(-_maxTilt, _maxTilt),
+                lng: position.center.lng,
+              ),
+            ),
+        span: const None(),
+      );
 
   /// One place with some of its neighbours.
   factory place(PlacePosition position) {
     final PlacePosition(:center, :southWest, :northEast) = position;
-    return GlobeAim(
+    return GlobeAim._internal(
       center: center,
       span: Some(
         max(

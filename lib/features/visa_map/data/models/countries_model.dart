@@ -1,6 +1,8 @@
+import 'package:app_core/app_core.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:visa_world_map/features/places/domain/entities/place.dart';
+import 'package:visa_world_map/features/places/domain/value_objects/flag_code.dart';
 import 'package:visa_world_map/features/places/domain/value_objects/place_code.dart';
 import 'package:visa_world_map/features/visa_map/data/models/wire.dart';
 import 'package:visa_world_map/features/visa_map/domain/entities/visa_catalog.dart';
@@ -34,13 +36,15 @@ abstract class CountriesModel with _$CountriesModel {
         final valid = $(
           Option.traverseList(places, (model) => model.toDomain()),
         );
-        return VisaCatalog(
-          places: {for (final place in valid) place.code: place},
-          zones: members,
-          coverage: $(
-            Option.traverseList(coverage, (model) => model.toDomain(members)),
+        return $(
+          VisaCatalog.create(
+            places: valid,
+            zones: members,
+            coverage: $(
+              Option.traverseList(coverage, (model) => model.toDomain(members)),
+            ),
+            passports: passports,
           ),
-          passports: passports,
         );
       });
 }
@@ -62,10 +66,11 @@ abstract class PlaceModel with _$PlaceModel {
   factory fromJson(Map<String, dynamic> json) => _$PlaceModelFromJson(json);
 
   /// Validates the raw data.
-  Option<Place> toDomain() => PlaceCode.create(code).toOption().map(
-    (code) => Place(
+  Option<Place> toDomain() => PlaceCode.create(code).toOption().map2(
+    optionalFromWire(flag, FlagCode.create),
+    (code, flag) => Place(
       code: code,
-      flag: Option.fromNullable(flag),
+      flag: flag,
       searchNames: names,
       issuesDocuments: issuesDocuments,
     ),
@@ -89,14 +94,16 @@ abstract class CoverageModel with _$CoverageModel {
   Option<Coverage> toDomain(Map<Zone, Set<PlaceCode>> zones) => Option.Do(($) {
     final all = $(Option.traverseList(covers, issuerFromWire));
     return Coverage(
-      issuers: $(Option.traverseList(issuers, issuerFromWire)),
-      covers: {
-        for (final covered in all)
-          ...switch (covered) {
-            IssuerCountry(:final code) => {code},
-            IssuerZone(:final zone) => zones[zone] ?? const {},
-          },
-      },
+      issuers: $(nonEmptyFromWire(issuers, issuerFromWire)),
+      covers: $(
+        NonEmptyList.fromList([
+          for (final covered in all)
+            ...switch (covered) {
+              IssuerCountry(:final code) => {code},
+              IssuerZone(:final zone) => zones[zone] ?? const {},
+            },
+        ]),
+      ),
     );
   });
 }

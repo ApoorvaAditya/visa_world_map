@@ -1,4 +1,6 @@
+import 'package:app_core/app_core.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fpdart/fpdart.dart' hide State;
 import 'package:material_ui/material_ui.dart';
 import 'package:visa_world_map/features/places/presentation/l10n/place_names.dart';
 import 'package:visa_world_map/features/travel_documents/domain/failures/travel_documents_failure.dart';
@@ -52,14 +54,18 @@ void main() {
 
       test('every set of accepted documents has its own words', () {
         const all = AcceptedDocument.values;
-        allDifferent([
-          for (var bits = 1; bits < 1 << all.length; bits++)
-            {
+        final sets = [
+          for (var bits = 0; bits < 1 << all.length; bits++)
+            NonEmptyList.fromList([
               for (final (i, document) in all.indexed)
                 if (bits & (1 << i) != 0) document,
-            }.label(l10n),
+            ]),
+        ];
+        allDifferent([
+          for (final set in sets)
+            if (set case Some(value: final documents)) documents.label(l10n),
         ]);
-        expect(<AcceptedDocument>{}.label(l10n), isEmpty);
+        expect(joinOr(l10n, const []), isEmpty);
       });
     });
   }
@@ -84,10 +90,7 @@ void main() {
   });
 
   test('without a way in there is no stay', () {
-    expect(
-      const PlaceAccess(status: AccessStatus.noData, ways: []).stayLabel(l10n),
-      isNull,
-    );
+    expect(PlaceAccess.noData.stayLabel(l10n), isNull);
   });
 
   for (final (name, colors, dark) in [

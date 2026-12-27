@@ -1,5 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:visa_world_map/features/visa_map/domain/entities/map_view.dart';
 import 'package:visa_world_map/features/visa_map/domain/value_objects/access_status.dart';
 import 'package:visa_world_map/features/visa_map/presentation/bloc/visa_map_bloc.dart';
 import 'package:visa_world_map/features/visa_map/presentation/l10n/visa_map_presentation.dart';
@@ -11,17 +12,17 @@ import 'package:visa_world_map/theme/theme_context.dart';
 /// below it are the legend of the globe and filter it.
 class AccessBar extends StatelessWidget {
   /// Creates the bar.
-  const new({required this.state, super.key});
+  const new({required this.view, super.key});
 
   /// What the globe shows.
-  final VisaMapReady state;
+  final MapView view;
 
   @override
   Widget build(BuildContext context) {
     final parts = [
       for (final status in [AccessStatus.covered, ...AccessStatus.groups])
-        if (state.countOf(status) case final count
-            when count > 0 || state.filter.contains(status))
+        if (view.countOf(status) case final count
+            when count > 0 || view.filter.contains(status))
           (status, count),
     ];
     return Column(
@@ -69,7 +70,7 @@ class AccessBar extends StatelessWidget {
                     child: _Part(
                       status: status,
                       count: count,
-                      isSelected: state.filter.contains(status),
+                      isSelected: view.filter.contains(status),
                       isShown: _isShown(status),
                     ),
                   ),
@@ -82,7 +83,7 @@ class AccessBar extends StatelessWidget {
   }
 
   bool _isShown(AccessStatus status) =>
-      state.filter.isEmpty || state.filter.contains(status);
+      view.filter.isEmpty || view.filter.contains(status);
 }
 
 class _Part extends StatelessWidget {

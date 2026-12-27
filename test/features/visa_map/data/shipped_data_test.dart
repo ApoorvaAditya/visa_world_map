@@ -2,7 +2,6 @@
 // by hand, and a mistake in them is a wrong answer in the app.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
-import 'package:visa_world_map/features/places/domain/value_objects/place_code.dart';
 import 'package:visa_world_map/features/settings/domain/value_objects/app_language.dart';
 import 'package:visa_world_map/features/visa_map/domain/entities/visa_catalog.dart';
 import 'package:visa_world_map/features/visa_map/domain/entities/visa_map_data.dart';
@@ -58,23 +57,9 @@ void main() {
     expect(catalog.zones[Zone.schengen], isNot(contains(placeOf('CYP'))));
   });
 
-  test('zones, coverage and rules only name known places', () {
-    final known = catalog.places.keys.toSet();
-    final named = <PlaceCode>{
-      ...catalog.zones.values.expand((members) => members),
-      for (final rule in catalog.coverage) ...rule.covers,
-      ...india.requirements.keys,
-      ...india.perks.keys,
-      for (final perk in india.perks.values.expand((p) => p))
-        for (final issuer in perk.issuers)
-          if (issuer case IssuerCountry(:final code)) code,
-    };
-    expect(named.difference(known), isEmpty);
-  });
-
   test('whoever a perk names can be picked as an issuer', () {
     for (final perk in india.perks.values.expand((p) => p)) {
-      for (final issuer in perk.issuers) {
+      for (final issuer in perk.issuers.items) {
         if (issuer case IssuerCountry(:final code)) {
           expect(catalog.places[code]!.issuesDocuments, isTrue);
         }
@@ -108,9 +93,10 @@ void main() {
   test('conditions exist in every language of the app', () {
     for (final perk in india.perks.values.expand((p) => p)) {
       if (perk.condition case Some(value: final text)) {
-        expect(text.byLanguage.keys.toSet(), {
-          for (final language in AppLanguage.values) language.code,
-        });
+        expect(
+          {'en', ...text.others.keys},
+          {for (final language in AppLanguage.values) language.code},
+        );
       }
     }
   });

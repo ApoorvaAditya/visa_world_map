@@ -161,10 +161,86 @@ void main() {
         _india,
         edited(_india, (j) => firstOf(j, 'perks')['condition'] = {'es': 'x'}),
       ),
+      // Two rules, and nothing says which one counts.
+      (
+        _india,
+        edited(_india, (j) {
+          (j['requirements'] as List).add(firstOf(j, 'requirements'));
+        }),
+      ),
+      (_india, edited(_india, (j) => firstOf(j, 'perks')['issuers'] = <int>[])),
+      (
+        _india,
+        edited(
+          _india,
+          (j) => firstOf(j, 'perks')['condition'] = {'en': 'x', 'es': ' '},
+        ),
+      ),
+      (
+        _countries,
+        edited(_countries, (j) => firstOf(j, 'places')['flag'] = 'ind'),
+      ),
+      // The same place twice.
+      (
+        _countries,
+        edited(_countries, (j) {
+          (j['places'] as List).add(firstOf(j, 'places'));
+        }),
+      ),
+      (
+        _countries,
+        edited(_countries, (j) => (j['zones'] as Map).remove('gcc')),
+      ),
+      (
+        _countries,
+        edited(_countries, (j) => firstOf(j, 'coverage')['covers'] = <int>[]),
+      ),
+      // A place that is not in the list.
+      (
+        _countries,
+        edited(_countries, (j) => firstOf(j, 'coverage')['issuers'] = ['QQQ']),
+      ),
+      (
+        _countries,
+        edited(_countries, (j) => (j['places'] as List).removeLast()),
+      ),
       (
         _world,
         edited(_world, (j) => firstOf(j, 'shapes')['polygons'] = [<int>[]]),
       ),
+      for (final ring in [
+        <int>[],
+        [0, 0, 100, 100],
+        [0, 0, 100, 0, 0, 100, 5],
+        [0, 0, 100, 0, 0, 9100],
+      ])
+        (
+          _world,
+          edited(
+            _world,
+            (j) => firstOf(j, 'shapes')['polygons'] = [
+              [ring],
+            ],
+          ),
+        ),
+      for (final bounds in [
+        [10.0, 0.0, 5.0, 1.0],
+        [0.0, 10.0, 1.0, 5.0],
+        [0.0, 0.0, 181.0, 1.0],
+      ])
+        (
+          _world,
+          edited(
+            _world,
+            (j) => j['places'] = {
+              'IND': {
+                'center': [1.0, 1.0],
+                'bounds': bounds,
+                'dot': true,
+              },
+            },
+          ),
+        ),
       (
         _world,
         edited(
@@ -206,7 +282,8 @@ void main() {
 
   test('zones tell countries apart', () async {
     final catalog = (await load()).getOrElse((f) => fail('$f')).catalog;
-    const schengen = [Issuer.zone(Zone.schengen)];
+    const zone = Issuer.zone(Zone.schengen);
+    final schengen = NonEmptyList.of(zone);
     expect(catalog.includes(schengen, placeOf('FRA')), isTrue);
     expect(catalog.includes(schengen, placeOf('IRL')), isFalse);
     expect(

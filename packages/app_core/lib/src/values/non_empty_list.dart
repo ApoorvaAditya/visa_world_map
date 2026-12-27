@@ -21,6 +21,10 @@ abstract class NonEmptyList<T> with _$NonEmptyList<T> {
       ? const None()
       : Some(NonEmptyList<T>._internal(List.of(items)));
 
+  /// [first] and whatever comes after it: cannot be empty.
+  static NonEmptyList<T> of<T>(T first, [List<T> rest = const []]) =>
+      NonEmptyList<T>._internal([first, ...rest]);
+
   /// The first element, which always exists.
   T get first => items.first;
 

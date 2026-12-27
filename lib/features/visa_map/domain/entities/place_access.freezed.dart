@@ -126,7 +126,7 @@ return perk(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( TravelDocument passport)?  home,TResult Function( TravelDocument document)?  covered,TResult Function( TravelDocument passport,  EntryOption option)?  rule,TResult Function( TravelDocument passport,  TravelDocument document,  Perk perk)?  perk,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( Passport passport)?  home,TResult Function( EntryDocument document)?  covered,TResult Function( Passport passport,  EntryOption option)?  rule,TResult Function( Passport passport,  EntryDocument document,  Perk perk)?  perk,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case HomeWay() when home != null:
 return home(_that.passport);case CoveredWay() when covered != null:
@@ -150,7 +150,7 @@ return perk(_that.passport,_that.document,_that.perk);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( TravelDocument passport)  home,required TResult Function( TravelDocument document)  covered,required TResult Function( TravelDocument passport,  EntryOption option)  rule,required TResult Function( TravelDocument passport,  TravelDocument document,  Perk perk)  perk,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( Passport passport)  home,required TResult Function( EntryDocument document)  covered,required TResult Function( Passport passport,  EntryOption option)  rule,required TResult Function( Passport passport,  EntryDocument document,  Perk perk)  perk,}) {final _that = this;
 switch (_that) {
 case HomeWay():
 return home(_that.passport);case CoveredWay():
@@ -170,7 +170,7 @@ return perk(_that.passport,_that.document,_that.perk);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( TravelDocument passport)?  home,TResult? Function( TravelDocument document)?  covered,TResult? Function( TravelDocument passport,  EntryOption option)?  rule,TResult? Function( TravelDocument passport,  TravelDocument document,  Perk perk)?  perk,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( Passport passport)?  home,TResult? Function( EntryDocument document)?  covered,TResult? Function( Passport passport,  EntryOption option)?  rule,TResult? Function( Passport passport,  EntryDocument document,  Perk perk)?  perk,}) {final _that = this;
 switch (_that) {
 case HomeWay() when home != null:
 return home(_that.passport);case CoveredWay() when covered != null:
@@ -191,7 +191,7 @@ class HomeWay extends AccessWay {
   const HomeWay(this.passport): super._();
   
 
- final  TravelDocument passport;
+ final  Passport passport;
 
 /// Create a copy of AccessWay
 /// with the given fields replaced by the non-null parameter values.
@@ -203,13 +203,13 @@ $HomeWayCopyWith<HomeWay> get copyWith => _$HomeWayCopyWithImpl<HomeWay>(this, _
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is HomeWay&&(identical(other.passport, passport) || other.passport == passport));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is HomeWay&&const DeepCollectionEquality().equals(other.passport, passport));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,passport);
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(passport));
 }
 
 @override
@@ -225,11 +225,11 @@ abstract mixin class $HomeWayCopyWith<$Res> implements $AccessWayCopyWith<$Res> 
   factory $HomeWayCopyWith(HomeWay value, $Res Function(HomeWay) _then) = _$HomeWayCopyWithImpl;
 @useResult
 $Res call({
- TravelDocument passport
+ Passport passport
 });
 
 
-$TravelDocumentCopyWith<$Res> get passport;
+
 
 }
 /// @nodoc
@@ -242,23 +242,14 @@ class _$HomeWayCopyWithImpl<$Res>
 
 /// Create a copy of AccessWay
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? passport = null,}) {
+@pragma('vm:prefer-inline') $Res call({Object? passport = freezed,}) {
   return _then(HomeWay(
-null == passport ? _self.passport : passport // ignore: cast_nullable_to_non_nullable
-as TravelDocument,
+freezed == passport ? _self.passport : passport // ignore: cast_nullable_to_non_nullable
+as Passport,
   ));
 }
 
-/// Create a copy of AccessWay
-/// with the given fields replaced by the non-null parameter values.
-@override
-@pragma('vm:prefer-inline')
-$TravelDocumentCopyWith<$Res> get passport {
-  
-  return $TravelDocumentCopyWith<$Res>(_self.passport, (value) {
-    return _then(_self.copyWith(passport: value));
-  });
-}
+
 }
 
 /// @nodoc
@@ -268,7 +259,7 @@ class CoveredWay extends AccessWay {
   const CoveredWay(this.document): super._();
   
 
- final  TravelDocument document;
+ final  EntryDocument document;
 
 /// Create a copy of AccessWay
 /// with the given fields replaced by the non-null parameter values.
@@ -302,11 +293,11 @@ abstract mixin class $CoveredWayCopyWith<$Res> implements $AccessWayCopyWith<$Re
   factory $CoveredWayCopyWith(CoveredWay value, $Res Function(CoveredWay) _then) = _$CoveredWayCopyWithImpl;
 @useResult
 $Res call({
- TravelDocument document
+ EntryDocument document
 });
 
 
-$TravelDocumentCopyWith<$Res> get document;
+
 
 }
 /// @nodoc
@@ -322,20 +313,11 @@ class _$CoveredWayCopyWithImpl<$Res>
 @pragma('vm:prefer-inline') $Res call({Object? document = null,}) {
   return _then(CoveredWay(
 null == document ? _self.document : document // ignore: cast_nullable_to_non_nullable
-as TravelDocument,
+as EntryDocument,
   ));
 }
 
-/// Create a copy of AccessWay
-/// with the given fields replaced by the non-null parameter values.
-@override
-@pragma('vm:prefer-inline')
-$TravelDocumentCopyWith<$Res> get document {
-  
-  return $TravelDocumentCopyWith<$Res>(_self.document, (value) {
-    return _then(_self.copyWith(document: value));
-  });
-}
+
 }
 
 /// @nodoc
@@ -345,7 +327,7 @@ class RuleWay extends AccessWay {
   const RuleWay({required this.passport, required this.option}): super._();
   
 
- final  TravelDocument passport;
+ final  Passport passport;
  final  EntryOption option;
 
 /// Create a copy of AccessWay
@@ -358,13 +340,13 @@ $RuleWayCopyWith<RuleWay> get copyWith => _$RuleWayCopyWithImpl<RuleWay>(this, _
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is RuleWay&&(identical(other.passport, passport) || other.passport == passport)&&(identical(other.option, option) || other.option == option));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is RuleWay&&const DeepCollectionEquality().equals(other.passport, passport)&&(identical(other.option, option) || other.option == option));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,passport,option);
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(passport),option);
 }
 
 @override
@@ -380,11 +362,11 @@ abstract mixin class $RuleWayCopyWith<$Res> implements $AccessWayCopyWith<$Res> 
   factory $RuleWayCopyWith(RuleWay value, $Res Function(RuleWay) _then) = _$RuleWayCopyWithImpl;
 @useResult
 $Res call({
- TravelDocument passport, EntryOption option
+ Passport passport, EntryOption option
 });
 
 
-$TravelDocumentCopyWith<$Res> get passport;$EntryOptionCopyWith<$Res> get option;
+$EntryOptionCopyWith<$Res> get option;
 
 }
 /// @nodoc
@@ -397,24 +379,15 @@ class _$RuleWayCopyWithImpl<$Res>
 
 /// Create a copy of AccessWay
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? passport = null,Object? option = null,}) {
+@pragma('vm:prefer-inline') $Res call({Object? passport = freezed,Object? option = null,}) {
   return _then(RuleWay(
-passport: null == passport ? _self.passport : passport // ignore: cast_nullable_to_non_nullable
-as TravelDocument,option: null == option ? _self.option : option // ignore: cast_nullable_to_non_nullable
+passport: freezed == passport ? _self.passport : passport // ignore: cast_nullable_to_non_nullable
+as Passport,option: null == option ? _self.option : option // ignore: cast_nullable_to_non_nullable
 as EntryOption,
   ));
 }
 
 /// Create a copy of AccessWay
-/// with the given fields replaced by the non-null parameter values.
-@override
-@pragma('vm:prefer-inline')
-$TravelDocumentCopyWith<$Res> get passport {
-  
-  return $TravelDocumentCopyWith<$Res>(_self.passport, (value) {
-    return _then(_self.copyWith(passport: value));
-  });
-}/// Create a copy of AccessWay
 /// with the given fields replaced by the non-null parameter values.
 @override
 @pragma('vm:prefer-inline')
@@ -433,8 +406,8 @@ class PerkWay extends AccessWay {
   const PerkWay({required this.passport, required this.document, required this.perk}): super._();
   
 
- final  TravelDocument passport;
- final  TravelDocument document;
+ final  Passport passport;
+ final  EntryDocument document;
  final  Perk perk;
 
 /// Create a copy of AccessWay
@@ -447,13 +420,13 @@ $PerkWayCopyWith<PerkWay> get copyWith => _$PerkWayCopyWithImpl<PerkWay>(this, _
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is PerkWay&&(identical(other.passport, passport) || other.passport == passport)&&(identical(other.document, document) || other.document == document)&&(identical(other.perk, perk) || other.perk == perk));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is PerkWay&&const DeepCollectionEquality().equals(other.passport, passport)&&(identical(other.document, document) || other.document == document)&&(identical(other.perk, perk) || other.perk == perk));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,passport,document,perk);
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(passport),document,perk);
 }
 
 @override
@@ -469,11 +442,11 @@ abstract mixin class $PerkWayCopyWith<$Res> implements $AccessWayCopyWith<$Res> 
   factory $PerkWayCopyWith(PerkWay value, $Res Function(PerkWay) _then) = _$PerkWayCopyWithImpl;
 @useResult
 $Res call({
- TravelDocument passport, TravelDocument document, Perk perk
+ Passport passport, EntryDocument document, Perk perk
 });
 
 
-$TravelDocumentCopyWith<$Res> get passport;$TravelDocumentCopyWith<$Res> get document;$PerkCopyWith<$Res> get perk;
+$PerkCopyWith<$Res> get perk;
 
 }
 /// @nodoc
@@ -486,34 +459,16 @@ class _$PerkWayCopyWithImpl<$Res>
 
 /// Create a copy of AccessWay
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? passport = null,Object? document = null,Object? perk = null,}) {
+@pragma('vm:prefer-inline') $Res call({Object? passport = freezed,Object? document = null,Object? perk = null,}) {
   return _then(PerkWay(
-passport: null == passport ? _self.passport : passport // ignore: cast_nullable_to_non_nullable
-as TravelDocument,document: null == document ? _self.document : document // ignore: cast_nullable_to_non_nullable
-as TravelDocument,perk: null == perk ? _self.perk : perk // ignore: cast_nullable_to_non_nullable
+passport: freezed == passport ? _self.passport : passport // ignore: cast_nullable_to_non_nullable
+as Passport,document: null == document ? _self.document : document // ignore: cast_nullable_to_non_nullable
+as EntryDocument,perk: null == perk ? _self.perk : perk // ignore: cast_nullable_to_non_nullable
 as Perk,
   ));
 }
 
 /// Create a copy of AccessWay
-/// with the given fields replaced by the non-null parameter values.
-@override
-@pragma('vm:prefer-inline')
-$TravelDocumentCopyWith<$Res> get passport {
-  
-  return $TravelDocumentCopyWith<$Res>(_self.passport, (value) {
-    return _then(_self.copyWith(passport: value));
-  });
-}/// Create a copy of AccessWay
-/// with the given fields replaced by the non-null parameter values.
-@override
-@pragma('vm:prefer-inline')
-$TravelDocumentCopyWith<$Res> get document {
-  
-  return $TravelDocumentCopyWith<$Res>(_self.document, (value) {
-    return _then(_self.copyWith(document: value));
-  });
-}/// Create a copy of AccessWay
 /// with the given fields replaced by the non-null parameter values.
 @override
 @pragma('vm:prefer-inline')
@@ -529,11 +484,6 @@ $PerkCopyWith<$Res> get perk {
 mixin _$PlaceAccess {
 
  AccessStatus get status; List<AccessWay> get ways;
-/// Create a copy of PlaceAccess
-/// with the given fields replaced by the non-null parameter values.
-@JsonKey(includeFromJson: false, includeToJson: false)
-@pragma('vm:prefer-inline')
-$PlaceAccessCopyWith<PlaceAccess> get copyWith => _$PlaceAccessCopyWithImpl<PlaceAccess>(this as PlaceAccess, _$identity);
 
 
 
@@ -559,174 +509,15 @@ String toString() {
 
 }
 
-/// @nodoc
-abstract mixin class $PlaceAccessCopyWith<$Res>  {
-  factory $PlaceAccessCopyWith(PlaceAccess value, $Res Function(PlaceAccess) _then) = _$PlaceAccessCopyWithImpl;
-@useResult
-$Res call({
- AccessStatus status, List<AccessWay> ways
-});
 
 
 
-
-}
-/// @nodoc
-class _$PlaceAccessCopyWithImpl<$Res>
-    implements $PlaceAccessCopyWith<$Res> {
-  _$PlaceAccessCopyWithImpl(this._self, this._then);
-
-  final PlaceAccess _self;
-  final $Res Function(PlaceAccess) _then;
-
-/// Create a copy of PlaceAccess
-/// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? status = null,Object? ways = null,}) {
-  return _then(PlaceAccess(
-status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
-as AccessStatus,ways: null == ways ? _self.ways : ways // ignore: cast_nullable_to_non_nullable
-as List<AccessWay>,
-  ));
-}
-
-}
-
-
-/// Adds pattern-matching-related methods to [PlaceAccess].
-extension PlaceAccessPatterns on PlaceAccess {
-/// A variant of `map` that fallback to returning `orElse`.
-///
-/// It is equivalent to doing:
-/// ```dart
-/// switch (sealedClass) {
-///   case final Subclass value:
-///     return ...;
-///   case _:
-///     return orElse();
-/// }
-/// ```
-
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _PlaceAccess value)?  $default,{required TResult orElse(),}){
-final _that = this;
-switch (_that) {
-case _PlaceAccess() when $default != null:
-return $default(_that);case _:
-  return orElse();
-
-}
-}
-/// A `switch`-like method, using callbacks.
-///
-/// Callbacks receives the raw object, upcasted.
-/// It is equivalent to doing:
-/// ```dart
-/// switch (sealedClass) {
-///   case final Subclass value:
-///     return ...;
-///   case final Subclass2 value:
-///     return ...;
-/// }
-/// ```
-
-@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _PlaceAccess value)  $default,){
-final _that = this;
-switch (_that) {
-case _PlaceAccess():
-return $default(_that);case _:
-  throw StateError('Unexpected subclass');
-
-}
-}
-/// A variant of `map` that fallback to returning `null`.
-///
-/// It is equivalent to doing:
-/// ```dart
-/// switch (sealedClass) {
-///   case final Subclass value:
-///     return ...;
-///   case _:
-///     return null;
-/// }
-/// ```
-
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _PlaceAccess value)?  $default,){
-final _that = this;
-switch (_that) {
-case _PlaceAccess() when $default != null:
-return $default(_that);case _:
-  return null;
-
-}
-}
-/// A variant of `when` that fallback to an `orElse` callback.
-///
-/// It is equivalent to doing:
-/// ```dart
-/// switch (sealedClass) {
-///   case Subclass(:final field):
-///     return ...;
-///   case _:
-///     return orElse();
-/// }
-/// ```
-
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( AccessStatus status,  List<AccessWay> ways)?  $default,{required TResult orElse(),}) {final _that = this;
-switch (_that) {
-case _PlaceAccess() when $default != null:
-return $default(_that.status,_that.ways);case _:
-  return orElse();
-
-}
-}
-/// A `switch`-like method, using callbacks.
-///
-/// As opposed to `map`, this offers destructuring.
-/// It is equivalent to doing:
-/// ```dart
-/// switch (sealedClass) {
-///   case Subclass(:final field):
-///     return ...;
-///   case Subclass2(:final field2):
-///     return ...;
-/// }
-/// ```
-
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( AccessStatus status,  List<AccessWay> ways)  $default,) {final _that = this;
-switch (_that) {
-case _PlaceAccess():
-return $default(_that.status,_that.ways);case _:
-  throw StateError('Unexpected subclass');
-
-}
-}
-/// A variant of `when` that fallback to returning `null`
-///
-/// It is equivalent to doing:
-/// ```dart
-/// switch (sealedClass) {
-///   case Subclass(:final field):
-///     return ...;
-///   case _:
-///     return null;
-/// }
-/// ```
-
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( AccessStatus status,  List<AccessWay> ways)?  $default,) {final _that = this;
-switch (_that) {
-case _PlaceAccess() when $default != null:
-return $default(_that.status,_that.ways);case _:
-  return null;
-
-}
-}
-
-}
 
 /// @nodoc
 
 
 class _PlaceAccess extends PlaceAccess {
-  const _PlaceAccess({required this.status, required  List<AccessWay> ways}): _ways = ways,super._();
+  const _PlaceAccess(this.status,  List<AccessWay> ways): _ways = ways,super._();
   
 
 @override final  AccessStatus status;
@@ -738,11 +529,6 @@ class _PlaceAccess extends PlaceAccess {
 }
 
 
-/// Create a copy of PlaceAccess
-/// with the given fields replaced by the non-null parameter values.
-@override @JsonKey(includeFromJson: false, includeToJson: false)
-@pragma('vm:prefer-inline')
-_$PlaceAccessCopyWith<_PlaceAccess> get copyWith => __$PlaceAccessCopyWithImpl<_PlaceAccess>(this, _$identity);
 
 
 
@@ -759,43 +545,13 @@ int get hashCode {
 
 @override
 String toString() {
-    return 'PlaceAccess(status: $status, ways: $ways)';
+    return 'PlaceAccess._internal(status: $status, ways: $ways)';
 }
 
 
 }
 
-/// @nodoc
-abstract mixin class _$PlaceAccessCopyWith<$Res> implements $PlaceAccessCopyWith<$Res> {
-  factory _$PlaceAccessCopyWith(_PlaceAccess value, $Res Function(_PlaceAccess) _then) = __$PlaceAccessCopyWithImpl;
-@override @useResult
-$Res call({
- AccessStatus status, List<AccessWay> ways
-});
 
 
-
-
-}
-/// @nodoc
-class __$PlaceAccessCopyWithImpl<$Res>
-    implements _$PlaceAccessCopyWith<$Res> {
-  __$PlaceAccessCopyWithImpl(this._self, this._then);
-
-  final _PlaceAccess _self;
-  final $Res Function(_PlaceAccess) _then;
-
-/// Create a copy of PlaceAccess
-/// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? status = null,Object? ways = null,}) {
-  return _then(_PlaceAccess(
-status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
-as AccessStatus,ways: null == ways ? _self._ways : ways // ignore: cast_nullable_to_non_nullable
-as List<AccessWay>,
-  ));
-}
-
-
-}
 
 // dart format on

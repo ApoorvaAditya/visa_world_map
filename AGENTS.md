@@ -120,6 +120,9 @@ check at the boundary over one deep inside.
 | `initialize()` that must be called before use | **Typestate**: an async `static` constructor that returns an already-initialised object | `HiveKeyValueStorageFactory.create`, `SentryCrashReporter.start` |
 | Throwing on bad input | Returning `Either` / `Option` | every `create` |
 | Disabling a button and *also* validating on tap | Hold the parsed value object; enable the action only when it exists | brick's `_TitleForm` |
+| A stored field that follows from others (a status next to the list it comes from) | One type that keeps the source and derives the rest in its only constructor | `MapView`, `PlaceAccess` |
+| An empty list that means "failed to load" | A state of its own | `TravelDocumentsUnavailable` |
+| Data files that refer to each other | A `create` that rejects what does not fit together | `VisaCatalog`, `PassportRules` |
 | Documenting "must be one of …" | A test that keeps two closed sets in sync | `AppLanguage` vs ARB files |
 
 Rules of thumb:
@@ -166,7 +169,7 @@ abstract class CounterValue with _$CounterValue {
 
 `test/architecture/invalid_states_test.dart` enforces this by scanning the
 source: a type with a smart constructor (`create`, `fromCode`, `fromList`,
-`parse`) may not have a public constructor with arguments or a generated
+`parse`, `between`) or a private `_internal` one may not have a public constructor with arguments or a generated
 `copyWith`, `@immutable` is only for the documented exceptions, and equality
 is never hand-written. Make a type unrepresentable-by-construction rather than
 extending its allowlists. Also: `NonEmptyList` (app_core) for "has at least
