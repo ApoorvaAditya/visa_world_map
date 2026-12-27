@@ -16,7 +16,7 @@ val keystoreProperties = Properties().apply {
 }
 
 android {
-    namespace = "com.template.template"
+    namespace = "com.apoorva.visaworldmap"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -31,7 +31,7 @@ android {
 
     defaultConfig {
         // The per-flavor applicationId is defined in flavorizr.gradle.kts.
-        applicationId = "com.template.template"
+        applicationId = "com.apoorva.visaworldmap"
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode

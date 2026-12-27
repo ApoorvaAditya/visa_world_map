@@ -8,11 +8,11 @@ import 'package:flutter_native_splash/flutter_native_splash.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:template/app/startup_error_app.dart';
-import 'package:template/bootstrap.dart';
-import 'package:template/config/app_config.dart';
-import 'package:template/config/config_failure.dart';
-import 'package:template/di/injection.dart';
+import 'package:visa_world_map/app/startup_error_app.dart';
+import 'package:visa_world_map/bootstrap.dart';
+import 'package:visa_world_map/config/app_config.dart';
+import 'package:visa_world_map/config/config_failure.dart';
+import 'package:visa_world_map/di/injection.dart';
 
 class _MockLogger extends Mock implements AppLogger;
 

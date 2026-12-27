@@ -1,4 +1,4 @@
-import 'package:template/features/posts/data/models/post_dto.dart';
+import 'package:visa_world_map/features/posts/data/models/post_dto.dart';
 
 /// Remote source of posts. Implementations may throw; the repository maps
 /// everything to a failure.

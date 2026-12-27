@@ -1,7 +1,7 @@
 import 'package:get_it/get_it.dart';
 import 'package:injectable/injectable.dart';
-import 'package:template/config/app_config.dart';
-import 'package:template/di/injection.config.dart';
+import 'package:visa_world_map/config/app_config.dart';
+import 'package:visa_world_map/di/injection.config.dart';
 
 /// Global service locator. Only the composition root (bootstrap, pages that
 /// create blocs) should read from it; everything else gets constructor

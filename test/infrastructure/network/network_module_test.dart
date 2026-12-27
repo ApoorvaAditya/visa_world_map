@@ -6,9 +6,9 @@ import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:template/config/app_config.dart';
-import 'package:template/infrastructure/network/network_module.dart';
-import 'package:template/infrastructure/network/no_token_refresher.dart';
+import 'package:visa_world_map/config/app_config.dart';
+import 'package:visa_world_map/infrastructure/network/network_module.dart';
+import 'package:visa_world_map/infrastructure/network/no_token_refresher.dart';
 
 class _MockTokens extends Mock implements AccessTokenProvider;
 

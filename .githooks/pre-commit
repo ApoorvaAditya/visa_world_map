@@ -15,11 +15,13 @@ else
 fi
 
 # Staged Dart files, without generated ones (they are checked by CI's
-# "generated code is up to date" step).
+# "generated code is up to date" step) or mason templates (not valid Dart
+# until the brick is filled in).
 FILES=$(git diff --cached --name-only --diff-filter=ACM \
   | grep '\.dart$' \
   | grep -vE '\.(g|freezed|config|module)\.dart$' \
-  | grep -v '^lib/l10n/gen/' || true)
+  | grep -v '^lib/l10n/gen/' \
+  | grep -v '^bricks/' || true)
 
 if [ -z "$FILES" ]; then
   exit 0

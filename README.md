@@ -85,31 +85,8 @@ into. Each has its own README with native setup.
 
 | Package | Purpose |
 |---------|---------|
-| [`app_analytics`](packages/app_analytics) | Analytics interface, validated events |
-| [`app_feature_flags`](packages/app_feature_flags) | Typed flags with safe defaults |
-| [`app_permissions`](packages/app_permissions) | Runtime permissions |
-| [`app_file_access`](packages/app_file_access) | File picking with size/type limits |
-| [`app_network_images`](packages/app_network_images) | Cached images with required semantics |
-| [`app_shortcuts`](packages/app_shortcuts) | Home-screen quick actions |
-| [`app_skeleton`](packages/app_skeleton) | Shimmer loading placeholders in the shape of the content |
-| [`app_desktop_shell`](packages/app_desktop_shell) | Window and tray configuration |
-| [`app_store_prompts`](packages/app_store_prompts) | Store review prompts with a safe policy |
-| [`app_update`](packages/app_update) | Update prompts (required or optional) over `upgrader` |
 | [`app_url`](packages/app_url) | Open web links, email composer and dialer safely |
-| [`app_share`](packages/app_share) | System share sheet with validated content |
-| [`app_biometrics`](packages/app_biometrics) | Biometric auth and an app lock gate |
-| [`app_deep_links`](packages/app_deep_links) | Allowlisted deep links, universal links, association file generator |
-| [`app_privacy`](packages/app_privacy) | Consent (defaults to no) and account deletion flow |
 | [`app_responsive`](packages/app_responsive) | Window size classes, fold-aware two-pane, adaptive navigation |
-| [`app_purchases`](packages/app_purchases) | In-app purchases and subscriptions with server verification |
-| [`app_ads`](packages/app_ads) | AdMob ads (all formats), personalised or not, with children settings |
-| [`app_auth`](packages/app_auth) | Backend-independent authentication interface |
-| [`app_supabase`](packages/app_supabase) | Supabase adapters: auth and push-token storage (swap it for another backend) |
-| [`app_push`](packages/app_push) | Backend-independent push notifications and token registration |
-| [`app_push_fcm`](packages/app_push_fcm) | FCM/APNs delivery for `app_push` |
-| [`app_notifications`](packages/app_notifications) | Local notifications |
-| [`app_onboarding`](packages/app_onboarding) | First-run and onboarding progress: a validated flow, persisted per device |
-| [`app_desktop_update`](packages/app_desktop_update) | Update checks for desktop apps outside the stores, from a static HTTPS feed |
 
 `packages/app_core` is the shared kernel (not optional). To opt in: add the
 path dependency to `pubspec.yaml`, list the package's module in

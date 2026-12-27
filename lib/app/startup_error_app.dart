@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:template/l10n/l10n.dart';
-import 'package:template/theme/app_theme.dart';
-import 'package:template/theme/theme_context.dart';
+import 'package:visa_world_map/l10n/l10n.dart';
+import 'package:visa_world_map/theme/app_theme.dart';
+import 'package:visa_world_map/theme/theme_context.dart';
 
 /// Minimal app shown when bootstrap fails (e.g. storage cannot be opened),
 /// so a startup error is a defined, localized screen rather than a crash.

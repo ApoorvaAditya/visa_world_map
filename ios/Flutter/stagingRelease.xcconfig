@@ -2,5 +2,5 @@
 #include "Generated.xcconfig"
 
 ASSET_PREFIX=staging
-BUNDLE_NAME=Template Staging
-BUNDLE_DISPLAY_NAME=Template Staging
+BUNDLE_NAME=Visa World Map Staging
+BUNDLE_DISPLAY_NAME=Visa World Map Staging

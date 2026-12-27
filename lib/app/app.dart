@@ -3,13 +3,13 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:template/app/app_router.dart';
-import 'package:template/app/stream_refresh_listenable.dart';
-import 'package:template/di/injection.dart';
-import 'package:template/features/settings/presentation/bloc/settings_bloc.dart';
-import 'package:template/features/settings/presentation/l10n/settings_presentation.dart';
-import 'package:template/l10n/l10n.dart';
-import 'package:template/theme/app_theme.dart';
+import 'package:visa_world_map/app/app_router.dart';
+import 'package:visa_world_map/app/stream_refresh_listenable.dart';
+import 'package:visa_world_map/di/injection.dart';
+import 'package:visa_world_map/features/settings/presentation/bloc/settings_bloc.dart';
+import 'package:visa_world_map/features/settings/presentation/l10n/settings_presentation.dart';
+import 'package:visa_world_map/l10n/l10n.dart';
+import 'package:visa_world_map/theme/app_theme.dart';
 
 /// Root widget: app-wide settings, theme, localization and routing.
 class App extends HookWidget {

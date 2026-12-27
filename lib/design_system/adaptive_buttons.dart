@@ -1,8 +1,8 @@
 import 'package:cupertino_native_better/cupertino_native_better.dart'
     show CNButton, CNButtonConfig, CNButtonStyle, CNSymbol;
 import 'package:material_ui/material_ui.dart';
-import 'package:template/design_system/app_icon.dart';
-import 'package:template/design_system/ui_style.dart';
+import 'package:visa_world_map/design_system/app_icon.dart';
+import 'package:visa_world_map/design_system/ui_style.dart';
 
 /// Visual weight of a button.
 enum ButtonEmphasis {

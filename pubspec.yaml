@@ -1,34 +1,11 @@
-name: template
+name: visa_world_map
 description: A Flutter template following Clean Architecture/DDD principles.
 publish_to: 'none'
 version: 1.0.0+1
 
 workspace:
-  - packages/app_ads
-  - packages/app_analytics
-  - packages/app_auth
-  - packages/app_biometrics
   - packages/app_core
-  - packages/app_deep_links
-  - packages/app_desktop_shell
-  - packages/app_desktop_update
-  - packages/app_feature_flags
-  - packages/app_file_access
-  - packages/app_network_images
-  - packages/app_notifications
-  - packages/app_onboarding
-  - packages/app_permissions
-  - packages/app_privacy
-  - packages/app_purchases
-  - packages/app_push
-  - packages/app_push_fcm
   - packages/app_responsive
-  - packages/app_share
-  - packages/app_shortcuts
-  - packages/app_skeleton
-  - packages/app_store_prompts
-  - packages/app_supabase
-  - packages/app_update
   - packages/app_url
 
 environment:

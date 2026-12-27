@@ -8,31 +8,31 @@
 flavors:
   development:
     app:
-      name: "Template Dev"
+      name: "Visa World Map Dev"
     android:
-      applicationId: "com.template.template.development"
+      applicationId: "com.apoorva.visaworldmap.development"
     ios:
-      bundleId: "com.template.template.development"
+      bundleId: "com.apoorva.visaworldmap.development"
     macos:
-      bundleId: "com.template.template.development"
+      bundleId: "com.apoorva.visaworldmap.development"
   staging:
     app:
-      name: "Template Staging"
+      name: "Visa World Map Staging"
     android:
-      applicationId: "com.template.template.staging"
+      applicationId: "com.apoorva.visaworldmap.staging"
     ios:
-      bundleId: "com.template.template.staging"
+      bundleId: "com.apoorva.visaworldmap.staging"
     macos:
-      bundleId: "com.template.template.staging"
+      bundleId: "com.apoorva.visaworldmap.staging"
   production:
     app:
-      name: "Template"
+      name: "Visa World Map"
     android:
-      applicationId: "com.template.template"
+      applicationId: "com.apoorva.visaworldmap"
     ios:
-      bundleId: "com.template.template"
+      bundleId: "com.apoorva.visaworldmap"
     macos:
-      bundleId: "com.template.template"
+      bundleId: "com.apoorva.visaworldmap"
 
 instructions:
   - android:flavorizrGradle

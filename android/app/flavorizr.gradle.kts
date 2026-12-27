@@ -8,18 +8,18 @@ android.apply {
     productFlavors {
         create("development") {
             dimension = "flavor-type"
-            applicationId = "com.template.template.development"
-            resValue(type = "string", name = "app_name", value = "Template Dev")
+            applicationId = "com.apoorva.visaworldmap.development"
+            resValue(type = "string", name = "app_name", value = "Visa World Map Dev")
         }
         create("staging") {
             dimension = "flavor-type"
-            applicationId = "com.template.template.staging"
-            resValue(type = "string", name = "app_name", value = "Template Staging")
+            applicationId = "com.apoorva.visaworldmap.staging"
+            resValue(type = "string", name = "app_name", value = "Visa World Map Staging")
         }
         create("production") {
             dimension = "flavor-type"
-            applicationId = "com.template.template"
-            resValue(type = "string", name = "app_name", value = "Template")
+            applicationId = "com.apoorva.visaworldmap"
+            resValue(type = "string", name = "app_name", value = "Visa World Map")
         }
     }
 

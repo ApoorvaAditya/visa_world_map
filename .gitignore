@@ -44,4 +44,4 @@ app.*.map.json
 .fvm/
 
 # Golden test failure artifacts
-**/failures/
+**/test/**/failures/

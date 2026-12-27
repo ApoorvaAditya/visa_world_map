@@ -3,10 +3,10 @@ import 'package:cupertino_native_better/cupertino_native_better.dart'
     show CNTabBarRouteObserver;
 import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
-import 'package:template/app/not_found_page.dart';
-import 'package:template/features/counter/presentation/routes/counter_route.dart';
-import 'package:template/features/posts/presentation/routes/posts_route.dart';
-import 'package:template/features/settings/presentation/routes/settings_route.dart';
+import 'package:visa_world_map/app/not_found_page.dart';
+import 'package:visa_world_map/features/counter/presentation/routes/counter_route.dart';
+import 'package:visa_world_map/features/posts/presentation/routes/posts_route.dart';
+import 'package:visa_world_map/features/settings/presentation/routes/settings_route.dart';
 
 /// Builds the app's router.
 ///

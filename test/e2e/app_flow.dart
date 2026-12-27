@@ -3,8 +3,8 @@ import 'package:cupertino_native_better/cupertino_native_better.dart'
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:template/app/app.dart';
-import 'package:template/bootstrap.dart';
+import 'package:visa_world_map/app/app.dart';
+import 'package:visa_world_map/bootstrap.dart';
 
 /// Registers the end-to-end flow: start the real app (real DI, real storage),
 /// change theme and language in settings, change the counter, restore.

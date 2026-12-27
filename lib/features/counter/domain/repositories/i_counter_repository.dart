@@ -1,7 +1,7 @@
 import 'package:fpdart/fpdart.dart';
 import 'package:meta/meta.dart';
-import 'package:template/features/counter/domain/entities/counter.dart';
-import 'package:template/features/counter/domain/failures/counter_failure.dart';
+import 'package:visa_world_map/features/counter/domain/entities/counter.dart';
+import 'package:visa_world_map/features/counter/domain/failures/counter_failure.dart';
 
 /// Persistence contract for counters.
 ///

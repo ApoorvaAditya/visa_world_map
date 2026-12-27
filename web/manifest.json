@@ -1,6 +1,6 @@
 {
-    "name": "template",
-    "short_name": "template",
+    "name": "Visa World Map",
+    "short_name": "Visa World Map",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#3F51B5",

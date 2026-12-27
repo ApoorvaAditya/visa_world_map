@@ -14,86 +14,94 @@ import 'package:app_core/app_core.dart' as _i130;
 import 'package:dio/dio.dart' as _i361;
 import 'package:get_it/get_it.dart' as _i174;
 import 'package:injectable/injectable.dart' as _i526;
-import 'package:template/config/app_config.dart' as _i116;
-import 'package:template/features/counter/application/decrement_counter.dart'
-    as _i436;
-import 'package:template/features/counter/application/get_counter.dart'
-    as _i947;
-import 'package:template/features/counter/application/increment_counter.dart'
-    as _i677;
-import 'package:template/features/counter/data/counter_data_module.dart'
-    as _i105;
-import 'package:template/features/counter/data/datasources/counter_local_data_source.dart'
-    as _i318;
-import 'package:template/features/counter/data/datasources/counter_local_data_source_impl.dart'
-    as _i628;
-import 'package:template/features/counter/data/repositories/counter_repository_impl.dart'
-    as _i922;
-import 'package:template/features/counter/domain/repositories/i_counter_repository.dart'
-    as _i446;
-import 'package:template/features/counter/presentation/bloc/counter_bloc.dart'
-    as _i629;
-import 'package:template/features/offline_data/application/clear_offline_data.dart'
-    as _i57;
-import 'package:template/features/offline_data/presentation/bloc/offline_data_bloc.dart'
-    as _i489;
-import 'package:template/features/posts/application/get_posts.dart' as _i856;
-import 'package:template/features/posts/data/datasources/posts_api.dart'
-    as _i298;
-import 'package:template/features/posts/data/datasources/posts_remote_data_source.dart'
-    as _i196;
-import 'package:template/features/posts/data/datasources/posts_remote_data_source_impl.dart'
-    as _i874;
-import 'package:template/features/posts/data/posts_data_module.dart' as _i39;
-import 'package:template/features/posts/data/repositories/posts_repository_impl.dart'
-    as _i146;
-import 'package:template/features/posts/domain/repositories/i_posts_repository.dart'
-    as _i745;
-import 'package:template/features/posts/presentation/bloc/posts_bloc.dart'
-    as _i28;
-import 'package:template/features/settings/application/get_settings.dart'
-    as _i702;
-import 'package:template/features/settings/application/update_locale_preference.dart'
-    as _i652;
-import 'package:template/features/settings/application/update_theme_preference.dart'
-    as _i119;
-import 'package:template/features/settings/data/datasources/settings_local_data_source.dart'
-    as _i109;
-import 'package:template/features/settings/data/datasources/settings_local_data_source_impl.dart'
-    as _i49;
-import 'package:template/features/settings/data/repositories/settings_repository_impl.dart'
-    as _i398;
-import 'package:template/features/settings/data/settings_data_module.dart'
-    as _i1040;
-import 'package:template/features/settings/domain/repositories/i_settings_repository.dart'
-    as _i611;
-import 'package:template/features/settings/presentation/bloc/settings_bloc.dart'
-    as _i1015;
-import 'package:template/infrastructure/app/app_info_module.dart' as _i642;
-import 'package:template/infrastructure/app/flutter_app_lifecycle.dart'
-    as _i115;
-import 'package:template/infrastructure/logging/logging_module.dart' as _i915;
-import 'package:template/infrastructure/network/connectivity_plus_service.dart'
-    as _i876;
-import 'package:template/infrastructure/network/network_module.dart' as _i521;
-import 'package:template/infrastructure/network/no_token_refresher.dart'
-    as _i242;
-import 'package:template/infrastructure/network/secure_storage_access_token_provider.dart'
-    as _i349;
-import 'package:template/infrastructure/offline/offline_module.dart' as _i773;
-import 'package:template/infrastructure/reporting/reporting_module.dart'
-    as _i356;
-import 'package:template/infrastructure/session/no_session_status.dart' as _i69;
-import 'package:template/infrastructure/session/session_data_cleaner.dart'
-    as _i798;
-import 'package:template/infrastructure/session/session_module.dart' as _i1027;
-import 'package:template/infrastructure/storage/data_erasure_module.dart'
-    as _i814;
-import 'package:template/infrastructure/storage/flutter_secure_storage_impl.dart'
+import 'package:visa_world_map/config/app_config.dart' as _i1036;
+import 'package:visa_world_map/features/counter/application/decrement_counter.dart'
+    as _i59;
+import 'package:visa_world_map/features/counter/application/get_counter.dart'
+    as _i1044;
+import 'package:visa_world_map/features/counter/application/increment_counter.dart'
+    as _i805;
+import 'package:visa_world_map/features/counter/data/counter_data_module.dart'
+    as _i764;
+import 'package:visa_world_map/features/counter/data/datasources/counter_local_data_source.dart'
     as _i148;
-import 'package:template/infrastructure/storage/hive_key_value_storage_factory.dart'
-    as _i969;
-import 'package:template/infrastructure/time/time_module.dart' as _i451;
+import 'package:visa_world_map/features/counter/data/datasources/counter_local_data_source_impl.dart'
+    as _i514;
+import 'package:visa_world_map/features/counter/data/repositories/counter_repository_impl.dart'
+    as _i965;
+import 'package:visa_world_map/features/counter/domain/repositories/i_counter_repository.dart'
+    as _i946;
+import 'package:visa_world_map/features/counter/presentation/bloc/counter_bloc.dart'
+    as _i259;
+import 'package:visa_world_map/features/offline_data/application/clear_offline_data.dart'
+    as _i364;
+import 'package:visa_world_map/features/offline_data/presentation/bloc/offline_data_bloc.dart'
+    as _i636;
+import 'package:visa_world_map/features/posts/application/get_posts.dart'
+    as _i532;
+import 'package:visa_world_map/features/posts/data/datasources/posts_api.dart'
+    as _i16;
+import 'package:visa_world_map/features/posts/data/datasources/posts_remote_data_source.dart'
+    as _i1009;
+import 'package:visa_world_map/features/posts/data/datasources/posts_remote_data_source_impl.dart'
+    as _i335;
+import 'package:visa_world_map/features/posts/data/posts_data_module.dart'
+    as _i895;
+import 'package:visa_world_map/features/posts/data/repositories/posts_repository_impl.dart'
+    as _i742;
+import 'package:visa_world_map/features/posts/domain/repositories/i_posts_repository.dart'
+    as _i837;
+import 'package:visa_world_map/features/posts/presentation/bloc/posts_bloc.dart'
+    as _i795;
+import 'package:visa_world_map/features/settings/application/get_settings.dart'
+    as _i1012;
+import 'package:visa_world_map/features/settings/application/update_locale_preference.dart'
+    as _i936;
+import 'package:visa_world_map/features/settings/application/update_theme_preference.dart'
+    as _i392;
+import 'package:visa_world_map/features/settings/data/datasources/settings_local_data_source.dart'
+    as _i79;
+import 'package:visa_world_map/features/settings/data/datasources/settings_local_data_source_impl.dart'
+    as _i447;
+import 'package:visa_world_map/features/settings/data/repositories/settings_repository_impl.dart'
+    as _i1034;
+import 'package:visa_world_map/features/settings/data/settings_data_module.dart'
+    as _i782;
+import 'package:visa_world_map/features/settings/domain/repositories/i_settings_repository.dart'
+    as _i116;
+import 'package:visa_world_map/features/settings/presentation/bloc/settings_bloc.dart'
+    as _i685;
+import 'package:visa_world_map/infrastructure/app/app_info_module.dart'
+    as _i347;
+import 'package:visa_world_map/infrastructure/app/flutter_app_lifecycle.dart'
+    as _i351;
+import 'package:visa_world_map/infrastructure/logging/logging_module.dart'
+    as _i761;
+import 'package:visa_world_map/infrastructure/network/connectivity_plus_service.dart'
+    as _i976;
+import 'package:visa_world_map/infrastructure/network/network_module.dart'
+    as _i155;
+import 'package:visa_world_map/infrastructure/network/no_token_refresher.dart'
+    as _i708;
+import 'package:visa_world_map/infrastructure/network/secure_storage_access_token_provider.dart'
+    as _i103;
+import 'package:visa_world_map/infrastructure/offline/offline_module.dart'
+    as _i757;
+import 'package:visa_world_map/infrastructure/reporting/reporting_module.dart'
+    as _i384;
+import 'package:visa_world_map/infrastructure/session/no_session_status.dart'
+    as _i510;
+import 'package:visa_world_map/infrastructure/session/session_data_cleaner.dart'
+    as _i902;
+import 'package:visa_world_map/infrastructure/session/session_module.dart'
+    as _i521;
+import 'package:visa_world_map/infrastructure/storage/data_erasure_module.dart'
+    as _i1025;
+import 'package:visa_world_map/infrastructure/storage/flutter_secure_storage_impl.dart'
+    as _i423;
+import 'package:visa_world_map/infrastructure/storage/hive_key_value_storage_factory.dart'
+    as _i1035;
+import 'package:visa_world_map/infrastructure/time/time_module.dart' as _i624;
 
 extension GetItInjectableX on _i174.GetIt {
   // initializes the registration of main-scope dependencies inside of GetIt
@@ -124,30 +132,30 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i130.Clock>(() => timeModule.clock());
     gh.lazySingleton<_i130.RandomSource>(() => timeModule.randomSource());
     gh.lazySingleton<_i130.LogPolicy>(
-      () => loggingModule.logPolicy(gh<_i116.AppConfig>()),
+      () => loggingModule.logPolicy(gh<_i1036.AppConfig>()),
     );
-    gh.lazySingleton<_i130.SessionStatus>(() => const _i69.NoSessionStatus());
+    gh.lazySingleton<_i130.SessionStatus>(() => const _i510.NoSessionStatus());
     gh.lazySingleton<_i130.IdGenerator>(
       () => timeModule.idGenerator(gh<_i130.RandomSource>()),
     );
-    await gh.singletonAsync<_i130.KeyValueStorageFactory>(
-      () => _i969.HiveKeyValueStorageFactory.create(),
-      preResolve: true,
+    gh.lazySingleton<_i130.ConnectivityService>(
+      () => _i976.ConnectivityPlusService.create(),
     );
     gh.lazySingleton<_i130.AppLifecycle>(
-      () => _i115.FlutterAppLifecycle.create(),
-    );
-    gh.lazySingleton<_i130.ConnectivityService>(
-      () => _i876.ConnectivityPlusService.create(),
-    );
-    gh.lazySingleton<_i130.SessionExpiryListener>(
-      () => const _i242.NoSessionExpiryListener(),
+      () => _i351.FlutterAppLifecycle.create(),
     );
     gh.lazySingleton<_i130.SecureStorage>(
-      () => _i148.FlutterSecureStorageImpl.create(),
+      () => _i423.FlutterSecureStorageImpl.create(),
+    );
+    gh.lazySingleton<_i130.SessionExpiryListener>(
+      () => const _i708.NoSessionExpiryListener(),
     );
     gh.lazySingleton<_i130.TokenRefresher>(
-      () => const _i242.NoTokenRefresher(),
+      () => const _i708.NoTokenRefresher(),
+    );
+    await gh.singletonAsync<_i130.KeyValueStorageFactory>(
+      () => _i1035.HiveKeyValueStorageFactory.create(),
+      preResolve: true,
     );
     await gh.singletonAsync<_i130.KeyValueStorage>(
       () => settingsDataModule.settingsKeyValueStorage(
@@ -156,20 +164,20 @@ extension GetItInjectableX on _i174.GetIt {
       instanceName: 'settings',
       preResolve: true,
     );
-    await gh.singletonAsync<_i130.KeyValueStorage>(
-      () => offlineModule.offlineCacheStore(gh<_i130.KeyValueStorageFactory>()),
-      instanceName: 'offline_cache',
-      preResolve: true,
-    );
     await gh.singletonAsync<_i130.CrashReporter>(
       () => reportingModule.crashReporter(
-        gh<_i116.AppConfig>(),
+        gh<_i1036.AppConfig>(),
         gh<_i130.AppInfo>(),
       ),
       preResolve: true,
     );
     gh.lazySingleton<_i130.AccessTokenProvider>(
-      () => _i349.SecureStorageAccessTokenProvider(gh<_i130.SecureStorage>()),
+      () => _i103.SecureStorageAccessTokenProvider(gh<_i130.SecureStorage>()),
+    );
+    await gh.singletonAsync<_i130.KeyValueStorage>(
+      () => offlineModule.offlineCacheStore(gh<_i130.KeyValueStorageFactory>()),
+      instanceName: 'offline_cache',
+      preResolve: true,
     );
     await gh.singletonAsync<_i130.KeyValueStorage>(
       () => counterDataModule.counterKeyValueStorage(
@@ -178,8 +186,8 @@ extension GetItInjectableX on _i174.GetIt {
       instanceName: 'counter',
       preResolve: true,
     );
-    gh.lazySingleton<_i109.SettingsLocalDataSource>(
-      () => _i49.SettingsLocalDataSourceImpl(
+    gh.lazySingleton<_i79.SettingsLocalDataSource>(
+      () => _i447.SettingsLocalDataSourceImpl(
         gh<_i130.KeyValueStorage>(instanceName: 'settings'),
       ),
     );
@@ -196,22 +204,17 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i130.IdGenerator>(),
       ),
     );
-    gh.lazySingleton<_i318.CounterLocalDataSource>(
-      () => _i628.CounterLocalDataSourceImpl(
-        gh<_i130.KeyValueStorage>(instanceName: 'counter'),
-      ),
-    );
     gh.lazySingleton<_i361.Dio>(
       () => networkModule.dio(
-        gh<_i116.AppConfig>(),
+        gh<_i1036.AppConfig>(),
         gh<_i130.AccessTokenProvider>(),
         gh<_i130.TokenRefresher>(),
         gh<_i130.SessionExpiryListener>(),
         gh<_i130.AppLogger>(),
       ),
     );
-    gh.factory<_i57.ClearOfflineData>(
-      () => _i57.ClearOfflineData(gh<_i130.OfflineCache>()),
+    gh.factory<_i364.ClearOfflineData>(
+      () => _i364.ClearOfflineData(gh<_i130.OfflineCache>()),
     );
     gh.lazySingleton<_i130.LocalDataEraser>(
       () => dataErasureModule.userDataEraserFor(
@@ -220,13 +223,9 @@ extension GetItInjectableX on _i174.GetIt {
       ),
       instanceName: 'user_data_eraser',
     );
-    gh.factory<_i489.OfflineDataBloc>(
-      () => _i489.OfflineDataBloc(gh<_i57.ClearOfflineData>()),
-    );
-    gh.lazySingleton<_i611.ISettingsRepository>(
-      () => _i398.SettingsRepositoryImpl(
-        gh<_i109.SettingsLocalDataSource>(),
-        gh<_i130.AppLogger>(),
+    gh.lazySingleton<_i148.CounterLocalDataSource>(
+      () => _i514.CounterLocalDataSourceImpl(
+        gh<_i130.KeyValueStorage>(instanceName: 'counter'),
       ),
     );
     gh.lazySingleton<_i130.LocalDataEraser>(
@@ -236,93 +235,102 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i130.AppLogger>(),
       ),
     );
-    gh.lazySingleton<_i298.PostsApi>(
+    gh.lazySingleton<_i16.PostsApi>(
       () => postsDataModule.postsApi(gh<_i361.Dio>()),
     );
-    gh.singleton<_i798.SessionDataCleaner>(
-      () => _i798.SessionDataCleaner(
+    gh.lazySingleton<_i116.ISettingsRepository>(
+      () => _i1034.SettingsRepositoryImpl(
+        gh<_i79.SettingsLocalDataSource>(),
+        gh<_i130.AppLogger>(),
+      ),
+    );
+    gh.singleton<_i902.SessionDataCleaner>(
+      () => _i902.SessionDataCleaner(
         gh<_i130.SessionStatus>(),
         gh<_i130.LocalDataEraser>(instanceName: 'user_data_eraser'),
         gh<_i130.AppLogger>(),
       ),
       dispose: (i) => i.dispose(),
     );
-    gh.lazySingleton<_i446.ICounterRepository>(
-      () => _i922.CounterRepositoryImpl(
-        gh<_i318.CounterLocalDataSource>(),
+    gh.lazySingleton<_i1009.PostsRemoteDataSource>(
+      () => _i335.PostsRemoteDataSourceImpl(gh<_i16.PostsApi>()),
+    );
+    gh.factory<_i636.OfflineDataBloc>(
+      () => _i636.OfflineDataBloc(gh<_i364.ClearOfflineData>()),
+    );
+    gh.lazySingleton<_i946.ICounterRepository>(
+      () => _i965.CounterRepositoryImpl(
+        gh<_i148.CounterLocalDataSource>(),
         gh<_i130.AppLogger>(),
       ),
     );
-    gh.factory<_i436.DecrementCounter>(
-      () => _i436.DecrementCounter(gh<_i446.ICounterRepository>()),
+    gh.factory<_i59.DecrementCounter>(
+      () => _i59.DecrementCounter(gh<_i946.ICounterRepository>()),
     );
-    gh.factory<_i947.GetCounter>(
-      () => _i947.GetCounter(gh<_i446.ICounterRepository>()),
+    gh.factory<_i1044.GetCounter>(
+      () => _i1044.GetCounter(gh<_i946.ICounterRepository>()),
     );
-    gh.factory<_i677.IncrementCounter>(
-      () => _i677.IncrementCounter(gh<_i446.ICounterRepository>()),
+    gh.factory<_i805.IncrementCounter>(
+      () => _i805.IncrementCounter(gh<_i946.ICounterRepository>()),
     );
-    gh.lazySingleton<_i196.PostsRemoteDataSource>(
-      () => _i874.PostsRemoteDataSourceImpl(gh<_i298.PostsApi>()),
+    gh.factory<_i1012.GetSettings>(
+      () => _i1012.GetSettings(gh<_i116.ISettingsRepository>()),
     );
-    gh.factory<_i702.GetSettings>(
-      () => _i702.GetSettings(gh<_i611.ISettingsRepository>()),
+    gh.factory<_i936.UpdateLocalePreference>(
+      () => _i936.UpdateLocalePreference(gh<_i116.ISettingsRepository>()),
     );
-    gh.factory<_i652.UpdateLocalePreference>(
-      () => _i652.UpdateLocalePreference(gh<_i611.ISettingsRepository>()),
+    gh.factory<_i392.UpdateThemePreference>(
+      () => _i392.UpdateThemePreference(gh<_i116.ISettingsRepository>()),
     );
-    gh.factory<_i119.UpdateThemePreference>(
-      () => _i119.UpdateThemePreference(gh<_i611.ISettingsRepository>()),
-    );
-    gh.lazySingleton<_i745.IPostsRepository>(
-      () => _i146.PostsRepositoryImpl(
-        gh<_i196.PostsRemoteDataSource>(),
+    gh.lazySingleton<_i837.IPostsRepository>(
+      () => _i742.PostsRepositoryImpl(
+        gh<_i1009.PostsRemoteDataSource>(),
         gh<_i130.OfflineCache>(),
         gh<_i130.OfflinePolicy>(),
         gh<_i130.AppLogger>(),
         gh<_i130.Clock>(),
       ),
     );
-    gh.factory<_i1015.SettingsBloc>(
-      () => _i1015.SettingsBloc(
-        gh<_i702.GetSettings>(),
-        gh<_i119.UpdateThemePreference>(),
-        gh<_i652.UpdateLocalePreference>(),
+    gh.factory<_i685.SettingsBloc>(
+      () => _i685.SettingsBloc(
+        gh<_i1012.GetSettings>(),
+        gh<_i392.UpdateThemePreference>(),
+        gh<_i936.UpdateLocalePreference>(),
       ),
     );
-    gh.factory<_i856.GetPosts>(
-      () => _i856.GetPosts(gh<_i745.IPostsRepository>()),
-    );
-    gh.factory<_i629.CounterBloc>(
-      () => _i629.CounterBloc(
-        gh<_i947.GetCounter>(),
-        gh<_i677.IncrementCounter>(),
-        gh<_i436.DecrementCounter>(),
+    gh.factory<_i259.CounterBloc>(
+      () => _i259.CounterBloc(
+        gh<_i1044.GetCounter>(),
+        gh<_i805.IncrementCounter>(),
+        gh<_i59.DecrementCounter>(),
       ),
     );
-    gh.factory<_i28.PostsBloc>(() => _i28.PostsBloc(gh<_i856.GetPosts>()));
+    gh.factory<_i532.GetPosts>(
+      () => _i532.GetPosts(gh<_i837.IPostsRepository>()),
+    );
+    gh.factory<_i795.PostsBloc>(() => _i795.PostsBloc(gh<_i532.GetPosts>()));
     return this;
   }
 }
 
-class _$AppInfoModule extends _i642.AppInfoModule {}
+class _$AppInfoModule extends _i347.AppInfoModule {}
 
-class _$OfflineModule extends _i773.OfflineModule {}
+class _$OfflineModule extends _i757.OfflineModule {}
 
-class _$SessionModule extends _i1027.SessionModule {}
+class _$SessionModule extends _i521.SessionModule {}
 
-class _$TimeModule extends _i451.TimeModule {}
+class _$TimeModule extends _i624.TimeModule {}
 
-class _$LoggingModule extends _i915.LoggingModule {}
+class _$LoggingModule extends _i761.LoggingModule {}
 
-class _$SettingsDataModule extends _i1040.SettingsDataModule {}
+class _$SettingsDataModule extends _i782.SettingsDataModule {}
 
-class _$ReportingModule extends _i356.ReportingModule {}
+class _$ReportingModule extends _i384.ReportingModule {}
 
-class _$CounterDataModule extends _i105.CounterDataModule {}
+class _$CounterDataModule extends _i764.CounterDataModule {}
 
-class _$NetworkModule extends _i521.NetworkModule {}
+class _$NetworkModule extends _i155.NetworkModule {}
 
-class _$DataErasureModule extends _i814.DataErasureModule {}
+class _$DataErasureModule extends _i1025.DataErasureModule {}
 
-class _$PostsDataModule extends _i39.PostsDataModule {}
+class _$PostsDataModule extends _i895.PostsDataModule {}

@@ -1,6 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:template/features/posts/domain/value_objects/post_id.dart';
-import 'package:template/features/posts/domain/value_objects/post_title.dart';
+import 'package:visa_world_map/features/posts/domain/value_objects/post_id.dart';
+import 'package:visa_world_map/features/posts/domain/value_objects/post_title.dart';
 
 part 'post.freezed.dart';
 

@@ -101,7 +101,7 @@ abstract class AppLocalizations {
   /// Application name shown in the OS task switcher and browser tab.
   ///
   /// In en, this message translates to:
-  /// **'DDD Template'**
+  /// **'Visa World Map'**
   String get appTitle;
 
   /// Title of the counter screen app bar.
