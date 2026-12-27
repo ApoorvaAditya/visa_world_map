@@ -28,7 +28,7 @@ import 'package:visa_world_map/features/settings/data/datasources/settings_local
 import 'package:visa_world_map/features/settings/data/repositories/settings_repository_impl.dart'
     as _i1034;
 import 'package:visa_world_map/features/settings/data/settings_data_module.dart'
-    as _i782;
+    as _i783;
 import 'package:visa_world_map/features/settings/domain/repositories/i_settings_repository.dart'
     as _i116;
 import 'package:visa_world_map/features/settings/presentation/bloc/settings_bloc.dart'
@@ -51,6 +51,14 @@ import 'package:visa_world_map/features/travel_documents/domain/repositories/i_t
     as _i827;
 import 'package:visa_world_map/features/travel_documents/presentation/bloc/travel_documents_bloc.dart'
     as _i404;
+import 'package:visa_world_map/features/visa_map/application/load_visa_map.dart'
+    as _i277;
+import 'package:visa_world_map/features/visa_map/data/datasources/visa_map_asset_source.dart'
+    as _i135;
+import 'package:visa_world_map/features/visa_map/data/repositories/visa_map_repository_impl.dart'
+    as _i782;
+import 'package:visa_world_map/features/visa_map/domain/repositories/i_visa_map_repository.dart'
+    as _i267;
 import 'package:visa_world_map/infrastructure/app/app_info_module.dart'
     as _i347;
 import 'package:visa_world_map/infrastructure/app/flutter_app_lifecycle.dart'
@@ -110,6 +118,9 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i130.Clock>(() => timeModule.clock());
     gh.lazySingleton<_i130.RandomSource>(() => timeModule.randomSource());
+    gh.lazySingleton<_i135.VisaMapAssetSource>(
+      () => _i135.VisaMapAssetSourceImpl.root(),
+    );
     gh.lazySingleton<_i130.LogPolicy>(
       () => loggingModule.logPolicy(gh<_i1036.AppConfig>()),
     );
@@ -210,6 +221,12 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i130.AppLogger>(),
       ),
     );
+    gh.lazySingleton<_i267.IVisaMapRepository>(
+      () => _i782.VisaMapRepositoryImpl(
+        gh<_i135.VisaMapAssetSource>(),
+        gh<_i130.AppLogger>(),
+      ),
+    );
     gh.factory<_i616.DeleteTravelDocument>(
       () => _i616.DeleteTravelDocument(gh<_i827.ITravelDocumentsRepository>()),
     );
@@ -247,6 +264,9 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i616.DeleteTravelDocument>(),
       ),
     );
+    gh.factory<_i277.LoadVisaMap>(
+      () => _i277.LoadVisaMap(gh<_i267.IVisaMapRepository>()),
+    );
     gh.factory<_i1012.GetSettings>(
       () => _i1012.GetSettings(gh<_i116.ISettingsRepository>()),
     );
@@ -277,7 +297,7 @@ class _$TimeModule extends _i624.TimeModule {}
 
 class _$LoggingModule extends _i761.LoggingModule {}
 
-class _$SettingsDataModule extends _i782.SettingsDataModule {}
+class _$SettingsDataModule extends _i783.SettingsDataModule {}
 
 class _$ReportingModule extends _i384.ReportingModule {}
 

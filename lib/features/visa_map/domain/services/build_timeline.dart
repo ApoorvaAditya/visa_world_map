@@ -1,0 +1,105 @@
+import 'package:fpdart/fpdart.dart';
+import 'package:visa_world_map/features/travel_documents/domain/entities/travel_document.dart';
+import 'package:visa_world_map/features/travel_documents/domain/value_objects/calendar_date.dart';
+import 'package:visa_world_map/features/travel_documents/domain/value_objects/calendar_period.dart';
+import 'package:visa_world_map/features/visa_map/domain/entities/place_access.dart';
+import 'package:visa_world_map/features/visa_map/domain/entities/timeline_entry.dart';
+import 'package:visa_world_map/features/visa_map/domain/entities/visa_catalog.dart';
+import 'package:visa_world_map/features/visa_map/domain/services/access_on.dart';
+
+/// Every day after [today] on which your access changes, soonest first.
+///
+/// That is the day after a document expires, but also the day a visa has less
+/// time left than a country asks for, and the day a country changes its
+/// rules. Each entry lists only places that no other document makes up for.
+List<TimelineEntry> buildTimeline(
+  CalendarDate today,
+  List<TravelDocument> documents,
+  VisaCatalog catalog,
+) {
+  final causes = <CalendarDate, List<TimelineCause>>{};
+  void add(CalendarDate date, TimelineCause cause) {
+    if (!date.isAfter(today)) return;
+    final known = causes.putIfAbsent(date, () => []);
+    if (!known.contains(cause)) known.add(cause);
+  }
+
+  for (final document in documents) {
+    if (document.expiry case Some(value: final expiry)) {
+      add(expiry.addDays(1), TimelineCause.expired(document));
+    }
+  }
+  for (final passport in documents.whereType<Passport>()) {
+    final rules = catalog.passports[passport.issuer];
+    if (rules == null) continue;
+    for (final requirements in rules.requirements.values) {
+      for (final requirement in requirements.items) {
+        if (requirement.from case Some(value: final from)) {
+          add(from, TimelineCause.newRules(passport));
+        }
+      }
+    }
+    for (final perk in rules.perks.values.expand((perks) => perks)) {
+      for (final document in documents) {
+        if ((perk.minValidity, document.expiry) case (
+          Some(value: final period),
+          Some(value: final expiry),
+        )) {
+          final last = _lastDayWith(period, until: expiry);
+          if (catalog.unlocks(document, perk, last)) {
+            add(last.addDays(1), TimelineCause.tooShort(document));
+          }
+        }
+      }
+    }
+  }
+
+  return [
+    for (final date in causes.keys.toList()..sort())
+      ?_entryOn(date, causes[date] ?? const [], documents, catalog),
+  ];
+}
+
+TimelineEntry? _entryOn(
+  CalendarDate date,
+  List<TimelineCause> causes,
+  List<TravelDocument> documents,
+  VisaCatalog catalog,
+) {
+  final before = accessOn(date.addDays(-1), documents, catalog);
+  final after = accessOn(date, documents, catalog);
+  final changes = [
+    for (final MapEntry(key: place, value: old) in before.entries)
+      if (after[place] case final PlaceAccess now when _differs(old, now))
+        PlaceChange(place: place, before: old, after: now),
+  ];
+  // An expired document is worth knowing about even when nothing changes.
+  final expired = causes.whereType<DocumentExpired>().toList();
+  if (changes.isEmpty && expired.isEmpty) return null;
+  return TimelineEntry(
+    date: date,
+    causes: changes.isEmpty ? expired : causes,
+    changes: changes,
+  );
+}
+
+bool _differs(PlaceAccess before, PlaceAccess after) =>
+    before.status != after.status ||
+    before.best.flatMap((way) => way.stay) !=
+        after.best.flatMap((way) => way.stay);
+
+/// The last day on which a document valid [until] still has [period] left.
+CalendarDate _lastDayWith(
+  CalendarPeriod period, {
+  required CalendarDate until,
+}) {
+  // Months differ in length, so start close and step to the exact day.
+  var day = until.addDays(-period.approximateDays);
+  while (!day.add(period).isAfter(until)) {
+    day = day.addDays(1);
+  }
+  while (day.add(period).isAfter(until)) {
+    day = day.addDays(-1);
+  }
+  return day;
+}

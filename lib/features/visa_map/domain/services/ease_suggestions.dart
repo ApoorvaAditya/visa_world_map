@@ -1,0 +1,70 @@
+import 'package:fpdart/fpdart.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:visa_world_map/features/places/domain/value_objects/place_code.dart';
+import 'package:visa_world_map/features/travel_documents/domain/entities/travel_document.dart';
+import 'package:visa_world_map/features/travel_documents/domain/value_objects/calendar_date.dart';
+import 'package:visa_world_map/features/travel_documents/domain/value_objects/calendar_period.dart';
+import 'package:visa_world_map/features/visa_map/domain/entities/visa_catalog.dart';
+import 'package:visa_world_map/features/visa_map/domain/value_objects/access_status.dart';
+import 'package:visa_world_map/features/visa_map/domain/value_objects/localized_text.dart';
+import 'package:visa_world_map/features/visa_map/domain/value_objects/stay.dart';
+
+part 'ease_suggestions.freezed.dart';
+
+/// Documents that would make a place easier to enter.
+@freezed
+abstract class EaseSuggestion with _$EaseSuggestion {
+  /// Creates a suggestion.
+  const factory({
+    /// How easy it would be.
+    required AccessStatus status,
+    required Option<Stay> stay,
+    required List<Issuer> issuers,
+    required Set<AcceptedDocument> accepts,
+    required Option<CalendarPeriod> minValidity,
+    required Option<LocalizedText> condition,
+  }) = _EaseSuggestion;
+}
+
+/// What would make [place] easier to enter than [current], easiest first.
+/// Empty without a valid passport.
+List<EaseSuggestion> easeSuggestions({
+  required PlaceCode place,
+  required AccessStatus current,
+  required CalendarDate date,
+  required List<TravelDocument> documents,
+  required VisaCatalog catalog,
+}) {
+  final passports = documents
+      .whereType<Passport>()
+      .where((passport) => passport.isValidOn(date))
+      .toList();
+  if (passports.isEmpty) return const [];
+  final suggestions = <EaseSuggestion>{
+    for (final passport in passports)
+      for (final perk
+          in catalog.passports[passport.issuer]?.perks[place] ?? const <Perk>[])
+        EaseSuggestion(
+          status: perk.option.type.status,
+          stay: perk.option.stay,
+          issuers: perk.issuers,
+          accepts: perk.accepts,
+          minValidity: perk.minValidity,
+          condition: perk.condition,
+        ),
+    for (final rule in catalog.coverage)
+      if (rule.covers.contains(place))
+        EaseSuggestion(
+          status: AccessStatus.covered,
+          stay: const None(),
+          issuers: rule.issuers,
+          accepts: AcceptedDocument.values.toSet(),
+          minValidity: const None(),
+          condition: const None(),
+        ),
+  };
+  return suggestions
+      .where((suggestion) => suggestion.status.isEasierThan(current))
+      .toList()
+      .sortWith((suggestion) => suggestion.status.index, Order.orderInt);
+}

@@ -1,0 +1,210 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:fpdart/fpdart.dart';
+import 'package:visa_world_map/features/places/domain/value_objects/place_code.dart';
+import 'package:visa_world_map/features/travel_documents/domain/entities/travel_document.dart';
+import 'package:visa_world_map/features/visa_map/domain/entities/place_access.dart';
+import 'package:visa_world_map/features/visa_map/domain/entities/visa_catalog.dart';
+import 'package:visa_world_map/features/visa_map/domain/services/access_on.dart';
+import 'package:visa_world_map/features/visa_map/domain/services/ease_suggestions.dart';
+import 'package:visa_world_map/features/visa_map/domain/value_objects/access_status.dart';
+import 'package:visa_world_map/features/visa_map/domain/value_objects/localized_text.dart';
+import 'package:visa_world_map/features/visa_map/domain/value_objects/stay.dart';
+
+import '../../../helpers/fixtures.dart';
+import '../../../helpers/visa_data.dart';
+
+void main() {
+  late VisaCatalog catalog;
+  setUpAll(() async => catalog = (await shippedData()).catalog);
+
+  final india = passportOf('IND');
+
+  Map<PlaceCode, PlaceAccess> access(
+    List<TravelDocument> documents, {
+    String on = '2026-12-27',
+  }) => accessOn(dateOf(on), documents, catalog);
+
+  AccessStatus status(
+    String place,
+    List<TravelDocument> documents, {
+    String on = '2026-12-27',
+  }) => access(documents, on: on)[placeOf(place)]!.status;
+
+  test('without a passport nothing is set, whatever else you hold', () {
+    for (final documents in <List<TravelDocument>>[
+      [],
+      [visaOf('USA')],
+      [passportOf('IND', expiry: '2026-12-26'), visaOf('USA')],
+    ]) {
+      expect(access(documents).values.map((a) => a.status).toSet(), {
+        AccessStatus.notSet,
+      });
+    }
+  });
+
+  test('an Indian passport alone', () {
+    expect(status('IND', [india]), AccessStatus.home);
+    expect(status('THA', [india]), AccessStatus.noVisa);
+    expect(status('IDN', [india]), AccessStatus.onArrival);
+    expect(status('VNM', [india]), AccessStatus.online);
+    expect(status('MEX', [india]), AccessStatus.embassy);
+    expect(status('PAK', [india]), AccessStatus.restricted);
+    expect(status('UMI', [india]), AccessStatus.noData);
+  });
+
+  test('a passport without rules still has a home and covers', () {
+    final documents = [passportOf('BRA'), visaOf('USA')];
+    expect(status('BRA', documents), AccessStatus.home);
+    expect(status('USA', documents), AccessStatus.covered);
+    expect(status('PRI', documents), AccessStatus.covered);
+    // Perks belong to the Indian passport.
+    expect(status('MEX', documents), AccessStatus.noData);
+  });
+
+  test('a US visa opens Mexico, whatever the number of entries', () {
+    expect(status('MEX', [india, visaOf('USA')]), AccessStatus.noVisa);
+    expect(
+      status('MEX', [india, visaOf('USA', entries: VisaEntries.single)]),
+      AccessStatus.noVisa,
+    );
+  });
+
+  test('perks for multiple entries stay locked with a single entry', () {
+    expect(status('BMU', [india, visaOf('USA')]), AccessStatus.noVisa);
+    expect(
+      status('BMU', [india, visaOf('USA', entries: VisaEntries.single)]),
+      AccessStatus.embassy,
+    );
+  });
+
+  test('a Schengen permit does not open Gibraltar, a multiple visa does', () {
+    expect(status('GIB', [india, permitOf('FRA')]), AccessStatus.embassy);
+    expect(status('GIB', [india, visaOf('FRA')]), AccessStatus.noVisa);
+  });
+
+  test('only a permanent US permit opens Canada', () {
+    expect(status('CAN', [india, permitOf('USA')]), AccessStatus.embassy);
+    expect(
+      status('CAN', [
+        india,
+        permitOf('USA', duration: PermitDuration.permanent),
+      ]),
+      AccessStatus.noVisa,
+    );
+  });
+
+  test('a Schengen visa covers the whole area and its microstates', () {
+    final documents = [india, visaOf('DEU')];
+    for (final place in ['DEU', 'FRA', 'CHE', 'MCO', 'VAT', 'ALA']) {
+      expect(status(place, documents), AccessStatus.covered, reason: place);
+    }
+    for (final place in ['IRL', 'GRL', 'GUF']) {
+      expect(status(place, documents), AccessStatus.embassy, reason: place);
+    }
+  });
+
+  test('Peru needs six more months on the visa', () {
+    final documents = [india, visaOf('USA', expiry: '2027-08-31')];
+    expect(status('PER', documents, on: '2027-02-28'), AccessStatus.noVisa);
+    expect(status('PER', documents, on: '2027-03-01'), AccessStatus.embassy);
+    // Mexico does not mind.
+    expect(status('MEX', documents, on: '2027-08-31'), AccessStatus.noVisa);
+    expect(status('MEX', documents, on: '2027-09-01'), AccessStatus.embassy);
+  });
+
+  test('announced changes start on their day', () {
+    expect(status('MYS', [india], on: '2026-12-31'), AccessStatus.noVisa);
+    expect(status('MYS', [india], on: '2027-01-01'), AccessStatus.embassy);
+  });
+
+  test('a longer stay wins within a group', () {
+    final best = access([india, visaOf('USA')])[placeOf('PHL')]!.best;
+    expect(best.flatMap((way) => way.stay), Some(Stay.upTo(periodOf('P30D'))));
+  });
+
+  test('ways are sorted and the first one gives the status', () {
+    final all = access([
+      india,
+      passportOf('BRA'),
+      visaOf('USA'),
+      permitOf('ARE'),
+      visaOf('GBR'),
+    ]);
+    for (final MapEntry(key: place, value: answer) in all.entries) {
+      final order = answer.ways.map((way) => way.status.index).toList();
+      expect(order, [...order]..sort(), reason: '$place');
+      if (answer.ways.isNotEmpty) {
+        expect(answer.ways.first.status, answer.status);
+      }
+    }
+  });
+
+  test('a filter finds both general ways, but not ones made pointless', () {
+    expect(access([india])[placeOf('KHM')]!.groups, {
+      AccessStatus.onArrival,
+      AccessStatus.online,
+    });
+    expect(access([india, visaOf('USA')])[placeOf('MEX')]!.groups, {
+      AccessStatus.noVisa,
+    });
+    expect(access([])[placeOf('MEX')]!.groups, {AccessStatus.notSet});
+  });
+
+  group('Stay', () {
+    test('compares', () {
+      final month = Stay.upTo(periodOf('P1M'));
+      final year = Stay.upTo(periodOf('P1Y'));
+      const forever = Stay.unlimited();
+      expect(year.isLongerThan(month), isTrue);
+      expect(month.isLongerThan(year), isFalse);
+      expect(forever.isLongerThan(year), isTrue);
+      expect(year.isLongerThan(forever), isFalse);
+      expect(forever.isLongerThan(forever), isFalse);
+    });
+  });
+
+  group('LocalizedText', () {
+    test('falls back to English', () {
+      final text = LocalizedText.create({'en': 'Hi', 'es': 'Hola'})
+          .getOrElse(() => fail('valid'));
+      expect(text.inLanguage('es'), 'Hola');
+      expect(text.inLanguage('fr'), 'Hi');
+      expect(LocalizedText.create({'es': 'Hola'}).isNone(), isTrue);
+    });
+  });
+
+  group('easeSuggestions', () {
+    List<EaseSuggestion> suggest(
+      String place,
+      List<TravelDocument> documents,
+    ) => easeSuggestions(
+      place: placeOf(place),
+      current: status(place, documents),
+      date: dateOf('2026-12-27'),
+      documents: documents,
+      catalog: catalog,
+    );
+
+    test('names what would help, easiest first', () {
+      final mexico = suggest('MEX', [india]);
+      expect(mexico.single.status, AccessStatus.noVisa);
+      expect(mexico.single.issuers, contains(Issuer.country(placeOf('USA'))));
+      final statuses = [
+        for (final s in suggest('ALB', [india])) s.status.index,
+      ];
+      expect(statuses, [...statuses]..sort());
+    });
+
+    test('says that a Schengen visa covers France', () {
+      final france = suggest('FRA', [india]).single;
+      expect(france.status, AccessStatus.covered);
+      expect(france.issuers, [const Issuer.zone(Zone.schengen)]);
+    });
+
+    test('is empty when nothing would be easier, or without a passport', () {
+      expect(suggest('MEX', [india, visaOf('USA')]), isEmpty);
+      expect(suggest('THA', [india]), isEmpty);
+      expect(suggest('MEX', []), isEmpty);
+    });
+  });
+}
