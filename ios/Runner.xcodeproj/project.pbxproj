@@ -7,31 +7,34 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		0D3F923C1096157E94B8A582 /* Flutter/stagingDebug.xcconfig in Resources */ = {isa = PBXBuildFile; fileRef = 3E9FACC71B93B83441B4C967 /* Flutter/stagingDebug.xcconfig */; };
+		0D3F923C1096157E94B8A582 /* stagingDebug.xcconfig in Resources */ = {isa = PBXBuildFile; fileRef = 3E9FACC71B93B83441B4C967 /* stagingDebug.xcconfig */; };
 		1498D2341E8E89220040F4C2 /* GeneratedPluginRegistrant.m in Sources */ = {isa = PBXBuildFile; fileRef = 1498D2331E8E89220040F4C2 /* GeneratedPluginRegistrant.m */; };
-		1B3B95F2483902DC04506612 /* Flutter/developmentDebug.xcconfig in Resources */ = {isa = PBXBuildFile; fileRef = 5C97251AE338D8514CDFD7F6 /* Flutter/developmentDebug.xcconfig */; };
-		2CAE0C05F77B564E96D3FF34 /* Flutter/developmentRelease.xcconfig in Resources */ = {isa = PBXBuildFile; fileRef = 7166255A84F02A95FA0182E0 /* Flutter/developmentRelease.xcconfig */; };
-		324D7460F7F36316FB4B5E7C /* Flutter/productionRelease.xcconfig in Resources */ = {isa = PBXBuildFile; fileRef = 47C621860244857C936F519A /* Flutter/productionRelease.xcconfig */; };
+		1B3B95F2483902DC04506612 /* developmentDebug.xcconfig in Resources */ = {isa = PBXBuildFile; fileRef = 5C97251AE338D8514CDFD7F6 /* developmentDebug.xcconfig */; };
+		2CAE0C05F77B564E96D3FF34 /* developmentRelease.xcconfig in Resources */ = {isa = PBXBuildFile; fileRef = 7166255A84F02A95FA0182E0 /* developmentRelease.xcconfig */; };
+		324D7460F7F36316FB4B5E7C /* productionRelease.xcconfig in Resources */ = {isa = PBXBuildFile; fileRef = 47C621860244857C936F519A /* productionRelease.xcconfig */; };
 		331C808B294A63AB00263BE5 /* RunnerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 331C807B294A618700263BE5 /* RunnerTests.swift */; };
 		3B3967161E833CAA004F5970 /* AppFrameworkInfo.plist in Resources */ = {isa = PBXBuildFile; fileRef = 3B3967151E833CAA004F5970 /* AppFrameworkInfo.plist */; };
-		3C60FDA5693BAC65E8DA40B8 /* Flutter/productionProfile.xcconfig in Resources */ = {isa = PBXBuildFile; fileRef = B0243B9E078E9F25FD0B1349 /* Flutter/productionProfile.xcconfig */; };
+		3C60FDA5693BAC65E8DA40B8 /* productionProfile.xcconfig in Resources */ = {isa = PBXBuildFile; fileRef = B0243B9E078E9F25FD0B1349 /* productionProfile.xcconfig */; };
 		74858FAF1ED2DC5600515810 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74858FAE1ED2DC5600515810 /* AppDelegate.swift */; };
-		78294C67F7D18ABA907132B0 /* Flutter/developmentProfile.xcconfig in Resources */ = {isa = PBXBuildFile; fileRef = B25AC014A1E8AD7772D46CD4 /* Flutter/developmentProfile.xcconfig */; };
+		78294C67F7D18ABA907132B0 /* developmentProfile.xcconfig in Resources */ = {isa = PBXBuildFile; fileRef = B25AC014A1E8AD7772D46CD4 /* developmentProfile.xcconfig */; };
+		78A318202AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage in Frameworks */ = {isa = PBXBuildFile; productRef = 78A3181F2AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage */; };
 		7A1E5C2B2F00A10000C0FFEE /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 7A1E5C2C2F00A10000C0FFEE /* PrivacyInfo.xcprivacy */; };
-		7A78C02ADB83D8362E0F05E0 /* Flutter/stagingRelease.xcconfig in Resources */ = {isa = PBXBuildFile; fileRef = 7CF4B8363C5C0451373B02C2 /* Flutter/stagingRelease.xcconfig */; };
+		7A78C02ADB83D8362E0F05E0 /* stagingRelease.xcconfig in Resources */ = {isa = PBXBuildFile; fileRef = 7CF4B8363C5C0451373B02C2 /* stagingRelease.xcconfig */; };
 		97C146FC1CF9000F007C117D /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FA1CF9000F007C117D /* Main.storyboard */; };
 		97C146FE1CF9000F007C117D /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FD1CF9000F007C117D /* Assets.xcassets */; };
 		97C147011CF9000F007C117D /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FF1CF9000F007C117D /* LaunchScreen.storyboard */; };
-		A320EEA2C060CDB7ECB3F4EF /* Flutter/stagingProfile.xcconfig in Resources */ = {isa = PBXBuildFile; fileRef = DB93295129434BFCD97F0091 /* Flutter/stagingProfile.xcconfig */; };
-		E57174C38B3BC3CF2E31CAEC /* Flutter/productionDebug.xcconfig in Resources */ = {isa = PBXBuildFile; fileRef = B14A2DACF29C45DF8F8EA77A /* Flutter/productionDebug.xcconfig */; };
+		A320EEA2C060CDB7ECB3F4EF /* stagingProfile.xcconfig in Resources */ = {isa = PBXBuildFile; fileRef = DB93295129434BFCD97F0091 /* stagingProfile.xcconfig */; };
+		B6350FC9F49C6BA85A8A65AB /* Pods_RunnerTests.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = E2EFA7BF3B6ADA5186CA29B3 /* Pods_RunnerTests.framework */; };
+		DBDC0053DC45763AB6A2D256 /* Pods_Runner.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 7EBF740E8244BA237669E636 /* Pods_Runner.framework */; };
+		E57174C38B3BC3CF2E31CAEC /* productionDebug.xcconfig in Resources */ = {isa = PBXBuildFile; fileRef = B14A2DACF29C45DF8F8EA77A /* productionDebug.xcconfig */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
-		331C8085294A63A400263BE5 = {
+		331C8085294A63A400263BE5 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 97C146E61CF9000F007C117D /* Project object */;
 			proxyType = 1;
-			remoteGlobalIDString = 97C146ED1CF9000F007C117D /* Runner */;
+			remoteGlobalIDString = 97C146ED1CF9000F007C117D;
 			remoteInfo = Runner;
 		};
 /* End PBXContainerItemProxy section */
@@ -50,20 +53,32 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		0631031496C944C95574A91B /* Pods-RunnerTests.profile.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-RunnerTests.profile.xcconfig"; path = "Target Support Files/Pods-RunnerTests/Pods-RunnerTests.profile.xcconfig"; sourceTree = "<group>"; };
 		1498D2321E8E86230040F4C2 /* GeneratedPluginRegistrant.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = GeneratedPluginRegistrant.h; sourceTree = "<group>"; };
 		1498D2331E8E89220040F4C2 /* GeneratedPluginRegistrant.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = GeneratedPluginRegistrant.m; sourceTree = "<group>"; };
+		17EDCD655154884B854A112A /* Pods-Runner.profile-development.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.profile-development.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.profile-development.xcconfig"; sourceTree = "<group>"; };
+		21609C68864409C89C7B25A7 /* Pods-Runner.profile-staging.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.profile-staging.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.profile-staging.xcconfig"; sourceTree = "<group>"; };
 		331C807B294A618700263BE5 /* RunnerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RunnerTests.swift; sourceTree = "<group>"; };
 		331C8081294A63A400263BE5 /* RunnerTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = RunnerTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		3B3967151E833CAA004F5970 /* AppFrameworkInfo.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = AppFrameworkInfo.plist; path = Flutter/AppFrameworkInfo.plist; sourceTree = "<group>"; };
-		3E9FACC71B93B83441B4C967 /* Flutter/stagingDebug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; path = Flutter/stagingDebug.xcconfig; sourceTree = "<group>"; };
-		47C621860244857C936F519A /* Flutter/productionRelease.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; path = Flutter/productionRelease.xcconfig; sourceTree = "<group>"; };
-		5C97251AE338D8514CDFD7F6 /* Flutter/developmentDebug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; path = Flutter/developmentDebug.xcconfig; sourceTree = "<group>"; };
-		7166255A84F02A95FA0182E0 /* Flutter/developmentRelease.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; path = Flutter/developmentRelease.xcconfig; sourceTree = "<group>"; };
+		3E9FACC71B93B83441B4C967 /* stagingDebug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; path = Flutter/stagingDebug.xcconfig; sourceTree = "<group>"; };
+		402CA3E7D33109C6C34D4C7F /* Pods-RunnerTests.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-RunnerTests.release.xcconfig"; path = "Target Support Files/Pods-RunnerTests/Pods-RunnerTests.release.xcconfig"; sourceTree = "<group>"; };
+		40FD9DD5FB6A7ACF80F7BC3E /* Pods-RunnerTests.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-RunnerTests.debug.xcconfig"; path = "Target Support Files/Pods-RunnerTests/Pods-RunnerTests.debug.xcconfig"; sourceTree = "<group>"; };
+		46F8F01223B39CD182D88B17 /* Pods-Runner.release-staging.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.release-staging.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.release-staging.xcconfig"; sourceTree = "<group>"; };
+		47C621860244857C936F519A /* productionRelease.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; path = Flutter/productionRelease.xcconfig; sourceTree = "<group>"; };
+		5678F08CAA86EC7E86DDAB4B /* Pods-Runner.debug-production.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.debug-production.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.debug-production.xcconfig"; sourceTree = "<group>"; };
+		5C97251AE338D8514CDFD7F6 /* developmentDebug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; path = Flutter/developmentDebug.xcconfig; sourceTree = "<group>"; };
+		6306883CEC8591D3439D5457 /* Pods-Runner.profile-production.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.profile-production.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.profile-production.xcconfig"; sourceTree = "<group>"; };
+		7166255A84F02A95FA0182E0 /* developmentRelease.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; path = Flutter/developmentRelease.xcconfig; sourceTree = "<group>"; };
 		74858FAD1ED2DC5600515810 /* Runner-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "Runner-Bridging-Header.h"; sourceTree = "<group>"; };
 		74858FAE1ED2DC5600515810 /* AppDelegate.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+		78E0A7A72DC9AD7400C4905E /* FlutterGeneratedPluginSwiftPackage */ = {isa = PBXFileReference; lastKnownFileType = wrapper; name = FlutterGeneratedPluginSwiftPackage; path = Flutter/ephemeral/Packages/FlutterGeneratedPluginSwiftPackage; sourceTree = "<group>"; };
 		7A1E5C2C2F00A10000C0FFEE /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		7AFA3C8E1D35360C0083082E /* Release.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = Release.xcconfig; path = Flutter/Release.xcconfig; sourceTree = "<group>"; };
-		7CF4B8363C5C0451373B02C2 /* Flutter/stagingRelease.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; path = Flutter/stagingRelease.xcconfig; sourceTree = "<group>"; };
+		7CF4B8363C5C0451373B02C2 /* stagingRelease.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; path = Flutter/stagingRelease.xcconfig; sourceTree = "<group>"; };
+		7EBF740E8244BA237669E636 /* Pods_Runner.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_Runner.framework; sourceTree = BUILT_PRODUCTS_DIR; };
+		7F018ECCE7E0CD354C041BF5 /* Pods-Runner.debug-development.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.debug-development.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.debug-development.xcconfig"; sourceTree = "<group>"; };
+		8DB84EEB9275B284C7617A71 /* Pods-Runner.release-production.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.release-production.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.release-production.xcconfig"; sourceTree = "<group>"; };
 		9740EEB21CF90195004384FC /* Debug.xcconfig */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.xcconfig; name = Debug.xcconfig; path = Flutter/Debug.xcconfig; sourceTree = "<group>"; };
 		9740EEB31CF90195004384FC /* Generated.xcconfig */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.xcconfig; name = Generated.xcconfig; path = Flutter/Generated.xcconfig; sourceTree = "<group>"; };
 		97C146EE1CF9000F007C117D /* Runner.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Runner.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -71,10 +86,16 @@
 		97C146FD1CF9000F007C117D /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		97C147001CF9000F007C117D /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/LaunchScreen.storyboard; sourceTree = "<group>"; };
 		97C147021CF9000F007C117D /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
-		B0243B9E078E9F25FD0B1349 /* Flutter/productionProfile.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; path = Flutter/productionProfile.xcconfig; sourceTree = "<group>"; };
-		B14A2DACF29C45DF8F8EA77A /* Flutter/productionDebug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; path = Flutter/productionDebug.xcconfig; sourceTree = "<group>"; };
-		B25AC014A1E8AD7772D46CD4 /* Flutter/developmentProfile.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; path = Flutter/developmentProfile.xcconfig; sourceTree = "<group>"; };
-		DB93295129434BFCD97F0091 /* Flutter/stagingProfile.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; path = Flutter/stagingProfile.xcconfig; sourceTree = "<group>"; };
+		A3D812EDBA81AAD4F07D5A01 /* Pods-Runner.release-development.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.release-development.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.release-development.xcconfig"; sourceTree = "<group>"; };
+		A5C9CB2404B680F908E12AA1 /* Pods-Runner.debug-staging.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.debug-staging.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.debug-staging.xcconfig"; sourceTree = "<group>"; };
+		B0243B9E078E9F25FD0B1349 /* productionProfile.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; path = Flutter/productionProfile.xcconfig; sourceTree = "<group>"; };
+		B14A2DACF29C45DF8F8EA77A /* productionDebug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; path = Flutter/productionDebug.xcconfig; sourceTree = "<group>"; };
+		B25AC014A1E8AD7772D46CD4 /* developmentProfile.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; path = Flutter/developmentProfile.xcconfig; sourceTree = "<group>"; };
+		DB93295129434BFCD97F0091 /* stagingProfile.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; path = Flutter/stagingProfile.xcconfig; sourceTree = "<group>"; };
+		DCD41B0C971C6F20C67A3E4A /* Pods-Runner.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.debug.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.debug.xcconfig"; sourceTree = "<group>"; };
+		DF21A7BC45EC0D189E053B2A /* Pods-Runner.profile.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.profile.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.profile.xcconfig"; sourceTree = "<group>"; };
+		E2EFA7BF3B6ADA5186CA29B3 /* Pods_RunnerTests.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_RunnerTests.framework; sourceTree = BUILT_PRODUCTS_DIR; };
+		E59EDE8E71B00C87ED52430B /* Pods-Runner.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.release.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.release.xcconfig"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -82,6 +103,16 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				78A318202AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage in Frameworks */,
+				DBDC0053DC45763AB6A2D256 /* Pods_Runner.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		D4B68ADD7549680DF178968A /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B6350FC9F49C6BA85A8A65AB /* Pods_RunnerTests.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -96,22 +127,46 @@
 			path = RunnerTests;
 			sourceTree = "<group>";
 		};
+		8F258E633A2D63ADEA28BCDB /* Pods */ = {
+			isa = PBXGroup;
+			children = (
+				DCD41B0C971C6F20C67A3E4A /* Pods-Runner.debug.xcconfig */,
+				E59EDE8E71B00C87ED52430B /* Pods-Runner.release.xcconfig */,
+				DF21A7BC45EC0D189E053B2A /* Pods-Runner.profile.xcconfig */,
+				7F018ECCE7E0CD354C041BF5 /* Pods-Runner.debug-development.xcconfig */,
+				17EDCD655154884B854A112A /* Pods-Runner.profile-development.xcconfig */,
+				A3D812EDBA81AAD4F07D5A01 /* Pods-Runner.release-development.xcconfig */,
+				A5C9CB2404B680F908E12AA1 /* Pods-Runner.debug-staging.xcconfig */,
+				21609C68864409C89C7B25A7 /* Pods-Runner.profile-staging.xcconfig */,
+				46F8F01223B39CD182D88B17 /* Pods-Runner.release-staging.xcconfig */,
+				5678F08CAA86EC7E86DDAB4B /* Pods-Runner.debug-production.xcconfig */,
+				6306883CEC8591D3439D5457 /* Pods-Runner.profile-production.xcconfig */,
+				8DB84EEB9275B284C7617A71 /* Pods-Runner.release-production.xcconfig */,
+				40FD9DD5FB6A7ACF80F7BC3E /* Pods-RunnerTests.debug.xcconfig */,
+				402CA3E7D33109C6C34D4C7F /* Pods-RunnerTests.release.xcconfig */,
+				0631031496C944C95574A91B /* Pods-RunnerTests.profile.xcconfig */,
+			);
+			name = Pods;
+			path = Pods;
+			sourceTree = "<group>";
+		};
 		9740EEB11CF90186004384FC /* Flutter */ = {
 			isa = PBXGroup;
 			children = (
+				78E0A7A72DC9AD7400C4905E /* FlutterGeneratedPluginSwiftPackage */,
 				3B3967151E833CAA004F5970 /* AppFrameworkInfo.plist */,
 				9740EEB21CF90195004384FC /* Debug.xcconfig */,
 				7AFA3C8E1D35360C0083082E /* Release.xcconfig */,
 				9740EEB31CF90195004384FC /* Generated.xcconfig */,
-				5C97251AE338D8514CDFD7F6 /* Flutter/developmentDebug.xcconfig */,
-				B25AC014A1E8AD7772D46CD4 /* Flutter/developmentProfile.xcconfig */,
-				7166255A84F02A95FA0182E0 /* Flutter/developmentRelease.xcconfig */,
-				3E9FACC71B93B83441B4C967 /* Flutter/stagingDebug.xcconfig */,
-				DB93295129434BFCD97F0091 /* Flutter/stagingProfile.xcconfig */,
-				7CF4B8363C5C0451373B02C2 /* Flutter/stagingRelease.xcconfig */,
-				B14A2DACF29C45DF8F8EA77A /* Flutter/productionDebug.xcconfig */,
-				B0243B9E078E9F25FD0B1349 /* Flutter/productionProfile.xcconfig */,
-				47C621860244857C936F519A /* Flutter/productionRelease.xcconfig */,
+				5C97251AE338D8514CDFD7F6 /* developmentDebug.xcconfig */,
+				B25AC014A1E8AD7772D46CD4 /* developmentProfile.xcconfig */,
+				7166255A84F02A95FA0182E0 /* developmentRelease.xcconfig */,
+				3E9FACC71B93B83441B4C967 /* stagingDebug.xcconfig */,
+				DB93295129434BFCD97F0091 /* stagingProfile.xcconfig */,
+				7CF4B8363C5C0451373B02C2 /* stagingRelease.xcconfig */,
+				B14A2DACF29C45DF8F8EA77A /* productionDebug.xcconfig */,
+				B0243B9E078E9F25FD0B1349 /* productionProfile.xcconfig */,
+				47C621860244857C936F519A /* productionRelease.xcconfig */,
 			);
 			name = Flutter;
 			sourceTree = "<group>";
@@ -123,6 +178,8 @@
 				97C146F01CF9000F007C117D /* Runner */,
 				97C146EF1CF9000F007C117D /* Products */,
 				331C8082294A63A400263BE5 /* RunnerTests */,
+				8F258E633A2D63ADEA28BCDB /* Pods */,
+				DFBD9D03A2041E8B17C84EA0 /* Frameworks */,
 			);
 			sourceTree = "<group>";
 		};
@@ -151,6 +208,15 @@
 			path = Runner;
 			sourceTree = "<group>";
 		};
+		DFBD9D03A2041E8B17C84EA0 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				7EBF740E8244BA237669E636 /* Pods_Runner.framework */,
+				E2EFA7BF3B6ADA5186CA29B3 /* Pods_RunnerTests.framework */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -158,13 +224,15 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = 331C8087294A63A400263BE5 /* Build configuration list for PBXNativeTarget "RunnerTests" */;
 			buildPhases = (
+				803B23FC27B7525DF715E65F /* [CP] Check Pods Manifest.lock */,
 				331C807D294A63A400263BE5 /* Sources */,
 				331C807F294A63A400263BE5 /* Resources */,
+				D4B68ADD7549680DF178968A /* Frameworks */,
 			);
 			buildRules = (
 			);
 			dependencies = (
-				331C8086294A63A400263BE5,
+				331C8086294A63A400263BE5 /* PBXTargetDependency */,
 			);
 			name = RunnerTests;
 			productName = RunnerTests;
@@ -175,6 +243,7 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = 97C147051CF9000F007C117D /* Build configuration list for PBXNativeTarget "Runner" */;
 			buildPhases = (
+				4B17E4ADFD741757B54EE52B /* [CP] Check Pods Manifest.lock */,
 				9740EEB61CF901F6004384FC /* Run Script */,
 				97C146EA1CF9000F007C117D /* Sources */,
 				97C146EB1CF9000F007C117D /* Frameworks */,
@@ -187,6 +256,9 @@
 			dependencies = (
 			);
 			name = Runner;
+			packageProductDependencies = (
+				78A3181F2AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage */,
+			);
 			productName = Runner;
 			productReference = 97C146EE1CF9000F007C117D /* Runner.app */;
 			productType = "com.apple.product-type.application";
@@ -203,7 +275,7 @@
 				TargetAttributes = {
 					331C8080294A63A400263BE5 = {
 						CreatedOnToolsVersion = 14.0;
-						TestTargetID = 97C146ED1CF9000F007C117D /* Runner */;
+						TestTargetID = 97C146ED1CF9000F007C117D;
 					};
 					97C146ED1CF9000F007C117D = {
 						CreatedOnToolsVersion = 7.3.1;
@@ -220,6 +292,9 @@
 				Base,
 			);
 			mainGroup = 97C146E51CF9000F007C117D;
+			packageReferences = (
+				781AD8BC2B33823900A9FFBB /* XCLocalSwiftPackageReference "FlutterGeneratedPluginSwiftPackage" */,
+			);
 			productRefGroup = 97C146EF1CF9000F007C117D /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
@@ -247,15 +322,15 @@
 				7A1E5C2B2F00A10000C0FFEE /* PrivacyInfo.xcprivacy in Resources */,
 				97C146FE1CF9000F007C117D /* Assets.xcassets in Resources */,
 				97C146FC1CF9000F007C117D /* Main.storyboard in Resources */,
-				1B3B95F2483902DC04506612 /* Flutter/developmentDebug.xcconfig in Resources */,
-				78294C67F7D18ABA907132B0 /* Flutter/developmentProfile.xcconfig in Resources */,
-				2CAE0C05F77B564E96D3FF34 /* Flutter/developmentRelease.xcconfig in Resources */,
-				0D3F923C1096157E94B8A582 /* Flutter/stagingDebug.xcconfig in Resources */,
-				A320EEA2C060CDB7ECB3F4EF /* Flutter/stagingProfile.xcconfig in Resources */,
-				7A78C02ADB83D8362E0F05E0 /* Flutter/stagingRelease.xcconfig in Resources */,
-				E57174C38B3BC3CF2E31CAEC /* Flutter/productionDebug.xcconfig in Resources */,
-				3C60FDA5693BAC65E8DA40B8 /* Flutter/productionProfile.xcconfig in Resources */,
-				324D7460F7F36316FB4B5E7C /* Flutter/productionRelease.xcconfig in Resources */,
+				1B3B95F2483902DC04506612 /* developmentDebug.xcconfig in Resources */,
+				78294C67F7D18ABA907132B0 /* developmentProfile.xcconfig in Resources */,
+				2CAE0C05F77B564E96D3FF34 /* developmentRelease.xcconfig in Resources */,
+				0D3F923C1096157E94B8A582 /* stagingDebug.xcconfig in Resources */,
+				A320EEA2C060CDB7ECB3F4EF /* stagingProfile.xcconfig in Resources */,
+				7A78C02ADB83D8362E0F05E0 /* stagingRelease.xcconfig in Resources */,
+				E57174C38B3BC3CF2E31CAEC /* productionDebug.xcconfig in Resources */,
+				3C60FDA5693BAC65E8DA40B8 /* productionProfile.xcconfig in Resources */,
+				324D7460F7F36316FB4B5E7C /* productionRelease.xcconfig in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -277,6 +352,50 @@
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
 			shellScript = "/bin/sh \"$FLUTTER_ROOT/packages/flutter_tools/bin/xcode_backend.sh\" embed_and_thin";
+		};
+		4B17E4ADFD741757B54EE52B /* [CP] Check Pods Manifest.lock */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+				"${PODS_PODFILE_DIR_PATH}/Podfile.lock",
+				"${PODS_ROOT}/Manifest.lock",
+			);
+			name = "[CP] Check Pods Manifest.lock";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+				"$(DERIVED_FILE_DIR)/Pods-Runner-checkManifestLockResult.txt",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
+			showEnvVarsInLog = 0;
+		};
+		803B23FC27B7525DF715E65F /* [CP] Check Pods Manifest.lock */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+				"${PODS_PODFILE_DIR_PATH}/Podfile.lock",
+				"${PODS_ROOT}/Manifest.lock",
+			);
+			name = "[CP] Check Pods Manifest.lock";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+				"$(DERIVED_FILE_DIR)/Pods-RunnerTests-checkManifestLockResult.txt",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
+			showEnvVarsInLog = 0;
 		};
 		9740EEB61CF901F6004384FC /* Run Script */ = {
 			isa = PBXShellScriptBuildPhase;
@@ -316,10 +435,10 @@
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
-		331C8086294A63A400263BE5 = {
+		331C8086294A63A400263BE5 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = 97C146ED1CF9000F007C117D /* Runner */;
-			targetProxy = 331C8085294A63A400263BE5;
+			targetProxy = 331C8085294A63A400263BE5 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -345,7 +464,7 @@
 /* Begin XCBuildConfiguration section */
 		1844AD59B1CD7F68D6249133 /* Release-development */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 7166255A84F02A95FA0182E0 /* Flutter/developmentRelease.xcconfig */;
+			baseConfigurationReference = 7166255A84F02A95FA0182E0 /* developmentRelease.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
@@ -490,7 +609,7 @@
 		};
 		28953B036FF90768EF35F232 /* Release-staging */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 7CF4B8363C5C0451373B02C2 /* Flutter/stagingRelease.xcconfig */;
+			baseConfigurationReference = 7CF4B8363C5C0451373B02C2 /* stagingRelease.xcconfig */;
 			buildSettings = {
 				PRODUCT_NAME = "$(TARGET_NAME)";
 			};
@@ -498,6 +617,7 @@
 		};
 		331C8088294A63A400263BE5 /* Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 40FD9DD5FB6A7ACF80F7BC3E /* Pods-RunnerTests.debug.xcconfig */;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
@@ -515,6 +635,7 @@
 		};
 		331C8089294A63A400263BE5 /* Release */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 402CA3E7D33109C6C34D4C7F /* Pods-RunnerTests.release.xcconfig */;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
@@ -530,6 +651,7 @@
 		};
 		331C808A294A63A400263BE5 /* Profile */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 0631031496C944C95574A91B /* Pods-RunnerTests.profile.xcconfig */;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
@@ -545,7 +667,7 @@
 		};
 		3623CA7E2939260292362AAB /* Profile-development */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = B25AC014A1E8AD7772D46CD4 /* Flutter/developmentProfile.xcconfig */;
+			baseConfigurationReference = B25AC014A1E8AD7772D46CD4 /* developmentProfile.xcconfig */;
 			buildSettings = {
 				PRODUCT_NAME = "$(TARGET_NAME)";
 			};
@@ -553,7 +675,7 @@
 		};
 		4C656F83030F50F07FAC8854 /* Release-production */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 47C621860244857C936F519A /* Flutter/productionRelease.xcconfig */;
+			baseConfigurationReference = 47C621860244857C936F519A /* productionRelease.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
@@ -625,7 +747,7 @@
 		};
 		76F76DF24AEBA4A8DCCE4E5D /* Debug-development */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 5C97251AE338D8514CDFD7F6 /* Flutter/developmentDebug.xcconfig */;
+			baseConfigurationReference = 5C97251AE338D8514CDFD7F6 /* developmentDebug.xcconfig */;
 			buildSettings = {
 				PRODUCT_NAME = "$(TARGET_NAME)";
 			};
@@ -633,7 +755,7 @@
 		};
 		7A1B4E0EF130C34798763A16 /* Profile-production */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = B0243B9E078E9F25FD0B1349 /* Flutter/productionProfile.xcconfig */;
+			baseConfigurationReference = B0243B9E078E9F25FD0B1349 /* productionProfile.xcconfig */;
 			buildSettings = {
 				PRODUCT_NAME = "$(TARGET_NAME)";
 			};
@@ -795,7 +917,7 @@
 		};
 		B337355CE318B1D398AC39E6 /* Debug-staging */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 3E9FACC71B93B83441B4C967 /* Flutter/stagingDebug.xcconfig */;
+			baseConfigurationReference = 3E9FACC71B93B83441B4C967 /* stagingDebug.xcconfig */;
 			buildSettings = {
 				PRODUCT_NAME = "$(TARGET_NAME)";
 			};
@@ -803,7 +925,7 @@
 		};
 		C35729080A8E6156BA4BDB94 /* Debug-development */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 5C97251AE338D8514CDFD7F6 /* Flutter/developmentDebug.xcconfig */;
+			baseConfigurationReference = 5C97251AE338D8514CDFD7F6 /* developmentDebug.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
@@ -878,7 +1000,7 @@
 		};
 		CC7C0828D841B2D42170E7BF /* Release-production */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 47C621860244857C936F519A /* Flutter/productionRelease.xcconfig */;
+			baseConfigurationReference = 47C621860244857C936F519A /* productionRelease.xcconfig */;
 			buildSettings = {
 				PRODUCT_NAME = "$(TARGET_NAME)";
 			};
@@ -886,7 +1008,7 @@
 		};
 		CDFB1E2F5F2853FB686D26D5 /* Debug-production */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = B14A2DACF29C45DF8F8EA77A /* Flutter/productionDebug.xcconfig */;
+			baseConfigurationReference = B14A2DACF29C45DF8F8EA77A /* productionDebug.xcconfig */;
 			buildSettings = {
 				PRODUCT_NAME = "$(TARGET_NAME)";
 			};
@@ -894,7 +1016,7 @@
 		};
 		D0E5A3A43EBBA27E495D2C2B /* Profile-production */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = B0243B9E078E9F25FD0B1349 /* Flutter/productionProfile.xcconfig */;
+			baseConfigurationReference = B0243B9E078E9F25FD0B1349 /* productionProfile.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
@@ -964,7 +1086,7 @@
 		};
 		D754E3507029215C7A33B236 /* Release-staging */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 7CF4B8363C5C0451373B02C2 /* Flutter/stagingRelease.xcconfig */;
+			baseConfigurationReference = 7CF4B8363C5C0451373B02C2 /* stagingRelease.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
@@ -1036,7 +1158,7 @@
 		};
 		DE2BEDAAE9AF39583D4609F6 /* Debug-staging */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 3E9FACC71B93B83441B4C967 /* Flutter/stagingDebug.xcconfig */;
+			baseConfigurationReference = 3E9FACC71B93B83441B4C967 /* stagingDebug.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
@@ -1111,7 +1233,7 @@
 		};
 		E06226F72BC9F974C79242B8 /* Profile-staging */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = DB93295129434BFCD97F0091 /* Flutter/stagingProfile.xcconfig */;
+			baseConfigurationReference = DB93295129434BFCD97F0091 /* stagingProfile.xcconfig */;
 			buildSettings = {
 				PRODUCT_NAME = "$(TARGET_NAME)";
 			};
@@ -1119,7 +1241,7 @@
 		};
 		E5F44303EF3F87027764749B /* Debug-production */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = B14A2DACF29C45DF8F8EA77A /* Flutter/productionDebug.xcconfig */;
+			baseConfigurationReference = B14A2DACF29C45DF8F8EA77A /* productionDebug.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
@@ -1194,7 +1316,7 @@
 		};
 		E72E729580C72C508615A65C /* Profile-staging */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = DB93295129434BFCD97F0091 /* Flutter/stagingProfile.xcconfig */;
+			baseConfigurationReference = DB93295129434BFCD97F0091 /* stagingProfile.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
@@ -1264,7 +1386,7 @@
 		};
 		E996F47A131C892A0904A17F /* Profile-development */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = B25AC014A1E8AD7772D46CD4 /* Flutter/developmentProfile.xcconfig */;
+			baseConfigurationReference = B25AC014A1E8AD7772D46CD4 /* developmentProfile.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
@@ -1334,7 +1456,7 @@
 		};
 		F1804ABCBBF45A8BCF718F97 /* Release-development */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 7166255A84F02A95FA0182E0 /* Flutter/developmentRelease.xcconfig */;
+			baseConfigurationReference = 7166255A84F02A95FA0182E0 /* developmentRelease.xcconfig */;
 			buildSettings = {
 				PRODUCT_NAME = "$(TARGET_NAME)";
 			};
@@ -1392,6 +1514,20 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		781AD8BC2B33823900A9FFBB /* XCLocalSwiftPackageReference "FlutterGeneratedPluginSwiftPackage" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Flutter/ephemeral/Packages/FlutterGeneratedPluginSwiftPackage;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		78A3181F2AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = FlutterGeneratedPluginSwiftPackage;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 97C146E61CF9000F007C117D /* Project object */;
 }
