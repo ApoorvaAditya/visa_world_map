@@ -1,8 +1,7 @@
-import 'package:flutter/gestures.dart';
-import 'package:flutter_map/flutter_map.dart';
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart' hide State;
-import 'package:latlong2/latlong.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:visa_world_map/design_system/glass.dart';
 import 'package:visa_world_map/features/travel_documents/domain/failures/travel_documents_failure.dart';
@@ -14,6 +13,7 @@ import 'package:visa_world_map/features/visa_map/presentation/widgets/world_map.
 import 'package:visa_world_map/theme/app_theme.dart';
 import 'package:visa_world_map/theme/map_colors.dart';
 
+import '../../../../helpers/fake_globe.dart';
 import '../../../../helpers/fixtures.dart';
 import '../../../../helpers/map_app.dart';
 import '../../../../helpers/visa_data.dart';
@@ -25,21 +25,12 @@ void main() {
   final india = passportOf('IND');
   const wide = Size(1280, 800);
 
-  MapCamera camera(WidgetTester tester) =>
-      tester.widget<FlutterMap>(find.byType(FlutterMap)).mapController!.camera;
-
-  /// Where a place is on the screen right now.
-  Offset at(WidgetTester tester, double lat, double lng) =>
-      tester.getTopLeft(find.byType(FlutterMap)) +
-      camera(tester).latLngToScreenOffset(LatLng(lat, lng));
-
-  Color? fillOf(WidgetTester tester, String code) => tester
-      .widgetList<PolygonLayer<Object>>(
-        find.byWidgetPredicate((widget) => widget is PolygonLayer),
-      )
-      .expand((layer) => layer.polygons)
-      .firstWhere((polygon) => polygon.hitValue == placeOf(code))
-      .color;
+  /// How the globe gets [color].
+  String fill(Color color) {
+    int channel(double value) => (value * 255).round();
+    return 'rgba(${channel(color.r)}, ${channel(color.g)}, '
+        '${channel(color.b)}, ${MapColors.litOpacity})';
+  }
 
   testWidgets('says when the rules cannot be read, and tries again', (
     tester,
@@ -82,23 +73,19 @@ void main() {
   testWidgets('colours follow the documents and the filter', (tester) async {
     final app = MapApp(right(data), documents: [india]);
     await app.pump(tester, size: wide);
-    expect(fillOf(tester, 'IND'), MapColors.light.home);
-    expect(fillOf(tester, 'MEX'), MapColors.light.embassy);
+    final globe = FakeGlobe.current;
+    expect(globe.fillOf('IND'), fill(MapColors.home));
+    expect(globe.fillOf('MEX'), isNull);
 
     app.map.add(VisaMapEvent.documentsChanged([india, visaOf('USA')]));
     await tester.pumpAndSettle();
-    expect(fillOf(tester, 'MEX'), MapColors.light.noVisa);
-    expect(fillOf(tester, 'USA'), MapColors.light.covered);
+    expect(globe.fillOf('MEX'), fill(MapColors.standard.noVisa));
+    expect(globe.fillOf('USA'), fill(MapColors.standard.covered));
 
-    final embassy = find.ancestor(
-      of: find.textContaining('Embassy '),
-      matching: find.byType(FilterChip),
-    );
-    await tester.ensureVisible(embassy);
-    await tester.tap(embassy);
+    await tester.tap(find.text('On arrival').first);
     await tester.pumpAndSettle();
-    expect(fillOf(tester, 'MEX'), MapColors.light.land);
-    expect(fillOf(tester, 'BRA'), MapColors.light.embassy);
+    expect(globe.fillOf('MEX'), isNull);
+    expect(globe.fillOf('LKA'), fill(MapColors.standard.onArrival));
   });
 
   testWidgets('a tap on a country opens it, a tap on the sea closes it', (
@@ -106,109 +93,97 @@ void main() {
   ) async {
     final app = MapApp(right(data), documents: [india]);
     await app.pump(tester, size: wide);
-    await tester.tapAt(at(tester, 22, 78));
-    // Until then it could become a double tap.
-    await tester.pump(kDoubleTapTimeout);
+    FakeGlobe.current.tap(22, 78);
     await tester.pumpAndSettle();
     expect(app.router.state.uri.path, '/country/IND');
+    expect(FakeGlobe.current.last('select')['code'], 'IND');
 
-    await tester.tapAt(at(tester, 14, 88));
-    // Until then it could become a double tap.
-    await tester.pump(kDoubleTapTimeout);
+    FakeGlobe.current.tap(14, 88);
+    await tester.pumpAndSettle();
+    expect(app.router.state.uri.path, '/');
+    expect(FakeGlobe.current.last('select')['code'], isNull);
+  });
+
+  testWidgets('the globe starts with your country and turns to what you open', (
+    tester,
+  ) async {
+    final app = MapApp(right(data), documents: [india]);
+    await app.pump(tester, size: wide);
+    final globe = FakeGlobe.current;
+    expect(globe.last('turn'), containsPair('span', null));
+    expect(globe.last('turn')['lng'], closeTo(80, 5));
+    expect(globe.last('turn')['animate'], isFalse);
+
+    app.router.go('/country/JPN');
+    await tester.pumpAndSettle();
+    expect(globe.last('turn')['lng'], closeTo(138, 5));
+    expect(globe.last('turn')['span'], greaterThan(8));
+    expect(globe.last('turn')['animate'], isTrue);
+    // It must come to the middle of what the panel leaves free.
+    expect(globe.last('turn')['padding'], {
+      'left': 432,
+      'right': 0,
+      'top': 0,
+      'bottom': 0,
+    });
+
+    // Closing it leaves the globe where it is.
+    final turns = globe.count('turn');
+    app.router.go('/');
+    await tester.pumpAndSettle();
+    expect(globe.count('turn'), turns);
+  });
+
+  testWidgets('with reduced motion the globe jumps', (tester) async {
+    final app = MapApp(right(data), documents: [india]);
+    await app.pump(tester, size: wide, reduceMotion: true);
+    app.router.go('/country/JPN');
+    await tester.pumpAndSettle();
+    expect(FakeGlobe.current.last('turn')['animate'], isFalse);
+  });
+
+  testWidgets('a small sheet leaves more room for the globe', (tester) async {
+    await MapApp(right(data)).pump(tester);
+    expect(FakeGlobe.current.count('pad'), 0);
+    await tester.dragFrom(const Offset(195, 844 / 2 + 8), const Offset(0, 400));
+    await tester.pumpAndSettle();
+    expect(FakeGlobe.current.last('pad')['padding'], {
+      'left': 0,
+      'right': 0,
+      'top': 0,
+      'bottom': GlassSheet.peekHeight,
+    });
+  });
+
+  testWidgets('wide windows have zoom buttons', (tester) async {
+    await MapApp(right(data)).pump(tester, size: wide);
+    await tester.tap(find.byIcon(Icons.add));
+    await tester.pump();
+    expect(FakeGlobe.current.last('zoom')['times'], 2);
+    await tester.tap(find.byIcon(Icons.remove));
+    await tester.pumpAndSettle();
+    expect(FakeGlobe.current.last('zoom')['times'], 0.5);
+  });
+
+  testWidgets('phones have no zoom buttons', (tester) async {
+    await MapApp(right(data)).pump(tester);
+    expect(find.byIcon(Icons.remove), findsNothing);
+  });
+
+  testWidgets('messages that nobody knows change nothing', (tester) async {
+    final app = MapApp(right(data));
+    await app.pump(tester);
+    FakeGlobe.current.say({'type': 'dance'});
+    FakeGlobe.current.say('nonsense');
     await tester.pumpAndSettle();
     expect(app.router.state.uri.path, '/');
   });
 
-  testWidgets('tiny places can be tapped too', (tester) async {
-    final app = MapApp(right(data), documents: [india]);
-    await app.pump(tester, size: wide);
-    final maldives = data.outline.positions[placeOf('MDV')]!.center;
-    await tester.tapAt(at(tester, maldives.lat, maldives.lng));
-    // Until then it could become a double tap.
-    await tester.pump(kDoubleTapTimeout);
-    await tester.pumpAndSettle();
-    expect(app.router.state.uri.path, '/country/MDV');
-  });
-
-  for (final reduceMotion in [false, true]) {
-    testWidgets('an opened country comes to the middle of the free part '
-        '(reduced motion: $reduceMotion)', (tester) async {
-      final app = MapApp(right(data), documents: [india]);
-      await app.pump(tester, size: wide, reduceMotion: reduceMotion);
-      app.router.go('/country/JPN');
-      if (reduceMotion) {
-        await tester.pump();
-        await tester.pump();
-      } else {
-        await tester.pumpAndSettle();
-      }
-      final japan = at(tester, 37, 137);
-      expect(japan.dx, inInclusiveRange(700, 1000));
-      expect(japan.dy, inInclusiveRange(200, 600));
-      await tester.pumpAndSettle();
-    });
-  }
-
-  testWidgets('touching the map stops it from moving on', (tester) async {
-    final app = MapApp(right(data), documents: [india]);
-    await app.pump(tester, size: wide);
-    app.router.go('/country/JPN');
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 200));
-    final finger = await tester.startGesture(const Offset(900, 700));
-    await tester.pump();
-    final before = camera(tester).center;
-    await tester.pump(const Duration(milliseconds: 200));
-    expect(camera(tester).center, before);
-    await finger.up();
-    await tester.pumpAndSettle();
-  });
-
-  testWidgets('zooms with buttons, within limits', (tester) async {
-    await MapApp(right(data)).pump(tester, size: wide);
-    final start = camera(tester).zoom;
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pumpAndSettle();
-    expect(camera(tester).zoom, start + 1);
-    for (var i = 0; i < 5; i++) {
-      await tester.tap(find.byIcon(Icons.remove));
-      await tester.pumpAndSettle();
-    }
-    expect(camera(tester).zoom, 0.8);
-  });
-
-  testWidgets('cannot be dragged off the globe', (tester) async {
-    await MapApp(right(data)).pump(tester, size: wide);
-    for (var i = 0; i < 4; i++) {
-      await tester.dragFrom(const Offset(900, 100), const Offset(0, 600));
-      await tester.pumpAndSettle();
-    }
-    expect(camera(tester).center.latitude, lessThanOrEqualTo(80));
-  });
-
-  testWidgets('a mouse shows names, on the side that has room', (tester) async {
-    await MapApp(right(data), documents: [india]).pump(tester, size: wide);
-    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
-    addTearDown(mouse.removePointer);
-    await mouse.addPointer(location: at(tester, 14, 62));
-    await tester.pump();
-    Finder name(String text) =>
-        find.descendant(of: find.byType(WorldMap), matching: find.text(text));
-    for (final (text, lat, lng) in [
-      ('India', 22.0, 78.0),
-      ('Brazil', -10.0, -52.0),
-    ]) {
-      final point = at(tester, lat, lng);
-      await mouse.moveTo(point);
-      await tester.pump();
-      await mouse.moveTo(point + const Offset(1, 0));
-      await tester.pump();
-      final left = tester.getTopLeft(name(text)).dx > point.dx;
-      expect(left, point.dx < wide.width / 2, reason: text);
-    }
-    await mouse.moveTo(const Offset(100, 100));
-    await tester.pump();
-    expect(name('Brazil'), findsNothing);
+  testWidgets('the globe knows the names and small places', (tester) async {
+    await MapApp(right(data)).pump(tester, locale: const Locale('es'));
+    final shapes = jsonEncode(FakeGlobe.current.last('shapes'));
+    expect(shapes, contains('"name":"España"'));
+    expect(shapes, contains('"code":"MDV"'));
   });
 
   testWidgets('says so when documents cannot be stored', (tester) async {
@@ -254,8 +229,8 @@ void main() {
   });
 
   for (final (name, theme) in [
-    ('light', AppTheme.light()),
-    ('dark', AppTheme.dark()),
+    ('standard', AppTheme.standard()),
+    ('more contrast', AppTheme.highContrast()),
   ]) {
     for (final (window, size) in [
       ('phone', const Size(390, 844)),

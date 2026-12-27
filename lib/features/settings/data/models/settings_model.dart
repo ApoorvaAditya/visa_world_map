@@ -3,7 +3,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:visa_world_map/features/settings/domain/entities/app_settings.dart';
 import 'package:visa_world_map/features/settings/domain/value_objects/app_language.dart';
 import 'package:visa_world_map/features/settings/domain/value_objects/locale_preference.dart';
-import 'package:visa_world_map/features/settings/domain/value_objects/theme_preference.dart';
+import 'package:visa_world_map/features/settings/domain/value_objects/map_palette.dart';
 
 part 'settings_model.freezed.dart';
 part 'settings_model.g.dart';
@@ -12,27 +12,28 @@ part 'settings_model.g.dart';
 @freezed
 abstract class SettingsModel with _$SettingsModel {
   /// Creates a model from raw fields. A `null` [languageCode] means "follow
-  /// the system".
-  const factory({required String theme, String? languageCode}) = _SettingsModel;
+  /// the system", a `null` [palette] the standard one.
+  const factory({String? languageCode, String? palette}) = _SettingsModel;
 
   const new _();
 
   /// Builds a model from domain [settings]. Cannot fail.
   factory fromDomain(AppSettings settings) => SettingsModel(
-    theme: _themeToWire(settings.theme),
     languageCode: switch (settings.locale) {
       LocaleSystem() => null,
       LocaleLanguage(:final language) => language.code,
     },
+    palette: _paletteToWire(settings.palette),
   );
 
   /// Decodes a model from JSON.
   factory fromJson(Map<String, dynamic> json) => _$SettingsModelFromJson(json);
 
   /// Validates the raw data. `None` when any field is invalid.
-  Option<AppSettings> toDomain() => _themeFromWire(theme).flatMap(
-    (theme) =>
-        _locale().map((locale) => AppSettings(theme: theme, locale: locale)),
+  Option<AppSettings> toDomain() => _locale().flatMap(
+    (locale) =>
+        _paletteFromWire(palette)
+            .map((palette) => AppSettings(locale: locale, palette: palette)),
   );
 
   Option<LocalePreference> _locale() => switch (languageCode) {
@@ -43,19 +44,18 @@ abstract class SettingsModel with _$SettingsModel {
   };
 }
 
-// The stored spelling of each theme. Spelled out, not `Enum.name`: stored
+// The stored spelling of each palette. Spelled out, not `Enum.name`: stored
 // data must survive renaming the enum and obfuscated release builds. Pinned
-// by `settings_domain_test.dart`; a new value cannot be added without
-// choosing its spelling (exhaustive switch).
-String _themeToWire(ThemePreference theme) => switch (theme) {
-  ThemePreference.system => 'system',
-  ThemePreference.light => 'light',
-  ThemePreference.dark => 'dark',
+// by `settings_domain_test.dart`.
+String _paletteToWire(MapPalette palette) => switch (palette) {
+  MapPalette.standard => 'standard',
+  MapPalette.greenToRed => 'green_to_red',
+  MapPalette.colorBlind => 'color_blind',
 };
 
-Option<ThemePreference> _themeFromWire(String wire) => switch (wire) {
-  'system' => const Some(ThemePreference.system),
-  'light' => const Some(ThemePreference.light),
-  'dark' => const Some(ThemePreference.dark),
+Option<MapPalette> _paletteFromWire(String? wire) => switch (wire) {
+  null || 'standard' => const Some(MapPalette.standard),
+  'green_to_red' => const Some(MapPalette.greenToRed),
+  'color_blind' => const Some(MapPalette.colorBlind),
   _ => const None(),
 };

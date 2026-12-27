@@ -6,7 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:visa_world_map/features/settings/domain/entities/app_settings.dart';
 import 'package:visa_world_map/features/settings/domain/failures/settings_failure.dart';
-import 'package:visa_world_map/features/settings/domain/value_objects/theme_preference.dart';
+import 'package:visa_world_map/features/settings/domain/value_objects/map_palette.dart';
 import 'package:visa_world_map/features/settings/presentation/bloc/settings_bloc.dart';
 import 'package:visa_world_map/features/settings/presentation/l10n/settings_presentation.dart';
 import 'package:visa_world_map/features/settings/presentation/pages/settings_page.dart';
@@ -58,20 +58,17 @@ void main() {
     );
   }
 
-  testWidgets('shows theme and language options with headings', (tester) async {
+  testWidgets('shows the languages under a heading', (tester) async {
     final semantics = tester.ensureSemantics();
     await pump(tester, const SettingsState.ready(AppSettings.defaults));
 
-    expect(find.text('Theme'), findsOneWidget);
-    expect(find.text('Light'), findsOneWidget);
-    expect(find.text('Dark'), findsOneWidget);
     expect(find.text('Language'), findsOneWidget);
     // Each language is named in itself.
     expect(find.text('English'), findsOneWidget);
     expect(find.text('Español'), findsOneWidget);
     expect(
-      tester.getSemantics(find.text('Theme')),
-      matchesSemantics(label: 'Theme', isHeader: true),
+      tester.getSemantics(find.text('Language')),
+      matchesSemantics(label: 'Language', isHeader: true),
     );
     semantics.dispose();
   });
@@ -87,14 +84,14 @@ void main() {
     verify(() => links.openWebLink(url)).called(1);
   });
 
-  testWidgets('selecting options dispatches events', (tester) async {
+  testWidgets('selecting an option dispatches an event', (tester) async {
     await pump(tester, const SettingsState.ready(AppSettings.defaults));
 
-    await tester.tap(find.text('Dark'));
+    await tester.tap(find.text('Color-blind friendly'));
     await tester.tap(find.text('Español'));
 
     verify(
-      () => bloc.add(const SettingsEvent.themeChanged(ThemePreference.dark)),
+      () => bloc.add(const SettingsEvent.paletteChanged(MapPalette.colorBlind)),
     ).called(1);
     verify(() => bloc.add(SettingsEvent.localeChanged(languageOf('es'))))
         .called(1);
@@ -128,7 +125,7 @@ void main() {
     );
     await tester.pump();
     expect(find.byType(SnackBar), findsNothing);
-    expect(find.text('Theme'), findsNothing);
+    expect(find.text('Language'), findsNothing);
   });
 
   testWidgets('every settings failure has its own localized message', (
@@ -144,8 +141,8 @@ void main() {
   });
 
   for (final (name, theme) in [
-    ('light', AppTheme.light()),
-    ('dark', AppTheme.dark()),
+    ('standard', AppTheme.standard()),
+    ('more contrast', AppTheme.highContrast()),
   ]) {
     testWidgets('meets accessibility guidelines ($name)', (tester) async {
       final semantics = tester.ensureSemantics();

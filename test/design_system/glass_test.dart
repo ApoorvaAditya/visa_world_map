@@ -22,7 +22,7 @@ void main() {
         child: GlassScope(
           child: MaterialApp(
             home: GlassSheet(
-              behind: const Text('map'),
+              behind: (height) => Text('map ${height.name}'),
               handleLabel: 'Panel height',
               heightLabelOf: (height) => height.name,
               showing: showing,
@@ -100,6 +100,18 @@ void main() {
       expect(handle.evaluate().single.value, expected);
     }
     expect(top(tester), greaterThan(half));
+    semantics.dispose();
+  });
+
+  testWidgets('screen readers know the height after a drag', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await pumpSheet(tester);
+    await tester.dragFrom(Offset(400, top(tester) + 5), const Offset(0, -400));
+    await tester.pumpAndSettle();
+    expect(
+      find.semantics.byLabel('Panel height').evaluate().single.value,
+      'full',
+    );
     semantics.dispose();
   });
 

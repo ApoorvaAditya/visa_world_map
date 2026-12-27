@@ -30,16 +30,16 @@ extension AccessStatusPresentation on AccessStatus {
     AccessStatus.notSet => l10n.statusNotSet,
   };
 
-  /// Colour on the map.
-  Color color(MapColors colors) => switch (this) {
-    AccessStatus.home => colors.home,
+  /// Its colour, or `null` for what stays dark on the globe.
+  Color? colorIn(MapColors colors) => switch (this) {
+    AccessStatus.home => MapColors.home,
     AccessStatus.noVisa => colors.noVisa,
     AccessStatus.covered => colors.covered,
     AccessStatus.onArrival => colors.onArrival,
     AccessStatus.online => colors.online,
-    AccessStatus.embassy => colors.embassy,
     AccessStatus.restricted => colors.restricted,
-    AccessStatus.noData || AccessStatus.notSet => colors.land,
+    AccessStatus.embassy => colors.embassy,
+    AccessStatus.noData || AccessStatus.notSet => null,
   };
 }
 

@@ -8,6 +8,7 @@ import 'package:visa_world_map/features/travel_documents/domain/entities/travel_
 import 'package:visa_world_map/features/visa_map/domain/entities/visa_map_data.dart';
 import 'package:visa_world_map/features/visa_map/domain/value_objects/access_status.dart';
 import 'package:visa_world_map/features/visa_map/presentation/bloc/visa_map_bloc.dart';
+import 'package:visa_world_map/features/visa_map/presentation/widgets/access_bar.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/documents_tab.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/preview_banner.dart';
 
@@ -60,10 +61,8 @@ void main() {
 
       app.map.add(VisaMapEvent.documentsChanged([india]));
       await tester.pumpAndSettle();
-      expect(
-        find.text('${stateOf(app).reachable} places without an embassy visit'),
-        findsOneWidget,
-      );
+      expect(find.text('${stateOf(app).reachable}'), findsOneWidget);
+      expect(find.text('places without an embassy visit'), findsOneWidget);
     });
 
     testWidgets('says when there are no rules for a passport', (tester) async {
@@ -83,7 +82,7 @@ void main() {
 
     testWidgets('have no status without a passport', (tester) async {
       final app = await open(tester, []);
-      expect(find.byType(FilterChip), findsNothing);
+      expect(find.byType(AccessBar), findsNothing);
       await tester.tap(find.text('Add your passport'));
       await tester.pumpAndSettle();
       expect(app.router.state.uri.toString(), '/documents/new?kind=passport');
@@ -118,8 +117,12 @@ void main() {
       expect(find.text('Pakistan'), findsOneWidget);
       expect(find.text('Albania'), findsNothing);
 
-      await show(tester, find.byType(FilterChip).last);
-      await tester.tap(find.byType(FilterChip).last);
+      final restricted = find.descendant(
+        of: find.byType(AccessBar),
+        matching: find.text('Restricted'),
+      );
+      await show(tester, restricted);
+      await tester.tap(restricted);
       await tester.pumpAndSettle();
       expect(find.text('Albania'), findsOneWidget);
       semantics.dispose();

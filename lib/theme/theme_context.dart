@@ -13,11 +13,15 @@ extension ThemeContext on BuildContext {
   /// The active [TextTheme].
   TextTheme get textTheme => theme.textTheme;
 
+  /// Whether text is so large that things next to each other need to go below
+  /// each other.
+  bool get hasLargeText => MediaQuery.textScalerOf(this).scale(1) > 1.4;
+
   /// The active [AppSpacing]; falls back to [AppSpacing.regular] so a missing
   /// extension can never crash a widget.
   AppSpacing get spacing => theme.extension<AppSpacing>() ?? AppSpacing.regular;
 
-  /// The active [MapColors]; falls back to [MapColors.dark] so a missing
+  /// The active [MapColors]; falls back to [MapColors.standard] so a missing
   /// extension can never crash a widget.
-  MapColors get mapColors => theme.extension<MapColors>() ?? MapColors.dark;
+  MapColors get mapColors => theme.extension<MapColors>() ?? MapColors.standard;
 }

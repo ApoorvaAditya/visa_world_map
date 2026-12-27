@@ -69,7 +69,7 @@ void main() {
     return tester.pumpWidget(
       provide(
         MaterialApp.router(
-          theme: AppTheme.light(),
+          theme: AppTheme.standard(),
           localizationsDelegates: appLocalizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           routerConfig: router,
@@ -127,7 +127,7 @@ void main() {
       await tester.pumpWidget(
         provide(
           MaterialApp.router(
-            theme: AppTheme.light(),
+            theme: AppTheme.standard(),
             localizationsDelegates: appLocalizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
             routerConfig: router,

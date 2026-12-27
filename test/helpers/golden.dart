@@ -22,7 +22,7 @@ Widget goldenScreen(
     delegates: appLocalizationsDelegates,
     child: Directionality(
       textDirection: textDirection,
-      child: Theme(data: theme ?? AppTheme.light(), child: child),
+      child: Theme(data: theme ?? AppTheme.standard(), child: child),
     ),
   ),
 );

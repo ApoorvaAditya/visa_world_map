@@ -6,8 +6,8 @@ sealed class SettingsEvent with _$SettingsEvent {
   /// Load the saved settings.
   const factory started() = SettingsStarted;
 
-  /// The user picked a [theme].
-  const factory themeChanged(ThemePreference theme) = SettingsThemeChanged;
+  /// The user picked a [palette].
+  const factory paletteChanged(MapPalette palette) = SettingsPaletteChanged;
 
   /// The user picked a [locale].
   const factory localeChanged(LocalePreference locale) = SettingsLocaleChanged;

@@ -4,7 +4,7 @@ import 'package:visa_world_map/features/settings/data/models/settings_model.dart
 import 'package:visa_world_map/features/settings/domain/entities/app_settings.dart';
 import 'package:visa_world_map/features/settings/domain/value_objects/app_language.dart';
 import 'package:visa_world_map/features/settings/domain/value_objects/locale_preference.dart';
-import 'package:visa_world_map/features/settings/domain/value_objects/theme_preference.dart';
+import 'package:visa_world_map/features/settings/domain/value_objects/map_palette.dart';
 import 'package:visa_world_map/l10n/l10n.dart';
 
 void main() {
@@ -33,9 +33,9 @@ void main() {
         for (final language in AppLanguage.values)
           LocalePreference.language(language),
       ];
-      for (final theme in ThemePreference.values) {
-        for (final locale in locales) {
-          final settings = AppSettings(theme: theme, locale: locale);
+      for (final locale in locales) {
+        for (final palette in MapPalette.values) {
+          final settings = AppSettings(locale: locale, palette: palette);
           expect(SettingsModel.fromDomain(settings).toDomain(), Some(settings));
         }
       }
@@ -44,40 +44,33 @@ void main() {
     test('decodes the documents written by released versions', () {
       // Pinned on-disk format. If this fails, existing users' settings would
       // be lost: add a migration instead of changing these strings.
+      // The first versions also had a theme to choose.
       expect(
         SettingsModel.fromJson(const {'theme': 'dark', 'languageCode': 'es'})
             .toDomain(),
         const Some(
           AppSettings(
-            theme: ThemePreference.dark,
             locale: LocalePreference.language(AppLanguage.spanish),
+            palette: MapPalette.standard,
           ),
         ),
       );
       expect(SettingsModel.fromDomain(AppSettings.defaults).toJson(), {
-        'theme': 'system',
         'languageCode': null,
+        'palette': 'standard',
       });
-      for (final (theme, wire) in [
-        (ThemePreference.system, 'system'),
-        (ThemePreference.light, 'light'),
-        (ThemePreference.dark, 'dark'),
+      for (final (palette, wire) in [
+        (MapPalette.greenToRed, 'green_to_red'),
+        (MapPalette.colorBlind, 'color_blind'),
       ]) {
-        expect(
-          SettingsModel.fromDomain(
-            AppSettings(theme: theme, locale: const LocalePreference.system()),
-          ).theme,
-          wire,
-        );
+        final settings = AppSettings.defaults.copyWith(palette: palette);
+        expect(SettingsModel.fromDomain(settings).palette, wire);
       }
     });
 
     test('invalid or unsupported stored values give None', () {
-      expect(const SettingsModel(theme: 'neon').toDomain(), const None());
-      expect(
-        const SettingsModel(theme: 'dark', languageCode: 'fr').toDomain(),
-        const None(),
-      );
+      expect(const SettingsModel(palette: 'neon').toDomain(), const None());
+      expect(const SettingsModel(languageCode: 'fr').toDomain(), const None());
     });
   });
 }

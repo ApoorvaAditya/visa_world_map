@@ -11,6 +11,7 @@ import 'package:visa_world_map/features/visa_map/presentation/l10n/visa_map_pres
 import 'package:visa_world_map/features/visa_map/presentation/pages/home_panel.dart';
 import 'package:visa_world_map/features/visa_map/presentation/routes/map_route.dart';
 import 'package:visa_world_map/l10n/l10n.dart';
+import 'package:visa_world_map/theme/map_colors.dart';
 import 'package:visa_world_map/theme/theme_context.dart';
 
 /// The user's passports, visas and permits. A sliver.
@@ -231,7 +232,7 @@ class _TimeLeft extends StatelessWidget {
                 borderRadius: BorderRadius.circular(2),
                 backgroundColor: context.colorScheme.outlineVariant,
                 color: days < DocumentCard.soon
-                    ? context.mapColors.expiring
+                    ? MapColors.expiring
                     : context.colorScheme.primary,
               ),
             ),

@@ -6,18 +6,18 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:injectable/injectable.dart';
 import 'package:visa_world_map/features/settings/application/get_settings.dart';
 import 'package:visa_world_map/features/settings/application/update_locale_preference.dart';
-import 'package:visa_world_map/features/settings/application/update_theme_preference.dart';
+import 'package:visa_world_map/features/settings/application/update_map_palette.dart';
 import 'package:visa_world_map/features/settings/domain/entities/app_settings.dart';
 import 'package:visa_world_map/features/settings/domain/failures/settings_failure.dart';
 import 'package:visa_world_map/features/settings/domain/value_objects/locale_preference.dart';
-import 'package:visa_world_map/features/settings/domain/value_objects/theme_preference.dart';
+import 'package:visa_world_map/features/settings/domain/value_objects/map_palette.dart';
 
 part 'settings_bloc.freezed.dart';
 part 'settings_event.dart';
 part 'settings_state.dart';
 
-/// App-wide settings. Provided above `MaterialApp` so theme and language
-/// apply everywhere.
+/// App-wide settings. Provided above `MaterialApp` so the language
+/// and the colours apply everywhere.
 ///
 /// Once loaded it is always [SettingsReady] with valid settings: a failure
 /// keeps the last good (or default) settings and exposes the failure for the
@@ -25,17 +25,14 @@ part 'settings_state.dart';
 @injectable
 class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
   /// Creates the bloc. Dispatch [SettingsEvent.started] to load settings.
-  new(
-    this._getSettings,
-    this._updateThemePreference,
-    this._updateLocalePreference,
-  ) : super(const SettingsState.initial()) {
+  new(this._getSettings, this._updateLocalePreference, this._updateMapPalette)
+    : super(const SettingsState.initial()) {
     on<SettingsEvent>(_onEvent, transformer: sequential());
   }
 
   final GetSettings _getSettings;
-  final UpdateThemePreference _updateThemePreference;
   final UpdateLocalePreference _updateLocalePreference;
+  final UpdateMapPalette _updateMapPalette;
 
   AppSettings get _current => switch (state) {
     SettingsInitial() => AppSettings.defaults,
@@ -45,8 +42,8 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
   Future<void> _onEvent(SettingsEvent event, Emitter<SettingsState> emit) =>
       switch (event) {
         SettingsStarted() => _apply(_getSettings(const NoParams()), emit),
-        SettingsThemeChanged(:final theme) => _apply(
-          _updateThemePreference(theme),
+        SettingsPaletteChanged(:final palette) => _apply(
+          _updateMapPalette(palette),
           emit,
         ),
         SettingsLocaleChanged(:final locale) => _apply(

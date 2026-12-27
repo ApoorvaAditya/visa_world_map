@@ -44,7 +44,7 @@ Future<void> _pump(
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
     MaterialApp(
-      theme: AppTheme.light(),
+      theme: AppTheme.standard(),
       locale: const Locale('en'),
       localizationsDelegates: pseudoLocalizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
@@ -107,7 +107,7 @@ void main() {
         testWidgets('NotFoundPage', (tester) async {
           await _pump(
             tester,
-            const NotFoundPage(),
+            NotFoundPage(key: ValueKey(direction)),
             scale: 2,
             direction: direction,
           );

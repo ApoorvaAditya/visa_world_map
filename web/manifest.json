@@ -3,9 +3,9 @@
     "short_name": "Visa World Map",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#3F51B5",
-    "theme_color": "#3F51B5",
-    "description": "A new Flutter project.",
+    "background_color": "#000000",
+    "theme_color": "#000000",
+    "description": "How easily your passports and visas get you into each country.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

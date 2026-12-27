@@ -8,7 +8,6 @@ import 'package:visa_world_map/features/settings/data/models/settings_model.dart
 import 'package:visa_world_map/features/settings/data/repositories/settings_repository_impl.dart';
 import 'package:visa_world_map/features/settings/domain/entities/app_settings.dart';
 import 'package:visa_world_map/features/settings/domain/failures/settings_failure.dart';
-import 'package:visa_world_map/features/settings/domain/value_objects/theme_preference.dart';
 
 import '../helpers.dart';
 
@@ -29,13 +28,12 @@ void main() {
     });
 
     test('reads and decodes the settings document', () async {
-      when(() => storage.read(SettingsLocalDataSourceImpl.key)).thenAnswer(
-        (_) async => right(const Some('{"theme":"dark","languageCode":"es"}')),
-      );
+      when(() => storage.read(SettingsLocalDataSourceImpl.key))
+          .thenAnswer((_) async => right(const Some('{"languageCode":"es"}')));
       expect(
         await dataSource.getSettings(),
         right<StorageFailure, Option<SettingsModel>>(
-          const Some(SettingsModel(theme: 'dark', languageCode: 'es')),
+          const Some(SettingsModel(languageCode: 'es')),
         ),
       );
     });
@@ -50,7 +48,7 @@ void main() {
     });
 
     test('an unreadable document is corrupted', () async {
-      for (final raw in ['nope', '[]', '{"theme":1}', '{}']) {
+      for (final raw in ['nope', '[]', '{"languageCode":1}']) {
         when(() => storage.read(any()))
             .thenAnswer((_) async => right(Some(raw)));
         expect(
@@ -77,11 +75,11 @@ void main() {
     test('writes the settings document as JSON', () async {
       when(() => storage.write(any(), any()))
           .thenAnswer((_) async => right(unit));
-      await dataSource.saveSettings(const SettingsModel(theme: 'light'));
+      await dataSource.saveSettings(const SettingsModel());
       verify(
         () => storage.write(
           SettingsLocalDataSourceImpl.key,
-          '{"theme":"light","languageCode":null}',
+          '{"languageCode":null,"palette":null}',
         ),
       ).called(1);
     });
@@ -91,7 +89,7 @@ void main() {
     late _MockDataSource dataSource;
     late SettingsRepositoryImpl repository;
 
-    setUpAll(() => registerFallbackValue(const SettingsModel(theme: '')));
+    setUpAll(() => registerFallbackValue(const SettingsModel()));
 
     setUp(() {
       dataSource = _MockDataSource();
@@ -109,20 +107,19 @@ void main() {
 
     test('returns stored settings', () async {
       when(() => dataSource.getSettings()).thenAnswer(
-        (_) async =>
-            right(const Some(SettingsModel(theme: 'dark', languageCode: 'es'))),
+        (_) async => right(const Some(SettingsModel(languageCode: 'es'))),
       );
       expect(
         await repository.getSettings(),
         right<SettingsFailure, AppSettings>(
-          AppSettings(theme: ThemePreference.dark, locale: languageOf('es')),
+          AppSettings.defaults.copyWith(locale: languageOf('es')),
         ),
       );
     });
 
     test('invalid data is corruptedData', () async {
       when(() => dataSource.getSettings()).thenAnswer(
-        (_) async => right(const Some(SettingsModel(theme: 'neon'))),
+        (_) async => right(const Some(SettingsModel(languageCode: 'fr'))),
       );
       expect(
         await repository.getSettings(),

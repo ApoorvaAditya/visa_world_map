@@ -1,4 +1,3 @@
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:visa_world_map/features/places/domain/entities/place.dart';
@@ -11,6 +10,7 @@ import 'package:visa_world_map/features/visa_map/presentation/bloc/visa_map_bloc
 import 'package:visa_world_map/features/visa_map/presentation/l10n/visa_map_presentation.dart';
 import 'package:visa_world_map/features/visa_map/presentation/pages/home_panel.dart';
 import 'package:visa_world_map/features/visa_map/presentation/routes/map_route.dart';
+import 'package:visa_world_map/features/visa_map/presentation/widgets/access_bar.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/place_search_field.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/status_mark.dart';
 import 'package:visa_world_map/l10n/l10n.dart';
@@ -38,17 +38,15 @@ class CountriesTab extends HookWidget {
     final hasPassport = state.documents.any(
       (document) => document is Passport && document.isValidOn(state.date),
     );
-    final side = EdgeInsets.symmetric(horizontal: context.spacing.md);
+    final side = EdgeInsets.symmetric(horizontal: context.spacing.lg);
     return SliverMainAxisGroup(
       slivers: [
         SliverList.list(
           children: [
             if (hasPassport)
-              // One line, so the list below keeps most of the sheet.
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
+              Padding(
                 padding: side,
-                child: _Filters(state),
+                child: AccessBar(state: state),
               )
             else
               Padding(
@@ -72,8 +70,9 @@ class CountriesTab extends HookWidget {
           itemCount: shown.length,
           separatorBuilder: (context, _) => Divider(
             height: 1,
-            indent: context.spacing.md + 52,
-            endIndent: context.spacing.md,
+            thickness: 0.5,
+            indent: context.spacing.lg + 52,
+            endIndent: context.spacing.lg,
           ),
           itemBuilder: (context, index) => _CountryRow(
             place: shown[index],
@@ -86,62 +85,6 @@ class CountriesTab extends HookWidget {
       ],
     );
   }
-}
-
-class _Filters extends StatelessWidget {
-  const new(this.state);
-
-  final VisaMapReady state;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    return Row(
-      spacing: context.spacing.sm,
-      children: [
-        for (final status in [AccessStatus.covered, ...AccessStatus.groups])
-          if (state.countOf(status) case final count
-              when count > 0 || state.filter.contains(status))
-            Semantics(
-              label: l10n.filterWithCount(status.label(l10n), count),
-              button: true,
-              selected: state.filter.contains(status),
-              onTap: () => _toggle(context, status),
-              excludeSemantics: true,
-              child: FilterChip(
-                avatar: Center(child: StatusDot(status)),
-                showCheckmark: false,
-                shape: const StadiumBorder(),
-                padding: EdgeInsets.zero,
-                labelPadding: const EdgeInsetsDirectional.only(
-                  start: 2,
-                  end: 10,
-                ),
-                selected: state.filter.contains(status),
-                label: Text.rich(
-                  TextSpan(
-                    text: status.label(l10n),
-                    children: [
-                      const TextSpan(text: ' '),
-                      TextSpan(
-                        text: '$count',
-                        style: const TextStyle(
-                          fontWeight: FontWeight.w700,
-                          fontFeatures: [FontFeature.tabularFigures()],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                onSelected: (_) => _toggle(context, status),
-              ),
-            ),
-      ],
-    );
-  }
-
-  void _toggle(BuildContext context, AccessStatus status) =>
-      context.read<VisaMapBloc>().add(VisaMapEvent.filterToggled(status));
 }
 
 class _CountryRow extends StatelessWidget {
@@ -176,7 +119,7 @@ class _CountryRow extends StatelessWidget {
           constraints: const BoxConstraints(minHeight: 60),
           child: Padding(
             padding: EdgeInsets.symmetric(
-              horizontal: context.spacing.md,
+              horizontal: context.spacing.lg,
               vertical: context.spacing.sm,
             ),
             child: Row(
@@ -196,7 +139,10 @@ class _CountryRow extends StatelessWidget {
                   ),
                 ),
                 if (stay != null)
-                  Flexible(
+                  ConstrainedBox(
+                    constraints: BoxConstraints(
+                      maxWidth: MediaQuery.sizeOf(context).width * 0.34,
+                    ),
                     child: Text(
                       stay,
                       textAlign: TextAlign.end,

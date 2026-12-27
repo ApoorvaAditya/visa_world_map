@@ -2,18 +2,15 @@ import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:visa_world_map/theme/app_theme.dart';
 import 'package:visa_world_map/theme/map_colors.dart';
-import 'package:visa_world_map/theme/theme_context.dart';
-
-import '../helpers/pump_app.dart';
 
 typedef _Rgb = (double, double, double);
 typedef _Matrix = (_Rgb, _Rgb, _Rgb);
 
 const _Matrix _normal = ((1, 0, 0), (0, 1, 0), (0, 0, 1));
 
-// Machado, Oliveira and Fernandes (2009), complete red and green blindness.
+// Machado, Oliveira and Fernandes (2009), complete red, green and blue
+// blindness.
 const _Matrix _redBlind = (
   (0.152286, 1.052583, -0.204868),
   (0.114503, 0.786281, 0.099216),
@@ -25,13 +22,18 @@ const _Matrix _greenBlind = (
   (-0.011820, 0.042940, 0.968881),
 );
 
+const _Matrix _blueBlind = (
+  (1.255528, -0.076749, -0.178779),
+  (-0.078411, 0.930809, 0.147602),
+  (0.004733, 0.691367, 0.303900),
+);
+
 double _dot(_Rgb a, _Rgb b) => a.$1 * b.$1 + a.$2 * b.$2 + a.$3 * b.$3;
 
 double _linear(double c) =>
     c <= 0.04045 ? c / 12.92 : pow((c + 0.055) / 1.055, 2.4).toDouble();
 
-_Rgb _okLab(Color color, _Matrix vision) {
-  final rgb = (_linear(color.r), _linear(color.g), _linear(color.b));
+_Rgb _okLab(_Rgb rgb, _Matrix vision) {
   double seen(_Rgb row) => _dot(row, rgb).clamp(0, 1).toDouble();
   final s = (seen(vision.$1), seen(vision.$2), seen(vision.$3));
   double root(_Rgb row) => pow(_dot(row, s), 1 / 3).toDouble();
@@ -47,96 +49,76 @@ _Rgb _okLab(Color color, _Matrix vision) {
   );
 }
 
-double _difference(Color a, Color b, _Matrix vision) {
+double _difference(_Rgb a, _Rgb b, _Matrix vision) {
   final (l1, a1, b1) = _okLab(a, vision);
   final (l2, a2, b2) = _okLab(b, vision);
   return 100 * sqrt(pow(l1 - l2, 2) + pow(a1 - a2, 2) + pow(b1 - b2, 2));
 }
 
+/// What the eye gets when [color] covers part of the ground.
+_Rgb _over(Color color, double opacity, Color ground) {
+  double mix(double a, double b) =>
+      _linear(a) * opacity + _linear(b) * (1 - opacity);
+  return (
+    mix(color.r, ground.r),
+    mix(color.g, ground.g),
+    mix(color.b, ground.b),
+  );
+}
+
 void main() {
-  const dark = MapColors.dark;
-  const light = MapColors.light;
+  // The globe is dark at night and shows forests and deserts by day.
+  const grounds = [Color(0xFF10141F), Color(0xFF3C4A30), Color(0xFF8A7A5C)];
+  const blind = [_redBlind, _greenBlind, _blueBlind];
 
-  List<Color> all(MapColors c) => [
-    c.sea,
-    c.land,
-    c.border,
-    c.outline,
-    c.home,
-    c.noVisa,
-    c.covered,
-    c.onArrival,
-    c.online,
-    c.embassy,
-    c.restricted,
-    c.expiring,
-  ];
-
-  for (final (name, colors) in [('dark', dark), ('light', light)]) {
-    test(
-      'any two $name fills can be neighbours, for colour-blind users too',
-      () {
-        final fills = [
-          colors.land,
-          colors.home,
-          colors.noVisa,
-          colors.covered,
-          colors.onArrival,
-          colors.online,
-          colors.embassy,
-          colors.restricted,
+  for (final (name, colors, forEveryone, forColourBlind) in [
+    ('standard', MapColors.standard, 15, 9),
+    // Red and green are its point; the third set is for those who mix them up.
+    ('green to red', MapColors.greenToRed, 9.5, 0),
+    ('colour-blind', MapColors.colorBlind, 15, 12),
+  ]) {
+    test('any two $name colours can be neighbours', () {
+      for (final ground in grounds) {
+        final seen = [
+          _over(MapColors.unlit, MapColors.unlit.a, ground),
+          for (final lit in [
+            MapColors.home,
+            colors.noVisa,
+            colors.covered,
+            colors.onArrival,
+            colors.online,
+            colors.restricted,
+            ?colors.embassy,
+          ])
+            _over(lit, MapColors.litOpacity, ground),
         ];
-        for (final (i, a) in fills.indexed) {
-          for (final b in fills.skip(i + 1)) {
+        for (final (i, a) in seen.indexed) {
+          for (final (j, b) in seen.indexed.skip(i + 1)) {
+            final reason = '$i and $j over $ground';
             expect(
               _difference(a, b, _normal),
-              greaterThan(19),
-              reason: '$a and $b',
+              greaterThan(forEveryone),
+              reason: reason,
             );
-            for (final vision in [_redBlind, _greenBlind]) {
+            for (final vision in blind) {
               expect(
                 _difference(a, b, vision),
-                greaterThan(11),
-                reason: '$a and $b, colour-blind',
+                greaterThan(forColourBlind),
+                reason: '$reason, colour-blind',
               );
             }
           }
         }
-      },
-    );
+      }
+    });
   }
 
-  test('copyWith replaces only the given values', () {
-    expect(all(light.copyWith()), all(light));
-    expect(light.copyWith(sea: dark.sea).sea, dark.sea);
-    expect(light.copyWith(sea: dark.sea).land, light.land);
-  });
-
-  test('lerp goes from one set to the other', () {
-    expect(all(light.lerp(dark, 0)), all(light));
-    expect(all(light.lerp(dark, 1)), all(dark));
-    expect(light.lerp(null, 0.5), same(light));
-  });
-
-  testWidgets('each theme brings its own set', (tester) async {
-    for (final (theme, expected) in [
-      (AppTheme.light(), light),
-      (AppTheme.dark(), dark),
-      (AppTheme.highContrastLight(), light),
-      (AppTheme.highContrastDark(), dark),
-    ]) {
-      late MapColors found;
-      await tester.pumpApp(
-        Builder(
-          builder: (context) {
-            found = context.mapColors;
-            return const SizedBox.shrink();
-          },
-        ),
-        theme: theme,
-      );
-      await tester.pumpAndSettle();
-      expect(found, same(expected));
-    }
+  test('a set changes at once, not in steps', () {
+    const from = MapColors.standard;
+    const to = MapColors.greenToRed;
+    expect(from.lerp(to, 0.4), same(from));
+    expect(from.lerp(to, 0.6), same(to));
+    expect(from.lerp(null, 1), same(from));
+    expect(from.copyWith(), same(from));
   });
 }

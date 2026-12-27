@@ -3,7 +3,6 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:visa_world_map/features/settings/domain/entities/app_settings.dart';
-import 'package:visa_world_map/features/settings/domain/value_objects/theme_preference.dart';
 import 'package:visa_world_map/features/settings/presentation/bloc/settings_bloc.dart';
 import 'package:visa_world_map/features/settings/presentation/pages/settings_page.dart';
 import 'package:visa_world_map/features/visa_map/domain/entities/visa_map_data.dart';
@@ -51,7 +50,7 @@ Future<void> main() async {
       columns: 2,
       children: [
         GoldenTestScenario(
-          name: 'defaults / light',
+          name: 'defaults',
           child: _page(data, AppSettings.defaults),
         ),
         GoldenTestScenario.withTextScaleFactor(
@@ -68,11 +67,11 @@ Future<void> main() async {
           ),
         ),
         GoldenTestScenario(
-          name: 'dark + Español / dark',
+          name: 'Español, more contrast',
           child: _page(
             data,
-            AppSettings(theme: ThemePreference.dark, locale: languageOf('es')),
-            theme: AppTheme.dark(),
+            AppSettings.defaults.copyWith(locale: languageOf('es')),
+            theme: AppTheme.highContrast(),
           ),
         ),
       ],

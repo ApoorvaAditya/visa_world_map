@@ -4,11 +4,11 @@ import 'package:fpdart/fpdart.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:visa_world_map/features/settings/application/get_settings.dart';
 import 'package:visa_world_map/features/settings/application/update_locale_preference.dart';
-import 'package:visa_world_map/features/settings/application/update_theme_preference.dart';
+import 'package:visa_world_map/features/settings/application/update_map_palette.dart';
 import 'package:visa_world_map/features/settings/domain/entities/app_settings.dart';
 import 'package:visa_world_map/features/settings/domain/failures/settings_failure.dart';
 import 'package:visa_world_map/features/settings/domain/repositories/i_settings_repository.dart';
-import 'package:visa_world_map/features/settings/domain/value_objects/theme_preference.dart';
+import 'package:visa_world_map/features/settings/domain/value_objects/map_palette.dart';
 
 import '../helpers.dart';
 
@@ -36,16 +36,6 @@ void main() {
     );
   });
 
-  test('UpdateThemePreference saves and returns the new settings', () async {
-    givenStored(right(AppSettings.defaults));
-    final expected = AppSettings.defaults.copyWith(theme: ThemePreference.dark);
-    expect(
-      await UpdateThemePreference(repository)(ThemePreference.dark),
-      right<SettingsFailure, AppSettings>(expected),
-    );
-    verify(() => repository.saveSettings(expected)).called(1);
-  });
-
   test('UpdateLocalePreference saves and returns the new settings', () async {
     givenStored(right(AppSettings.defaults));
     final expected = AppSettings.defaults.copyWith(locale: languageOf('es'));
@@ -56,13 +46,23 @@ void main() {
     verify(() => repository.saveSettings(expected)).called(1);
   });
 
-  test('corrupted settings are overwritten starting from defaults', () async {
-    givenStored(left(const SettingsFailure.corruptedData()));
+  test('UpdateMapPalette saves and returns the new settings', () async {
+    givenStored(right(AppSettings.defaults));
     final expected = AppSettings.defaults.copyWith(
-      theme: ThemePreference.light,
+      palette: MapPalette.greenToRed,
     );
     expect(
-      await UpdateThemePreference(repository)(ThemePreference.light),
+      await UpdateMapPalette(repository)(MapPalette.greenToRed),
+      right<SettingsFailure, AppSettings>(expected),
+    );
+    verify(() => repository.saveSettings(expected)).called(1);
+  });
+
+  test('corrupted settings are overwritten starting from defaults', () async {
+    givenStored(left(const SettingsFailure.corruptedData()));
+    final expected = AppSettings.defaults.copyWith(locale: languageOf('es'));
+    expect(
+      await UpdateLocalePreference(repository)(languageOf('es')),
       right<SettingsFailure, AppSettings>(expected),
     );
     verify(() => repository.saveSettings(expected)).called(1);
@@ -71,7 +71,7 @@ void main() {
   test('a storage failure is returned and nothing is saved', () async {
     givenStored(left(const SettingsFailure.storage()));
     expect(
-      await UpdateThemePreference(repository)(ThemePreference.light),
+      await UpdateLocalePreference(repository)(languageOf('es')),
       left<SettingsFailure, AppSettings>(const SettingsFailure.storage()),
     );
     verifyNever(() => repository.saveSettings(any()));
@@ -82,7 +82,7 @@ void main() {
     when(() => repository.saveSettings(any()))
         .thenAnswer((_) async => left(const SettingsFailure.storage()));
     expect(
-      await UpdateThemePreference(repository)(ThemePreference.dark),
+      await UpdateLocalePreference(repository)(languageOf('es')),
       left<SettingsFailure, AppSettings>(const SettingsFailure.storage()),
     );
   });

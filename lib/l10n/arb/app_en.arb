@@ -88,21 +88,21 @@
   "@settingsOpenTooltip": {
     "description": "Tooltip and screen reader label for the settings button."
   },
-  "settingsThemeSection": "Theme",
-  "@settingsThemeSection": {
-    "description": "Heading of the theme options."
+  "settingsColorsSection": "Map colors",
+  "@settingsColorsSection": {
+    "description": "Heading of the options for the colors on the map."
   },
-  "settingsThemeSystem": "System default",
-  "@settingsThemeSystem": {
-    "description": "Theme option that follows the OS."
+  "settingsColorsStandard": "Standard",
+  "@settingsColorsStandard": {
+    "description": "Map color option: the default set, brighter is easier."
   },
-  "settingsThemeLight": "Light",
-  "@settingsThemeLight": {
-    "description": "Light theme option."
+  "settingsColorsGreenToRed": "Green to red",
+  "@settingsColorsGreenToRed": {
+    "description": "Map color option: green, yellow, orange and red, from easy to hard."
   },
-  "settingsThemeDark": "Dark",
-  "@settingsThemeDark": {
-    "description": "Dark theme option."
+  "settingsColorsColorBlind": "Color-blind friendly",
+  "@settingsColorsColorBlind": {
+    "description": "Map color option that is easy to tell apart for color-blind people."
   },
   "settingsLanguageSection": "Language",
   "@settingsLanguageSection": {
@@ -203,6 +203,25 @@
   "headlineReachable": "{count, plural, =1{1 place without an embassy visit} other{{count} places without an embassy visit}}",
   "@headlineReachable": {
     "description": "Headline above the lists: how many places the user can enter without going to an embassy.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "number": "{value}",
+  "@number": {
+    "description": "A number on its own, such as how many places there are.",
+    "placeholders": {
+      "value": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "headlineReachableCaption": "{count, plural, =1{place without an embassy visit} other{places without an embassy visit}}",
+  "@headlineReachableCaption": {
+    "description": "Stands next to the number itself, which is shown large. How many places can be entered without going to an embassy.",
     "placeholders": {
       "count": {
         "type": "int"
@@ -805,7 +824,7 @@
   "@aboutMap": {
     "description": "Names a data source in settings."
   },
-  "aboutMapSource": "Natural Earth, public domain. Borders are simplified and take no position on disputes.",
+  "aboutMapSource": "Shapes: Natural Earth, public domain. Globe: Apple Maps on Apple devices, MapLibre with NASA's night pictures elsewhere. Borders are simplified and take no position on disputes.",
   "@aboutMapSource": {
     "description": "Source of the map."
   },

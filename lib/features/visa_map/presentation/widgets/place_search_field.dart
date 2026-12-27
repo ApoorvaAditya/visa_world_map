@@ -7,6 +7,7 @@ import 'package:visa_world_map/features/places/presentation/l10n/place_names.dar
 import 'package:visa_world_map/features/visa_map/domain/entities/visa_catalog.dart';
 import 'package:visa_world_map/features/visa_map/presentation/l10n/visa_map_presentation.dart';
 import 'package:visa_world_map/l10n/l10n.dart';
+import 'package:visa_world_map/theme/theme_context.dart';
 
 /// Searches places by name. Pulls the sheet up while typing.
 class PlaceSearchField extends HookWidget {
@@ -35,8 +36,11 @@ class PlaceSearchField extends HookWidget {
         floatingLabelBehavior: FloatingLabelBehavior.never,
         prefixIcon: Icon(AppIcons.search.material),
         filled: true,
+        fillColor: context.colorScheme.onSurface.withValues(alpha: 0.1),
+        isDense: true,
+        contentPadding: const EdgeInsets.symmetric(vertical: 13),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(14),
           borderSide: BorderSide.none,
         ),
         suffixIcon: text.isEmpty

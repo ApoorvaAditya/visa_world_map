@@ -29,7 +29,7 @@ class PlaceFlag extends StatelessWidget {
             textScaler: TextScaler.noScaling,
             style: TextStyle(fontSize: size, height: 1),
           ),
-          None() => Icon(Icons.flag_outlined, size: size * 0.8),
+          None() => Icon(Icons.public, size: size * 0.8),
         },
       ),
     ),

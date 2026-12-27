@@ -8,12 +8,12 @@ part of 'settings_model.dart';
 
 _SettingsModel _$SettingsModelFromJson(Map<String, dynamic> json) =>
     _SettingsModel(
-      theme: json['theme'] as String,
       languageCode: json['languageCode'] as String?,
+      palette: json['palette'] as String?,
     );
 
 Map<String, dynamic> _$SettingsModelToJson(_SettingsModel instance) =>
     <String, dynamic>{
-      'theme': instance.theme,
       'languageCode': instance.languageCode,
+      'palette': instance.palette,
     };

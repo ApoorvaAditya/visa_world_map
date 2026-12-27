@@ -104,11 +104,10 @@ class App extends HookWidget {
             SettingsReady(:final settings) => GlassScope(
               child: MaterialApp.router(
                 onGenerateTitle: (context) => context.l10n.appTitle,
-                theme: AppTheme.light(),
-                darkTheme: AppTheme.dark(),
-                highContrastTheme: AppTheme.highContrastLight(),
-                highContrastDarkTheme: AppTheme.highContrastDark(),
-                themeMode: settings.theme.themeMode,
+                theme: AppTheme.standard(settings.palette.colors),
+                highContrastTheme: AppTheme.highContrast(
+                  settings.palette.colors,
+                ),
                 locale: settings.locale.locale,
                 localizationsDelegates: appLocalizationsDelegates,
                 supportedLocales: AppLocalizations.supportedLocales,

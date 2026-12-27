@@ -127,7 +127,7 @@ class MapApp {
         child: GlassScope(
           child: MaterialApp.router(
             debugShowCheckedModeBanner: false,
-            theme: theme ?? AppTheme.light(),
+            theme: theme ?? AppTheme.standard(),
             locale: locale,
             localizationsDelegates: localizations ?? appLocalizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,

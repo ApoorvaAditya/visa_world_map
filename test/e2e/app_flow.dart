@@ -1,5 +1,5 @@
 import 'package:cupertino_native_better/cupertino_native_better.dart'
-    show CNButton, CNSegmentedControl;
+    show CNButton;
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -7,7 +7,7 @@ import 'package:visa_world_map/app/app.dart';
 import 'package:visa_world_map/bootstrap.dart';
 
 /// Registers the end-to-end flow: start the real app (real DI, real storage),
-/// change theme and language in settings, add a passport, restore.
+/// change the language in settings, add a passport, restore.
 ///
 /// Shared by the device run (`integration_test/app_test.dart`) and the
 /// headless run (`test/e2e/app_flow_headless_test.dart`). The binding must
@@ -35,30 +35,13 @@ void defineAppFlowTest({VoidCallback? beforeStart}) {
     // pumpAndSettle does not wait for.
     await tester.pumpUntilFound(buttonLabelled('Open settings'));
 
-    // Switch to English via its native name (works in any device language),
-    // and to dark mode.
+    // Switch to English via its native name (works in any device language).
     await tester.pressButton('Open settings');
     await tester.pumpAndSettle();
     await tester.tap(find.text('English'));
     await tester.pumpAndSettle();
-    await tester.selectSegment('Dark');
-    await tester.pumpAndSettle();
-    expect(
-      tester.widget<MaterialApp>(find.byType(MaterialApp)).themeMode,
-      ThemeMode.dark,
-    );
     await tester.pageBack();
     // Waits for the route transition to finish.
-    await tester.pumpAndSettle();
-
-    // Leave the device as we found it: follow the system again.
-    await tester.pressButton('Open settings');
-    await tester.pumpAndSettle();
-    await tester.selectSegment('System default');
-    await tester.pumpAndSettle();
-    // The language option (the last "System default" on screen).
-    // Not yet: the rest of the flow reads English.
-    await tester.pageBack();
     await tester.pumpAndSettle();
 
     // An Indian passport fills the map.
@@ -91,9 +74,10 @@ void defineAppFlowTest({VoidCallback? beforeStart}) {
     await tester.pumpUntilFound(find.text('See where your passport takes you'));
     await tester.pumpAndSettle();
 
+    // Leave the device as we found it: follow the system again.
     await tester.pressButton('Open settings');
     await tester.pumpAndSettle();
-    await tester.tap(find.text('System default').last);
+    await tester.tap(find.text('System default'));
     await tester.pumpAndSettle();
 
     semantics.dispose();
@@ -129,31 +113,6 @@ extension on WidgetTester {
       await pump();
     } else {
       await tap(finder);
-    }
-  }
-
-  /// Selects the theme segment labelled [label]: a native segmented control
-  /// on Apple platforms (invoked directly, like [pressButton]), Material
-  /// `SegmentedButton` text elsewhere.
-  Future<void> selectSegment(String label) async {
-    final native = find
-        .byType(CNSegmentedControl)
-        .evaluate()
-        .map((e) => e.widget)
-        .whereType<CNSegmentedControl>();
-    if (native.isNotEmpty) {
-      final control = native.first;
-      control.onValueChanged(control.labels.indexOf(label));
-      await pump();
-    } else {
-      // Scoped: option labels like "System default" also appear in the
-      // language list.
-      await tap(
-        find.descendant(
-          of: find.byWidgetPredicate((widget) => widget is SegmentedButton),
-          matching: find.text(label),
-        ),
-      );
     }
   }
 

@@ -85,16 +85,16 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settingsOpenTooltip => 'Abrir ajustes';
 
   @override
-  String get settingsThemeSection => 'Tema';
+  String get settingsColorsSection => 'Colores del mapa';
 
   @override
-  String get settingsThemeSystem => 'Predeterminado del sistema';
+  String get settingsColorsStandard => 'Estándar';
 
   @override
-  String get settingsThemeLight => 'Claro';
+  String get settingsColorsGreenToRed => 'De verde a rojo';
 
   @override
-  String get settingsThemeDark => 'Oscuro';
+  String get settingsColorsColorBlind => 'Para daltonismo';
 
   @override
   String get settingsLanguageSection => 'Idioma';
@@ -179,6 +179,26 @@ class AppLocalizationsEs extends AppLocalizations {
       locale: localeName,
       other: '$count lugares sin visitar una embajada',
       one: '1 lugar sin visitar una embajada',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String number(int value) {
+    final intl.NumberFormat valueNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String valueString = valueNumberFormat.format(value);
+
+    return '$valueString';
+  }
+
+  @override
+  String headlineReachableCaption(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'lugares sin visitar una embajada',
+      one: 'lugar sin visitar una embajada',
     );
     return '$_temp0';
   }
@@ -629,7 +649,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get aboutMapSource =>
-      'Natural Earth, dominio público. Las fronteras están simplificadas y no toman posición en disputas.';
+      'Formas: Natural Earth, dominio público. Globo: Mapas de Apple en dispositivos Apple; en los demás, MapLibre con imágenes nocturnas de la NASA. Las fronteras están simplificadas y no toman posición en disputas.';
 
   @override
   String get linkError => 'No se ha podido abrir el enlace.';

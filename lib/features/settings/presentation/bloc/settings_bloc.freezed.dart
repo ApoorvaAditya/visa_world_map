@@ -56,12 +56,12 @@ extension SettingsEventPatterns on SettingsEvent {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( SettingsStarted value)?  started,TResult Function( SettingsThemeChanged value)?  themeChanged,TResult Function( SettingsLocaleChanged value)?  localeChanged,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( SettingsStarted value)?  started,TResult Function( SettingsPaletteChanged value)?  paletteChanged,TResult Function( SettingsLocaleChanged value)?  localeChanged,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case SettingsStarted() when started != null:
-return started(_that);case SettingsThemeChanged() when themeChanged != null:
-return themeChanged(_that);case SettingsLocaleChanged() when localeChanged != null:
+return started(_that);case SettingsPaletteChanged() when paletteChanged != null:
+return paletteChanged(_that);case SettingsLocaleChanged() when localeChanged != null:
 return localeChanged(_that);case _:
   return orElse();
 
@@ -80,12 +80,12 @@ return localeChanged(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( SettingsStarted value)  started,required TResult Function( SettingsThemeChanged value)  themeChanged,required TResult Function( SettingsLocaleChanged value)  localeChanged,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( SettingsStarted value)  started,required TResult Function( SettingsPaletteChanged value)  paletteChanged,required TResult Function( SettingsLocaleChanged value)  localeChanged,}){
 final _that = this;
 switch (_that) {
 case SettingsStarted():
-return started(_that);case SettingsThemeChanged():
-return themeChanged(_that);case SettingsLocaleChanged():
+return started(_that);case SettingsPaletteChanged():
+return paletteChanged(_that);case SettingsLocaleChanged():
 return localeChanged(_that);}
 }
 /// A variant of `map` that fallback to returning `null`.
@@ -100,12 +100,12 @@ return localeChanged(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( SettingsStarted value)?  started,TResult? Function( SettingsThemeChanged value)?  themeChanged,TResult? Function( SettingsLocaleChanged value)?  localeChanged,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( SettingsStarted value)?  started,TResult? Function( SettingsPaletteChanged value)?  paletteChanged,TResult? Function( SettingsLocaleChanged value)?  localeChanged,}){
 final _that = this;
 switch (_that) {
 case SettingsStarted() when started != null:
-return started(_that);case SettingsThemeChanged() when themeChanged != null:
-return themeChanged(_that);case SettingsLocaleChanged() when localeChanged != null:
+return started(_that);case SettingsPaletteChanged() when paletteChanged != null:
+return paletteChanged(_that);case SettingsLocaleChanged() when localeChanged != null:
 return localeChanged(_that);case _:
   return null;
 
@@ -123,11 +123,11 @@ return localeChanged(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  started,TResult Function( ThemePreference theme)?  themeChanged,TResult Function( LocalePreference locale)?  localeChanged,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  started,TResult Function( MapPalette palette)?  paletteChanged,TResult Function( LocalePreference locale)?  localeChanged,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case SettingsStarted() when started != null:
-return started();case SettingsThemeChanged() when themeChanged != null:
-return themeChanged(_that.theme);case SettingsLocaleChanged() when localeChanged != null:
+return started();case SettingsPaletteChanged() when paletteChanged != null:
+return paletteChanged(_that.palette);case SettingsLocaleChanged() when localeChanged != null:
 return localeChanged(_that.locale);case _:
   return orElse();
 
@@ -146,11 +146,11 @@ return localeChanged(_that.locale);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  started,required TResult Function( ThemePreference theme)  themeChanged,required TResult Function( LocalePreference locale)  localeChanged,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  started,required TResult Function( MapPalette palette)  paletteChanged,required TResult Function( LocalePreference locale)  localeChanged,}) {final _that = this;
 switch (_that) {
 case SettingsStarted():
-return started();case SettingsThemeChanged():
-return themeChanged(_that.theme);case SettingsLocaleChanged():
+return started();case SettingsPaletteChanged():
+return paletteChanged(_that.palette);case SettingsLocaleChanged():
 return localeChanged(_that.locale);}
 }
 /// A variant of `when` that fallback to returning `null`
@@ -165,11 +165,11 @@ return localeChanged(_that.locale);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  started,TResult? Function( ThemePreference theme)?  themeChanged,TResult? Function( LocalePreference locale)?  localeChanged,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  started,TResult? Function( MapPalette palette)?  paletteChanged,TResult? Function( LocalePreference locale)?  localeChanged,}) {final _that = this;
 switch (_that) {
 case SettingsStarted() when started != null:
-return started();case SettingsThemeChanged() when themeChanged != null:
-return themeChanged(_that.theme);case SettingsLocaleChanged() when localeChanged != null:
+return started();case SettingsPaletteChanged() when paletteChanged != null:
+return paletteChanged(_that.palette);case SettingsLocaleChanged() when localeChanged != null:
 return localeChanged(_that.locale);case _:
   return null;
 
@@ -213,45 +213,45 @@ String toString() {
 /// @nodoc
 
 
-class SettingsThemeChanged implements SettingsEvent {
-  const SettingsThemeChanged(this.theme);
+class SettingsPaletteChanged implements SettingsEvent {
+  const SettingsPaletteChanged(this.palette);
   
 
- final  ThemePreference theme;
+ final  MapPalette palette;
 
 /// Create a copy of SettingsEvent
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
 @pragma('vm:prefer-inline')
-$SettingsThemeChangedCopyWith<SettingsThemeChanged> get copyWith => _$SettingsThemeChangedCopyWithImpl<SettingsThemeChanged>(this, _$identity);
+$SettingsPaletteChangedCopyWith<SettingsPaletteChanged> get copyWith => _$SettingsPaletteChangedCopyWithImpl<SettingsPaletteChanged>(this, _$identity);
 
 
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is SettingsThemeChanged&&(identical(other.theme, theme) || other.theme == theme));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is SettingsPaletteChanged&&(identical(other.palette, palette) || other.palette == palette));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,theme);
+    return Object.hash(runtimeType,palette);
 }
 
 @override
 String toString() {
-    return 'SettingsEvent.themeChanged(theme: $theme)';
+    return 'SettingsEvent.paletteChanged(palette: $palette)';
 }
 
 
 }
 
 /// @nodoc
-abstract mixin class $SettingsThemeChangedCopyWith<$Res> implements $SettingsEventCopyWith<$Res> {
-  factory $SettingsThemeChangedCopyWith(SettingsThemeChanged value, $Res Function(SettingsThemeChanged) _then) = _$SettingsThemeChangedCopyWithImpl;
+abstract mixin class $SettingsPaletteChangedCopyWith<$Res> implements $SettingsEventCopyWith<$Res> {
+  factory $SettingsPaletteChangedCopyWith(SettingsPaletteChanged value, $Res Function(SettingsPaletteChanged) _then) = _$SettingsPaletteChangedCopyWithImpl;
 @useResult
 $Res call({
- ThemePreference theme
+ MapPalette palette
 });
 
 
@@ -259,19 +259,19 @@ $Res call({
 
 }
 /// @nodoc
-class _$SettingsThemeChangedCopyWithImpl<$Res>
-    implements $SettingsThemeChangedCopyWith<$Res> {
-  _$SettingsThemeChangedCopyWithImpl(this._self, this._then);
+class _$SettingsPaletteChangedCopyWithImpl<$Res>
+    implements $SettingsPaletteChangedCopyWith<$Res> {
+  _$SettingsPaletteChangedCopyWithImpl(this._self, this._then);
 
-  final SettingsThemeChanged _self;
-  final $Res Function(SettingsThemeChanged) _then;
+  final SettingsPaletteChanged _self;
+  final $Res Function(SettingsPaletteChanged) _then;
 
 /// Create a copy of SettingsEvent
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? theme = null,}) {
-  return _then(SettingsThemeChanged(
-null == theme ? _self.theme : theme // ignore: cast_nullable_to_non_nullable
-as ThemePreference,
+@pragma('vm:prefer-inline') $Res call({Object? palette = null,}) {
+  return _then(SettingsPaletteChanged(
+null == palette ? _self.palette : palette // ignore: cast_nullable_to_non_nullable
+as MapPalette,
   ));
 }
 

@@ -87,16 +87,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsOpenTooltip => 'Open settings';
 
   @override
-  String get settingsThemeSection => 'Theme';
+  String get settingsColorsSection => 'Map colors';
 
   @override
-  String get settingsThemeSystem => 'System default';
+  String get settingsColorsStandard => 'Standard';
 
   @override
-  String get settingsThemeLight => 'Light';
+  String get settingsColorsGreenToRed => 'Green to red';
 
   @override
-  String get settingsThemeDark => 'Dark';
+  String get settingsColorsColorBlind => 'Color-blind friendly';
 
   @override
   String get settingsLanguageSection => 'Language';
@@ -181,6 +181,26 @@ class AppLocalizationsEn extends AppLocalizations {
       locale: localeName,
       other: '$count places without an embassy visit',
       one: '1 place without an embassy visit',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String number(int value) {
+    final intl.NumberFormat valueNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String valueString = valueNumberFormat.format(value);
+
+    return '$valueString';
+  }
+
+  @override
+  String headlineReachableCaption(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'places without an embassy visit',
+      one: 'place without an embassy visit',
     );
     return '$_temp0';
   }
@@ -630,7 +650,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aboutMapSource =>
-      'Natural Earth, public domain. Borders are simplified and take no position on disputes.';
+      'Shapes: Natural Earth, public domain. Globe: Apple Maps on Apple devices, MapLibre with NASA\'s night pictures elsewhere. Borders are simplified and take no position on disputes.';
 
   @override
   String get linkError => 'The link couldn\'t be opened.';

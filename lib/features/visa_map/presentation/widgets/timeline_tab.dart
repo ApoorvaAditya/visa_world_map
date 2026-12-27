@@ -95,29 +95,33 @@ class _Entry extends HookWidget {
             child: Padding(
               padding: EdgeInsets.only(bottom: context.spacing.lg),
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: context.spacing.xs,
                 children: [
-                  Semantics(
-                    header: true,
-                    child: Text(
-                      entry.date.label(l10n),
-                      style: context.textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.w600,
-                        fontFeatures: const [FontFeature.tabularFigures()],
+                  Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: context.spacing.sm,
+                    children: [
+                      Semantics(
+                        header: true,
+                        child: Text(
+                          entry.date.label(l10n),
+                          style: context.textTheme.headlineSmall,
+                        ),
                       ),
-                    ),
-                  ),
-                  Text(
-                    l10n.timelineIn(today.daysUntil(entry.date)),
-                    style: context.textTheme.bodyMedium?.copyWith(
-                      color: scheme.onSurfaceVariant,
-                    ),
+                      Text(
+                        l10n.timelineIn(today.daysUntil(entry.date)),
+                        style: context.textTheme.bodyMedium?.copyWith(
+                          color: scheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
                   ),
                   for (final cause in entry.causes)
                     Text(
                       cause.label(l10n, names),
-                      style: context.textTheme.bodyLarge,
+                      style: context.textTheme.bodyMedium,
                     ),
                   for (final line in [
                     if (harder > 0) l10n.timelineHarder(harder),
@@ -134,12 +138,15 @@ class _Entry extends HookWidget {
                     ))
                       _ChangeRow(place: place, change: change),
                   if (sorted.length > _short)
-                    TextButton(
-                      onPressed: () => showAll.value = !showAll.value,
-                      child: Text(
-                        showAll.value
-                            ? l10n.showLess
-                            : l10n.showAll(sorted.length),
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: TextButton(
+                        onPressed: () => showAll.value = !showAll.value,
+                        child: Text(
+                          showAll.value
+                              ? l10n.showLess
+                              : l10n.showAll(sorted.length),
+                        ),
                       ),
                     ),
                   if (entry.changes.isNotEmpty)
@@ -175,7 +182,7 @@ class _Rail extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Column(
     children: [
-      SizedBox(height: context.spacing.sm),
+      const SizedBox(height: 6),
       DecoratedBox(
         decoration: BoxDecoration(
           shape: BoxShape.circle,
@@ -221,9 +228,13 @@ class _ChangeRow extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(context.placeNames.nameOf(place.code)),
+                    Text(
+                      context.placeNames.nameOf(place.code),
+                      style: context.textTheme.titleMedium,
+                    ),
                     StatusLabel(
                       after.status,
+                      before: sameStatus ? null : before.status,
                       text: l10n.timelineChange(
                         words(
                           before.stayLabel(l10n),

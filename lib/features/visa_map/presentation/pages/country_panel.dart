@@ -45,7 +45,7 @@ class CountryPanel extends StatelessWidget {
       padding: EdgeInsets.only(
         left: context.spacing.md,
         right: context.spacing.md,
-        top: context.spacing.md,
+        top: context.spacing.lg,
         bottom: MediaQuery.paddingOf(context).bottom + context.spacing.lg,
       ),
       children: [
@@ -69,28 +69,30 @@ class _Title extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Row(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    spacing: context.spacing.md,
     children: [
-      IconButton(
-        tooltip: context.l10n.backToList,
-        icon: const BackButtonIcon(),
-        onPressed: () => const MapRoute().go(context),
-      ),
       if (place case final Place place) ...[
-        PlaceFlag(place, size: 32),
-        SizedBox(width: context.spacing.sm),
+        PlaceFlag(place, size: 40),
         Expanded(
-          child: Semantics(
-            header: true,
-            child: Text(
-              context.placeNames.nameOf(place.code),
-              style: context.textTheme.headlineSmall?.copyWith(
-                fontWeight: FontWeight.w700,
-                height: 1.15,
+          child: Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Semantics(
+              header: true,
+              child: Text(
+                context.placeNames.nameOf(place.code),
+                style: context.textTheme.headlineMedium,
               ),
             ),
           ),
         ),
-      ],
+      ] else
+        const Spacer(),
+      IconButton.filledTonal(
+        tooltip: context.l10n.backToList,
+        icon: Icon(AppIcons.close.material),
+        onPressed: () => const MapRoute().go(context),
+      ),
     ],
   );
 }
@@ -138,38 +140,61 @@ class _Details extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SizedBox(height: context.spacing.sm),
+        SizedBox(height: context.spacing.md),
         if (access.ways case [final best, ...final others]) ...[
-          _Way(way: best, isBest: true),
-          if (others.isNotEmpty) _Heading(l10n.otherWaysTitle),
-          for (final way in others) _Way(way: way),
-        ] else
-          _Item(
-            child: StatusLabel(
-              access.status,
-              style: context.textTheme.titleLarge,
+          _Card(
+            tint: best.status.colorIn(context.mapColors),
+            children: [_Way(way: best, isBest: true)],
+          ),
+          if (others.isNotEmpty)
+            _Card(
+              title: l10n.otherWaysTitle,
+              children: [for (final way in others) _Way(way: way)],
             ),
+        ] else
+          _Card(
+            children: [
+              StatusLabel(access.status, style: context.textTheme.titleLarge),
+            ],
           ),
         if (access.status == AccessStatus.notSet)
           const Center(child: AddPassportButton()),
-        if (changes.isNotEmpty) _Heading(l10n.changesTitle),
-        for (final (date, after) in changes)
-          _Item(
-            child: StatusLabel(
-              after.status,
-              text: l10n.changeItem(
-                date.label(l10n),
-                [after.status.label(l10n), ?after.stayLabel(l10n)].join(', '),
-              ),
-            ),
+        if (changes.isNotEmpty)
+          _Card(
+            title: l10n.changesTitle,
+            children: [
+              for (final (date, after) in changes)
+                StatusLabel(
+                  after.status,
+                  text: l10n.changeItem(
+                    date.label(l10n),
+                    [
+                      after.status.label(l10n),
+                      ?after.stayLabel(l10n),
+                    ].join(', '),
+                  ),
+                ),
+            ],
           ),
-        if (suggestions.isNotEmpty) _Heading(l10n.easierTitle),
-        for (final suggestion in suggestions) _Suggestion(suggestion),
-        if (notes.isNotEmpty) _Heading(l10n.notesTitle),
-        for (final note in notes)
-          _Item(
-            // Read out as what it is, whatever the language of the app.
-            child: Text(note, locale: const Locale('en')),
+        if (suggestions.isNotEmpty)
+          _Card(
+            title: l10n.easierTitle,
+            children: [
+              for (final suggestion in suggestions) _Suggestion(suggestion),
+            ],
+          ),
+        if (notes.isNotEmpty)
+          _Card(
+            title: l10n.notesTitle,
+            children: [
+              for (final note in notes)
+                // Read out as what it is, whatever the language of the app.
+                Text(
+                  note,
+                  locale: const Locale('en'),
+                  style: context.textTheme.bodyMedium,
+                ),
+            ],
           ),
         if (rules case PassportRules(:final source))
           Align(
@@ -180,7 +205,8 @@ class _Details extends StatelessWidget {
               onPressed: () => openLink(context, source.url),
             ),
           ),
-        _Item(
+        Padding(
+          padding: EdgeInsets.symmetric(horizontal: context.spacing.sm),
           child: Text(
             l10n.aboutDisclaimer,
             style: context.textTheme.bodySmall?.copyWith(
@@ -193,39 +219,71 @@ class _Details extends StatelessWidget {
   }
 }
 
-class _Heading extends StatelessWidget {
-  const new(this.text);
+/// A group of facts, with lines between them.
+class _Card extends StatelessWidget {
+  const new({required this.children, this.title, this.tint});
 
-  final String text;
+  final List<Widget> children;
+  final String? title;
 
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: EdgeInsets.fromLTRB(
-      context.spacing.sm,
-      context.spacing.lg,
-      context.spacing.sm,
-      context.spacing.xs,
-    ),
-    child: Semantics(
-      header: true,
-      child: Text(text, style: context.textTheme.titleMedium),
-    ),
-  );
-}
-
-class _Item extends StatelessWidget {
-  const new({required this.child});
-
-  final Widget child;
+  /// Colours the card a little, for the answer itself.
+  final Color? tint;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: EdgeInsets.symmetric(
-      horizontal: context.spacing.sm,
-      vertical: context.spacing.sm,
-    ),
-    child: child,
-  );
+  Widget build(BuildContext context) {
+    final onSurface = context.colorScheme.onSurface;
+    return Padding(
+      padding: EdgeInsets.only(bottom: context.spacing.md),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: context.spacing.sm,
+        children: [
+          if (title case final title?)
+            Padding(
+              padding: EdgeInsets.only(
+                left: context.spacing.sm,
+                right: context.spacing.sm,
+                top: context.spacing.sm,
+              ),
+              child: Semantics(
+                header: true,
+                child: Text(title, style: context.textTheme.titleMedium),
+              ),
+            ),
+          DecoratedBox(
+            decoration: ShapeDecoration(
+              shape: RoundedSuperellipseBorder(
+                borderRadius: BorderRadius.circular(22),
+              ),
+              color:
+                  tint?.withValues(alpha: 0.2) ??
+                  onSurface.withValues(alpha: 0.07),
+            ),
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: context.spacing.md),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (final (index, child) in children.indexed) ...[
+                    if (index > 0)
+                      Divider(
+                        height: 1,
+                        thickness: 0.5,
+                        color: onSurface.withValues(alpha: 0.15),
+                      ),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                      child: child,
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 class _Way extends StatelessWidget {
@@ -249,26 +307,24 @@ class _Way extends StatelessWidget {
       HomeWay() => null,
       CoveredWay() || RuleWay() || PerkWay() => way.stay.toNullable(),
     };
-    return _Item(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: context.spacing.xs,
-        children: [
-          StatusLabel(
-            way.status,
-            text: way.label(l10n),
-            style: isBest
-                ? context.textTheme.titleLarge
-                : context.textTheme.titleMedium,
-          ),
-          if (stay != null)
-            Text(stay.label(l10n), style: context.textTheme.bodyLarge),
-          _Small(way.source(l10n, context.placeNames)),
-          if (minValidity != null)
-            _Small(l10n.minValidity(minValidity.label(l10n))),
-          if (condition != null) _Condition(condition),
-        ],
-      ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: context.spacing.xs,
+      children: [
+        StatusLabel(
+          way.status,
+          text: way.label(l10n),
+          style: isBest
+              ? context.textTheme.headlineSmall?.copyWith(fontSize: 22)
+              : context.textTheme.titleMedium,
+        ),
+        if (stay != null)
+          Text(stay.label(l10n), style: context.textTheme.bodyLarge),
+        _Small(way.source(l10n, context.placeNames)),
+        if (minValidity != null)
+          _Small(l10n.minValidity(minValidity.label(l10n))),
+        if (condition != null) _Condition(condition),
+      ],
     );
   }
 }
@@ -282,34 +338,32 @@ class _Suggestion extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final names = context.placeNames;
-    return _Item(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: context.spacing.xs,
-        children: [
-          StatusLabel(
-            suggestion.status,
-            text: [
-              suggestion.status.label(l10n),
-              ?suggestion.stay.toNullable()?.label(l10n),
-            ].join(', '),
-            style: context.textTheme.titleMedium,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: context.spacing.xs,
+      children: [
+        StatusLabel(
+          suggestion.status,
+          text: [
+            suggestion.status.label(l10n),
+            ?suggestion.stay.toNullable()?.label(l10n),
+          ].join(', '),
+          style: context.textTheme.titleMedium,
+        ),
+        Text(
+          l10n.easierItem(
+            suggestion.accepts.label(l10n),
+            joinOr(l10n, [
+              for (final issuer in suggestion.issuers)
+                issuer.label(l10n, names),
+            ]),
           ),
-          Text(
-            l10n.easierItem(
-              suggestion.accepts.label(l10n),
-              joinOr(l10n, [
-                for (final issuer in suggestion.issuers)
-                  issuer.label(l10n, names),
-              ]),
-            ),
-          ),
-          if (suggestion.minValidity case Some(value: final period))
-            _Small(l10n.minValidity(period.label(l10n))),
-          if (suggestion.condition case Some(value: final condition))
-            _Condition(condition),
-        ],
-      ),
+        ),
+        if (suggestion.minValidity case Some(value: final period))
+          _Small(l10n.minValidity(period.label(l10n))),
+        if (suggestion.condition case Some(value: final condition))
+          _Condition(condition),
+      ],
     );
   }
 }

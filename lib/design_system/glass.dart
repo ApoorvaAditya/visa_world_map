@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:pointer_interceptor/pointer_interceptor.dart';
 import 'package:visa_world_map/design_system/app_icon.dart';
 import 'package:visa_world_map/theme/theme_context.dart';
 
@@ -38,8 +39,11 @@ GlassQuality get _quality => switch (defaultTargetPlatform) {
 };
 
 LiquidGlassSettings _tinted(BuildContext context) => LiquidGlassSettings(
-  glassColor: context.colorScheme.surface.withValues(alpha: 0.82),
-  blur: 12,
+  glassColor: context.colorScheme.surface.withValues(
+    // Browsers cannot blur the globe behind the panel.
+    alpha: kIsWeb ? 0.93 : 0.62,
+  ),
+  blur: 18,
 );
 
 /// How far a [GlassSheet] is pulled up.
@@ -80,8 +84,11 @@ class GlassSheet extends HookWidget {
   /// Part of the height that [SheetHeight.half] covers.
   static const double halfFraction = 0.5;
 
-  /// What the sheet lies on.
-  final Widget behind;
+  /// How many pixels [SheetHeight.peek] covers.
+  static const double peekHeight = 128;
+
+  /// What the sheet lies on, for the height the sheet rests at.
+  final Widget Function(SheetHeight height) behind;
 
   /// Content of the sheet.
   final Widget child;
@@ -120,9 +127,13 @@ class GlassSheet extends HookWidget {
         GlassSheetDetent.large,
       },
       halfSize: halfFraction,
-      peekSize: 128,
+      // Stays below the settings button.
+      fullSize: 0.86,
+      peekSize: peekHeight,
       quality: _quality,
       settings: _tinted(context),
+      // The globe is a native view, which glass can only blur.
+      platformViewBackdrop: true,
       expandedColor: context.colorScheme.surface,
       expandedDarkColor: context.colorScheme.surface,
       // Its own handle tells screen readers, in English, that the sheet can
@@ -133,7 +144,7 @@ class GlassSheet extends HookWidget {
         GlassSheetState.half => SheetHeight.half,
         GlassSheetState.full => SheetHeight.full,
       },
-      body: behind,
+      body: behind(height.value),
       sheet: NotificationListener<SheetHeightRequest>(
         onNotification: (request) {
           moveTo(request.height);
@@ -146,28 +157,42 @@ class GlassSheet extends HookWidget {
           parentNode: FocusScope.of(context),
           canRequestFocus: false,
           skipTraversal: true,
-          child: Material(
-            type: MaterialType.transparency,
-            child: Stack(
-              children: [
-                Positioned.fill(child: child),
-                PositionedDirectional(
-                  start: 0,
-                  end: 0,
-                  child: _Handle(
-                    label: handleLabel,
-                    labelOf: heightLabelOf,
-                    height: height.value,
-                    onChanged: moveTo,
+          child: _OverGlobe(
+            child: Material(
+              type: MaterialType.transparency,
+              child: Stack(
+                children: [
+                  Positioned.fill(child: child),
+                  PositionedDirectional(
+                    start: 0,
+                    end: 0,
+                    child: _Handle(
+                      label: handleLabel,
+                      labelOf: heightLabelOf,
+                      height: height.value,
+                      onChanged: moveTo,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
       ),
     );
   }
+}
+
+/// In browsers the globe is a page of its own that would take every tap, also
+/// those on what floats over it.
+class _OverGlobe extends StatelessWidget {
+  const new({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) =>
+      kIsWeb ? PointerInterceptor(child: child) : child;
 }
 
 /// Shows that the sheet can be dragged. For screen readers it is a control
@@ -229,12 +254,15 @@ class GlassPanel extends StatelessWidget {
   final double radius;
 
   @override
-  Widget build(BuildContext context) => GlassContainer(
-    shape: LiquidRoundedSuperellipse(borderRadius: radius),
-    quality: _quality,
-    settings: _tinted(context),
-    clipBehavior: Clip.antiAlias,
-    child: Material(type: MaterialType.transparency, child: child),
+  Widget build(BuildContext context) => _OverGlobe(
+    child: GlassContainer(
+      shape: LiquidRoundedSuperellipse(borderRadius: radius),
+      quality: _quality,
+      settings: _tinted(context),
+      platformViewBackdrop: true,
+      clipBehavior: Clip.antiAlias,
+      child: Material(type: MaterialType.transparency, child: child),
+    ),
   );
 }
 
@@ -261,15 +289,18 @@ class GlassIconButton extends StatelessWidget {
   Widget build(BuildContext context) => Tooltip(
     message: label,
     excludeFromSemantics: true,
-    child: GlassButton(
-      icon: Icon(icon.material),
-      iconColor: context.colorScheme.onSurface,
-      label: label,
-      width: 48,
-      height: 48,
-      quality: _quality,
-      settings: _tinted(context),
-      onTap: onPressed,
+    child: _OverGlobe(
+      child: GlassButton(
+        icon: Icon(icon.material),
+        iconColor: context.colorScheme.onSurface,
+        label: label,
+        width: 48,
+        height: 48,
+        quality: _quality,
+        settings: _tinted(context),
+        platformViewBackdrop: true,
+        onTap: onPressed,
+      ),
     ),
   );
 }

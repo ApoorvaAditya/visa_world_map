@@ -90,13 +90,20 @@ void main() {
     );
   });
 
-  test('every status has a colour, and what is unknown looks like land', () {
-    const colors = MapColors.light;
-    expect(AccessStatus.noData.color(colors), colors.land);
-    expect(AccessStatus.notSet.color(colors), colors.land);
-    expect(
-      AccessStatus.values.map((status) => status.color(colors)).toSet(),
-      hasLength(AccessStatus.values.length - 1),
-    );
-  });
+  for (final (name, colors, dark) in [
+    ('standard', MapColors.standard, {AccessStatus.embassy}),
+    ('green to red', MapColors.greenToRed, <AccessStatus>{}),
+    ('colour-blind', MapColors.colorBlind, {AccessStatus.embassy}),
+  ]) {
+    test('$name: every status has its own colour, or stays dark', () {
+      const all = AccessStatus.values;
+      expect(all.where((status) => status.colorIn(colors) == null), {
+        ...dark,
+        AccessStatus.noData,
+        AccessStatus.notSet,
+      });
+      final used = all.map((status) => status.colorIn(colors)).nonNulls;
+      expect(used.toSet(), hasLength(used.length));
+    });
+  }
 }

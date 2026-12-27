@@ -84,16 +84,20 @@ class PseudoAppLocalizations extends AppLocalizationsEn {
   String get settingsOpenTooltip => pseudoLocalize(super.settingsOpenTooltip);
 
   @override
-  String get settingsThemeSection => pseudoLocalize(super.settingsThemeSection);
+  String get settingsColorsSection =>
+      pseudoLocalize(super.settingsColorsSection);
 
   @override
-  String get settingsThemeSystem => pseudoLocalize(super.settingsThemeSystem);
+  String get settingsColorsStandard =>
+      pseudoLocalize(super.settingsColorsStandard);
 
   @override
-  String get settingsThemeLight => pseudoLocalize(super.settingsThemeLight);
+  String get settingsColorsGreenToRed =>
+      pseudoLocalize(super.settingsColorsGreenToRed);
 
   @override
-  String get settingsThemeDark => pseudoLocalize(super.settingsThemeDark);
+  String get settingsColorsColorBlind =>
+      pseudoLocalize(super.settingsColorsColorBlind);
 
   @override
   String get settingsLanguageSection =>
@@ -174,6 +178,13 @@ class PseudoAppLocalizations extends AppLocalizationsEn {
   @override
   String headlineReachable(int count) =>
       pseudoLocalize(super.headlineReachable(count));
+
+  @override
+  String number(int value) => pseudoLocalize(super.number(value));
+
+  @override
+  String headlineReachableCaption(int count) =>
+      pseudoLocalize(super.headlineReachableCaption(count));
 
   @override
   String get headlineWelcome => pseudoLocalize(super.headlineWelcome);

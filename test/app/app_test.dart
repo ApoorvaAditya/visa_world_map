@@ -11,13 +11,15 @@ import 'package:mocktail/mocktail.dart';
 import 'package:visa_world_map/app/app.dart';
 import 'package:visa_world_map/di/injection.dart';
 import 'package:visa_world_map/features/settings/domain/entities/app_settings.dart';
-import 'package:visa_world_map/features/settings/domain/value_objects/theme_preference.dart';
+import 'package:visa_world_map/features/settings/domain/value_objects/map_palette.dart';
 import 'package:visa_world_map/features/settings/presentation/bloc/settings_bloc.dart';
 import 'package:visa_world_map/features/travel_documents/presentation/bloc/travel_documents_bloc.dart';
 import 'package:visa_world_map/features/visa_map/application/load_visa_map.dart';
 import 'package:visa_world_map/features/visa_map/domain/entities/visa_map_data.dart';
 import 'package:visa_world_map/features/visa_map/presentation/bloc/visa_map_bloc.dart';
+import 'package:visa_world_map/features/visa_map/presentation/widgets/access_bar.dart';
 import 'package:visa_world_map/infrastructure/session/no_session_status.dart';
+import 'package:visa_world_map/theme/map_colors.dart';
 
 import '../features/settings/helpers.dart';
 import '../helpers/fixtures.dart';
@@ -109,21 +111,21 @@ void main() {
     expect(router(), isNot(same(before)));
   });
 
-  testWidgets('applies the saved theme and language', (tester) async {
+  testWidgets('applies the saved language and colours', (tester) async {
     when(() => settingsBloc.state).thenReturn(
       SettingsState.ready(
-        AppSettings(theme: ThemePreference.dark, locale: languageOf('es')),
+        AppSettings(locale: languageOf('es'), palette: MapPalette.greenToRed),
       ),
     );
     await tester.pumpWidget(const App());
     await tester.pump();
 
     final app = tester.widget<MaterialApp>(find.byType(MaterialApp));
-    expect(app.themeMode, ThemeMode.dark);
     expect(app.locale, const Locale('es'));
+    expect(app.theme?.extension<MapColors>(), MapColors.greenToRed);
     // The stored passport reached the map, and everything is in Spanish.
     await tester.pumpAndSettle();
     expect(find.text('Países'), findsOneWidget);
-    expect(find.byType(FilterChip), findsWidgets);
+    expect(find.byType(AccessBar), findsOneWidget);
   });
 }

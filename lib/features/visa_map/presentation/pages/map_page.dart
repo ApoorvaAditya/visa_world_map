@@ -1,4 +1,5 @@
 import 'package:app_responsive/app_responsive.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:fpdart/fpdart.dart' hide State;
@@ -16,6 +17,7 @@ import 'package:visa_world_map/features/visa_map/presentation/routes/map_route.d
 import 'package:visa_world_map/features/visa_map/presentation/widgets/preview_banner.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/world_map.dart';
 import 'package:visa_world_map/l10n/l10n.dart';
+import 'package:visa_world_map/theme/map_colors.dart';
 import 'package:visa_world_map/theme/theme_context.dart';
 
 /// The map on the whole screen, with [panel] floating over it: a sheet on
@@ -40,36 +42,40 @@ class MapPage extends HookWidget {
         bloc.add(const VisaMapEvent.resumed());
       }
     });
-    return Scaffold(
-      backgroundColor: context.mapColors.sea,
-      // The sheet makes room for the keyboard itself.
-      resizeToAvoidBottomInset: false,
-      body: BlocListener<TravelDocumentsBloc, TravelDocumentsState>(
-        listener: (context, state) {
-          if (state case TravelDocumentsReady(
-            failure: Some(value: final failure),
-          )) {
-            ScaffoldMessenger.of(context)
-              ..hideCurrentSnackBar()
-              ..showSnackBar(
-                SnackBar(content: Text(failure.message(context.l10n))),
-              );
-          }
-        },
-        child: BlocBuilder<VisaMapBloc, VisaMapState>(
-          builder: (context, state) => switch (state) {
-            VisaMapLoading() => Center(
-              child: CircularProgressIndicator(
-                semanticsLabel: context.l10n.loadingSemanticLabel,
-              ),
-            ),
-            VisaMapFailed() => _LoadError(
-              onRetry: () => bloc.add(const VisaMapEvent.started()),
-            ),
-            final VisaMapReady ready => ResponsiveBuilder(
-              builder: (context, window) => _layout(context, window, ready),
-            ),
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      // Space is black in every theme.
+      value: SystemUiOverlayStyle.light,
+      child: Scaffold(
+        backgroundColor: MapColors.space,
+        // The sheet makes room for the keyboard itself.
+        resizeToAvoidBottomInset: false,
+        body: BlocListener<TravelDocumentsBloc, TravelDocumentsState>(
+          listener: (context, state) {
+            if (state case TravelDocumentsReady(
+              failure: Some(value: final failure),
+            )) {
+              ScaffoldMessenger.of(context)
+                ..hideCurrentSnackBar()
+                ..showSnackBar(
+                  SnackBar(content: Text(failure.message(context.l10n))),
+                );
+            }
           },
+          child: BlocBuilder<VisaMapBloc, VisaMapState>(
+            builder: (context, state) => switch (state) {
+              VisaMapLoading() => Center(
+                child: CircularProgressIndicator(
+                  semanticsLabel: context.l10n.loadingSemanticLabel,
+                ),
+              ),
+              VisaMapFailed() => _LoadError(
+                onRetry: () => bloc.add(const VisaMapEvent.started()),
+              ),
+              final VisaMapReady ready => ResponsiveBuilder(
+                builder: (context, window) => _layout(context, window, ready),
+              ),
+            },
+          ),
         ),
       ),
     );
@@ -92,19 +98,13 @@ class MapPage extends HookWidget {
       ) =>
         true,
     };
-    final map = _MapWithControls(
-      state: state,
-      selected: code,
-      covered: isWide
-          ? const EdgeInsetsDirectional.only(start: _panelWidth + 32)
-                .resolve(Directionality.of(context))
-          : EdgeInsets.only(
-              top: MediaQuery.paddingOf(context).top,
-              bottom:
-                  MediaQuery.sizeOf(context).height * GlassSheet.halfFraction,
-            ),
-      controlsStart: isWide ? _panelWidth + 32 : 16,
-    );
+    Widget map({required EdgeInsets covered, required double controlsStart}) =>
+        _MapWithControls(
+          state: state,
+          selected: code,
+          covered: covered,
+          controlsStart: controlsStart,
+        );
     if (!isWide) {
       return GlassSheet(
         handleLabel: l10n.sheetHandleLabel,
@@ -114,13 +114,29 @@ class MapPage extends HookWidget {
           SheetHeight.full => l10n.sheetFull,
         },
         showing: code.toNullable(),
-        behind: map,
+        behind: (height) => map(
+          covered: EdgeInsets.only(
+            top: MediaQuery.paddingOf(context).top,
+            bottom: switch (height) {
+              SheetHeight.peek => GlassSheet.peekHeight,
+              SheetHeight.half || SheetHeight.full =>
+                MediaQuery.sizeOf(context).height * GlassSheet.halfFraction,
+            },
+          ),
+          controlsStart: 16,
+        ),
         child: panel,
       );
     }
     return Stack(
       children: [
-        Positioned.fill(child: map),
+        Positioned.fill(
+          child: map(
+            covered: const EdgeInsetsDirectional.only(start: _panelWidth + 32)
+                .resolve(Directionality.of(context)),
+            controlsStart: _panelWidth + 32,
+          ),
+        ),
         PositionedDirectional(
           start: 0,
           top: 0,
@@ -152,10 +168,10 @@ class _MapWithControls extends HookWidget {
   @override
   Widget build(BuildContext context) {
     final palette = context.mapColors;
-    final colors = useMemoized(
+    final lit = useMemoized(
       () => {
         for (final MapEntry(key: code, value: access) in state.access.entries)
-          code: state.shows(code) ? access.status.color(palette) : palette.land,
+          if (state.shows(code)) code: ?access.status.colorIn(palette),
       },
       [state.access, state.filter, palette],
     );
@@ -164,7 +180,7 @@ class _MapWithControls extends HookWidget {
         Positioned.fill(
           child: WorldMap(
             outline: state.data.outline,
-            colors: colors,
+            lit: lit,
             selected: selected,
             start: state.documents.whereType<Passport>().firstOption.map(
               (passport) => passport.issuer,

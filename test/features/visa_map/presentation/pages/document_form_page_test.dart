@@ -228,8 +228,8 @@ void main() {
   });
 
   for (final (name, theme) in [
-    ('light', AppTheme.light()),
-    ('dark', AppTheme.dark()),
+    ('standard', AppTheme.standard()),
+    ('more contrast', AppTheme.highContrast()),
   ]) {
     testWidgets('meets accessibility guidelines ($name)', (tester) async {
       final semantics = tester.ensureSemantics();

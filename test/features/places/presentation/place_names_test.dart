@@ -137,6 +137,6 @@ void main() {
       ),
     );
     expect(find.text('🇮🇳'), findsOneWidget);
-    expect(find.byIcon(Icons.flag_outlined), findsOneWidget);
+    expect(find.byIcon(Icons.public), findsOneWidget);
   });
 }

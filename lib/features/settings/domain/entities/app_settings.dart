@@ -1,6 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:visa_world_map/features/settings/domain/value_objects/locale_preference.dart';
-import 'package:visa_world_map/features/settings/domain/value_objects/theme_preference.dart';
+import 'package:visa_world_map/features/settings/domain/value_objects/map_palette.dart';
 
 part 'app_settings.freezed.dart';
 
@@ -9,13 +9,13 @@ part 'app_settings.freezed.dart';
 abstract class AppSettings with _$AppSettings {
   /// Creates settings from already-valid parts.
   const factory({
-    required ThemePreference theme,
     required LocalePreference locale,
+    required MapPalette palette,
   }) = _AppSettings;
 
   /// Settings before the user changed anything: follow the system.
   static const AppSettings defaults = AppSettings(
-    theme: ThemePreference.system,
     locale: LocalePreference.system(),
+    palette: MapPalette.standard,
   );
 }

@@ -1,7 +1,10 @@
 import 'dart:async';
 
 import 'package:alchemist/alchemist.dart';
+import 'package:flutter_test/flutter_test.dart';
 import 'package:leak_tracker_flutter_testing/leak_tracker_flutter_testing.dart';
+
+import 'helpers/fake_globe.dart';
 
 /// Runs before every test file.
 ///
@@ -38,6 +41,7 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) {
       platformGoldensConfig: PlatformGoldensConfig(enabled: false),
     ),
     run: () async {
+      setUp(FakeGlobe.install);
       await testMain();
     },
   );

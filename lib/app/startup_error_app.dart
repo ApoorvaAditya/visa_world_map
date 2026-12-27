@@ -12,10 +12,8 @@ class StartupErrorApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) => MaterialApp(
     onGenerateTitle: (context) => context.l10n.appTitle,
-    theme: AppTheme.light(),
-    darkTheme: AppTheme.dark(),
-    highContrastTheme: AppTheme.highContrastLight(),
-    highContrastDarkTheme: AppTheme.highContrastDark(),
+    theme: AppTheme.standard(),
+    highContrastTheme: AppTheme.highContrast(),
     localizationsDelegates: appLocalizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
     home: Builder(

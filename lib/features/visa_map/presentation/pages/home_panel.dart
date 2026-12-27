@@ -34,9 +34,9 @@ class HomePanel extends HookWidget {
               children: [
                 Padding(
                   padding: EdgeInsets.fromLTRB(
-                    context.spacing.md + 4,
                     context.spacing.lg,
-                    context.spacing.md + 4,
+                    context.spacing.lg + 4,
+                    context.spacing.lg,
                     context.spacing.md,
                   ),
                   child: _Headline(ready),
@@ -54,7 +54,7 @@ class HomePanel extends HookWidget {
                     onChanged: (value) => tab.value = value,
                   ),
                 ),
-                SizedBox(height: context.spacing.sm),
+                SizedBox(height: context.spacing.md),
               ],
             ),
             SliverSafeArea(
@@ -86,18 +86,43 @@ class _Headline extends StatelessWidget {
     final hasRules = passports.any(
       (passport) => state.catalog.passports.containsKey(passport.issuer),
     );
+    if (passports.isEmpty || !hasRules) {
+      return Semantics(
+        header: true,
+        child: Text(
+          passports.isEmpty ? l10n.headlineWelcome : l10n.headlineNoRules,
+          style: context.textTheme.headlineMedium,
+        ),
+      );
+    }
     return Semantics(
       header: true,
-      child: Text(
-        switch ((passports.isEmpty, hasRules)) {
-          (true, _) => l10n.headlineWelcome,
-          (false, false) => l10n.headlineNoRules,
-          (false, true) => l10n.headlineReachable(state.reachable),
-        },
-        style: context.textTheme.headlineSmall?.copyWith(
-          fontWeight: FontWeight.w700,
-          height: 1.15,
-        ),
+      label: l10n.headlineReachable(state.reachable),
+      excludeSemantics: true,
+      child: Flex(
+        direction: context.hasLargeText ? Axis.vertical : Axis.horizontal,
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: context.hasLargeText
+            ? CrossAxisAlignment.start
+            : CrossAxisAlignment.center,
+        spacing: context.hasLargeText ? 0 : context.spacing.md,
+        children: [
+          Text(
+            l10n.number(state.reachable),
+            style: context.textTheme.displaySmall,
+            // Large as it is. More would push the tabs out of sight.
+            textScaler: MediaQuery.textScalerOf(context)
+                .clamp(maxScaleFactor: 1.3),
+          ),
+          Flexible(
+            child: Text(
+              l10n.headlineReachableCaption(state.reachable),
+              style: context.textTheme.titleMedium?.copyWith(
+                color: context.colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

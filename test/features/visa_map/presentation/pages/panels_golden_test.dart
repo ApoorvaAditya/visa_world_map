@@ -38,10 +38,10 @@ Future<void> main() async {
       builder: () => GoldenTestGroup(
         columns: 2,
         children: [
-          GoldenTestScenario(name: 'light', child: _screen(data, panel)),
+          GoldenTestScenario(name: 'standard', child: _screen(data, panel)),
           GoldenTestScenario(
-            name: 'dark',
-            child: _screen(data, panel, theme: AppTheme.dark()),
+            name: 'more contrast',
+            child: _screen(data, panel, theme: AppTheme.highContrast()),
           ),
           GoldenTestScenario.withTextScaleFactor(
             name: '2x text',

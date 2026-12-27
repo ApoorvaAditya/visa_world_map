@@ -230,29 +230,29 @@ abstract class AppLocalizations {
   /// **'Open settings'**
   String get settingsOpenTooltip;
 
-  /// Heading of the theme options.
+  /// Heading of the options for the colors on the map.
   ///
   /// In en, this message translates to:
-  /// **'Theme'**
-  String get settingsThemeSection;
+  /// **'Map colors'**
+  String get settingsColorsSection;
 
-  /// Theme option that follows the OS.
+  /// Map color option: the default set, brighter is easier.
   ///
   /// In en, this message translates to:
-  /// **'System default'**
-  String get settingsThemeSystem;
+  /// **'Standard'**
+  String get settingsColorsStandard;
 
-  /// Light theme option.
+  /// Map color option: green, yellow, orange and red, from easy to hard.
   ///
   /// In en, this message translates to:
-  /// **'Light'**
-  String get settingsThemeLight;
+  /// **'Green to red'**
+  String get settingsColorsGreenToRed;
 
-  /// Dark theme option.
+  /// Map color option that is easy to tell apart for color-blind people.
   ///
   /// In en, this message translates to:
-  /// **'Dark'**
-  String get settingsThemeDark;
+  /// **'Color-blind friendly'**
+  String get settingsColorsColorBlind;
 
   /// Heading of the language options.
   ///
@@ -403,6 +403,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 place without an embassy visit} other{{count} places without an embassy visit}}'**
   String headlineReachable(int count);
+
+  /// A number on its own, such as how many places there are.
+  ///
+  /// In en, this message translates to:
+  /// **'{value}'**
+  String number(int value);
+
+  /// Stands next to the number itself, which is shown large. How many places can be entered without going to an embassy.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{place without an embassy visit} other{places without an embassy visit}}'**
+  String headlineReachableCaption(int count);
 
   /// Headline before the user has added a passport.
   ///
@@ -1049,7 +1061,7 @@ abstract class AppLocalizations {
   /// Source of the map.
   ///
   /// In en, this message translates to:
-  /// **'Natural Earth, public domain. Borders are simplified and take no position on disputes.'**
+  /// **'Shapes: Natural Earth, public domain. Globe: Apple Maps on Apple devices, MapLibre with NASA\'s night pictures elsewhere. Borders are simplified and take no position on disputes.'**
   String get aboutMapSource;
 
   /// Shown when a web page cannot be opened.

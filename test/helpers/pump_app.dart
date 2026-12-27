@@ -12,7 +12,7 @@ extension PumpApp on WidgetTester {
     Locale locale = const Locale('en'),
   }) => pumpWidget(
     MaterialApp(
-      theme: theme ?? AppTheme.light(),
+      theme: theme ?? AppTheme.standard(),
       locale: locale,
       localizationsDelegates: appLocalizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,

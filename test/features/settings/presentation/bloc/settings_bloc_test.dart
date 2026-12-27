@@ -5,43 +5,44 @@ import 'package:fpdart/fpdart.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:visa_world_map/features/settings/application/get_settings.dart';
 import 'package:visa_world_map/features/settings/application/update_locale_preference.dart';
-import 'package:visa_world_map/features/settings/application/update_theme_preference.dart';
+import 'package:visa_world_map/features/settings/application/update_map_palette.dart';
 import 'package:visa_world_map/features/settings/domain/entities/app_settings.dart';
 import 'package:visa_world_map/features/settings/domain/failures/settings_failure.dart';
-import 'package:visa_world_map/features/settings/domain/value_objects/theme_preference.dart';
+import 'package:visa_world_map/features/settings/domain/value_objects/map_palette.dart';
 import 'package:visa_world_map/features/settings/presentation/bloc/settings_bloc.dart';
 
 import '../../helpers.dart';
 
 class _MockGet extends Mock implements GetSettings;
 
-class _MockTheme extends Mock implements UpdateThemePreference;
+class _MockPalette extends Mock implements UpdateMapPalette;
 
 class _MockLocale extends Mock implements UpdateLocalePreference;
 
 void main() {
   late _MockGet getSettings;
-  late _MockTheme updateTheme;
   late _MockLocale updateLocale;
+  late _MockPalette updatePalette;
 
-  final dark = AppSettings.defaults.copyWith(theme: ThemePreference.dark);
+  final spanish = AppSettings.defaults.copyWith(locale: languageOf('es'));
 
   setUp(() {
     getSettings = _MockGet();
-    updateTheme = _MockTheme();
     updateLocale = _MockLocale();
+    updatePalette = _MockPalette();
   });
 
-  SettingsBloc build() => SettingsBloc(getSettings, updateTheme, updateLocale);
+  SettingsBloc build() =>
+      SettingsBloc(getSettings, updateLocale, updatePalette);
 
   blocTest<SettingsBloc, SettingsState>(
     'started emits the loaded settings',
     setUp: () =>
         when(() => getSettings(const NoParams()))
-            .thenAnswer((_) async => right(dark)),
+            .thenAnswer((_) async => right(spanish)),
     build: build,
     act: (bloc) => bloc.add(const SettingsEvent.started()),
-    expect: () => [SettingsState.ready(dark)],
+    expect: () => [SettingsState.ready(spanish)],
   );
 
   blocTest<SettingsBloc, SettingsState>(
@@ -59,27 +60,41 @@ void main() {
   );
 
   blocTest<SettingsBloc, SettingsState>(
-    'themeChanged emits the updated settings',
+    'localeChanged emits the updated settings',
     setUp: () =>
-        when(() => updateTheme(ThemePreference.dark))
-            .thenAnswer((_) async => right(dark)),
+        when(() => updateLocale(languageOf('es')))
+            .thenAnswer((_) async => right(spanish)),
+    build: build,
+    seed: () => const SettingsState.ready(AppSettings.defaults),
+    act: (bloc) => bloc.add(SettingsEvent.localeChanged(languageOf('es'))),
+    expect: () => [SettingsState.ready(spanish)],
+  );
+
+  blocTest<SettingsBloc, SettingsState>(
+    'paletteChanged emits the updated settings',
+    setUp: () =>
+        when(() => updatePalette(MapPalette.colorBlind))
+            .thenAnswer((_) async => right(spanish)),
     build: build,
     seed: () => const SettingsState.ready(AppSettings.defaults),
     act: (bloc) =>
-        bloc.add(const SettingsEvent.themeChanged(ThemePreference.dark)),
-    expect: () => [SettingsState.ready(dark)],
+        bloc.add(const SettingsEvent.paletteChanged(MapPalette.colorBlind)),
+    expect: () => [SettingsState.ready(spanish)],
   );
 
   blocTest<SettingsBloc, SettingsState>(
     'a failed change keeps the previous settings and reports the failure',
     setUp: () =>
-        when(() => updateLocale(languageOf('es')))
+        when(() => updateLocale(languageOf('en')))
             .thenAnswer((_) async => left(const SettingsFailure.storage())),
     build: build,
-    seed: () => SettingsState.ready(dark),
-    act: (bloc) => bloc.add(SettingsEvent.localeChanged(languageOf('es'))),
+    seed: () => SettingsState.ready(spanish),
+    act: (bloc) => bloc.add(SettingsEvent.localeChanged(languageOf('en'))),
     expect: () => [
-      SettingsState.ready(dark, failure: const Some(SettingsFailure.storage())),
+      SettingsState.ready(
+        spanish,
+        failure: const Some(SettingsFailure.storage()),
+      ),
     ],
   );
 }

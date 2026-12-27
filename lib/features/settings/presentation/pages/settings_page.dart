@@ -2,20 +2,22 @@ import 'package:app_responsive/app_responsive.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:visa_world_map/design_system/adaptive_segmented_control.dart';
 import 'package:visa_world_map/features/settings/domain/entities/app_settings.dart';
 import 'package:visa_world_map/features/settings/domain/failures/settings_failure.dart';
 import 'package:visa_world_map/features/settings/domain/value_objects/app_language.dart';
 import 'package:visa_world_map/features/settings/domain/value_objects/locale_preference.dart';
-import 'package:visa_world_map/features/settings/domain/value_objects/theme_preference.dart';
+import 'package:visa_world_map/features/settings/domain/value_objects/map_palette.dart';
 import 'package:visa_world_map/features/settings/presentation/bloc/settings_bloc.dart';
 import 'package:visa_world_map/features/settings/presentation/l10n/settings_presentation.dart';
+import 'package:visa_world_map/features/visa_map/domain/value_objects/access_status.dart';
+import 'package:visa_world_map/features/visa_map/presentation/l10n/visa_map_presentation.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/about_data.dart';
 import 'package:visa_world_map/l10n/l10n.dart';
+import 'package:visa_world_map/theme/map_colors.dart';
 import 'package:visa_world_map/theme/theme_context.dart';
 
-/// Theme and language preferences. Uses the app-wide [SettingsBloc] provided
-/// above `MaterialApp`.
+/// Map colours, language and where the data comes from. Uses the app-wide
+/// [SettingsBloc] provided above `MaterialApp`.
 class SettingsPage extends StatelessWidget {
   /// Creates the settings page.
   const new({super.key});
@@ -64,18 +66,21 @@ class _SettingsList extends StatelessWidget {
       child: ListView(
         padding: EdgeInsets.symmetric(vertical: context.spacing.sm),
         children: [
-          _SectionHeader(l10n.settingsThemeSection),
-          Padding(
-            padding: EdgeInsets.symmetric(
-              horizontal: context.spacing.md,
-              vertical: context.spacing.sm,
-            ),
-            child: AdaptiveSegmentedControl<ThemePreference>(
-              values: ThemePreference.values,
-              selected: settings.theme,
-              labelOf: (theme) => theme.label(l10n),
-              semanticLabel: l10n.settingsThemeSection,
-              onChanged: (theme) => bloc.add(SettingsEvent.themeChanged(theme)),
+          _SectionHeader(l10n.settingsColorsSection),
+          RadioGroup<MapPalette>(
+            groupValue: settings.palette,
+            onChanged: (palette) => palette == null
+                ? null
+                : bloc.add(SettingsEvent.paletteChanged(palette)),
+            child: Column(
+              children: [
+                for (final palette in MapPalette.values)
+                  RadioListTile<MapPalette>(
+                    value: palette,
+                    title: Text(palette.label(l10n)),
+                    subtitle: _PaletteSample(palette.colors),
+                  ),
+              ],
             ),
           ),
           const Divider(),
@@ -107,6 +112,39 @@ class _SettingsList extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The colours from easy to hard, as they follow each other on the home
+/// screen.
+class _PaletteSample extends StatelessWidget {
+  const new(this.colors);
+
+  final MapColors colors;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: EdgeInsets.only(top: context.spacing.xs),
+    child: ClipRRect(
+      borderRadius: BorderRadius.circular(5),
+      child: SizedBox(
+        height: 10,
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 2,
+          children: [
+            for (final status in [AccessStatus.covered, ...AccessStatus.groups])
+              Expanded(
+                child: ColoredBox(
+                  color:
+                      status.colorIn(colors) ??
+                      context.colorScheme.surfaceContainerHighest,
+                ),
+              ),
+          ],
+        ),
+      ),
+    ),
+  );
 }
 
 /// A language's name written in that language, tagged with its locale so
