@@ -1,7 +1,6 @@
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:fpdart/fpdart.dart' hide State;
 import 'package:material_ui/material_ui.dart';
-import 'package:visa_world_map/design_system/app_icon.dart';
 import 'package:visa_world_map/design_system/glass.dart';
 import 'package:visa_world_map/features/places/presentation/l10n/place_names.dart';
 import 'package:visa_world_map/features/visa_map/domain/entities/map_view.dart';
@@ -14,13 +13,11 @@ import 'package:visa_world_map/features/visa_map/presentation/widgets/fact_card.
 import 'package:visa_world_map/features/visa_map/presentation/widgets/issuer_flag.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/passport_button.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/place_changes.dart';
-import 'package:visa_world_map/features/visa_map/presentation/widgets/place_picker.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/summary_row.dart';
 import 'package:visa_world_map/l10n/l10n.dart';
 import 'package:visa_world_map/theme/theme_context.dart';
 
-/// Which visa to get next: the one that opens the most, or the best one for
-/// a country the user picks. A sliver.
+/// Which visa to get next: those that open the most come first. A sliver.
 class PlanTab extends HookWidget {
   /// Creates the tab.
   const new({required this.view, super.key});
@@ -59,8 +56,6 @@ class PlanTab extends HookWidget {
         ] else if (!hasRules)
           inset(Text(l10n.headlineNoRules))
         else ...[
-          inset(_GoalButton(view.catalog)),
-          SizedBox(height: context.spacing.sm),
           if (ideas.isEmpty)
             Padding(
               padding: EdgeInsets.all(context.spacing.md),
@@ -88,34 +83,6 @@ class PlanTab extends HookWidget {
   }
 }
 
-/// Asks for a country, and opens its page, which compares visas for it.
-class _GoalButton extends StatelessWidget {
-  const new(this.catalog);
-
-  final VisaCatalog catalog;
-
-  @override
-  Widget build(BuildContext context) => FilledButton.icon(
-    style: FilledButton.styleFrom(
-      minimumSize: const Size(0, 48),
-      backgroundColor: context.colorScheme.surfaceContainerHigh,
-      foregroundColor: context.colorScheme.onSurface,
-      textStyle: context.textTheme.labelLarge,
-    ),
-    icon: Icon(AppIcons.search.of(context), size: 20),
-    label: Text(context.l10n.planGoalButton),
-    onPressed: () async {
-      final picked = await pickPlace(
-        context,
-        catalog: catalog,
-        purpose: PickerPurpose.destination,
-      );
-      if (picked == null || !context.mounted) return;
-      await CountryRoute(code: picked.value).push<void>(context);
-    },
-  );
-}
-
 class _Idea extends StatelessWidget {
   const new({required this.idea, required this.catalog});
 
@@ -135,23 +102,22 @@ class _Idea extends StatelessWidget {
     );
     final opened = others.where(idea.newPlaces.contains);
     // Countries are better known than islands that belong to one.
-    final (territories, countries) = names
-        .sortedChanges(opened.isEmpty ? others : opened)
-        .partition(
-          (change) => catalog.places[change.place]?.issuesDocuments ?? false,
-        );
+    final sorted = names.sortedChanges(opened.isEmpty ? others : opened);
+    final (territories, countries) = sorted.partition(
+      (change) => catalog.places[change.place]?.issuesDocuments ?? false,
+    );
+    final examples = [
+      for (final change in countries.followedBy(territories).take(_examples))
+        names.nameOf(change.place),
+    ].join(', ');
     return SummaryRow(
       leading: IssuerFlag(idea.issuer, catalog: catalog, size: 32),
       title: idea.issuer.visaLabel(l10n, names),
       lines: [
         FactDetail(idea.application.label(l10n)),
         FactDetail(
-          l10n.planExamples(
-            [
-              for (final change
-                  in countries.followedBy(territories).take(_examples))
-                names.nameOf(change.place),
-            ].join(', '),
+          (opened.isEmpty ? l10n.planAlsoEases : l10n.planAlsoOpens)(
+            sorted.length > _examples ? l10n.listMore(examples) : examples,
           ),
         ),
       ],

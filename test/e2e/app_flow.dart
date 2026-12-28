@@ -58,7 +58,7 @@ void defineAppFlowTest({VoidCallback? beforeStart}) {
     await tester.pumpAndSettle();
     await tester.pressButton('Save');
     await tester.pumpUntilFound(
-      find.textContaining('without an embassy visit'),
+      find.textContaining('visa-free, on arrival or online'),
     );
     await tester.pumpAndSettle();
 

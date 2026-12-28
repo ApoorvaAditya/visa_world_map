@@ -174,7 +174,7 @@ class _Details extends HookWidget {
             ],
           ),
         if (comparison case Some(value: final comparison))
-          VisaComparisonCard(comparison),
+          VisaComparisonCard(comparison, catalog: view.catalog),
         if (suggestions.isNotEmpty)
           FactCard(
             title: l10n.easierTitle,
@@ -331,14 +331,6 @@ class _Suggestion extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: context.spacing.xs,
       children: [
-        StatusLabel(
-          suggestion.status,
-          text: [
-            suggestion.status.label(l10n),
-            ?suggestion.stay.toNullable()?.label(l10n),
-          ].join(', '),
-          style: context.textTheme.titleMedium,
-        ),
         Text(
           l10n.easierItem(
             suggestion.accepts.label(l10n),
@@ -347,6 +339,15 @@ class _Suggestion extends StatelessWidget {
                 issuer.label(l10n, names),
             ]),
           ),
+          style: context.textTheme.titleMedium,
+        ),
+        StatusLabel(
+          suggestion.status,
+          text: [
+            suggestion.status.label(l10n),
+            ?suggestion.stay.toNullable()?.label(l10n),
+          ].join(', '),
+          style: context.textTheme.bodyLarge,
         ),
         if (suggestion.validity.label(l10n) case final String validity)
           FactDetail(validity),

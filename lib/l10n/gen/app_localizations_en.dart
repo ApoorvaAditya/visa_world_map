@@ -180,7 +180,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String headlineReachable(int count, int total) {
-    return '$count of $total places without an embassy visit';
+    return '$count of $total places are visa-free, on arrival or online';
   }
 
   @override
@@ -198,7 +198,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get headlineReachableCaption => 'without an embassy visit';
+  String get headlineReachableCaption => 'visa-free, on arrival or online';
 
   @override
   String get headlineWelcome => 'See where your passport takes you';
@@ -414,11 +414,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get acceptedPermanentPermit => 'permanent residence';
 
   @override
-  String get easierTitle => 'Easier with';
+  String get easierTitle => 'What would make it easier';
 
   @override
   String easierItem(String documents, String issuers) {
-    return 'With $documents from: $issuers';
+    return 'If you have $documents from: $issuers';
   }
 
   @override
@@ -765,12 +765,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String mapWithVisaCountry(String country) {
-    return 'Map with $country visa';
+    return 'If you had the $country visa';
   }
 
   @override
   String mapWithVisaZone(String zone) {
-    return 'Map with $zone visa';
+    return 'If you had the $zone visa';
   }
 
   @override
@@ -834,9 +834,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get planTitle => 'Your next passport or visa';
-
-  @override
-  String get planGoalButton => 'Choose where you want to go';
 
   @override
   String get planNoPassport =>
@@ -931,15 +928,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get compareTitle => 'Which visa to get';
 
   @override
-  String get compareOwnTitle => 'Its own visa';
-
-  @override
-  String compareOwnOnly(int count) {
+  String compareOwnOnly(String country, int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Its own visa opens $count other new places',
-      one: 'Its own visa opens 1 other new place',
+      other: 'The $country visa also opens $count other places',
+      one: 'The $country visa also opens 1 other place',
     );
     return '$_temp0';
   }
@@ -949,24 +943,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String compareEntry(String entry) {
-    return '$entry, with:';
+    return 'With it: $entry';
   }
 
   @override
-  String compareBesides(String application, int count) {
+  String compareBesides(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$application, opens $count other new places',
-      one: '$application, opens 1 other new place',
-      zero: '$application',
+      other: 'Also opens $count other places',
+      one: 'Also opens 1 other place',
     );
     return '$_temp0';
-  }
-
-  @override
-  String planExamples(String places) {
-    return 'Such as $places';
   }
 
   @override
@@ -1178,5 +1166,20 @@ class AppLocalizationsEn extends AppLocalizations {
       one: '1 earlier event',
     );
     return '$_temp0';
+  }
+
+  @override
+  String planAlsoOpens(String places) {
+    return 'Also gets you into: $places';
+  }
+
+  @override
+  String planAlsoEases(String places) {
+    return 'Also easier to enter: $places';
+  }
+
+  @override
+  String listMore(String places) {
+    return '$places and more';
   }
 }

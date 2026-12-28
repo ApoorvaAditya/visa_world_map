@@ -18,9 +18,6 @@ enum PickerPurpose {
 
   /// To say who issued a visa or permit.
   entryDocument,
-
-  /// To go there.
-  destination,
 }
 
 /// Lets the user pick a country. `null` when they close it without picking.
@@ -51,8 +48,7 @@ class _PlacePicker extends HookWidget {
           names: names,
           l10n: l10n,
         ))
-          if (purpose == PickerPurpose.destination || place.issuesDocuments)
-            place,
+          if (place.issuesDocuments) place,
       ],
       [catalog, purpose, query.value, names, l10n],
     );

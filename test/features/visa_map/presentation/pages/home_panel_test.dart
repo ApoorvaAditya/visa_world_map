@@ -75,7 +75,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('${viewOf(app).reachable}'), findsOneWidget);
       expect(find.text('of ${viewOf(app).total} places'), findsOneWidget);
-      expect(find.text('without an embassy visit'), findsOneWidget);
+      expect(find.text('visa-free, on arrival or online'), findsOneWidget);
     });
 
     testWidgets('says when the last passport has expired', (tester) async {
@@ -440,7 +440,10 @@ void main() {
       );
       expect(labelled('60 new places'), findsOneWidget);
       expect(find.text('You apply online'), findsWidgets);
-      expect(find.textContaining('Such as Andorra, '), findsOneWidget);
+      expect(
+        find.textContaining('Also gets you into: Andorra, '),
+        findsOneWidget,
+      );
       expect(find.text('Germany'), findsNothing);
     });
 
@@ -455,28 +458,6 @@ void main() {
       await tester.tap(find.text('United States visa'));
       await tester.pumpAndSettle();
       expect(app.router.state.uri.path, '/plan/USA');
-    });
-
-    testWidgets('takes a country you want to go to', (tester) async {
-      final app = await open(tester, [india], tab: 'Plan');
-      Future<void> choose() async {
-        await tester.tap(find.text('Choose where you want to go'));
-        await tester.pumpAndSettle();
-      }
-
-      // Closing the list leaves everything as it was.
-      await choose();
-      await tester.tap(find.byTooltip('Close').last);
-      await tester.pumpAndSettle();
-      expect(app.router.state.uri.path, '/');
-
-      // Also places that issue no documents.
-      await choose();
-      await tester.enterText(find.byType(TextField), 'puerto');
-      await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(InkWell, 'Puerto Rico'));
-      await tester.pumpAndSettle();
-      expect(app.router.state.uri.path, '/country/PRI');
     });
 
     testWidgets('says when no visa opens more', (tester) async {

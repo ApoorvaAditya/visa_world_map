@@ -7,55 +7,48 @@ import 'package:visa_world_map/features/visa_map/domain/entities/visa_catalog.da
 import 'package:visa_world_map/features/visa_map/domain/services/visa_advice.dart';
 import 'package:visa_world_map/features/visa_map/presentation/l10n/visa_map_presentation.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/fact_card.dart';
+import 'package:visa_world_map/features/visa_map/presentation/widgets/issuer_flag.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/status_mark.dart';
 import 'package:visa_world_map/l10n/l10n.dart';
 import 'package:visa_world_map/theme/theme_context.dart';
 
 /// Which visa to get for a country: its own, or one that opens others on the
-/// way. The best one comes first.
-///
-/// Every line adds a fact. Visas that let you in on the same terms share the
-/// lines about them. Only for a comparison that `isWorthSaying`.
+/// way. Each has a part of its own, and the best one comes first. Only for a
+/// comparison that `isWorthSaying`.
 class VisaComparisonCard extends StatelessWidget {
   /// Creates the card.
-  const new(this.comparison, {super.key});
+  const new(this.comparison, {required this.catalog, super.key});
 
   /// What to compare.
   final VisaComparison comparison;
+
+  /// Knows the flags.
+  final VisaCatalog catalog;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final place = comparison.place;
     final options = comparison.options;
-    // Sets of terms are in the order of the first visa that has them.
-    final byTerms = <Option<_Terms>, List<VisaIdea>>{};
-    for (final idea in options) {
-      byTerms.putIfAbsent(_termsOf(idea, place), () => []).add(idea);
-    }
     return FactCard(
       title: l10n.compareTitle,
       children: [
         if (comparison.own case Some(value: final own)
             when comparison.others.isEmpty)
           Text(
-            l10n.compareOwnOnly(own.newBesides(place)),
+            l10n.compareOwnOnly(
+              context.placeNames.nameOf(place),
+              own.newBesides(place),
+            ),
             style: context.textTheme.bodyLarge,
           )
         else
-          for (final MapEntry(key: terms, value: ideas) in byTerms.entries)
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: context.spacing.md,
-              children: [
-                if (terms case Some(value: final terms)) _TermsView(terms),
-                for (final idea in ideas)
-                  _Choice(
-                    idea: idea,
-                    comparison: comparison,
-                    isBest: options.length > 1 && idea == options.first,
-                  ),
-              ],
+          for (final idea in options)
+            _Choice(
+              idea: idea,
+              place: place,
+              catalog: catalog,
+              isBest: options.length > 1 && idea == options.first,
             ),
       ],
     );
@@ -110,44 +103,64 @@ class _TermsView extends StatelessWidget {
   }
 }
 
-/// A visa to get, how, and what else it is good for.
+/// A visa to get: what it does here, how to get it, and what else it is good
+/// for.
 class _Choice extends StatelessWidget {
   const new({
     required this.idea,
-    required this.comparison,
+    required this.place,
+    required this.catalog,
     required this.isBest,
   });
 
+  static const double _flag = 24;
+
   final VisaIdea idea;
-  final VisaComparison comparison;
+  final PlaceCode place;
+  final VisaCatalog catalog;
   final bool isBest;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final besides = idea.newBesides(place);
     return MergeSemantics(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: context.spacing.xs,
+        spacing: context.spacing.sm,
         children: [
-          Wrap(
-            spacing: context.spacing.sm,
-            runSpacing: context.spacing.xs,
-            crossAxisAlignment: WrapCrossAlignment.center,
+          Row(
+            spacing: 12,
             children: [
-              Text(
-                comparison.own == Some(idea)
-                    ? l10n.compareOwnTitle
-                    : idea.issuer.visaLabel(l10n, context.placeNames),
-                style: context.textTheme.titleMedium,
+              IssuerFlag(idea.issuer, catalog: catalog, size: _flag),
+              Expanded(
+                child: Wrap(
+                  spacing: context.spacing.sm,
+                  runSpacing: context.spacing.xs,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    Text(
+                      idea.issuer.visaLabel(l10n, context.placeNames),
+                      style: context.textTheme.titleMedium,
+                    ),
+                    if (isBest) const _BestMark(),
+                  ],
+                ),
               ),
-              if (isBest) const _BestMark(),
             ],
           ),
-          FactDetail(
-            l10n.compareBesides(
-              idea.application.shortLabel(l10n),
-              idea.newBesides(comparison.place),
+          // Everything about this visa lies under its name, not its flag.
+          Padding(
+            padding: const EdgeInsetsDirectional.only(start: _flag + 12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: context.spacing.xs,
+              children: [
+                if (_termsOf(idea, place) case Some(value: final terms))
+                  _TermsView(terms),
+                FactDetail(idea.application.label(l10n)),
+                if (besides > 0) FactDetail(l10n.compareBesides(besides)),
+              ],
             ),
           ),
         ],

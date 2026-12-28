@@ -92,7 +92,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(CountryPanel), findsNothing);
     expect(topOf(tester, HomePanel), closeTo(screen / 2, 1));
-    expect(find.text('Choose where you want to go'), findsOneWidget);
+    expect(find.text('Your next passport or visa'), findsOneWidget);
   });
 
   testWidgets('a drawer opens as high as the one below, but not low', (

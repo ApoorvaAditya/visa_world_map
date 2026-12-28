@@ -404,10 +404,10 @@ abstract class AppLocalizations {
   /// **'Timeline'**
   String get tabTimeline;
 
-  /// Headline above the lists, for screen readers: how many of all places the user can enter without going to an embassy.
+  /// The most important number: places you can enter without going to an embassy first. For screen readers.
   ///
   /// In en, this message translates to:
-  /// **'{count} of {total} places without an embassy visit'**
+  /// **'{count} of {total} places are visa-free, on arrival or online'**
   String headlineReachable(int count, int total);
 
   /// A number on its own, such as how many places there are.
@@ -422,10 +422,10 @@ abstract class AppLocalizations {
   /// **'of {total} places'**
   String headlineTotal(int total);
 
-  /// Second line next to a large number, such as 154, after headlineTotal: how these places can be entered.
+  /// Below headlineTotal, next to the number of places you can enter in one of these ways.
   ///
   /// In en, this message translates to:
-  /// **'without an embassy visit'**
+  /// **'visa-free, on arrival or online'**
   String get headlineReachableCaption;
 
   /// Headline before the user has added a passport.
@@ -758,16 +758,16 @@ abstract class AppLocalizations {
   /// **'permanent residence'**
   String get acceptedPermanentPermit;
 
-  /// Heading above documents that would make a country easier to enter.
+  /// Above documents that would let you in more easily.
   ///
   /// In en, this message translates to:
-  /// **'Easier with'**
+  /// **'What would make it easier'**
   String get easierTitle;
 
-  /// A document that would help. Both parts are lists from other messages.
+  /// The documents are a phrase such as "a visa or a residence permit", the issuers a list of countries. What you get follows below.
   ///
   /// In en, this message translates to:
-  /// **'With {documents} from: {issuers}'**
+  /// **'If you have {documents} from: {issuers}'**
   String easierItem(String documents, String issuers);
 
   /// Condition on a visa or permit.
@@ -1154,16 +1154,16 @@ abstract class AppLocalizations {
   /// **'This visa opens nothing new for you.'**
   String get visaWithoutChanges;
 
-  /// Over the globe while it shows how it would look if the user had a visa of this country.
+  /// Over the globe, which shows how all countries would look with a visa the user does not have.
   ///
   /// In en, this message translates to:
-  /// **'Map with {country} visa'**
+  /// **'If you had the {country} visa'**
   String mapWithVisaCountry(String country);
 
-  /// Like mapWithVisaCountry, for a visa that several countries share.
+  /// Over the globe, which shows how all countries would look with the visa of a group of countries.
   ///
   /// In en, this message translates to:
-  /// **'Map with {zone} visa'**
+  /// **'If you had the {zone} visa'**
   String mapWithVisaZone(String zone);
 
   /// Banner while the map shows a future day.
@@ -1268,12 +1268,6 @@ abstract class AppLocalizations {
   /// **'Your next passport or visa'**
   String get planTitle;
 
-  /// Button that asks for a country, to compare the visas that get you in.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose where you want to go'**
-  String get planGoalButton;
-
   /// Stands in for recommendations before there is a passport.
   ///
   /// In en, this message translates to:
@@ -1358,17 +1352,11 @@ abstract class AppLocalizations {
   /// **'Which visa to get'**
   String get compareTitle;
 
-  /// The visa of the country the page is about.
+  /// The only visa that helps is the one of the country on the page.
   ///
   /// In en, this message translates to:
-  /// **'Its own visa'**
-  String get compareOwnTitle;
-
-  /// The only visa for the country the page is about, when it is good for others too.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{Its own visa opens 1 other new place} other{Its own visa opens {count} other new places}}'**
-  String compareOwnOnly(int count);
+  /// **'{count, plural, =1{The {country} visa also opens 1 other place} other{The {country} visa also opens {count} other places}}'**
+  String compareOwnOnly(String country, int count);
 
   /// Small mark next to the visa to get, in a list of several.
   ///
@@ -1376,23 +1364,17 @@ abstract class AppLocalizations {
   /// **'Best choice'**
   String get compareBest;
 
-  /// Above one or more visas of other countries: how each of them lets you into the country the page is about.
+  /// How a visa of another country lets you into the country on the page, such as "No visa needed, Up to 90 days".
   ///
   /// In en, this message translates to:
-  /// **'{entry}, with:'**
+  /// **'With it: {entry}'**
   String compareEntry(String entry);
 
-  /// Below a visa: where to apply, and what it does besides letting you into the country the page is about.
+  /// What else a visa is good for, apart from the country on the page.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =0{{application}} =1{{application}, opens 1 other new place} other{{application}, opens {count} other new places}}'**
-  String compareBesides(String application, int count);
-
-  /// A few of the places that a visa opens. They are a list of names.
-  ///
-  /// In en, this message translates to:
-  /// **'Such as {places}'**
-  String planExamples(String places);
+  /// **'{count, plural, =1{Also opens 1 other place} other{Also opens {count} other places}}'**
+  String compareBesides(int count);
 
   /// The day a document was issued.
   ///
@@ -1567,6 +1549,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 earlier event} other{{count} earlier events}}'**
   String timelineEarlier(int count);
+
+  /// On a visa the user does not have: other countries they could then enter. A list of names.
+  ///
+  /// In en, this message translates to:
+  /// **'Also gets you into: {places}'**
+  String planAlsoOpens(String places);
+
+  /// On a visa the user does not have, when it opens nothing new: countries that would get easier. A list of names.
+  ///
+  /// In en, this message translates to:
+  /// **'Also easier to enter: {places}'**
+  String planAlsoEases(String places);
+
+  /// A list of names that goes on.
+  ///
+  /// In en, this message translates to:
+  /// **'{places} and more'**
+  String listMore(String places);
 }
 
 class _AppLocalizationsDelegate

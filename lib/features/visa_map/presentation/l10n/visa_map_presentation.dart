@@ -260,12 +260,6 @@ extension VisaApplicationPresentation on VisaApplication {
     VisaApplication.online => l10n.applyOnline,
     VisaApplication.embassy => l10n.applyEmbassy,
   };
-
-  /// One or two words, the same as in the legend of the map.
-  String shortLabel(AppLocalizations l10n) => switch (this) {
-    VisaApplication.online => l10n.statusOnline,
-    VisaApplication.embassy => l10n.statusEmbassy,
-  };
 }
 
 /// How the validity that a rule asks for reads.

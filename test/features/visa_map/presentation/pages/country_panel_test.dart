@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart' hide State;
 import 'package:material_ui/material_ui.dart';
 import 'package:visa_world_map/di/injection.dart';
+import 'package:visa_world_map/features/places/presentation/widgets/place_flag.dart';
 import 'package:visa_world_map/features/travel_documents/domain/entities/travel_document.dart';
 import 'package:visa_world_map/features/travel_documents/domain/value_objects/validity.dart';
 import 'package:visa_world_map/features/visa_map/domain/entities/visa_map_data.dart';
@@ -59,38 +60,61 @@ void main() {
   });
 
   group('compares visas', () {
-    /// Every text below the heading of the comparison, in order.
+    /// Every text of the comparison but the flags, in order.
     List<String> comparison(WidgetTester tester) => [
       for (final text in tester.widgetList<Text>(
         find.descendant(
           of: find.byType(VisaComparisonCard),
-          matching: find.byType(Text),
+          matching: find.byWidgetPredicate(
+            (widget) =>
+                widget is Text &&
+                find
+                    .byWidget(widget)
+                    .evaluate()
+                    .every(
+                      (element) =>
+                          element.findAncestorWidgetOfExactType<Flag>() == null,
+                    ),
+          ),
         ),
       ))
         ?text.data,
     ];
 
-    testWidgets('with the best first, and what they share once', (
+    testWidgets('with the best first, and everything about each', (
       tester,
     ) async {
       await open(tester, 'MEX', [india]);
       expect(comparison(tester), [
         'Which visa to get',
-        'No visa needed, with:',
-        'For tourism, transit or business.',
         'Schengen area visa',
         'Best choice',
-        'Embassy, opens 59 other new places',
+        'With it: No visa needed',
+        'For tourism, transit or business.',
+        'You apply at an embassy or consulate',
+        'Also opens 59 other places',
+        'Mexico visa',
+        'You apply at an embassy or consulate',
         'United States visa',
-        'Embassy, opens 30 other new places',
+        'With it: No visa needed',
+        'For tourism, transit or business.',
+        'You apply at an embassy or consulate',
+        'Also opens 30 other places',
         'United Kingdom visa',
-        'Online, opens 19 other new places',
+        'With it: No visa needed',
+        'For tourism, transit or business.',
+        'You apply online',
+        'Also opens 19 other places',
         'Canada visa',
-        'Embassy, opens 19 other new places',
+        'With it: No visa needed',
+        'For tourism, transit or business.',
+        'You apply at an embassy or consulate',
+        'Also opens 19 other places',
         'Japan visa',
-        'Online, opens 4 other new places',
-        'Its own visa',
-        'Embassy',
+        'With it: No visa needed',
+        'For tourism, transit or business.',
+        'You apply online',
+        'Also opens 4 other places',
       ]);
     });
 
@@ -98,23 +122,32 @@ void main() {
       await open(tester, 'IRL', [india], locale: const Locale('es'));
       final texts = comparison(tester);
       expect(texts.first, 'Qué visado pedir');
-      expect(texts[1], 'No necesitas visado, Hasta 90 días, con:');
-      expect(texts.skip(3), [
+      expect(texts.skip(1).take(3), [
         'Visado de Reino Unido',
         'Mejor opción',
-        'En línea, abre 19 lugares nuevos más',
-        'Su propio visado',
-        'Embajada, abre 12 lugares nuevos más',
+        'Con él: No necesitas visado, Hasta 90 días',
+      ]);
+      expect(texts, contains('También abre 19 lugares más'));
+      expect(texts.skip(texts.length - 3), [
+        'Visado de Irlanda',
+        'Se solicita en una embajada o un consulado',
+        'También abre 12 lugares más',
       ]);
     });
 
     testWidgets('with its own first when that is online', (tester) async {
       await open(tester, 'GBR', [india]);
-      expect(comparison(tester).take(4), [
+      expect(comparison(tester), [
         'Which visa to get',
-        'Its own visa',
+        'United Kingdom visa',
         'Best choice',
-        'Online, opens 20 other new places',
+        'You apply online',
+        'Also opens 20 other places',
+        'Ireland visa',
+        'With it: No visa needed',
+        'Only a biometric visa marked “BC” or “BC BIVS”.',
+        'You apply at an embassy or consulate',
+        'Also opens 13 other places',
       ]);
     });
 
@@ -123,7 +156,8 @@ void main() {
       expect(comparison(tester), [
         'Which visa to get',
         'United States visa',
-        'Embassy, opens 30 other new places',
+        'You apply at an embassy or consulate',
+        'Also opens 30 other places',
       ]);
     });
 
@@ -131,7 +165,7 @@ void main() {
       await open(tester, 'NOR', [india]);
       expect(comparison(tester), [
         'Which visa to get',
-        'Its own visa opens 55 other new places',
+        'The Norway visa also opens 55 other places',
       ]);
     });
 
@@ -143,18 +177,18 @@ void main() {
 
     testWidgets('and leaves only permits for what else helps', (tester) async {
       await open(tester, 'MEX', [india]);
-      expect(find.text('Easier with'), findsOneWidget);
+      expect(find.text('What would make it easier'), findsOneWidget);
       expect(
-        find.textContaining('With permanent residence from: '),
+        find.textContaining('If you have permanent residence from: '),
         findsOneWidget,
       );
-      expect(find.textContaining('With a visa'), findsNothing);
+      expect(find.textContaining('If you have a visa'), findsNothing);
     });
 
     testWidgets('and does not say it all twice', (tester) async {
       await open(tester, 'IRL', [india]);
       expect(find.text('United Kingdom visa'), findsOneWidget);
-      expect(find.text('Easier with'), findsNothing);
+      expect(find.text('What would make it easier'), findsNothing);
     });
 
     testWidgets('but not where you need none', (tester) async {

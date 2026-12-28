@@ -221,7 +221,7 @@ void main() {
   group('a visa', () {
     testWidgets('has a map as if you had it', (tester) async {
       final app = await open(tester, [india], '/plan/USA');
-      expect(find.text('Map with United States visa'), findsOneWidget);
+      expect(find.text('If you had the United States visa'), findsOneWidget);
       expect(colorOf(tester, 'MEX'), colorFor(tester, AccessStatus.noVisa));
       app.router.pop();
       await tester.pumpAndSettle();
@@ -240,7 +240,7 @@ void main() {
 
     testWidgets('of a zone tells the small print', (tester) async {
       await open(tester, [india], '/plan/schengen');
-      expect(find.text('Map with Schengen area visa'), findsOneWidget);
+      expect(find.text('If you had the Schengen area visa'), findsOneWidget);
       expect(on(VisaPage, find.text('Schengen area visa')), findsOneWidget);
       expect(on(VisaPage, find.text('60 new places')), findsOneWidget);
       expect(
@@ -299,7 +299,7 @@ void main() {
         locale: const Locale('es'),
       );
       expect(tester.takeException(), isNull);
-      expect(find.textContaining('Mapa'), findsOneWidget);
+      expect(find.textContaining('Si tuvieras'), findsOneWidget);
     });
   }
 }
