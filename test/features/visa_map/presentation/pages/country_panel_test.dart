@@ -174,18 +174,68 @@ void main() {
   });
 
   group('does not repeat the answer', () {
-    testWidgets('for a second visa of the same country', (tester) async {
-      await open(tester, 'MEX', [
+    for (final (code, old, renewed, shown, hidden) in [
+      ('MEX', '2027-06-30', '2030-01-01', 'Jan 1, 2030', 'Jun 30, 2027'),
+      // Accepts expired visas too.
+      ('TWN', '2026-06-30', '2030-01-01', 'Jan 1, 2030', 'Jun 30, 2026'),
+    ]) {
+      for (final renewedFirst in [false, true]) {
+        testWidgets('for a renewed visa, but names the longer one '
+            '($code, renewed first: $renewedFirst)', (tester) async {
+          final visas = [
+            visaOf('USA', expiry: old),
+            Visa(
+              id: idOf('renewed visa'),
+              issuer: placeOf('USA'),
+              expiry: Some(dateOf(renewed)),
+              entries: VisaEntries.multiple,
+            ),
+          ];
+          await open(tester, code, [
+            india,
+            ...renewedFirst ? visas.reversed : visas,
+          ]);
+          expect(
+            find.text('Your United States visa is valid until $shown.'),
+            findsOneWidget,
+          );
+          expect(find.textContaining(hidden), findsNothing);
+        });
+      }
+    }
+
+    for (final endlessFirst in [false, true]) {
+      testWidgets('for a visa without a known end '
+          '(listed first: $endlessFirst)', (tester) async {
+        final visas = [
+          visaOf('USA', expiry: '2027-06-30'),
+          Visa(
+            id: idOf('renewed visa'),
+            issuer: placeOf('USA'),
+            expiry: const None(),
+            entries: VisaEntries.multiple,
+          ),
+        ];
+        await open(tester, 'MEX', [
+          india,
+          ...endlessFirst ? visas.reversed : visas,
+        ]);
+        expect(find.text('No visa needed'), findsOneWidget);
+        expect(find.textContaining('valid until'), findsNothing);
+      });
+    }
+
+    testWidgets('for a second passport of the same country', (tester) async {
+      await open(tester, 'NPL', [
         india,
-        visaOf('USA'),
-        Visa(
-          id: idOf('another visa'),
-          issuer: placeOf('USA'),
-          expiry: Some(dateOf('2030-01-01')),
-          entries: VisaEntries.multiple,
+        Passport(
+          id: idOf('renewed passport'),
+          issuer: placeOf('IND'),
+          expiry: Some(dateOf('2035-01-01')),
         ),
       ]);
-      expect(find.text('No visa needed'), findsOneWidget);
+      expect(find.text('With your India passport'), findsOneWidget);
+      expect(find.text('Other ways in'), findsNothing);
     });
 
     testWidgets('nor the only passport it needs', (tester) async {

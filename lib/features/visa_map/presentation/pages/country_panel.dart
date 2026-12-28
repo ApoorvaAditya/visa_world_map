@@ -117,18 +117,7 @@ class _Details extends HookWidget {
       // The filter of the map does not matter here.
       [view.catalog, view.documents, view.date, place.code],
     );
-    // Two visas of one country open the same way in: once is enough.
-    final seen = <Object>{};
-    final ways = [
-      for (final way in access.ways)
-        if (seen.add((
-          way.label(l10n),
-          way.stay,
-          way.source(l10n, context.placeNames),
-          way.condition,
-        )))
-          way,
-    ];
+    final ways = _distinctWays(access.ways, l10n, context.placeNames);
     final suggestions = <EaseSuggestion>{
       for (final suggestion in easeSuggestions(
         place: place.code,
@@ -228,6 +217,37 @@ class _Details extends HookWidget {
     );
   }
 }
+
+/// [ways] without those that read the same, such as the ones of a visa and its
+/// renewal. The one whose document lasts longest stays.
+List<AccessWay> _distinctWays(
+  List<AccessWay> ways,
+  AppLocalizations l10n,
+  PlaceNames names,
+) {
+  final distinct = <Object, AccessWay>{};
+  for (final way in ways) {
+    distinct.update(
+      (way.label(l10n), way.stay, way.source(l10n, names), way.condition),
+      (known) => _lastsLonger(way, known) ? way : known,
+      ifAbsent: () => way,
+    );
+  }
+  return distinct.values.toList();
+}
+
+bool _lastsLonger(AccessWay a, AccessWay b) =>
+    switch ((_lastDayOf(a), _lastDayOf(b))) {
+      (Some(value: final x), Some(value: final y)) => x.isAfter(y),
+      (None(), Some()) => true,
+      (_, None()) => false,
+    };
+
+/// The last day of the visa or permit that opens [way].
+Option<CalendarDate> _lastDayOf(AccessWay way) => switch (way) {
+  CoveredWay(:final document) || PerkWay(:final document) => document.expiry,
+  HomeWay() || RuleWay() => const None(),
+};
 
 /// Stands in for the answer when no passport counts any more.
 class _Ended extends StatelessWidget {
