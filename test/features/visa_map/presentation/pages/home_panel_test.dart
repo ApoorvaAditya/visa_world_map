@@ -231,6 +231,21 @@ void main() {
       expect(find.text('Add expiry date'), findsOneWidget);
     });
 
+    testWidgets('count months and years when there are many', (tester) async {
+      await open(tester, [
+        passportOf('IND', expiry: '2031-12-10'),
+        visaOf('USA', expiry: '2028-03-05'),
+        visaOf('GBR', expiry: '2030-01-02'),
+      ], tab: 'Documents');
+      expect(find.text('4 yr 11 mo left'), findsOneWidget);
+      expect(find.text('14 months left'), findsOneWidget);
+      expect(find.text('3 years left'), findsOneWidget);
+      expect(
+        find.bySemanticsLabel(RegExp('4 years and 11 months left')),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('open for changes; new ones start as a visa', (tester) async {
       final visa = visaOf('USA');
       final app = await open(tester, [india, visa], tab: 'Documents');

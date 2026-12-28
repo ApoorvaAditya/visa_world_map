@@ -92,6 +92,57 @@ extension CalendarDatePresentation on CalendarDate {
       DateFormat.yMMMd(l10n.localeName).format(local);
 }
 
+/// A large number, what it counts, and both in one exact phrase for screen
+/// readers.
+typedef Countdown = ({int number, String unit, String label});
+
+/// How the time until a day reads.
+extension TimeLeftPresentation on TimeLeft {
+  /// Until a document expires, short enough to stand next to the date: such
+  /// as "4 yr 11 mo left".
+  String left(AppLocalizations l10n) => match(
+    days: l10n.daysLeft,
+    months: l10n.monthsLeft,
+    years: (years, months) => months == 0
+        ? l10n.yearsLeft(years)
+        : l10n.yearsMonthsLeft(years, months),
+  );
+
+  /// The same as [left] in full words, for screen readers.
+  String leftInWords(AppLocalizations l10n) => match(
+    days: l10n.daysLeft,
+    months: l10n.monthsLeft,
+    years: (years, months) => months == 0
+        ? l10n.yearsLeft(years)
+        : l10n.yearsMonthsLeftLabel(years, months),
+  );
+
+  /// Until something changes. Years are rounded to the nearest; only the
+  /// label is exact.
+  Countdown countdown(AppLocalizations l10n) => match(
+    days: (count) => (
+      number: count,
+      unit: l10n.timelineDays(count),
+      label: l10n.timelineIn(count),
+    ),
+    months: (count) => (
+      number: count,
+      unit: l10n.timelineMonths(count),
+      label: l10n.timelineInMonths(count),
+    ),
+    years: (years, months) {
+      final nearest = months < 6 ? years : years + 1;
+      return (
+        number: nearest,
+        unit: l10n.timelineYears(nearest),
+        label: months == 0
+            ? l10n.timelineInYears(years)
+            : l10n.timelineInYearsMonths(years, months),
+      );
+    },
+  );
+}
+
 /// How a document looks and reads.
 extension TravelDocumentPresentation on TravelDocument {
   /// What it is.

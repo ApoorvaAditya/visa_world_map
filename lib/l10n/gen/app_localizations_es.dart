@@ -496,7 +496,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String validUntil(String date) {
-    return 'Válido hasta el $date';
+    return 'Caduca el $date';
   }
 
   @override
@@ -520,6 +520,56 @@ class AppLocalizationsEs extends AppLocalizations {
       zero: 'Último día',
     );
     return '$_temp0';
+  }
+
+  @override
+  String monthsLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Quedan $count meses',
+      one: 'Queda 1 mes',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String yearsLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Quedan $count años',
+      one: 'Queda 1 año',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String yearsMonthsLeft(int years, int months) {
+    String _temp0 = intl.Intl.pluralLogic(
+      months,
+      locale: localeName,
+      other: '$months meses',
+      one: '1 mes',
+    );
+    return '$years años y $_temp0';
+  }
+
+  @override
+  String yearsMonthsLeftLabel(int years, int months) {
+    String _temp0 = intl.Intl.pluralLogic(
+      years,
+      locale: localeName,
+      other: 'Quedan $years años',
+      one: 'Queda 1 año',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      months,
+      locale: localeName,
+      other: '$months meses',
+      one: '1 mes',
+    );
+    return '$_temp0 y $_temp1';
   }
 
   @override
@@ -595,12 +645,73 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String timelineInMonths(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'En $count meses',
+      one: 'En 1 mes',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String timelineInYears(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'En $count años',
+      one: 'En 1 año',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String timelineInYearsMonths(int years, int months) {
+    String _temp0 = intl.Intl.pluralLogic(
+      years,
+      locale: localeName,
+      other: '$years años',
+      one: '1 año',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      months,
+      locale: localeName,
+      other: '$months meses',
+      one: '1 mes',
+    );
+    return 'En $_temp0 y $_temp1';
+  }
+
+  @override
   String timelineDays(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other: 'días',
       one: 'día',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String timelineMonths(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'meses',
+      one: 'mes',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String timelineYears(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'años',
+      one: 'año',
     );
     return '$_temp0';
   }

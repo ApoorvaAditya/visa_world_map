@@ -73,7 +73,6 @@ class _Entry extends HookWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final names = context.placeNames;
-    final days = today.daysUntil(entry.date);
     final showAll = useState(false);
     final sorted = names.sortedChanges(entry.placeChanges);
     final harder = entry.placeChanges
@@ -95,11 +94,7 @@ class _Entry extends HookWidget {
         mainAxisSize: MainAxisSize.min,
         spacing: context.spacing.md,
         children: [
-          LeadingNumber(
-            days,
-            caption: l10n.timelineDays(days),
-            semanticLabel: l10n.timelineIn(days),
-          ),
+          LeadingTime(today.timeUntil(entry.date)),
           Flexible(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,

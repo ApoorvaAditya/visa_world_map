@@ -697,6 +697,48 @@
       }
     }
   },
+  "monthsLeft": "{count, plural, =1{1 month left} other{{count} months left}}",
+  "@monthsLeft": {
+    "description": "Time left on a document, when that is between 60 days and two years.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "yearsLeft": "{count, plural, =1{1 year left} other{{count} years left}}",
+  "@yearsLeft": {
+    "description": "Time left on a document, when that is a whole number of years.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "yearsMonthsLeft": "{years} yr {months} mo left",
+  "@yearsMonthsLeft": {
+    "description": "Time left on a document, when that is two years or more. Short: it stands on one line with the expiry date.",
+    "placeholders": {
+      "years": {
+        "type": "int"
+      },
+      "months": {
+        "type": "int"
+      }
+    }
+  },
+  "yearsMonthsLeftLabel": "{years, plural, =1{1 year} other{{years} years}} and {months, plural, =1{1 month} other{{months} months}} left",
+  "@yearsMonthsLeftLabel": {
+    "description": "What screen readers say for yearsMonthsLeft, in full words.",
+    "placeholders": {
+      "years": {
+        "type": "int"
+      },
+      "months": {
+        "type": "int"
+      }
+    }
+  },
   "passportNoData": "No visa rules yet",
   "@passportNoData": {
     "description": "Mark on a passport whose rules the app does not have."
@@ -782,9 +824,57 @@
       }
     }
   },
+  "timelineInMonths": "{count, plural, =1{In 1 month} other{In {count} months}}",
+  "@timelineInMonths": {
+    "description": "How far away a change is, when that is between 60 days and two years.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "timelineInYears": "{count, plural, =1{In 1 year} other{In {count} years}}",
+  "@timelineInYears": {
+    "description": "How far away a change is, when that is a whole number of years.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "timelineInYearsMonths": "In {years, plural, =1{1 year} other{{years} years}} and {months, plural, =1{1 month} other{{months} months}}",
+  "@timelineInYearsMonths": {
+    "description": "How far away a change is, when that is two years or more.",
+    "placeholders": {
+      "years": {
+        "type": "int"
+      },
+      "months": {
+        "type": "int"
+      }
+    }
+  },
   "timelineDays": "{count, plural, =1{day} other{days}}",
   "@timelineDays": {
     "description": "Unit below the number of days until a change.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "timelineMonths": "{count, plural, =1{month} other{months}}",
+  "@timelineMonths": {
+    "description": "Unit below the number of months until a change.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "timelineYears": "{count, plural, =1{year} other{years}}",
+  "@timelineYears": {
+    "description": "Unit below the number of years until a change, rounded to the nearest.",
     "placeholders": {
       "count": {
         "type": "int"

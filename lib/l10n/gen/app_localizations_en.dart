@@ -524,6 +524,50 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String monthsLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count months left',
+      one: '1 month left',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String yearsLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count years left',
+      one: '1 year left',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String yearsMonthsLeft(int years, int months) {
+    return '$years yr $months mo left';
+  }
+
+  @override
+  String yearsMonthsLeftLabel(int years, int months) {
+    String _temp0 = intl.Intl.pluralLogic(
+      years,
+      locale: localeName,
+      other: '$years years',
+      one: '1 year',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      months,
+      locale: localeName,
+      other: '$months months',
+      one: '1 month',
+    );
+    return '$_temp0 and $_temp1 left';
+  }
+
+  @override
   String get passportNoData => 'No visa rules yet';
 
   @override
@@ -596,12 +640,73 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String timelineInMonths(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'In $count months',
+      one: 'In 1 month',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String timelineInYears(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'In $count years',
+      one: 'In 1 year',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String timelineInYearsMonths(int years, int months) {
+    String _temp0 = intl.Intl.pluralLogic(
+      years,
+      locale: localeName,
+      other: '$years years',
+      one: '1 year',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      months,
+      locale: localeName,
+      other: '$months months',
+      one: '1 month',
+    );
+    return 'In $_temp0 and $_temp1';
+  }
+
+  @override
   String timelineDays(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other: 'days',
       one: 'day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String timelineMonths(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'months',
+      one: 'month',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String timelineYears(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'years',
+      one: 'year',
     );
     return '$_temp0';
   }

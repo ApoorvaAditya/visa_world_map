@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:visa_world_map/features/places/domain/entities/place.dart';
 import 'package:visa_world_map/features/places/presentation/l10n/place_names.dart';
 import 'package:visa_world_map/features/places/presentation/widgets/place_flag.dart';
+import 'package:visa_world_map/features/travel_documents/domain/value_objects/calendar_date.dart';
 import 'package:visa_world_map/features/visa_map/domain/entities/timeline_entry.dart';
 import 'package:visa_world_map/features/visa_map/presentation/l10n/visa_map_presentation.dart';
 import 'package:visa_world_map/features/visa_map/presentation/routes/map_route.dart';
@@ -57,6 +58,22 @@ class LeadingNumber extends StatelessWidget {
       ),
     ),
   );
+}
+
+/// How long it is until something happens, as a [LeadingNumber] in the unit
+/// that suits it.
+class LeadingTime extends StatelessWidget {
+  /// Creates the number.
+  const new(this.time, {super.key});
+
+  /// The time until then.
+  final TimeLeft time;
+
+  @override
+  Widget build(BuildContext context) {
+    final (:number, :unit, :label) = time.countdown(context.l10n);
+    return LeadingNumber(number, caption: unit, semanticLabel: label);
+  }
 }
 
 /// Shows the rest of a list, and hides it again.

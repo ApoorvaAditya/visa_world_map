@@ -445,6 +445,20 @@ class PseudoAppLocalizations extends AppLocalizationsEn {
   String daysLeft(int count) => pseudoLocalize(super.daysLeft(count));
 
   @override
+  String monthsLeft(int count) => pseudoLocalize(super.monthsLeft(count));
+
+  @override
+  String yearsLeft(int count) => pseudoLocalize(super.yearsLeft(count));
+
+  @override
+  String yearsMonthsLeft(int years, int months) =>
+      pseudoLocalize(super.yearsMonthsLeft(years, months));
+
+  @override
+  String yearsMonthsLeftLabel(int years, int months) =>
+      pseudoLocalize(super.yearsMonthsLeftLabel(years, months));
+
+  @override
   String get passportNoData => pseudoLocalize(super.passportNoData);
 
   @override
@@ -507,7 +521,26 @@ class PseudoAppLocalizations extends AppLocalizationsEn {
   String timelineIn(int count) => pseudoLocalize(super.timelineIn(count));
 
   @override
+  String timelineInMonths(int count) =>
+      pseudoLocalize(super.timelineInMonths(count));
+
+  @override
+  String timelineInYears(int count) =>
+      pseudoLocalize(super.timelineInYears(count));
+
+  @override
+  String timelineInYearsMonths(int years, int months) =>
+      pseudoLocalize(super.timelineInYearsMonths(years, months));
+
+  @override
   String timelineDays(int count) => pseudoLocalize(super.timelineDays(count));
+
+  @override
+  String timelineMonths(int count) =>
+      pseudoLocalize(super.timelineMonths(count));
+
+  @override
+  String timelineYears(int count) => pseudoLocalize(super.timelineYears(count));
 
   @override
   String causeExpired(String document) =>

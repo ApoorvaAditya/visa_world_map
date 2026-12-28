@@ -890,6 +890,30 @@ abstract class AppLocalizations {
   /// **'{count, plural, =0{Last day} =1{1 day left} other{{count} days left}}'**
   String daysLeft(int count);
 
+  /// Time left on a document, when that is between 60 days and two years.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 month left} other{{count} months left}}'**
+  String monthsLeft(int count);
+
+  /// Time left on a document, when that is a whole number of years.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 year left} other{{count} years left}}'**
+  String yearsLeft(int count);
+
+  /// Time left on a document, when that is two years or more. Short: it stands on one line with the expiry date.
+  ///
+  /// In en, this message translates to:
+  /// **'{years} yr {months} mo left'**
+  String yearsMonthsLeft(int years, int months);
+
+  /// What screen readers say for yearsMonthsLeft, in full words.
+  ///
+  /// In en, this message translates to:
+  /// **'{years, plural, =1{1 year} other{{years} years}} and {months, plural, =1{1 month} other{{months} months}} left'**
+  String yearsMonthsLeftLabel(int years, int months);
+
   /// Mark on a passport whose rules the app does not have.
   ///
   /// In en, this message translates to:
@@ -1010,11 +1034,41 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{Tomorrow} other{In {count} days}}'**
   String timelineIn(int count);
 
+  /// How far away a change is, when that is between 60 days and two years.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{In 1 month} other{In {count} months}}'**
+  String timelineInMonths(int count);
+
+  /// How far away a change is, when that is a whole number of years.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{In 1 year} other{In {count} years}}'**
+  String timelineInYears(int count);
+
+  /// How far away a change is, when that is two years or more.
+  ///
+  /// In en, this message translates to:
+  /// **'In {years, plural, =1{1 year} other{{years} years}} and {months, plural, =1{1 month} other{{months} months}}'**
+  String timelineInYearsMonths(int years, int months);
+
   /// Unit below the number of days until a change.
   ///
   /// In en, this message translates to:
   /// **'{count, plural, =1{day} other{days}}'**
   String timelineDays(int count);
+
+  /// Unit below the number of months until a change.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{month} other{months}}'**
+  String timelineMonths(int count);
+
+  /// Unit below the number of years until a change, rounded to the nearest.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{year} other{years}}'**
+  String timelineYears(int count);
 
   /// Why access changes on a day. The document comes from the document messages.
   ///

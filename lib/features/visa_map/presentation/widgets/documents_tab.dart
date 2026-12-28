@@ -188,6 +188,7 @@ class _TimeLeft extends StatelessWidget {
       case Some(value: final expiry):
         final date = expiry.label(l10n);
         final days = today.daysUntil(expiry);
+        final timeLeft = today.timeUntil(expiry);
         if (expired) {
           return Align(
             alignment: AlignmentDirectional.centerStart,
@@ -207,7 +208,8 @@ class _TimeLeft extends StatelessWidget {
           overflow: TextOverflow.ellipsis,
         );
         final left = Text(
-          l10n.daysLeft(days),
+          timeLeft.left(l10n),
+          semanticsLabel: timeLeft.leftInWords(l10n),
           style: style?.copyWith(fontWeight: FontWeight.w600),
           maxLines: 1,
         );
