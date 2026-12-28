@@ -112,6 +112,21 @@ void main() {
       },
     );
 
+    for (final (name, held, issuer) in [
+      ('for one entry', visaOf('USA', entries: VisaEntries.single), 'USA'),
+      ('about to expire', visaOf('USA', expiry: '2027-01-20'), 'USA'),
+      ('from a member of a zone', visaOf('FRA'), 'schengen'),
+    ]) {
+      test('are not worth planning for when you have one $name', () {
+        final wanted = issuer == 'schengen' ? schengen : country(issuer);
+        List<Issuer> planned(List<TravelDocument> documents) => [
+          for (final idea in visasToPlan(holding(documents))) idea.issuer,
+        ];
+        expect(planned([india]), contains(wanted));
+        expect(planned([india, held]), isNot(contains(wanted)));
+      });
+    }
+
     test('come back once a visa has expired', () {
       final view = holding([india, visaOf('USA', expiry: '2027-02-14')]);
       final later = MapView.of(
