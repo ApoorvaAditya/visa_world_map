@@ -108,6 +108,29 @@ void main() {
     expect(dominica.before.status, dominica.after.status);
   });
 
+  test('the end of every passport is an event, whatever the others open', () {
+    final old = passportOf('IND', expiry: '2028-03-14');
+    final renewed = Passport(
+      id: idOf('renewed passport'),
+      issuer: placeOf('IND'),
+      validity: validityOf(expiry: '2036-03-14'),
+    );
+    final brazil = passportOf('BRA', expiry: '2032-03-14');
+    final entries = timeline([old, renewed, brazil]);
+
+    expect(
+      [for (final entry in entries) (entry.date, entry.reasons.single)],
+      [
+        (dateOf('2028-03-15'), TimelineCause.expired(old)),
+        (dateOf('2032-03-15'), TimelineCause.expired(brazil)),
+        (dateOf('2036-03-15'), TimelineCause.expired(renewed)),
+      ],
+    );
+    // The renewed one opens the same places.
+    expect(entries.first, isA<NothingChanged>());
+    expect(entries.last, isA<PassportsEnded>());
+  });
+
   group('without a passport', () {
     final passport = passportOf('IND', expiry: '2027-03-14');
 
