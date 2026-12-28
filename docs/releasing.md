@@ -10,11 +10,11 @@ How a release is made, what it checks, and the one-time setup. The workflow is
 3. The workflow runs, in order:
    - **checks**: the whole normal CI (secret scan of the full history,
      formatting, analysis, generated code up to date, tests, goldens, 100%
-     coverage for the app and every package, headless end-to-end on Linux);
+     coverage for the app and every package, end-to-end headless and on an
+     Android emulator);
    - **version**: the tag must equal the `pubspec.yaml` version
      (`tool/check_release_version.dart`);
-   - **e2e-android**, **e2e-macos**: the end-to-end flow on an Android emulator
-     and on macOS (native Liquid Glass controls);
+   - **e2e-macos**: the end-to-end flow on macOS (native Liquid Glass controls);
    - **android**: a signed, obfuscated app bundle (`tool/build_release.dart`),
      R8-shrunk; symbols are uploaded to Sentry if its secrets are set;
    - **ios**: a signed, obfuscated `.ipa`;

@@ -707,8 +707,8 @@ cases in its UI.
 - The end-to-end flow is defined once (`defineAppFlowTest`) and run two ways:
   headless as part of `fvm flutter test` (no window, no device; the OS
   plugins are stubbed in `test/e2e/headless_platform.dart`), and on a device
-  with `fvm flutter test integration_test -d macos` (or linux, windows, a
-  simulator) for native Liquid Glass controls and real plugins. Both need the
+  with `fvm flutter test integration_test -d macos` (or a simulator or
+  emulator; Linux and Windows have no web view for the globe) for native Liquid Glass controls and real plugins. Both need the
   live `IntegrationTestWidgetsFlutterBinding` (real disk I/O). Real I/O isn't
   awaited by `pumpAndSettle`: use the `pumpUntil`/`pumpUntilFound` helpers;
   use `pumpAndSettle` after navigation. Web integration tests are not
@@ -786,7 +786,7 @@ secrets. Keep the symbol artifacts of every shipped build.
 - **verify** (every push/PR): stale-codegen check, format, analyze,
   `tool/check_packages.dart` (`app_core` and every package at 100%), app tests
   incl. goldens and headless e2e, 100% coverage gate.
-- **integration**: Linux desktop under xvfb (the device run of the flow).
+- **integration**: an Android emulator (the device run of the flow).
   The headless run is part of **verify**.
 - **build** (main only): web, Android (debug APK: a release build needs the
   signing key), Linux, Windows, macOS, iOS (no codesign) with

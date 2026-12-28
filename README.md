@@ -128,7 +128,7 @@ fvm flutter test --update-goldens --tags golden
 
 Push a version tag (`git tag v1.2.3 && git push origin v1.2.3`) and the
 [release workflow](.github/workflows/release.yml) runs every check (secret
-scan, tests, 100% coverage, end-to-end on Linux, Android and macOS), builds
+scan, tests, 100% coverage, end-to-end on Android and macOS), builds
 signed obfuscated Android and iOS releases and attaches them to a GitHub
 release; uploading to the stores is a separate, manual step. One-time setup
 (signing keys, secrets): [`docs/releasing.md`](docs/releasing.md) and

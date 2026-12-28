@@ -45,37 +45,8 @@ jobs:
       - run: flutter pub get
       - run: dart run tool/check_release_version.dart "$GITHUB_REF_NAME"
 
-  # End-to-end flow on real devices: an Android emulator and macOS (native
-  # Liquid Glass controls). Linux desktop runs in `checks`.
-  e2e-android:
-    needs: checks
-    runs-on: ubuntu-latest
-    timeout-minutes: 45
-    steps:
-      - uses: actions/checkout@v4
-      - id: fvm
-        run: echo "version=$(jq -r .flutter .fvmrc)" >> "$GITHUB_OUTPUT"
-      - uses: subosito/flutter-action@v2
-        with:
-          flutter-version: ${{ steps.fvm.outputs.version }}
-          channel: stable
-          cache: true
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
-      - name: Enable hardware acceleration for the emulator
-        run: |
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
-          sudo udevadm control --reload-rules
-          sudo udevadm trigger --name-match=kvm
-      - run: flutter pub get
-      - uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 34
-          arch: x86_64
-          script: flutter test integration_test --flavor development --dart-define-from-file=config/development.json
-
+  # End-to-end flow on macOS (native Liquid Glass controls). The Android
+  # emulator runs in `checks`.
   e2e-macos:
     needs: checks
     runs-on: macos-latest
@@ -93,7 +64,7 @@ jobs:
       - run: flutter test integration_test -d macos --flavor development --dart-define-from-file=config/development.json
 
   android:
-    needs: [checks, e2e-android, e2e-macos]
+    needs: [checks, e2e-macos]
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -144,7 +115,7 @@ jobs:
           path: build/symbols/production/appbundle
 
   ios:
-    needs: [checks, e2e-android, e2e-macos]
+    needs: [checks, e2e-macos]
     runs-on: macos-latest
     timeout-minutes: 60
     steps:
