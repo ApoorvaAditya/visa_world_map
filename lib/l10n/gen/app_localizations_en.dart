@@ -188,8 +188,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tabTimeline => 'Timeline';
 
   @override
-  String headlineReachable(int count, int total) {
-    return '$count of $total places are visa-free, on arrival or online';
+  String headlineReachable(int count, int total, double share) {
+    final intl.NumberFormat shareNumberFormat =
+        intl.NumberFormat.percentPattern(localeName);
+    final String shareString = shareNumberFormat.format(share);
+
+    return '$count of $total places, $shareString, are visa-free, on arrival or online';
   }
 
   @override
@@ -202,8 +206,12 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String headlineTotal(int total) {
-    return 'of $total places';
+  String headlineTotal(int total, double share) {
+    final intl.NumberFormat shareNumberFormat =
+        intl.NumberFormat.percentPattern(localeName);
+    final String shareString = shareNumberFormat.format(share);
+
+    return 'of $total places ($shareString)';
   }
 
   @override

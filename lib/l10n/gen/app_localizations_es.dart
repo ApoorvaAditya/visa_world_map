@@ -186,8 +186,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get tabTimeline => 'Cronología';
 
   @override
-  String headlineReachable(int count, int total) {
-    return '$count de $total lugares: sin visado, a la llegada o en línea';
+  String headlineReachable(int count, int total, double share) {
+    final intl.NumberFormat shareNumberFormat =
+        intl.NumberFormat.percentPattern(localeName);
+    final String shareString = shareNumberFormat.format(share);
+
+    return '$count de $total lugares, el $shareString: sin visado, a la llegada o en línea';
   }
 
   @override
@@ -200,8 +204,12 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String headlineTotal(int total) {
-    return 'de $total lugares';
+  String headlineTotal(int total, double share) {
+    final intl.NumberFormat shareNumberFormat =
+        intl.NumberFormat.percentPattern(localeName);
+    final String shareString = shareNumberFormat.format(share);
+
+    return 'de $total lugares ($shareString)';
   }
 
   @override

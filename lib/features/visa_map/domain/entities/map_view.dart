@@ -146,4 +146,7 @@ abstract class MapView with _$MapView {
   /// Places you can enter without an embassy visit.
   int get reachable =>
       access.values.where((answer) => answer.status.isReachable).length;
+
+  /// Which part of [total] is [reachable], from 0 to 1.
+  double get reachableShare => total == 0 ? 0 : reachable / total;
 }

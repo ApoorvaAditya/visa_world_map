@@ -216,7 +216,7 @@
   "@tabTimeline": {
     "description": "Section with future changes."
   },
-  "headlineReachable": "{count} of {total} places are visa-free, on arrival or online",
+  "headlineReachable": "{count} of {total} places, {share}, are visa-free, on arrival or online",
   "@headlineReachable": {
     "description": "The most important number: places you can enter without going to an embassy first. For screen readers.",
     "placeholders": {
@@ -225,6 +225,10 @@
       },
       "total": {
         "type": "int"
+      },
+      "share": {
+        "type": "double",
+        "format": "percentPattern"
       }
     }
   },
@@ -238,12 +242,16 @@
       }
     }
   },
-  "headlineTotal": "of {total} places",
+  "headlineTotal": "of {total} places ({share})",
   "@headlineTotal": {
-    "description": "Stands next to a large number, such as 154: how many places there are in all. The next line is headlineReachableCaption.",
+    "description": "Stands next to a large number, such as 154: how many places there are in all, and which share of them that number is. The next line is headlineReachableCaption.",
     "placeholders": {
       "total": {
         "type": "int"
+      },
+      "share": {
+        "type": "double",
+        "format": "percentPattern"
       }
     }
   },

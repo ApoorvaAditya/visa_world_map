@@ -422,8 +422,8 @@ abstract class AppLocalizations {
   /// The most important number: places you can enter without going to an embassy first. For screen readers.
   ///
   /// In en, this message translates to:
-  /// **'{count} of {total} places are visa-free, on arrival or online'**
-  String headlineReachable(int count, int total);
+  /// **'{count} of {total} places, {share}, are visa-free, on arrival or online'**
+  String headlineReachable(int count, int total, double share);
 
   /// A number on its own, such as how many places there are.
   ///
@@ -431,11 +431,11 @@ abstract class AppLocalizations {
   /// **'{value}'**
   String number(int value);
 
-  /// Stands next to a large number, such as 154: how many places there are in all. The next line is headlineReachableCaption.
+  /// Stands next to a large number, such as 154: how many places there are in all, and which share of them that number is. The next line is headlineReachableCaption.
   ///
   /// In en, this message translates to:
-  /// **'of {total} places'**
-  String headlineTotal(int total);
+  /// **'of {total} places ({share})'**
+  String headlineTotal(int total, double share);
 
   /// Below headlineTotal, next to the number of places you can enter in one of these ways.
   ///

@@ -76,11 +76,13 @@ void main() {
     testWidgets('invites, then counts', (tester) async {
       final app = await open(tester, []);
       expect(find.text('See where your passport takes you'), findsOneWidget);
+      expect(viewOf(app).reachableShare, 0);
 
       app.map.add(VisaMapEvent.documentsChanged([india]));
       await tester.pumpAndSettle();
       expect(find.text('${viewOf(app).reachable}'), findsOneWidget);
-      expect(find.text('of ${viewOf(app).total} places'), findsOneWidget);
+      expect(viewOf(app).reachableShare, inExclusiveRange(0.49, 0.5));
+      expect(find.text('of ${viewOf(app).total} places (50%)'), findsOneWidget);
       expect(find.text('visa-free, on arrival or online'), findsOneWidget);
     });
 

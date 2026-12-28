@@ -214,7 +214,11 @@ class _Headline extends StatelessWidget {
     }
     return Semantics(
       header: true,
-      label: l10n.headlineReachable(view.reachable, view.total),
+      label: l10n.headlineReachable(
+        view.reachable,
+        view.total,
+        view.reachableShare,
+      ),
       excludeSemantics: true,
       child: Flex(
         direction: context.hasLargeText ? Axis.vertical : Axis.horizontal,
@@ -238,7 +242,7 @@ class _Headline extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  l10n.headlineTotal(view.total),
+                  l10n.headlineTotal(view.total, view.reachableShare),
                   style: context.textTheme.titleMedium,
                 ),
                 Text(
