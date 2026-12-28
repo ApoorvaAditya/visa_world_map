@@ -164,11 +164,14 @@ class _AlsoOpens extends StatelessWidget {
         }
 
         // A long name gives way to shorter ones after it.
-        final named = places.take(1).toList();
-        for (final place in places.skip(1)) {
+        final named = <String>[];
+        for (final place in places) {
           if (fits(naming([...named, place]))) named.add(place);
         }
-        return FactDetail(naming(named), maxLines: _lines);
+        return FactDetail(
+          naming(named.isEmpty ? places.take(1).toList() : named),
+          maxLines: _lines,
+        );
       },
     );
   }

@@ -12,18 +12,27 @@ python3 tool/data/build_map.py /tmp/units.geojson assets/map/world.json
 
 ## Flags without an emoji
 
-`assets/flags/<code>.png`, 240 pixels wide, drawn from these pictures on
+`assets/flags/<code>.png`, 240 pixels wide. `draw_flags.swift` (macOS) draws
+them as waving cloth, so that they look at home among the emoji. The shape and
+the light are its own; no picture comes from a font. The flags are from
 Wikimedia Commons, all in the public domain:
 
-| Code | File on Commons |
-|---|---|
-| `XAB` | `Flag_of_the_Republic_of_Abkhazia.svg` |
-| `XNC` | `Flag_of_the_Turkish_Republic_of_Northern_Cyprus.svg` |
-| `XSL` | `Flag_of_Somaliland.svg` |
-| `XSO` | `Flag_of_South_Ossetia.svg` |
-| `XTR` | `Flag_of_Transnistria_(state).svg` |
+| Code | File on Commons | Keeps |
+|---|---|---|
+| `XAB` | `Flag_of_the_Republic_of_Abkhazia.svg` | left |
+| `XNC` | `Flag_of_the_Turkish_Republic_of_Northern_Cyprus.svg` | center |
+| `XSL` | `Flag_of_Somaliland.svg` | center |
+| `XSO` | `Flag_of_South_Ossetia.svg` | center |
+| `XTR` | `Flag_of_Transnistria_(state).svg` | left |
 
-For another one, add the picture and set `flag` to the same code in
+```bash
+swift tool/data/draw_flags.swift Flag_of_South_Ossetia.svg assets/flags/XSO.png center
+```
+
+macOS does not draw the star of Somaliland's file, which is made of rotated
+copies: replace it with one polygon first.
+
+For another flag, draw the picture and set `flag` to the same code in
 `countries.json`.
 
 ## Visa rules for a passport

@@ -49,10 +49,7 @@ class Flag extends StatelessWidget {
               style: TextStyle(fontSize: size, height: 1),
             ),
             // As wide as the emoji next to it.
-            picture: (code) => ClipRRect(
-              borderRadius: BorderRadius.circular(size * 0.07),
-              child: Image.asset(pictureOf(code), width: size * 0.9),
-            ),
+            picture: (code) => Image.asset(pictureOf(code), width: size * 0.9),
           ),
           None() => Icon(AppIcons.globe.of(context), size: size * 0.8),
         },

@@ -40,6 +40,8 @@ Future<void> main() async {
     await goldenTest(
       name,
       fileName: 'panel_$name',
+      // The flags that are pictures.
+      pumpBeforeTest: precacheImages,
       builder: () => GoldenTestGroup(
         columns: 2,
         children: [
