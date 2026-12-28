@@ -1162,11 +1162,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String listMore(String places) {
-    return '$places y más';
-  }
-
-  @override
   String get wayHome => 'Tienes pasaporte de este país';
 
   @override

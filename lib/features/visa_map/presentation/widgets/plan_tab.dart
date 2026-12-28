@@ -110,10 +110,15 @@ class _Idea extends StatelessWidget {
       title: idea.issuer.visaLabel(l10n, names),
       lines: [
         FactDetail(idea.application.label(l10n)),
-        _AlsoOpens([
-          for (final change in countries.followedBy(territories))
-            names.nameOf(change.place),
-        ]),
+        FactDetail(
+          l10n.planAlsoOpens(
+            [
+              for (final change in countries.followedBy(territories))
+                names.nameOf(change.place),
+            ].join(', '),
+          ),
+          maxLines: 2,
+        ),
       ],
       trailing: LeadingNumber(
         count,
@@ -123,55 +128,6 @@ class _Idea extends StatelessWidget {
       onTap: () {
         uncoverGlobe(context);
         VisaRoute.of(idea.issuer).push<void>(context).ignore();
-      },
-    );
-  }
-}
-
-/// Names as many of [places] as fit on two lines, and says whether there are
-/// more.
-class _AlsoOpens extends StatelessWidget {
-  const new(this.places);
-
-  static const int _lines = 2;
-
-  final List<String> places;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final style = DefaultTextStyle.of(context).style
-        .merge(context.textTheme.bodyMedium);
-    String naming(List<String> some) => l10n.planAlsoOpens(
-      some.length < places.length
-          ? l10n.listMore(some.join(', '))
-          : some.join(', '),
-    );
-
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        bool fits(String text) {
-          final painter = TextPainter(
-            text: TextSpan(text: text, style: style),
-            textDirection: Directionality.of(context),
-            textScaler: MediaQuery.textScalerOf(context),
-            locale: Localizations.localeOf(context),
-            maxLines: _lines,
-          )..layout(maxWidth: constraints.maxWidth);
-          final fits = !painter.didExceedMaxLines;
-          painter.dispose();
-          return fits;
-        }
-
-        // A long name gives way to shorter ones after it.
-        final named = <String>[];
-        for (final place in places) {
-          if (fits(naming([...named, place]))) named.add(place);
-        }
-        return FactDetail(
-          naming(named.isEmpty ? places.take(1).toList() : named),
-          maxLines: _lines,
-        );
       },
     );
   }

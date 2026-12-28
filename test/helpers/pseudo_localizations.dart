@@ -806,9 +806,6 @@ class PseudoAppLocalizations extends AppLocalizationsEn {
       pseudoLocalize(super.planAlsoOpens(places));
 
   @override
-  String listMore(String places) => pseudoLocalize(super.listMore(places));
-
-  @override
   String get wayHome => pseudoLocalize(super.wayHome);
 
   @override

@@ -1153,11 +1153,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String listMore(String places) {
-    return '$places and more';
-  }
-
-  @override
   String get wayHome => 'You are a passport holder';
 
   @override

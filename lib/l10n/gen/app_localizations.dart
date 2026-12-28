@@ -1520,12 +1520,6 @@ abstract class AppLocalizations {
   /// **'Also gets you into: {places}'**
   String planAlsoOpens(String places);
 
-  /// A list of names that goes on.
-  ///
-  /// In en, this message translates to:
-  /// **'{places} and more'**
-  String listMore(String places);
-
   /// On the page of the user's own country: how they get in.
   ///
   /// In en, this message translates to:

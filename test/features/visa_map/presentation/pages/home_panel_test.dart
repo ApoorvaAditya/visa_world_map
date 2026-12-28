@@ -450,18 +450,15 @@ void main() {
       expect(find.text('Germany'), findsNothing);
     });
 
-    testWidgets('names as many places as fit on two lines', (tester) async {
+    testWidgets('cuts the places off after two lines', (tester) async {
       await open(tester, [india], tab: 'Plan');
       final texts = tester.widgetList<Text>(
         find.textContaining('Also gets you into'),
       );
       expect(texts, isNotEmpty);
-      expect(texts.every((text) => text.maxLines == 2), isTrue);
-      // The letters of tests are wide: there is room for one name or two.
-      expect(
-        texts.where((text) => text.data?.endsWith(' and more') ?? false),
-        isNotEmpty,
-      );
+      for (final text in texts) {
+        expect((text.maxLines, text.overflow), (2, TextOverflow.ellipsis));
+      }
     });
 
     testWidgets('opens the page of a visa', (tester) async {

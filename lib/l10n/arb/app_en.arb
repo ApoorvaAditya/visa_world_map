@@ -1405,15 +1405,6 @@
       }
     }
   },
-  "listMore": "{places} and more",
-  "@listMore": {
-    "description": "A list of names that goes on.",
-    "placeholders": {
-      "places": {
-        "type": "String"
-      }
-    }
-  },
   "wayHome": "You are a passport holder",
   "@wayHome": {
     "description": "On the page of the user's own country: how they get in."

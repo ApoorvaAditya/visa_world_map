@@ -86,16 +86,17 @@ abstract final class AppIcons {
 
   /// The documents of the user.
   static const AppIcon documents = AppIcon._(
-    material: Icons.book,
-    cupertino: Icons.book,
-    sfSymbol: 'text.book.closed.fill',
+    material: Icons.badge,
+    cupertino: CupertinoIcons.person_crop_rectangle_fill,
+    sfSymbol: 'person.text.rectangle.fill',
   );
 
   /// What changes over time.
   static const AppIcon timeline = AppIcon._(
-    material: Icons.watch_later,
-    cupertino: CupertinoIcons.clock_fill,
-    sfSymbol: 'clock.fill',
+    material: Icons.calendar_month,
+    // Apple's own icon font has no filled calendar.
+    cupertino: Icons.calendar_month,
+    sfSymbol: 'calendar.badge.clock',
   );
 
   /// Where to go from here.
