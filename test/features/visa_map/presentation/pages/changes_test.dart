@@ -236,7 +236,7 @@ void main() {
   group('a visa', () {
     testWidgets('has a map as if you had it', (tester) async {
       final app = await open(tester, [india], '/plan/USA');
-      expect(find.text('If you had the United States visa'), findsOneWidget);
+      expect(find.text('With United States visa'), findsOneWidget);
       expect(colorOf(tester, 'MEX'), colorFor(tester, AccessStatus.noVisa));
       app.router.pop();
       await tester.pumpAndSettle();
@@ -255,7 +255,7 @@ void main() {
 
     testWidgets('of a zone tells the small print', (tester) async {
       await open(tester, [india], '/plan/schengen');
-      expect(find.text('If you had the Schengen area visa'), findsOneWidget);
+      expect(find.text('With Schengen area visa'), findsOneWidget);
       expect(on(IdeaPage, find.text('Schengen area visa')), findsOneWidget);
       expect(on(IdeaPage, find.text('60 new places')), findsOneWidget);
       expect(
@@ -296,14 +296,8 @@ void main() {
   group('a residence permit', () {
     testWidgets('has a map as if you had it', (tester) async {
       await open(tester, [india], '/plan/USA/permit');
-      expect(
-        find.text('If you had the United States residence permit'),
-        findsOneWidget,
-      );
-      expect(
-        on(IdeaPage, find.text('United States residence permit')),
-        findsOneWidget,
-      );
+      expect(find.text('With United States permit'), findsOneWidget);
+      expect(on(IdeaPage, find.text('United States permit')), findsOneWidget);
       expect(on(IdeaPage, find.text('15 new places')), findsOneWidget);
       expect(
         find.text('24 new places with permanent residence'),
@@ -316,14 +310,8 @@ void main() {
 
     testWidgets('of a zone is the one of a member', (tester) async {
       await open(tester, [india], '/plan/schengen/permit');
-      expect(
-        find.text('If you had a Schengen area residence permit'),
-        findsOneWidget,
-      );
-      expect(
-        on(IdeaPage, find.text('Schengen area residence permit')),
-        findsOneWidget,
-      );
+      expect(find.text('With Schengen area permit'), findsOneWidget);
+      expect(on(IdeaPage, find.text('Schengen area permit')), findsOneWidget);
       expect(find.textContaining('Fewer if it comes from'), findsOneWidget);
     });
 
@@ -371,7 +359,10 @@ void main() {
         locale: const Locale('es'),
       );
       expect(tester.takeException(), isNull);
-      expect(find.textContaining(RegExp('Mapa|Si tuvieras')), findsOneWidget);
+      expect(
+        find.textContaining(RegExp('Mapa|Con visado|Con permiso')),
+        findsOneWidget,
+      );
     });
   }
 }

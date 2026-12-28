@@ -974,7 +974,7 @@
   "@permitWithoutChanges": {
     "description": "On the page of a residence permit that would not change anything."
   },
-  "mapWithPermitCountry": "If you had the {country} residence permit",
+  "mapWithPermitCountry": "With {country} permit",
   "@mapWithPermitCountry": {
     "description": "Over the globe, which shows how all countries would look with a residence permit the user does not have.",
     "placeholders": {
@@ -983,7 +983,7 @@
       }
     }
   },
-  "mapWithPermitZone": "If you had a {zone} residence permit",
+  "mapWithPermitZone": "With {zone} permit",
   "@mapWithPermitZone": {
     "description": "Over the globe, which shows how all countries would look with a residence permit from a group of countries.",
     "placeholders": {
@@ -992,7 +992,7 @@
       }
     }
   },
-  "mapWithVisaCountry": "If you had the {country} visa",
+  "mapWithVisaCountry": "With {country} visa",
   "@mapWithVisaCountry": {
     "description": "Over the globe, which shows how all countries would look with a visa the user does not have.",
     "placeholders": {
@@ -1001,7 +1001,7 @@
       }
     }
   },
-  "mapWithVisaZone": "If you had the {zone} visa",
+  "mapWithVisaZone": "With {zone} visa",
   "@mapWithVisaZone": {
     "description": "Over the globe, which shows how all countries would look with the visa of a group of countries.",
     "placeholders": {
@@ -1089,9 +1089,9 @@
   "@tabPlan": {
     "description": "Section that recommends which visa to get next."
   },
-  "planTitle": "Your next passport or visa",
+  "planTitle": "Your next document",
   "@planTitle": {
-    "description": "Title of the section that recommends which visa to get next."
+    "description": "Title of the section that recommends which visa or residence permit to get next, and later passports."
   },
   "planNoPassport": "Add your passport to see which visa or residence permit would open the most places.",
   "@planNoPassport": {
@@ -1105,7 +1105,7 @@
   "@planAssumption": {
     "description": "Small print below the recommendations."
   },
-  "planPermitCountry": "{country} residence permit",
+  "planPermitCountry": "{country} permit",
   "@planPermitCountry": {
     "description": "A residence permit that you could get, as a title.",
     "placeholders": {
@@ -1114,7 +1114,7 @@
       }
     }
   },
-  "planPermitZone": "{zone} residence permit",
+  "planPermitZone": "{zone} permit",
   "@planPermitZone": {
     "description": "A residence permit that you could get, as a title. The zone is a group of countries, such as the Schengen area.",
     "placeholders": {

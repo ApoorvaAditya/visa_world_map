@@ -767,22 +767,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String mapWithPermitCountry(String country) {
-    return 'If you had the $country residence permit';
+    return 'With $country permit';
   }
 
   @override
   String mapWithPermitZone(String zone) {
-    return 'If you had a $zone residence permit';
+    return 'With $zone permit';
   }
 
   @override
   String mapWithVisaCountry(String country) {
-    return 'If you had the $country visa';
+    return 'With $country visa';
   }
 
   @override
   String mapWithVisaZone(String zone) {
-    return 'If you had the $zone visa';
+    return 'With $zone visa';
   }
 
   @override
@@ -845,7 +845,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tabPlan => 'Plan';
 
   @override
-  String get planTitle => 'Your next passport or visa';
+  String get planTitle => 'Your next document';
 
   @override
   String get planNoPassport =>
@@ -861,12 +861,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String planPermitCountry(String country) {
-    return '$country residence permit';
+    return '$country permit';
   }
 
   @override
   String planPermitZone(String zone) {
-    return '$zone residence permit';
+    return '$zone permit';
   }
 
   @override

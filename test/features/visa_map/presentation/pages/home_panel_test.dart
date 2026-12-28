@@ -487,7 +487,7 @@ void main() {
 
     testWidgets('has residence permits among the visas', (tester) async {
       final app = await open(tester, [india], tab: 'Plan');
-      final permit = find.text('Schengen area residence permit');
+      final permit = find.text('Schengen area permit');
       expect(
         tester.getTopLeft(permit).dy,
         inExclusiveRange(

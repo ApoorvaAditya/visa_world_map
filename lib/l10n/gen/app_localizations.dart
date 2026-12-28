@@ -1160,25 +1160,25 @@ abstract class AppLocalizations {
   /// Over the globe, which shows how all countries would look with a residence permit the user does not have.
   ///
   /// In en, this message translates to:
-  /// **'If you had the {country} residence permit'**
+  /// **'With {country} permit'**
   String mapWithPermitCountry(String country);
 
   /// Over the globe, which shows how all countries would look with a residence permit from a group of countries.
   ///
   /// In en, this message translates to:
-  /// **'If you had a {zone} residence permit'**
+  /// **'With {zone} permit'**
   String mapWithPermitZone(String zone);
 
   /// Over the globe, which shows how all countries would look with a visa the user does not have.
   ///
   /// In en, this message translates to:
-  /// **'If you had the {country} visa'**
+  /// **'With {country} visa'**
   String mapWithVisaCountry(String country);
 
   /// Over the globe, which shows how all countries would look with the visa of a group of countries.
   ///
   /// In en, this message translates to:
-  /// **'If you had the {zone} visa'**
+  /// **'With {zone} visa'**
   String mapWithVisaZone(String zone);
 
   /// Banner while the map shows a future day.
@@ -1277,10 +1277,10 @@ abstract class AppLocalizations {
   /// **'Plan'**
   String get tabPlan;
 
-  /// Title of the section that recommends which visa to get next.
+  /// Title of the section that recommends which visa or residence permit to get next, and later passports.
   ///
   /// In en, this message translates to:
-  /// **'Your next passport or visa'**
+  /// **'Your next document'**
   String get planTitle;
 
   /// Stands in for recommendations before there is a passport.
@@ -1304,13 +1304,13 @@ abstract class AppLocalizations {
   /// A residence permit that you could get, as a title.
   ///
   /// In en, this message translates to:
-  /// **'{country} residence permit'**
+  /// **'{country} permit'**
   String planPermitCountry(String country);
 
   /// A residence permit that you could get, as a title. The zone is a group of countries, such as the Schengen area.
   ///
   /// In en, this message translates to:
-  /// **'{zone} residence permit'**
+  /// **'{zone} permit'**
   String planPermitZone(String zone);
 
   /// On the page of a residence permit: how many places would be new if it were permanent, which is more than with one that has to be renewed.
