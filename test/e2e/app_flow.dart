@@ -79,7 +79,7 @@ void defineAppFlowTest({VoidCallback? beforeStart}) {
     // Leave the device as we found it: follow the system again.
     await tester.pressButton('Open settings');
     await tester.pumpAndSettle();
-    await tester.tap(find.text('System default'));
+    await tester.tap(find.text('System Default'));
     await tester.pumpAndSettle();
 
     semantics.dispose();

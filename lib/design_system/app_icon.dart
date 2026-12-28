@@ -146,6 +146,13 @@ abstract final class AppIcons {
     sfSymbol: 'arrow.up.right.square',
   );
 
+  /// Leads to another page.
+  static const AppIcon forward = AppIcon._(
+    material: Icons.chevron_right,
+    cupertino: CupertinoIcons.chevron_forward,
+    sfSymbol: 'chevron.right',
+  );
+
   /// Choose from a list.
   static const AppIcon choose = AppIcon._(
     material: Icons.unfold_more,

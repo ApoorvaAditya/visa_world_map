@@ -106,7 +106,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsLanguageSection => 'Language';
 
   @override
-  String get settingsLanguageSystem => 'System default';
+  String get settingsLanguageSystem => 'System Default';
 
   @override
   String get settingsErrorStorage =>
@@ -696,15 +696,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get backToToday => 'Back to today';
 
   @override
-  String get aboutSection => 'About the data';
+  String get aboutSection => 'About the Data';
 
   @override
   String get aboutDisclaimer =>
       'For information only. Rules change, so check with the embassy before you travel.';
 
   @override
+  String get aboutRulesSection => 'Visa rules';
+
+  @override
+  String get aboutRulesLicense =>
+      'Anyone may share and adapt the rules under the same license: creativecommons.org/licenses/by-sa/4.0';
+
+  @override
   String aboutRules(String country) {
-    return 'Visa rules for the passport from $country';
+    return 'Passport from $country';
   }
 
   @override
@@ -716,8 +723,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aboutMap => 'Map';
 
   @override
-  String get aboutMapSource =>
-      'Shapes: Natural Earth, public domain. Globe: Apple Maps on Apple devices, MapLibre with NASA\'s night pictures elsewhere. Borders are simplified and take no position on disputes.';
+  String get aboutShapes => 'Shapes of countries';
+
+  @override
+  String get aboutShapesSource => 'Natural Earth, public domain.';
+
+  @override
+  String get aboutGlobe => 'Globe';
+
+  @override
+  String get aboutGlobeSource =>
+      'Apple Maps on Apple devices, MapLibre with NASA\'s night pictures elsewhere.';
+
+  @override
+  String get aboutBorders =>
+      'Borders are simplified and take no position on disputes.';
 
   @override
   String get linkError => 'The link couldn\'t be opened.';

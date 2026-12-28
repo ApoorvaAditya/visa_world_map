@@ -145,6 +145,7 @@ void main() {
           ('plan', '/', (AppLocalizations l10n) => l10n.tabPlan),
           ('country', '/country/MEX', null),
           ('country to visit', '/country/IRL', null),
+          ('about the data', '/settings/about', null),
           ('document form', '/documents/edit/${_visa.id.value}', null),
         ]) {
           testWidgets(name, (tester) async {

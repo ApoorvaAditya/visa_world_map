@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:visa_world_map/design_system/drawer_route.dart';
 import 'package:visa_world_map/features/places/domain/value_objects/place_code.dart';
 import 'package:visa_world_map/features/settings/presentation/pages/settings_page.dart';
+import 'package:visa_world_map/features/visa_map/presentation/pages/about_data_page.dart';
 import 'package:visa_world_map/features/visa_map/presentation/pages/country_panel.dart';
 import 'package:visa_world_map/features/visa_map/presentation/pages/document_form_page.dart';
 import 'package:visa_world_map/features/visa_map/presentation/pages/home_panel.dart';
@@ -27,7 +28,10 @@ part 'map_route.g.dart';
         TypedGoRoute<SearchRoute>(path: 'search'),
         TypedGoRoute<NewDocumentRoute>(path: 'documents/new'),
         TypedGoRoute<EditDocumentRoute>(path: 'documents/edit/:id'),
-        TypedGoRoute<SettingsRoute>(path: 'settings'),
+        TypedGoRoute<SettingsRoute>(
+          path: 'settings',
+          routes: [TypedGoRoute<AboutDataRoute>(path: 'about')],
+        ),
       ],
     ),
   ],
@@ -95,7 +99,7 @@ class SearchRoute extends GoRouteData with $SearchRoute {
       _drawer(state, DrawerKind.page, const SearchPage());
 }
 
-/// `/settings`: colours, language and where the data comes from.
+/// `/settings`: colours and language.
 class SettingsRoute extends GoRouteData with $SettingsRoute {
   /// Creates the route.
   const new();
@@ -103,6 +107,16 @@ class SettingsRoute extends GoRouteData with $SettingsRoute {
   @override
   Page<void> buildPage(BuildContext context, GoRouterState state) =>
       _drawer(state, DrawerKind.page, const SettingsPage());
+}
+
+/// `/settings/about`: where the data comes from.
+class AboutDataRoute extends GoRouteData with $AboutDataRoute {
+  /// Creates the route.
+  const new();
+
+  @override
+  Page<void> buildPage(BuildContext context, GoRouterState state) =>
+      _drawer(state, DrawerKind.page, const AboutDataPage());
 }
 
 /// What a new document starts as.

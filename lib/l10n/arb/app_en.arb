@@ -112,7 +112,7 @@
   "@settingsLanguageSection": {
     "description": "Heading of the language options."
   },
-  "settingsLanguageSystem": "System default",
+  "settingsLanguageSystem": "System Default",
   "@settingsLanguageSystem": {
     "description": "Language option that follows the OS."
   },
@@ -905,17 +905,25 @@
   "@backToToday": {
     "description": "Button that ends the preview."
   },
-  "aboutSection": "About the data",
+  "aboutSection": "About the Data",
   "@aboutSection": {
-    "description": "Heading in settings."
+    "description": "Title of the page that says where the data comes from, and of the row in settings that opens it."
   },
   "aboutDisclaimer": "For information only. Rules change, so check with the embassy before you travel.",
   "@aboutDisclaimer": {
-    "description": "Warning in settings and under each country."
+    "description": "Warning on the page about the data and under each country."
   },
-  "aboutRules": "Visa rules for the passport from {country}",
+  "aboutRulesSection": "Visa rules",
+  "@aboutRulesSection": {
+    "description": "Heading of the sources of the visa rules, one per passport."
+  },
+  "aboutRulesLicense": "Anyone may share and adapt the rules under the same license: creativecommons.org/licenses/by-sa/4.0",
+  "@aboutRulesLicense": {
+    "description": "Below the sources of the visa rules. Keep the address as it is."
+  },
+  "aboutRules": "Passport from {country}",
   "@aboutRules": {
-    "description": "Names a data source in settings.",
+    "description": "Names the passport whose visa rules come from the source below it.",
     "placeholders": {
       "country": {
         "type": "String"
@@ -933,11 +941,27 @@
   },
   "aboutMap": "Map",
   "@aboutMap": {
-    "description": "Names a data source in settings."
+    "description": "Heading of the sources of the map."
   },
-  "aboutMapSource": "Shapes: Natural Earth, public domain. Globe: Apple Maps on Apple devices, MapLibre with NASA's night pictures elsewhere. Borders are simplified and take no position on disputes.",
-  "@aboutMapSource": {
-    "description": "Source of the map."
+  "aboutShapes": "Shapes of countries",
+  "@aboutShapes": {
+    "description": "Names a part of the map; its source is below."
+  },
+  "aboutShapesSource": "Natural Earth, public domain.",
+  "@aboutShapesSource": {
+    "description": "Source and licence of the shapes of countries."
+  },
+  "aboutGlobe": "Globe",
+  "@aboutGlobe": {
+    "description": "Names a part of the map; its source is below."
+  },
+  "aboutGlobeSource": "Apple Maps on Apple devices, MapLibre with NASA's night pictures elsewhere.",
+  "@aboutGlobeSource": {
+    "description": "Source of the globe."
+  },
+  "aboutBorders": "Borders are simplified and take no position on disputes.",
+  "@aboutBorders": {
+    "description": "Below the sources of the map."
   },
   "linkError": "The link couldn't be opened.",
   "@linkError": {
