@@ -58,6 +58,7 @@ class AdaptiveSegmentedControl<T extends Enum> extends StatelessWidget {
   @override
   Widget build(BuildContext context) => switch (UiStyle.of(context)) {
     UiStyle.apple => CNSegmentedControl(
+      autoHideOnModal: false,
       labels: [for (final value in values) labelOf(value)],
       height: _appleHeight,
       selectedIndex: values.indexOf(selected),

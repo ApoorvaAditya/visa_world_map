@@ -52,6 +52,7 @@ class AdaptiveIconButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => switch (UiStyle.of(context)) {
     UiStyle.apple => CNButton.icon(
+      autoHideOnModal: false,
       icon: CNSymbol(icon.sfSymbol, size: 17),
       semanticLabel: label,
       enabled: onPressed != null,
@@ -122,6 +123,7 @@ class AdaptiveButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => switch (UiStyle.of(context)) {
     UiStyle.apple => CNButton(
+      autoHideOnModal: false,
       label: label,
       semanticLabel: label,
       enabled: onPressed != null,

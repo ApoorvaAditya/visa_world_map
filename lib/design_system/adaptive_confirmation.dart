@@ -2,6 +2,7 @@ import 'package:cupertino_ui/cupertino_ui.dart'
     show CupertinoAlertDialog, CupertinoDialogAction, showCupertinoDialog;
 import 'package:material_ui/material_ui.dart';
 import 'package:visa_world_map/design_system/ui_style.dart';
+import 'package:visa_world_map/theme/theme_context.dart';
 
 /// Asks before something is deleted: an alert on Apple platforms, a Material
 /// dialog elsewhere.
@@ -17,6 +18,9 @@ Future<bool> confirmDeletion(
   final confirmed = await switch (UiStyle.of(context)) {
     UiStyle.apple || UiStyle.appleDrawn => showCupertinoDialog<bool>(
       context: context,
+      // Its blur does not reach native views and the globe of the web, so what
+      // lies below would shine through it.
+      barrierColor: context.colorScheme.scrim.withValues(alpha: 0.85),
       builder: (context) => CupertinoAlertDialog(
         title: Text(title),
         content: Text(message),

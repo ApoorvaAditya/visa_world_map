@@ -76,6 +76,8 @@ class _WheelsPage extends HookWidget {
                 initialDateTime: initialDate,
                 minimumDate: firstDate,
                 maximumDate: lastDate,
+                minimumYear: firstDate.year,
+                maximumYear: lastDate.year,
                 onDateTimeChanged: (day) => value.value = day,
               ),
             ),

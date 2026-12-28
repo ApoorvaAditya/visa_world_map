@@ -369,22 +369,50 @@ class _Grabber extends StatelessWidget {
 
   final bool isFocused;
 
+  static const double _height = 20;
+
+  // That of `GlassModalSheet`.
+  static const double _radius = 38;
+
   @override
   Widget build(BuildContext context) => IgnorePointer(
     // Hides what scrolls below it.
-    child: Container(
-      height: 20,
-      color: context.colorScheme.surfaceContainerLow,
-      child: Center(
-        child: DecoratedBox(
-          decoration: ShapeDecoration(
-            shape: const StadiumBorder(),
-            color: isFocused
-                ? context.colorScheme.primary
-                : context.colorScheme.outline,
+    child: SizedBox(
+      height: _height,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          // The top of a panel with the corners of the sheet: Android does not
+          // cut this off at them.
+          Positioned.fill(
+            child: ClipRect(
+              child: OverflowBox(
+                alignment: Alignment.topCenter,
+                maxHeight: 2 * _radius,
+                child: DecoratedBox(
+                  decoration: ShapeDecoration(
+                    color: context.colorScheme.surfaceContainerLow,
+                    shape: const RoundedSuperellipseBorder(
+                      borderRadius: BorderRadius.vertical(
+                        top: Radius.circular(_radius),
+                      ),
+                    ),
+                  ),
+                  child: const SizedBox.expand(),
+                ),
+              ),
+            ),
           ),
-          child: const SizedBox(width: 36, height: 5),
-        ),
+          DecoratedBox(
+            decoration: ShapeDecoration(
+              shape: const StadiumBorder(),
+              color: isFocused
+                  ? context.colorScheme.primary
+                  : context.colorScheme.outline,
+            ),
+            child: const SizedBox(width: 36, height: 5),
+          ),
+        ],
       ),
     ),
   );
@@ -596,6 +624,7 @@ class GlassTabs<T extends Enum> extends StatelessWidget {
             width: _nativeBar,
             height: _nativeBar,
             child: CNButton.icon(
+              autoHideOnModal: false,
               icon: CNSymbol(action.sfSymbol, size: 17),
               semanticLabel: actionLabel,
               onPressed: onAction,
@@ -612,7 +641,8 @@ class GlassTabs<T extends Enum> extends StatelessWidget {
 
   Widget _drawn(BuildContext context, ColorScheme scheme) {
     final style = context.textTheme.labelSmall?.copyWith(
-      fontSize: 11,
+      // As in Apple's bar, so that the longest word keeps clear of the oval.
+      fontSize: 10,
       fontWeight: FontWeight.w600,
     );
     return GlassTabBar.bottom(
