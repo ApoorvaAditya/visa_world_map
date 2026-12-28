@@ -1,6 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:visa_world_map/design_system/app_icon.dart';
 import 'package:visa_world_map/design_system/grouped_list.dart';
 import 'package:visa_world_map/features/settings/domain/failures/settings_failure.dart';
 import 'package:visa_world_map/features/settings/domain/value_objects/app_language.dart';
@@ -10,13 +11,13 @@ import 'package:visa_world_map/features/settings/presentation/bloc/settings_bloc
 import 'package:visa_world_map/features/settings/presentation/l10n/settings_presentation.dart';
 import 'package:visa_world_map/features/visa_map/domain/value_objects/access_status.dart';
 import 'package:visa_world_map/features/visa_map/presentation/l10n/visa_map_presentation.dart';
-import 'package:visa_world_map/features/visa_map/presentation/widgets/about_data.dart';
+import 'package:visa_world_map/features/visa_map/presentation/routes/map_route.dart';
 import 'package:visa_world_map/l10n/l10n.dart';
 import 'package:visa_world_map/theme/map_colors.dart';
 import 'package:visa_world_map/theme/theme_context.dart';
 
-/// Map colours, language and where the data comes from. Uses the app-wide
-/// [SettingsBloc] provided above `MaterialApp`.
+/// Map colours, language and the way to where the data comes from. Uses the
+/// app-wide [SettingsBloc] provided above `MaterialApp`.
 class SettingsPage extends StatelessWidget {
   /// Creates the settings page.
   const new({super.key});
@@ -42,7 +43,7 @@ class SettingsPage extends StatelessWidget {
             SettingsReady(:final settings) => [
               _Colors(chosen: settings.palette),
               _Language(chosen: settings.locale),
-              const AboutData(),
+              const _About(),
             ],
           },
         ),
@@ -115,6 +116,22 @@ class _Language extends StatelessWidget {
   }
 }
 
+/// Leads to where the data comes from.
+class _About extends StatelessWidget {
+  const new();
+
+  @override
+  Widget build(BuildContext context) => GroupedSection(
+    children: [
+      GroupedRow(
+        title: Text(context.l10n.aboutSection),
+        trailing: Icon(AppIcons.forward.of(context)),
+        onTap: () => const AboutDataRoute().push<void>(context),
+      ),
+    ],
+  );
+}
+
 /// The colours from easy to hard, as they follow each other on the home
 /// screen.
 class _PaletteSample extends StatelessWidget {
@@ -122,9 +139,16 @@ class _PaletteSample extends StatelessWidget {
 
   final MapColors colors;
 
+  /// Empty space in a line of the title, above its capitals. The bar has none
+  /// of its own, so it gets as much below to look evenly placed in the row.
+  static const double _aboveCapitals = 6;
+
   @override
   Widget build(BuildContext context) => Padding(
-    padding: EdgeInsets.only(top: context.spacing.xs),
+    padding: EdgeInsets.only(
+      top: 6,
+      bottom: MediaQuery.textScalerOf(context).scale(_aboveCapitals),
+    ),
     child: ClipRRect(
       borderRadius: BorderRadius.circular(5),
       child: SizedBox(

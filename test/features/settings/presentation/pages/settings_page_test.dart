@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:visa_world_map/design_system/grouped_list.dart';
 import 'package:visa_world_map/features/settings/domain/entities/app_settings.dart';
 import 'package:visa_world_map/features/settings/domain/failures/settings_failure.dart';
 import 'package:visa_world_map/features/settings/domain/value_objects/map_palette.dart';
@@ -11,6 +12,7 @@ import 'package:visa_world_map/features/settings/presentation/bloc/settings_bloc
 import 'package:visa_world_map/features/settings/presentation/l10n/settings_presentation.dart';
 import 'package:visa_world_map/features/settings/presentation/pages/settings_page.dart';
 import 'package:visa_world_map/features/visa_map/domain/entities/visa_map_data.dart';
+import 'package:visa_world_map/features/visa_map/presentation/pages/about_data_page.dart';
 import 'package:visa_world_map/l10n/l10n.dart';
 import 'package:visa_world_map/theme/app_theme.dart';
 
@@ -25,13 +27,11 @@ class _MockSettingsBloc extends MockBloc<SettingsEvent, SettingsState>
 void main() {
   late _MockSettingsBloc bloc;
   late VisaMapData data;
-  late MockUrlService links;
 
   setUpAll(() async => data = await shippedData());
 
   setUp(() {
     bloc = _MockSettingsBloc();
-    links = MockUrlService();
   });
 
   Future<void> pump(
@@ -48,7 +48,6 @@ void main() {
     return tester.pumpApp(
       withMapData(
         data,
-        links: links,
         child: BlocProvider<SettingsBloc>.value(
           value: bloc,
           child: const Scaffold(body: SettingsPage()),
@@ -73,18 +72,66 @@ void main() {
     semantics.dispose();
   });
 
-  testWidgets('says where the data comes from, with a link', (tester) async {
-    await pump(tester, const SettingsState.ready(AppSettings.defaults));
-    final source = find.text('Visa rules for the passport from India');
-    await tester.scrollUntilVisible(source, 200);
-    final url = data.catalog.passports.values.single.source.url;
-    when(() => links.openWebLink(url)).thenAnswer((_) async => right(unit));
-    await tester.ensureVisible(source);
+  testWidgets('one row leads to where the data comes from, and back', (
+    tester,
+  ) async {
+    final app = MapApp(right(data));
+    await app.pump(tester, location: '/settings');
+    final row = find.text('About the Data');
+    await tester.scrollUntilVisible(
+      row,
+      200,
+      scrollable: find.descendant(
+        of: find.byType(SettingsPage),
+        matching: find.byType(Scrollable),
+      ),
+    );
     await tester.pumpAndSettle();
-    await tester.tap(source);
+    expect(find.byIcon(Icons.chevron_right), findsOneWidget);
+    expect(find.textContaining('Wikipedia'), findsNothing);
+    await tester.tap(row);
     await tester.pumpAndSettle();
-    verify(() => links.openWebLink(url)).called(1);
+    expect(app.router.state.uri.path, '/settings/about');
+    expect(find.byType(AboutDataPage), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Close').last);
+    await tester.pumpAndSettle();
+    expect(app.router.state.uri.path, '/settings');
+    expect(find.byType(AboutDataPage), findsNothing);
+    expect(find.byType(SettingsPage), findsOneWidget);
   });
+
+  for (final platform in [TargetPlatform.iOS, TargetPlatform.android]) {
+    testWidgets('rows are evenly padded (${platform.name})', (tester) async {
+      await pump(
+        tester,
+        const SettingsState.ready(AppSettings.defaults),
+        theme: AppTheme.standard().copyWith(platform: platform),
+      );
+      final rows = find.byType(GroupedRow);
+      for (var index = 0; index < MapPalette.values.length; index++) {
+        final row = tester.getRect(rows.at(index));
+        Rect inRow(Finder finder) => tester.getRect(
+          find.descendant(of: rows.at(index), matching: finder),
+        );
+        final title = inRow(find.byType(Text));
+        final bar = inRow(find.byType(ClipRRect));
+        expect(bar.top - title.bottom, 8);
+        // Above the title there are 6 more inside the line, over its capitals.
+        expect(title.top - row.top, 12);
+        expect(row.bottom - bar.bottom, 12 + 6);
+        expect(inRow(find.byType(Icon)).center.dy, row.center.dy);
+      }
+      final language = tester.getRect(
+        find.ancestor(of: find.text('English'), matching: rows),
+      );
+      expect(language.height, 52);
+      expect(
+        tester.getCenter(find.text('English')).dy,
+        closeTo(language.center.dy, 0.1),
+      );
+    });
+  }
 
   testWidgets('selecting an option dispatches an event', (tester) async {
     await pump(tester, const SettingsState.ready(AppSettings.defaults));

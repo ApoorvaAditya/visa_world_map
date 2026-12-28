@@ -173,6 +173,17 @@ void main() {
     }
   });
 
+  testWidgets('the address of the data page has the settings under it', (
+    tester,
+  ) async {
+    final app = await open(tester, location: '/settings/about');
+    for (final below in ['/settings', '/']) {
+      await tester.tap(find.byTooltip('Close').last);
+      await tester.pumpAndSettle();
+      expect(app.router.state.uri.path, below);
+    }
+  });
+
   testWidgets('the keyboard and screen readers only reach the top drawer', (
     tester,
   ) async {
@@ -209,5 +220,6 @@ void main() {
   test('routes have the addresses that people may have saved', () {
     expect(const CountryRoute(code: 'MEX').location, '/country/MEX');
     expect(const SettingsRoute().location, '/settings');
+    expect(const AboutDataRoute().location, '/settings/about');
   });
 }

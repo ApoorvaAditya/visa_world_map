@@ -615,6 +615,12 @@ class PseudoAppLocalizations extends AppLocalizationsEn {
   String get aboutDisclaimer => pseudoLocalize(super.aboutDisclaimer);
 
   @override
+  String get aboutRulesSection => pseudoLocalize(super.aboutRulesSection);
+
+  @override
+  String get aboutRulesLicense => pseudoLocalize(super.aboutRulesLicense);
+
+  @override
   String aboutRules(String country) =>
       pseudoLocalize(super.aboutRules(country));
 
@@ -626,7 +632,19 @@ class PseudoAppLocalizations extends AppLocalizationsEn {
   String get aboutMap => pseudoLocalize(super.aboutMap);
 
   @override
-  String get aboutMapSource => pseudoLocalize(super.aboutMapSource);
+  String get aboutShapes => pseudoLocalize(super.aboutShapes);
+
+  @override
+  String get aboutShapesSource => pseudoLocalize(super.aboutShapesSource);
+
+  @override
+  String get aboutGlobe => pseudoLocalize(super.aboutGlobe);
+
+  @override
+  String get aboutGlobeSource => pseudoLocalize(super.aboutGlobeSource);
+
+  @override
+  String get aboutBorders => pseudoLocalize(super.aboutBorders);
 
   @override
   String get linkError => pseudoLocalize(super.linkError);

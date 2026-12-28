@@ -816,8 +816,15 @@ class AppLocalizationsEs extends AppLocalizations {
       'Solo a título informativo. Las reglas cambian: consulta con la embajada antes de viajar.';
 
   @override
+  String get aboutRulesSection => 'Reglas de visado';
+
+  @override
+  String get aboutRulesLicense =>
+      'Cualquiera puede compartir y adaptar las reglas con la misma licencia: creativecommons.org/licenses/by-sa/4.0';
+
+  @override
   String aboutRules(String country) {
-    return 'Reglas de visado para el pasaporte de $country';
+    return 'Pasaporte de $country';
   }
 
   @override
@@ -829,8 +836,21 @@ class AppLocalizationsEs extends AppLocalizations {
   String get aboutMap => 'Mapa';
 
   @override
-  String get aboutMapSource =>
-      'Formas: Natural Earth, dominio público. Globo: Mapas de Apple en dispositivos Apple; en los demás, MapLibre con imágenes nocturnas de la NASA. Las fronteras están simplificadas y no toman posición en disputas.';
+  String get aboutShapes => 'Formas de los países';
+
+  @override
+  String get aboutShapesSource => 'Natural Earth, dominio público.';
+
+  @override
+  String get aboutGlobe => 'Globo';
+
+  @override
+  String get aboutGlobeSource =>
+      'Mapas de Apple en dispositivos Apple; en los demás, MapLibre con imágenes nocturnas de la NASA.';
+
+  @override
+  String get aboutBorders =>
+      'Las fronteras están simplificadas y no toman posición en disputas.';
 
   @override
   String get linkError => 'No se ha podido abrir el enlace.';

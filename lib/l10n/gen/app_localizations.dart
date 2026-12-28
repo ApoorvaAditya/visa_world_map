@@ -269,7 +269,7 @@ abstract class AppLocalizations {
   /// Language option that follows the OS.
   ///
   /// In en, this message translates to:
-  /// **'System default'**
+  /// **'System Default'**
   String get settingsLanguageSystem;
 
   /// Shown when settings cannot be read or written.
@@ -1178,22 +1178,34 @@ abstract class AppLocalizations {
   /// **'Map as of {date}'**
   String previewBanner(String date);
 
-  /// Heading in settings.
+  /// Title of the page that says where the data comes from, and of the row in settings that opens it.
   ///
   /// In en, this message translates to:
-  /// **'About the data'**
+  /// **'About the Data'**
   String get aboutSection;
 
-  /// Warning in settings and under each country.
+  /// Warning on the page about the data and under each country.
   ///
   /// In en, this message translates to:
   /// **'For information only. Rules change, so check with the embassy before you travel.'**
   String get aboutDisclaimer;
 
-  /// Names a data source in settings.
+  /// Heading of the sources of the visa rules, one per passport.
   ///
   /// In en, this message translates to:
-  /// **'Visa rules for the passport from {country}'**
+  /// **'Visa rules'**
+  String get aboutRulesSection;
+
+  /// Below the sources of the visa rules. Keep the address as it is.
+  ///
+  /// In en, this message translates to:
+  /// **'Anyone may share and adapt the rules under the same license: creativecommons.org/licenses/by-sa/4.0'**
+  String get aboutRulesLicense;
+
+  /// Names the passport whose visa rules come from the source below it.
+  ///
+  /// In en, this message translates to:
+  /// **'Passport from {country}'**
   String aboutRules(String country);
 
   /// Source and licence of the rules.
@@ -1202,17 +1214,41 @@ abstract class AppLocalizations {
   /// **'Wikipedia, {date}. License: CC BY-SA 4.0. Shortened and converted for this app.'**
   String aboutRulesSource(String date);
 
-  /// Names a data source in settings.
+  /// Heading of the sources of the map.
   ///
   /// In en, this message translates to:
   /// **'Map'**
   String get aboutMap;
 
-  /// Source of the map.
+  /// Names a part of the map; its source is below.
   ///
   /// In en, this message translates to:
-  /// **'Shapes: Natural Earth, public domain. Globe: Apple Maps on Apple devices, MapLibre with NASA\'s night pictures elsewhere. Borders are simplified and take no position on disputes.'**
-  String get aboutMapSource;
+  /// **'Shapes of countries'**
+  String get aboutShapes;
+
+  /// Source and licence of the shapes of countries.
+  ///
+  /// In en, this message translates to:
+  /// **'Natural Earth, public domain.'**
+  String get aboutShapesSource;
+
+  /// Names a part of the map; its source is below.
+  ///
+  /// In en, this message translates to:
+  /// **'Globe'**
+  String get aboutGlobe;
+
+  /// Source of the globe.
+  ///
+  /// In en, this message translates to:
+  /// **'Apple Maps on Apple devices, MapLibre with NASA\'s night pictures elsewhere.'**
+  String get aboutGlobeSource;
+
+  /// Below the sources of the map.
+  ///
+  /// In en, this message translates to:
+  /// **'Borders are simplified and take no position on disputes.'**
+  String get aboutBorders;
 
   /// Shown when a web page cannot be opened.
   ///
