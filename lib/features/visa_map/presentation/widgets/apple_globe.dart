@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' show max, min;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/scheduler.dart';
@@ -171,7 +172,8 @@ const int _step = 40;
 /// MapKit cannot change a colour: it takes a polygon away and adds a new one,
 /// and the app stands still until it is done. For the whole world that took
 /// more than half a second after each tap on a filter. In steps nothing
-/// stops, and the colours run over the globe from west to east.
+/// stops. The big land comes first, so after a few frames only small islands
+/// are left.
 Set<MKPolygon> _usePolygons(
   WorldOutline outline,
   _Style Function(Option<PlaceCode> place) styleOf,
@@ -225,7 +227,7 @@ Set<MKPolygon> _usePolygons(
   );
 }
 
-/// All land of [outline] from west to east, not coloured yet.
+/// All land of [outline], the biggest first, not coloured yet.
 List<_Land> _landOf(WorldOutline outline) => [
   for (final (s, shape) in outline.shapes.indexed)
     for (final (p, polygon) in shape.polygons.indexed)
@@ -240,6 +242,13 @@ List<_Land> _landOf(WorldOutline outline) => [
           ],
         ),
       ),
-]..sort((a, b) => _west(a).compareTo(_west(b)));
+].sortBy(Order.orderDouble.reverse.contramap(_size));
 
-double _west(_Land land) => land.polygon.coordinates.first.longitude;
+/// Roughly how big a piece of land is: the box around it, in square degrees.
+double _size(_Land land) {
+  final points = land.polygon.coordinates;
+  final lats = points.map((point) => point.latitude);
+  final lngs = points.map((point) => point.longitude);
+  return (lats.reduce(max) - lats.reduce(min)) *
+      (lngs.reduce(max) - lngs.reduce(min));
+}

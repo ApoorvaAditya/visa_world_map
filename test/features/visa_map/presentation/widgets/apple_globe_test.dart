@@ -87,6 +87,15 @@ void main() {
     return map(tester).polygons.firstWhere((p) => p.id.value == '$index-0');
   }
 
+  MKPolygon mainlandOf(WidgetTester tester, String code) {
+    final index = outline.shapes.indexWhere(
+      (s) => s.place == Some(placeOf(code)),
+    );
+    return map(tester).polygons
+        .where((p) => p.id.value.startsWith('$index-'))
+        .reduce((a, b) => a.coordinates.length > b.coordinates.length ? a : b);
+  }
+
   final iOS = TargetPlatformVariant.only(TargetPlatform.iOS);
 
   testWidgets('colours places and leaves the others dark', (tester) async {
@@ -118,6 +127,13 @@ void main() {
     expect(coloured(first), hasLength(before));
     await tester.pump();
     expect(coloured(first), hasLength(before + 40));
+    // What the eye sees first.
+    for (final big in ['CHN', 'BRA', 'AUS']) {
+      expect(
+        mainlandOf(tester, big).fillColor,
+        first.withValues(alpha: MapColors.litOpacity),
+      );
+    }
 
     await pump(tester, lit: all(second), settle: false);
     await tester.pump();
