@@ -51,9 +51,16 @@ void main() {
     };
   }
 
-  Future<void> pick(WidgetTester tester, String query, String name) async {
-    await tester.tap(find.text('Choose a country'));
+  /// Scrolls to [text] and taps it.
+  Future<void> tap(WidgetTester tester, String text) async {
+    await tester.ensureVisible(find.text(text));
     await tester.pumpAndSettle();
+    await tester.tap(find.text(text));
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> pick(WidgetTester tester, String query, String name) async {
+    await tap(tester, 'Choose a country');
     await tester.enterText(find.byType(TextField), query);
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(InkWell, name));
@@ -67,8 +74,7 @@ void main() {
 
     await pick(tester, 'indi', 'India');
     expect(find.text('No visa rules yet'), findsNothing);
-    await tester.tap(save);
-    await tester.pumpAndSettle();
+    await tap(tester, 'Save');
     final saved = savedBy(app);
     expect(saved, isA<Passport>());
     expect(saved.issuer, placeOf('IND'));
@@ -86,22 +92,19 @@ void main() {
     final app = await open(tester, '/documents/new');
     await pick(tester, 'usa', 'United States');
     await tester.tap(find.text('Single entry'));
-    await tester.tap(find.text('Choose a date'));
-    await tester.pumpAndSettle();
+    await tap(tester, 'Add expiry date');
     await tester.tap(find.text('28'));
-    await tester.tap(find.text('OK'));
-    await tester.pumpAndSettle();
+    await tap(tester, 'OK');
     expect(find.text('Jan 28, 2027'), findsOneWidget);
 
-    await tester.tap(find.text('Save'));
-    await tester.pumpAndSettle();
+    await tap(tester, 'Save');
     final saved = savedBy(app);
     expect(
       saved,
       TravelDocument.visa(
         id: saved.id,
         issuer: placeOf('USA'),
-        expiry: Some(dateOf('2027-01-28')),
+        validity: validityOf(expiry: '2027-01-28'),
         entries: VisaEntries.single,
       ),
     );
@@ -109,13 +112,11 @@ void main() {
 
   testWidgets('adds permanent residence', (tester) async {
     final app = await open(tester, '/documents/new');
-    await tester.tap(find.text('Permit'));
-    await tester.pumpAndSettle();
+    await tap(tester, 'Permit');
     expect(find.text('Entries'), findsNothing);
     await tester.tap(find.text('Permanent'));
     await pick(tester, 'canad', 'Canada');
-    await tester.tap(find.text('Save'));
-    await tester.pumpAndSettle();
+    await tap(tester, 'Save');
     expect(
       savedBy(app),
       isA<ResidencePermit>().having(
@@ -128,8 +129,7 @@ void main() {
 
   testWidgets('closing a picker changes nothing', (tester) async {
     await open(tester, '/documents/new');
-    await tester.tap(find.text('Choose a country'));
-    await tester.pumpAndSettle();
+    await tap(tester, 'Choose a country');
     await tester.enterText(find.byType(TextField), 'atlantis');
     await tester.pumpAndSettle();
     expect(find.textContaining('No country matches'), findsOneWidget);
@@ -137,22 +137,63 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Choose a country'), findsOneWidget);
 
-    await tester.tap(find.text('Choose a date'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Cancel'));
-    await tester.pumpAndSettle();
-    expect(find.text('Choose a date'), findsOneWidget);
+    await tap(tester, 'Add expiry date');
+    await tap(tester, 'Cancel');
+    expect(find.text('Add expiry date'), findsOneWidget);
   });
 
   testWidgets('the cross closes the list of countries only', (tester) async {
     final app = await open(tester, '/documents/new');
-    await tester.tap(find.text('Choose a country'));
-    await tester.pumpAndSettle();
+    await tap(tester, 'Choose a country');
     await tester.tap(find.byTooltip('Close').last);
     await tester.pumpAndSettle();
     expect(find.text('Choose a country'), findsOneWidget);
     expect(find.byType(TextField), findsNothing);
     expect(app.router.state.uri.path, '/documents/new');
+  });
+
+  testWidgets('takes the day of issue, and no expiry before it', (
+    tester,
+  ) async {
+    final app = await open(tester, '/documents/new?kind=passport');
+    await pick(tester, 'indi', 'India');
+    await tap(tester, 'Add issue date');
+    // Nothing is issued in the future.
+    await tester.tap(find.text('15'));
+    await tap(tester, 'OK');
+    expect(find.text('Jan 2, 2027'), findsOneWidget);
+
+    await tap(tester, 'Add expiry date');
+    await tester.tap(find.text('20'));
+    await tap(tester, 'OK');
+    await tap(tester, 'Save');
+    expect(
+      savedBy(app),
+      isA<Passport>().having(
+        (passport) => passport.validity,
+        'validity',
+        validityOf(issued: '2027-01-02', expiry: '2027-01-20'),
+      ),
+    );
+  });
+
+  testWidgets('an expired document was issued before it expired', (
+    tester,
+  ) async {
+    final visa = visaOf('USA', expiry: '2020-05-20');
+    final app = await open(
+      tester,
+      '/documents/edit/${visa.id.value}',
+      documents: [visa],
+    );
+    await tap(tester, 'Add issue date');
+    await tester.tap(find.text('25'));
+    await tap(tester, 'OK');
+    expect(find.text('May 20, 2020'), findsNWidgets(2));
+    await tap(tester, 'Remove issue date');
+    expect(find.text('Add issue date'), findsOneWidget);
+    await tap(tester, 'Save');
+    expect(savedBy(app), visa);
   });
 
   testWidgets('screen readers can remove the expiry date', (tester) async {
@@ -161,7 +202,7 @@ void main() {
     await open(tester, '/documents/edit/${visa.id.value}', documents: [visa]);
     tester.semantics.tap(find.semantics.byLabel('Remove expiry date'));
     await tester.pumpAndSettle();
-    expect(find.text('Choose a date'), findsOneWidget);
+    expect(find.text('Add expiry date'), findsOneWidget);
     expect(find.text('Remove expiry date'), findsNothing);
     semantics.dispose();
   });
@@ -173,8 +214,7 @@ void main() {
       '/documents/edit/${visa.id.value}',
       documents: [visa],
     );
-    await tester.tap(find.text('Feb 14, 2027'));
-    await tester.pumpAndSettle();
+    await tap(tester, 'Feb 14, 2027');
     await tester.timedDrag(
       find.text('2027'),
       const Offset(0, -50),
@@ -205,10 +245,8 @@ void main() {
     );
     expect(find.text('Edit document'), findsWidgets);
     expect(find.text('United States'), findsOneWidget);
-    await tester.tap(find.text('Remove expiry date'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Save'));
-    await tester.pumpAndSettle();
+    await tap(tester, 'Remove expiry date');
+    await tap(tester, 'Save');
     expect(savedBy(app), visaOf('USA'));
   });
 
@@ -219,14 +257,12 @@ void main() {
       '/documents/edit/${permit.id.value}',
       documents: [india, permit],
     );
-    await tester.tap(find.text('Save'));
-    await tester.pumpAndSettle();
+    await tap(tester, 'Save');
     expect(savedBy(app), permit);
 
     app.router.go('/documents/edit/${india.id.value}');
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Save'));
-    await tester.pumpAndSettle();
+    await tap(tester, 'Save');
     expect(savedBy(app), india);
   });
 
@@ -237,8 +273,7 @@ void main() {
       documents: [india],
     );
     Future<void> answer(String button) async {
-      await tester.tap(find.text('Delete'));
-      await tester.pumpAndSettle();
+      await tap(tester, 'Delete');
       expect(find.text('Delete this document?'), findsOneWidget);
       await tester.tap(find.widgetWithText(TextButton, button).last);
       await tester.pumpAndSettle();
@@ -247,8 +282,7 @@ void main() {
     await answer('Cancel');
     verifyNever(() => app.documents.add(any()));
 
-    await tester.tap(find.text('Delete'));
-    await tester.pumpAndSettle();
+    await tap(tester, 'Delete');
     await tester.tapAt(const Offset(10, 10));
     await tester.pumpAndSettle();
     verifyNever(() => app.documents.add(any()));

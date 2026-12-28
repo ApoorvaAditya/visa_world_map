@@ -1,3 +1,4 @@
+import 'package:app_core/app_core.dart';
 import 'package:flutter/widgets.dart';
 import 'package:fpdart/fpdart.dart' hide State;
 import 'package:go_router/go_router.dart';
@@ -10,6 +11,7 @@ import 'package:visa_world_map/features/visa_map/presentation/pages/about_data_p
 import 'package:visa_world_map/features/visa_map/presentation/pages/country_panel.dart';
 import 'package:visa_world_map/features/visa_map/presentation/pages/day_page.dart';
 import 'package:visa_world_map/features/visa_map/presentation/pages/document_form_page.dart';
+import 'package:visa_world_map/features/visa_map/presentation/pages/document_page.dart';
 import 'package:visa_world_map/features/visa_map/presentation/pages/home_panel.dart';
 import 'package:visa_world_map/features/visa_map/presentation/pages/map_page.dart';
 import 'package:visa_world_map/features/visa_map/presentation/pages/map_scene.dart';
@@ -34,6 +36,8 @@ part 'map_route.g.dart';
         TypedGoRoute<SearchRoute>(path: 'search'),
         TypedGoRoute<NewDocumentRoute>(path: 'documents/new'),
         TypedGoRoute<EditDocumentRoute>(path: 'documents/edit/:id'),
+        // After `new`, which would be an id otherwise.
+        TypedGoRoute<DocumentRoute>(path: 'documents/:id'),
         TypedGoRoute<SettingsRoute>(
           path: 'settings',
           routes: [TypedGoRoute<AboutDataRoute>(path: 'about')],
@@ -64,6 +68,9 @@ Option<MapScene> _sceneAt(Uri address) => switch (address.pathSegments) {
   ),
   ['plan', final issuer] => Some(
     _issuerIn(issuer).match(MapScene.today, MapScene.withVisa),
+  ),
+  ['documents', final id] when id != 'new' => Some(
+    UniqueId.create(id).match((_) => const MapScene.today(), MapScene.document),
   ),
   _ => const None(),
 };
@@ -205,6 +212,22 @@ class NewDocumentRoute extends GoRouteData with $NewDocumentRoute {
     state,
     DrawerKind.page,
     DocumentFormPage(DocumentFormTarget.newDocument(kind)),
+  );
+}
+
+/// `/documents/<id>`: what a document does for you.
+class DocumentRoute extends GoRouteData with $DocumentRoute {
+  /// Creates the route to the document with [id].
+  const new({required this.id});
+
+  /// Identifier of the document.
+  final String id;
+
+  @override
+  Page<void> buildPage(BuildContext context, GoRouterState state) => _drawer(
+    state,
+    DrawerKind.map,
+    DocumentPage(UniqueId.create(id).toOption()),
   );
 }
 

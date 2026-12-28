@@ -6,6 +6,7 @@ import 'package:visa_world_map/features/visa_map/domain/entities/visa_map_data.d
 import 'package:visa_world_map/features/visa_map/domain/value_objects/access_status.dart';
 import 'package:visa_world_map/features/visa_map/presentation/l10n/visa_map_presentation.dart';
 import 'package:visa_world_map/features/visa_map/presentation/pages/day_page.dart';
+import 'package:visa_world_map/features/visa_map/presentation/pages/document_page.dart';
 import 'package:visa_world_map/features/visa_map/presentation/pages/visa_page.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/map_banner.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/place_changes.dart';
@@ -52,6 +53,60 @@ void main() {
 
   Finder on(Type page, Finder matching) =>
       find.descendant(of: find.byType(page), matching: matching);
+
+  group('a document', () {
+    final visa = visaOf('USA', issued: '2017-02-15', expiry: '2027-02-14');
+
+    testWidgets('lights only what it opens, and leads to its form', (
+      tester,
+    ) async {
+      final app = await open(tester, [
+        india,
+        visa,
+      ], '/documents/${visa.id.value}');
+      expect(find.text('Where your United States visa helps'), findsOneWidget);
+      expect(find.text('Visa, Multiple entries'), findsWidgets);
+      expect(find.text('Issued on Feb 15, 2017'), findsOneWidget);
+      expect(on(DocumentPage, find.textContaining('Opens ')), findsOneWidget);
+      expect(colorOf(tester, 'MEX'), colorFor(tester, AccessStatus.noVisa));
+      // Open without the visa, too.
+      expect(colorOf(tester, 'NPL'), isNull);
+
+      await tester.tap(on(DocumentPage, find.byTooltip('Edit document')));
+      await tester.pumpAndSettle();
+      expect(app.router.state.uri.path, '/documents/edit/${visa.id.value}');
+      app.router.pop();
+      await tester.pumpAndSettle();
+
+      app.router.pop();
+      await tester.pumpAndSettle();
+      expect(find.byType(MapBanner), findsNothing);
+      expect(colorOf(tester, 'NPL'), colorFor(tester, AccessStatus.noVisa));
+    });
+
+    testWidgets('says when all depends on it', (tester) async {
+      await open(tester, [india, visa], '/documents/${india.id.value}');
+      expect(find.textContaining('your only valid passport'), findsOneWidget);
+      expect(find.byType(MapBanner), findsNothing);
+      expect(colorOf(tester, 'NPL'), colorFor(tester, AccessStatus.noVisa));
+    });
+
+    testWidgets('says when it changes nothing', (tester) async {
+      final old = visaOf('USA', expiry: '2015-01-01');
+      await open(tester, [india, old], '/documents/${old.id.value}');
+      expect(on(DocumentPage, find.text('Expired on Jan 1, 2015')), findsOne);
+      expect(find.textContaining('makes no difference'), findsOneWidget);
+      expect(find.byType(MapBanner), findsNothing);
+    });
+
+    testWidgets('that does not exist is said to be missing', (tester) async {
+      for (final id in [visa.id.value, 'nonsense']) {
+        await open(tester, [india], '/documents/$id');
+        expect(find.text("This document isn't on this device."), findsOne);
+        expect(colorOf(tester, 'NPL'), colorFor(tester, AccessStatus.noVisa));
+      }
+    });
+  });
 
   group('a day', () {
     final visa = visaOf('USA', expiry: '2027-02-14');

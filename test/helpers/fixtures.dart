@@ -6,6 +6,7 @@ import 'package:visa_world_map/features/places/domain/value_objects/place_code.d
 import 'package:visa_world_map/features/travel_documents/domain/entities/travel_document.dart';
 import 'package:visa_world_map/features/travel_documents/domain/value_objects/calendar_date.dart';
 import 'package:visa_world_map/features/travel_documents/domain/value_objects/calendar_period.dart';
+import 'package:visa_world_map/features/travel_documents/domain/value_objects/validity.dart';
 
 /// A valid [HttpUrl]; fails the test if [url] is invalid.
 HttpUrl httpUrlOf(String url) =>
@@ -29,36 +30,46 @@ final _idGenerator = SequentialIdGenerator();
 /// The same id every time for the same [name].
 UniqueId idOf(String name) => _ids.putIfAbsent(name, _idGenerator.next);
 
-Option<CalendarDate> _expiryOf(String? iso) =>
-    Option.fromNullable(iso).map(dateOf);
+/// From [issued] until [expiry] (`yyyy-mm-dd`); fails the test if that is no
+/// time at all.
+Validity validityOf({String? issued, String? expiry}) => Validity.create(
+  issued: Option.fromNullable(issued).map(dateOf),
+  expiry: Option.fromNullable(expiry).map(dateOf),
+).getOrElse((f) => fail('$f'));
 
-/// A passport of [issuer], valid until [expiry] (`yyyy-mm-dd`).
-Passport passportOf(String issuer, {String? expiry}) => Passport(
-  id: idOf('passport $issuer'),
-  issuer: placeOf(issuer),
-  expiry: _expiryOf(expiry),
-);
+/// A passport of [issuer], valid from [issued] until [expiry]
+/// (`yyyy-mm-dd`).
+Passport passportOf(String issuer, {String? issued, String? expiry}) =>
+    Passport(
+      id: idOf('passport $issuer'),
+      issuer: placeOf(issuer),
+      validity: validityOf(issued: issued, expiry: expiry),
+    );
 
-/// A visa for [issuer], valid until [expiry] (`yyyy-mm-dd`).
+/// A visa for [issuer], valid from [issued] until [expiry]
+/// (`yyyy-mm-dd`).
 EntryDocument visaOf(
   String issuer, {
+  String? issued,
   String? expiry,
   VisaEntries entries = VisaEntries.multiple,
 }) => Visa(
   id: idOf('visa $issuer'),
   issuer: placeOf(issuer),
-  expiry: _expiryOf(expiry),
+  validity: validityOf(issued: issued, expiry: expiry),
   entries: entries,
 );
 
-/// A residence permit of [issuer], valid until [expiry] (`yyyy-mm-dd`).
+/// A residence permit of [issuer], valid from [issued] until [expiry]
+/// (`yyyy-mm-dd`).
 EntryDocument permitOf(
   String issuer, {
+  String? issued,
   String? expiry,
   PermitDuration duration = PermitDuration.temporary,
 }) => ResidencePermit(
   id: idOf('permit $issuer'),
   issuer: placeOf(issuer),
-  expiry: _expiryOf(expiry),
+  validity: validityOf(issued: issued, expiry: expiry),
   duration: duration,
 );

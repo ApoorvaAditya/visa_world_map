@@ -1,5 +1,6 @@
 import 'package:fpdart/fpdart.dart' hide State;
 import 'package:material_ui/material_ui.dart';
+import 'package:visa_world_map/design_system/glass.dart';
 import 'package:visa_world_map/design_system/ticket_border.dart';
 import 'package:visa_world_map/features/places/presentation/l10n/place_names.dart';
 import 'package:visa_world_map/features/places/presentation/widgets/place_flag.dart';
@@ -36,7 +37,7 @@ class DocumentsTab extends StatelessWidget {
               padding: EdgeInsets.only(bottom: context.spacing.md),
               child: Text(l10n.documentsEmpty, textAlign: TextAlign.center),
             ),
-          for (final document in view.documents)
+          for (final document in view.documents.inOrder)
             Padding(
               padding: EdgeInsets.only(bottom: context.spacing.md),
               child: DocumentCard(
@@ -62,9 +63,6 @@ class DocumentCard extends StatelessWidget {
     required this.today,
     super.key,
   });
-
-  /// With this many days left, a document needs attention.
-  static const int soon = 90;
 
   static const double _stubHeight = 44;
 
@@ -97,8 +95,10 @@ class DocumentCard extends StatelessWidget {
       shape: TicketBorder(stubHeight: stubHeight),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: () =>
-            EditDocumentRoute(id: document.id.value).push<void>(context),
+        onTap: () {
+          uncoverGlobe(context);
+          DocumentRoute(id: document.id.value).push<void>(context).ignore();
+        },
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -185,7 +185,6 @@ class _TimeLeft extends StatelessWidget {
         );
       case Some(value: final expiry):
         final date = expiry.label(l10n);
-        final days = today.daysUntil(expiry);
         final timeLeft = today.timeUntil(expiry);
         if (expired) {
           return Align(
@@ -227,17 +226,21 @@ class _TimeLeft extends StatelessWidget {
                   left,
                 ],
               ),
-            // Full with a year or more to go.
-            ExcludeSemantics(
-              child: LinearProgressIndicator(
-                value: (days / 365).clamp(0, 1),
-                borderRadius: BorderRadius.circular(2),
-                backgroundColor: context.colorScheme.outlineVariant,
-                color: days < DocumentCard.soon
-                    ? MapColors.expiring
-                    : context.colorScheme.primary,
+            if (document.validity.shareLeftOn(today) case Some(
+              value: final share,
+            ))
+              ExcludeSemantics(
+                child: LinearProgressIndicator(
+                  value: share,
+                  borderRadius: BorderRadius.circular(2),
+                  backgroundColor: context.colorScheme.outlineVariant,
+                  color: switch (share) {
+                    <= 0.10 => context.colorScheme.error,
+                    < 0.25 => MapColors.expiring,
+                    _ => context.colorScheme.primary,
+                  },
+                ),
               ),
-            ),
           ],
         );
     }

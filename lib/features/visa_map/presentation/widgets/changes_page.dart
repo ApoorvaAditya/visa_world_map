@@ -11,6 +11,7 @@ class ChangesPage extends StatelessWidget {
     required this.lines,
     required this.sections,
     this.picture,
+    this.action,
     super.key,
   });
 
@@ -19,6 +20,9 @@ class ChangesPage extends StatelessWidget {
 
   /// Stands before the title.
   final Widget? picture;
+
+  /// A button next to the cross.
+  final Widget? action;
 
   /// What to know about it.
   final List<String> lines;
@@ -30,7 +34,10 @@ class ChangesPage extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      DrawerBar(child: DrawerHeading(title, picture: picture)),
+      DrawerBar(
+        action: action,
+        child: DrawerHeading(title, picture: picture),
+      ),
       Expanded(
         child: CustomScrollView(
           slivers: [

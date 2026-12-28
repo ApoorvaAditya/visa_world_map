@@ -5,6 +5,7 @@ import 'package:fpdart/fpdart.dart' hide State;
 import 'package:material_ui/material_ui.dart';
 import 'package:visa_world_map/di/injection.dart';
 import 'package:visa_world_map/features/travel_documents/domain/entities/travel_document.dart';
+import 'package:visa_world_map/features/travel_documents/domain/value_objects/validity.dart';
 import 'package:visa_world_map/features/visa_map/domain/entities/visa_map_data.dart';
 import 'package:visa_world_map/features/visa_map/presentation/pages/country_panel.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/visa_comparison.dart';
@@ -188,7 +189,7 @@ void main() {
             Visa(
               id: idOf('renewed visa'),
               issuer: placeOf('USA'),
-              expiry: Some(dateOf(renewed)),
+              validity: validityOf(expiry: renewed),
               entries: VisaEntries.multiple,
             ),
           ];
@@ -213,7 +214,7 @@ void main() {
           Visa(
             id: idOf('renewed visa'),
             issuer: placeOf('USA'),
-            expiry: const None(),
+            validity: Validity.unknown,
             entries: VisaEntries.multiple,
           ),
         ];
@@ -232,7 +233,7 @@ void main() {
         Passport(
           id: idOf('renewed passport'),
           issuer: placeOf('IND'),
-          expiry: Some(dateOf('2035-01-01')),
+          validity: validityOf(expiry: '2035-01-01'),
         ),
       ]);
       expect(find.text('With your India passport'), findsOneWidget);

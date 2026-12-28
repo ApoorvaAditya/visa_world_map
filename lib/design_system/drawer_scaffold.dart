@@ -52,10 +52,13 @@ class DrawerTitleBar extends StatelessWidget {
 /// handle of the drawer.
 class DrawerBar extends StatelessWidget {
   /// Creates the top.
-  const new({required this.child, super.key});
+  const new({required this.child, this.action, super.key});
 
   /// What stands next to the cross.
   final Widget child;
+
+  /// A button before the cross.
+  final Widget? action;
 
   @override
   Widget build(BuildContext context) => Padding(
@@ -69,6 +72,7 @@ class DrawerBar extends StatelessWidget {
       spacing: context.spacing.sm,
       children: [
         Expanded(child: child),
+        ?action,
         const DrawerCloseButton(),
       ],
     ),

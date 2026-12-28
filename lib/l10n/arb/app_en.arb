@@ -784,10 +784,6 @@
   "@fieldExpiry": {
     "description": "Label of a form field."
   },
-  "fieldExpiryHint": "Choose a date",
-  "@fieldExpiryHint": {
-    "description": "Shown in the empty date field."
-  },
   "fieldExpiryClear": "Remove expiry date",
   "@fieldExpiryClear": {
     "description": "Label of the button that empties the date."
@@ -1262,6 +1258,79 @@
     "description": "A few of the places that a visa opens. They are a list of names.",
     "placeholders": {
       "places": {
+        "type": "String"
+      }
+    }
+  },
+  "issuedOn": "Issued on {date}",
+  "@issuedOn": {
+    "description": "The day a document was issued.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "fieldIssued": "Issue date (optional)",
+  "@fieldIssued": {
+    "description": "Name of the field for the day a document was issued."
+  },
+  "fieldIssuedHelp": "With both dates, the card shows how much time is left.",
+  "@fieldIssuedHelp": {
+    "description": "Below the field for the issue date: why to fill it in. The card is the one of the document in the list."
+  },
+  "addIssued": "Add issue date",
+  "@addIssued": {
+    "description": "Button for the day a document was issued, while there is none."
+  },
+  "fieldIssuedClear": "Remove issue date",
+  "@fieldIssuedClear": {
+    "description": "Button that empties the field for the issue date."
+  },
+  "issuedPickerTitle": "Issue date",
+  "@issuedPickerTitle": {
+    "description": "Above the control for picking the day a document was issued."
+  },
+  "impactEverything": "This is your only valid passport, so everything depends on it. No visa or permit counts without it.",
+  "@impactEverything": {
+    "description": "On the page about a passport: what it does."
+  },
+  "impactNone": "It makes no difference to where you can go right now.",
+  "@impactNone": {
+    "description": "On the page about a document that opens nothing, because it has expired or because others do the same."
+  },
+  "impactOpens": "{count, plural, =1{Opens 1 place} other{Opens {count} places}}",
+  "@impactOpens": {
+    "description": "Above the places you could not enter without an embassy visa if you did not have this document.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "impactEases": "{count, plural, =1{Makes 1 place easier} other{Makes {count} places easier}}",
+  "@impactEases": {
+    "description": "Above the places that you could enter without this document too, but not as easily.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "impactStay": "{count, plural, =1{Changes how long you may stay in 1 place} other{Changes how long you may stay in {count} places}}",
+  "@impactStay": {
+    "description": "Above the places where this document only changes the length of the stay.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "impactBanner": "Where your {document} helps",
+  "@impactBanner": {
+    "description": "Over the globe, which shows only the places where one document makes a difference. The document is a phrase such as \"United States visa\".",
+    "placeholders": {
+      "document": {
         "type": "String"
       }
     }

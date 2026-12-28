@@ -484,9 +484,6 @@ class PseudoAppLocalizations extends AppLocalizationsEn {
   String get fieldExpiry => pseudoLocalize(super.fieldExpiry);
 
   @override
-  String get fieldExpiryHint => pseudoLocalize(super.fieldExpiryHint);
-
-  @override
   String get fieldExpiryClear => pseudoLocalize(super.fieldExpiryClear);
 
   @override
@@ -739,4 +736,41 @@ class PseudoAppLocalizations extends AppLocalizationsEn {
   @override
   String planExamples(String places) =>
       pseudoLocalize(super.planExamples(places));
+
+  @override
+  String issuedOn(String date) => pseudoLocalize(super.issuedOn(date));
+
+  @override
+  String get fieldIssued => pseudoLocalize(super.fieldIssued);
+
+  @override
+  String get fieldIssuedHelp => pseudoLocalize(super.fieldIssuedHelp);
+
+  @override
+  String get addIssued => pseudoLocalize(super.addIssued);
+
+  @override
+  String get fieldIssuedClear => pseudoLocalize(super.fieldIssuedClear);
+
+  @override
+  String get issuedPickerTitle => pseudoLocalize(super.issuedPickerTitle);
+
+  @override
+  String get impactEverything => pseudoLocalize(super.impactEverything);
+
+  @override
+  String get impactNone => pseudoLocalize(super.impactNone);
+
+  @override
+  String impactOpens(int count) => pseudoLocalize(super.impactOpens(count));
+
+  @override
+  String impactEases(int count) => pseudoLocalize(super.impactEases(count));
+
+  @override
+  String impactStay(int count) => pseudoLocalize(super.impactStay(count));
+
+  @override
+  String impactBanner(String document) =>
+      pseudoLocalize(super.impactBanner(document));
 }

@@ -587,9 +587,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get fieldExpiry => 'Fecha de caducidad (opcional)';
 
   @override
-  String get fieldExpiryHint => 'Elige una fecha';
-
-  @override
   String get fieldExpiryClear => 'Quitar la fecha de caducidad';
 
   @override
@@ -1008,5 +1005,71 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String planExamples(String places) {
     return 'Por ejemplo, $places';
+  }
+
+  @override
+  String issuedOn(String date) {
+    return 'Expedido el $date';
+  }
+
+  @override
+  String get fieldIssued => 'Fecha de expedición (opcional)';
+
+  @override
+  String get fieldIssuedHelp =>
+      'Con las dos fechas, la tarjeta muestra cuánto tiempo queda.';
+
+  @override
+  String get addIssued => 'Añadir fecha de expedición';
+
+  @override
+  String get fieldIssuedClear => 'Quitar la fecha de expedición';
+
+  @override
+  String get issuedPickerTitle => 'Fecha de expedición';
+
+  @override
+  String get impactEverything =>
+      'Es tu único pasaporte válido, así que todo depende de él. Sin él no cuenta ningún visado ni permiso.';
+
+  @override
+  String get impactNone => 'Ahora mismo no cambia adónde puedes ir.';
+
+  @override
+  String impactOpens(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Te abre $count lugares',
+      one: 'Te abre 1 lugar',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String impactEases(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Te facilita $count lugares',
+      one: 'Te facilita 1 lugar',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String impactStay(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Cambia cuánto puedes quedarte en $count lugares',
+      one: 'Cambia cuánto puedes quedarte en 1 lugar',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String impactBanner(String document) {
+    return 'Donde te ayuda tu $document';
   }
 }

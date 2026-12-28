@@ -3,6 +3,7 @@ import 'package:fpdart/fpdart.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:visa_world_map/features/places/domain/value_objects/place_code.dart';
 import 'package:visa_world_map/features/travel_documents/domain/entities/travel_document.dart';
+import 'package:visa_world_map/features/travel_documents/domain/value_objects/validity.dart';
 import 'package:visa_world_map/features/visa_map/domain/entities/map_view.dart';
 import 'package:visa_world_map/features/visa_map/domain/entities/place_access.dart';
 import 'package:visa_world_map/features/visa_map/domain/entities/timeline_entry.dart';
@@ -69,8 +70,7 @@ abstract class VisaIdea with _$VisaIdea {
   /// Places that you cannot enter without an embassy visit today.
   List<PlaceChange> get newPlaces => [
     for (final change in changes.items)
-      if (!change.before.status.isReachable && change.after.status.isReachable)
-        change,
+      if (change.isOpening) change,
   ];
 
   /// How many places you can already enter, but not as easily.
@@ -274,7 +274,7 @@ Option<VisaIdea> _ideaFrom(MapView view, Issuer issuer, PlaceCode member) =>
               // It is never stored or shown, so it needs no id of its own.
               id: passport.id,
               issuer: member,
-              expiry: const None(),
+              validity: Validity.unknown,
               entries: entries,
             ),
           ], view.catalog);

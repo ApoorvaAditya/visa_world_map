@@ -582,9 +582,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fieldExpiry => 'Expiry date (optional)';
 
   @override
-  String get fieldExpiryHint => 'Choose a date';
-
-  @override
   String get fieldExpiryClear => 'Remove expiry date';
 
   @override
@@ -1003,5 +1000,72 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String planExamples(String places) {
     return 'Such as $places';
+  }
+
+  @override
+  String issuedOn(String date) {
+    return 'Issued on $date';
+  }
+
+  @override
+  String get fieldIssued => 'Issue date (optional)';
+
+  @override
+  String get fieldIssuedHelp =>
+      'With both dates, the card shows how much time is left.';
+
+  @override
+  String get addIssued => 'Add issue date';
+
+  @override
+  String get fieldIssuedClear => 'Remove issue date';
+
+  @override
+  String get issuedPickerTitle => 'Issue date';
+
+  @override
+  String get impactEverything =>
+      'This is your only valid passport, so everything depends on it. No visa or permit counts without it.';
+
+  @override
+  String get impactNone =>
+      'It makes no difference to where you can go right now.';
+
+  @override
+  String impactOpens(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Opens $count places',
+      one: 'Opens 1 place',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String impactEases(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Makes $count places easier',
+      one: 'Makes 1 place easier',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String impactStay(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Changes how long you may stay in $count places',
+      one: 'Changes how long you may stay in 1 place',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String impactBanner(String document) {
+    return 'Where your $document helps';
   }
 }

@@ -144,7 +144,6 @@
   "fieldIssuer": "Expedido por",
   "fieldIssuerHint": "Elige un país",
   "fieldExpiry": "Fecha de caducidad (opcional)",
-  "fieldExpiryHint": "Elige una fecha",
   "fieldExpiryClear": "Quitar la fecha de caducidad",
   "fieldEntries": "Entradas",
   "fieldPermit": "Residencia",
@@ -219,5 +218,17 @@
   "compareBest": "Mejor opción",
   "compareEntry": "{entry}, con:",
   "compareBesides": "{count, plural, =0{{application}} =1{{application}, abre 1 lugar nuevo más} other{{application}, abre {count} lugares nuevos más}}",
-  "planExamples": "Por ejemplo, {places}"
+  "planExamples": "Por ejemplo, {places}",
+  "issuedOn": "Expedido el {date}",
+  "fieldIssued": "Fecha de expedición (opcional)",
+  "fieldIssuedHelp": "Con las dos fechas, la tarjeta muestra cuánto tiempo queda.",
+  "addIssued": "Añadir fecha de expedición",
+  "fieldIssuedClear": "Quitar la fecha de expedición",
+  "issuedPickerTitle": "Fecha de expedición",
+  "impactEverything": "Es tu único pasaporte válido, así que todo depende de él. Sin él no cuenta ningún visado ni permiso.",
+  "impactNone": "Ahora mismo no cambia adónde puedes ir.",
+  "impactOpens": "{count, plural, =1{Te abre 1 lugar} other{Te abre {count} lugares}}",
+  "impactEases": "{count, plural, =1{Te facilita 1 lugar} other{Te facilita {count} lugares}}",
+  "impactStay": "{count, plural, =1{Cambia cuánto puedes quedarte en 1 lugar} other{Cambia cuánto puedes quedarte en {count} lugares}}",
+  "impactBanner": "Donde te ayuda tu {document}"
 }

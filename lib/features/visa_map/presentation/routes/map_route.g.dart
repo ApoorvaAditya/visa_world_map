@@ -47,6 +47,11 @@ RouteBase get $mapShellRoute => ShellRouteData.$route(
           factory: $EditDocumentRoute._fromState,
         ),
         GoRouteData.$route(
+          path: 'documents/:id',
+          hasOverriddenOnExit: false,
+          factory: $DocumentRoute._fromState,
+        ),
+        GoRouteData.$route(
           path: 'settings',
           hasOverriddenOnExit: false,
           factory: $SettingsRoute._fromState,
@@ -230,6 +235,30 @@ mixin $EditDocumentRoute on GoRouteData {
   @override
   String get location =>
       GoRouteData.$location('/documents/edit/${Uri.encodeComponent(_self.id)}');
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+mixin $DocumentRoute on GoRouteData {
+  static DocumentRoute _fromState(GoRouterState state) =>
+      DocumentRoute(id: state.pathParameters['id']!);
+
+  DocumentRoute get _self => this as DocumentRoute;
+
+  @override
+  String get location =>
+      GoRouteData.$location('/documents/${Uri.encodeComponent(_self.id)}');
 
   @override
   void go(BuildContext context) => context.go(location);

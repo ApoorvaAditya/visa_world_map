@@ -56,14 +56,15 @@ extension MapScenePatterns on MapScene {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( SceneToday value)?  today,TResult Function( SceneCountry value)?  country,TResult Function( SceneLater value)?  later,TResult Function( SceneWithVisa value)?  withVisa,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( SceneToday value)?  today,TResult Function( SceneCountry value)?  country,TResult Function( SceneLater value)?  later,TResult Function( SceneWithVisa value)?  withVisa,TResult Function( SceneDocument value)?  document,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case SceneToday() when today != null:
 return today(_that);case SceneCountry() when country != null:
 return country(_that);case SceneLater() when later != null:
 return later(_that);case SceneWithVisa() when withVisa != null:
-return withVisa(_that);case _:
+return withVisa(_that);case SceneDocument() when document != null:
+return document(_that);case _:
   return orElse();
 
 }
@@ -81,14 +82,15 @@ return withVisa(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( SceneToday value)  today,required TResult Function( SceneCountry value)  country,required TResult Function( SceneLater value)  later,required TResult Function( SceneWithVisa value)  withVisa,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( SceneToday value)  today,required TResult Function( SceneCountry value)  country,required TResult Function( SceneLater value)  later,required TResult Function( SceneWithVisa value)  withVisa,required TResult Function( SceneDocument value)  document,}){
 final _that = this;
 switch (_that) {
 case SceneToday():
 return today(_that);case SceneCountry():
 return country(_that);case SceneLater():
 return later(_that);case SceneWithVisa():
-return withVisa(_that);}
+return withVisa(_that);case SceneDocument():
+return document(_that);}
 }
 /// A variant of `map` that fallback to returning `null`.
 ///
@@ -102,14 +104,15 @@ return withVisa(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( SceneToday value)?  today,TResult? Function( SceneCountry value)?  country,TResult? Function( SceneLater value)?  later,TResult? Function( SceneWithVisa value)?  withVisa,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( SceneToday value)?  today,TResult? Function( SceneCountry value)?  country,TResult? Function( SceneLater value)?  later,TResult? Function( SceneWithVisa value)?  withVisa,TResult? Function( SceneDocument value)?  document,}){
 final _that = this;
 switch (_that) {
 case SceneToday() when today != null:
 return today(_that);case SceneCountry() when country != null:
 return country(_that);case SceneLater() when later != null:
 return later(_that);case SceneWithVisa() when withVisa != null:
-return withVisa(_that);case _:
+return withVisa(_that);case SceneDocument() when document != null:
+return document(_that);case _:
   return null;
 
 }
@@ -126,13 +129,14 @@ return withVisa(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  today,TResult Function( PlaceCode code)?  country,TResult Function( CalendarDate date)?  later,TResult Function( Issuer issuer)?  withVisa,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  today,TResult Function( PlaceCode code)?  country,TResult Function( CalendarDate date)?  later,TResult Function( Issuer issuer)?  withVisa,TResult Function( UniqueId id)?  document,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case SceneToday() when today != null:
 return today();case SceneCountry() when country != null:
 return country(_that.code);case SceneLater() when later != null:
 return later(_that.date);case SceneWithVisa() when withVisa != null:
-return withVisa(_that.issuer);case _:
+return withVisa(_that.issuer);case SceneDocument() when document != null:
+return document(_that.id);case _:
   return orElse();
 
 }
@@ -150,13 +154,14 @@ return withVisa(_that.issuer);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  today,required TResult Function( PlaceCode code)  country,required TResult Function( CalendarDate date)  later,required TResult Function( Issuer issuer)  withVisa,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  today,required TResult Function( PlaceCode code)  country,required TResult Function( CalendarDate date)  later,required TResult Function( Issuer issuer)  withVisa,required TResult Function( UniqueId id)  document,}) {final _that = this;
 switch (_that) {
 case SceneToday():
 return today();case SceneCountry():
 return country(_that.code);case SceneLater():
 return later(_that.date);case SceneWithVisa():
-return withVisa(_that.issuer);}
+return withVisa(_that.issuer);case SceneDocument():
+return document(_that.id);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -170,13 +175,14 @@ return withVisa(_that.issuer);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  today,TResult? Function( PlaceCode code)?  country,TResult? Function( CalendarDate date)?  later,TResult? Function( Issuer issuer)?  withVisa,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  today,TResult? Function( PlaceCode code)?  country,TResult? Function( CalendarDate date)?  later,TResult? Function( Issuer issuer)?  withVisa,TResult? Function( UniqueId id)?  document,}) {final _that = this;
 switch (_that) {
 case SceneToday() when today != null:
 return today();case SceneCountry() when country != null:
 return country(_that.code);case SceneLater() when later != null:
 return later(_that.date);case SceneWithVisa() when withVisa != null:
-return withVisa(_that.issuer);case _:
+return withVisa(_that.issuer);case SceneDocument() when document != null:
+return document(_that.id);case _:
   return null;
 
 }
@@ -427,6 +433,74 @@ $IssuerCopyWith<$Res> get issuer {
     return _then(_self.copyWith(issuer: value));
   });
 }
+}
+
+/// @nodoc
+
+
+class SceneDocument implements MapScene {
+  const SceneDocument(this.id);
+  
+
+ final  UniqueId id;
+
+/// Create a copy of MapScene
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$SceneDocumentCopyWith<SceneDocument> get copyWith => _$SceneDocumentCopyWithImpl<SceneDocument>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is SceneDocument&&(identical(other.id, id) || other.id == id));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,id);
+}
+
+@override
+String toString() {
+    return 'MapScene.document(id: $id)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $SceneDocumentCopyWith<$Res> implements $MapSceneCopyWith<$Res> {
+  factory $SceneDocumentCopyWith(SceneDocument value, $Res Function(SceneDocument) _then) = _$SceneDocumentCopyWithImpl;
+@useResult
+$Res call({
+ UniqueId id
+});
+
+
+
+
+}
+/// @nodoc
+class _$SceneDocumentCopyWithImpl<$Res>
+    implements $SceneDocumentCopyWith<$Res> {
+  _$SceneDocumentCopyWithImpl(this._self, this._then);
+
+  final SceneDocument _self;
+  final $Res Function(SceneDocument) _then;
+
+/// Create a copy of MapScene
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? id = null,}) {
+  return _then(SceneDocument(
+null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as UniqueId,
+  ));
+}
+
+
 }
 
 // dart format on

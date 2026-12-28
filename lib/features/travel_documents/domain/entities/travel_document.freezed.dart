@@ -15,8 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$TravelDocument {
 
- UniqueId get id; PlaceCode get issuer;/// Last day it is valid, when known.
- Option<CalendarDate> get expiry;
+ UniqueId get id; PlaceCode get issuer; Validity get validity;
 /// Create a copy of TravelDocument
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -28,20 +27,20 @@ $TravelDocumentCopyWith<TravelDocument> get copyWith => _$TravelDocumentCopyWith
 @override
 bool operator ==(Object other) {
   final _this = this as TravelDocument;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is TravelDocument&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.issuer, _this.issuer) || other.issuer == _this.issuer)&&(identical(other.expiry, _this.expiry) || other.expiry == _this.expiry));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is TravelDocument&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.issuer, _this.issuer) || other.issuer == _this.issuer)&&(identical(other.validity, _this.validity) || other.validity == _this.validity));
 }
 
 
 @override
 int get hashCode {
   final _this = this as TravelDocument;
-  return Object.hash(runtimeType,_this.id,_this.issuer,_this.expiry);
+  return Object.hash(runtimeType,_this.id,_this.issuer,_this.validity);
 }
 
 @override
 String toString() {
   final _this = this as TravelDocument;
-  return 'TravelDocument(id: ${_this.id}, issuer: ${_this.issuer}, expiry: ${_this.expiry})';
+  return 'TravelDocument(id: ${_this.id}, issuer: ${_this.issuer}, validity: ${_this.validity})';
 }
 
 
@@ -52,7 +51,7 @@ abstract mixin class $TravelDocumentCopyWith<$Res>  {
   factory $TravelDocumentCopyWith(TravelDocument value, $Res Function(TravelDocument) _then) = _$TravelDocumentCopyWithImpl;
 @useResult
 $Res call({
- UniqueId id, PlaceCode issuer, Option<CalendarDate> expiry
+ UniqueId id, PlaceCode issuer, Validity validity
 });
 
 
@@ -69,12 +68,12 @@ class _$TravelDocumentCopyWithImpl<$Res>
 
 /// Create a copy of TravelDocument
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? issuer = null,Object? expiry = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? issuer = null,Object? validity = null,}) {
   return _then(_self.copyWith(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as UniqueId,issuer: null == issuer ? _self.issuer : issuer // ignore: cast_nullable_to_non_nullable
-as PlaceCode,expiry: null == expiry ? _self.expiry : expiry // ignore: cast_nullable_to_non_nullable
-as Option<CalendarDate>,
+as PlaceCode,validity: null == validity ? _self.validity : validity // ignore: cast_nullable_to_non_nullable
+as Validity,
   ));
 }
 
@@ -162,12 +161,12 @@ return residencePermit(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( UniqueId id,  PlaceCode issuer,  Option<CalendarDate> expiry)?  passport,TResult Function( UniqueId id,  PlaceCode issuer,  Option<CalendarDate> expiry,  VisaEntries entries)?  visa,TResult Function( UniqueId id,  PlaceCode issuer,  Option<CalendarDate> expiry,  PermitDuration duration)?  residencePermit,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( UniqueId id,  PlaceCode issuer,  Validity validity)?  passport,TResult Function( UniqueId id,  PlaceCode issuer,  Validity validity,  VisaEntries entries)?  visa,TResult Function( UniqueId id,  PlaceCode issuer,  Validity validity,  PermitDuration duration)?  residencePermit,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case Passport() when passport != null:
-return passport(_that.id,_that.issuer,_that.expiry);case Visa() when visa != null:
-return visa(_that.id,_that.issuer,_that.expiry,_that.entries);case ResidencePermit() when residencePermit != null:
-return residencePermit(_that.id,_that.issuer,_that.expiry,_that.duration);case _:
+return passport(_that.id,_that.issuer,_that.validity);case Visa() when visa != null:
+return visa(_that.id,_that.issuer,_that.validity,_that.entries);case ResidencePermit() when residencePermit != null:
+return residencePermit(_that.id,_that.issuer,_that.validity,_that.duration);case _:
   return orElse();
 
 }
@@ -185,12 +184,12 @@ return residencePermit(_that.id,_that.issuer,_that.expiry,_that.duration);case _
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( UniqueId id,  PlaceCode issuer,  Option<CalendarDate> expiry)  passport,required TResult Function( UniqueId id,  PlaceCode issuer,  Option<CalendarDate> expiry,  VisaEntries entries)  visa,required TResult Function( UniqueId id,  PlaceCode issuer,  Option<CalendarDate> expiry,  PermitDuration duration)  residencePermit,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( UniqueId id,  PlaceCode issuer,  Validity validity)  passport,required TResult Function( UniqueId id,  PlaceCode issuer,  Validity validity,  VisaEntries entries)  visa,required TResult Function( UniqueId id,  PlaceCode issuer,  Validity validity,  PermitDuration duration)  residencePermit,}) {final _that = this;
 switch (_that) {
 case Passport():
-return passport(_that.id,_that.issuer,_that.expiry);case Visa():
-return visa(_that.id,_that.issuer,_that.expiry,_that.entries);case ResidencePermit():
-return residencePermit(_that.id,_that.issuer,_that.expiry,_that.duration);}
+return passport(_that.id,_that.issuer,_that.validity);case Visa():
+return visa(_that.id,_that.issuer,_that.validity,_that.entries);case ResidencePermit():
+return residencePermit(_that.id,_that.issuer,_that.validity,_that.duration);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -204,12 +203,12 @@ return residencePermit(_that.id,_that.issuer,_that.expiry,_that.duration);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( UniqueId id,  PlaceCode issuer,  Option<CalendarDate> expiry)?  passport,TResult? Function( UniqueId id,  PlaceCode issuer,  Option<CalendarDate> expiry,  VisaEntries entries)?  visa,TResult? Function( UniqueId id,  PlaceCode issuer,  Option<CalendarDate> expiry,  PermitDuration duration)?  residencePermit,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( UniqueId id,  PlaceCode issuer,  Validity validity)?  passport,TResult? Function( UniqueId id,  PlaceCode issuer,  Validity validity,  VisaEntries entries)?  visa,TResult? Function( UniqueId id,  PlaceCode issuer,  Validity validity,  PermitDuration duration)?  residencePermit,}) {final _that = this;
 switch (_that) {
 case Passport() when passport != null:
-return passport(_that.id,_that.issuer,_that.expiry);case Visa() when visa != null:
-return visa(_that.id,_that.issuer,_that.expiry,_that.entries);case ResidencePermit() when residencePermit != null:
-return residencePermit(_that.id,_that.issuer,_that.expiry,_that.duration);case _:
+return passport(_that.id,_that.issuer,_that.validity);case Visa() when visa != null:
+return visa(_that.id,_that.issuer,_that.validity,_that.entries);case ResidencePermit() when residencePermit != null:
+return residencePermit(_that.id,_that.issuer,_that.validity,_that.duration);case _:
   return null;
 
 }
@@ -221,13 +220,12 @@ return residencePermit(_that.id,_that.issuer,_that.expiry,_that.duration);case _
 
 
 class Passport extends TravelDocument {
-  const Passport({required this.id, required this.issuer, required this.expiry}): super._();
+  const Passport({required this.id, required this.issuer, required this.validity}): super._();
   
 
 @override final  UniqueId id;
 @override final  PlaceCode issuer;
-/// Last day it is valid, when known.
-@override final  Option<CalendarDate> expiry;
+@override final  Validity validity;
 
 /// Create a copy of TravelDocument
 /// with the given fields replaced by the non-null parameter values.
@@ -239,18 +237,18 @@ $PassportCopyWith<Passport> get copyWith => _$PassportCopyWithImpl<Passport>(thi
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is Passport&&(identical(other.id, id) || other.id == id)&&(identical(other.issuer, issuer) || other.issuer == issuer)&&(identical(other.expiry, expiry) || other.expiry == expiry));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is Passport&&(identical(other.id, id) || other.id == id)&&(identical(other.issuer, issuer) || other.issuer == issuer)&&(identical(other.validity, validity) || other.validity == validity));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,issuer,expiry);
+    return Object.hash(runtimeType,id,issuer,validity);
 }
 
 @override
 String toString() {
-    return 'TravelDocument.passport(id: $id, issuer: $issuer, expiry: $expiry)';
+    return 'TravelDocument.passport(id: $id, issuer: $issuer, validity: $validity)';
 }
 
 
@@ -261,7 +259,7 @@ abstract mixin class $PassportCopyWith<$Res> implements $TravelDocumentCopyWith<
   factory $PassportCopyWith(Passport value, $Res Function(Passport) _then) = _$PassportCopyWithImpl;
 @override @useResult
 $Res call({
- UniqueId id, PlaceCode issuer, Option<CalendarDate> expiry
+ UniqueId id, PlaceCode issuer, Validity validity
 });
 
 
@@ -278,12 +276,12 @@ class _$PassportCopyWithImpl<$Res>
 
 /// Create a copy of TravelDocument
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? issuer = null,Object? expiry = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? issuer = null,Object? validity = null,}) {
   return _then(Passport(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as UniqueId,issuer: null == issuer ? _self.issuer : issuer // ignore: cast_nullable_to_non_nullable
-as PlaceCode,expiry: null == expiry ? _self.expiry : expiry // ignore: cast_nullable_to_non_nullable
-as Option<CalendarDate>,
+as PlaceCode,validity: null == validity ? _self.validity : validity // ignore: cast_nullable_to_non_nullable
+as Validity,
   ));
 }
 
@@ -294,13 +292,12 @@ as Option<CalendarDate>,
 
 
 class Visa extends TravelDocument implements EntryDocument {
-  const Visa({required this.id, required this.issuer, required this.expiry, required this.entries}): super._();
+  const Visa({required this.id, required this.issuer, required this.validity, required this.entries}): super._();
   
 
 @override final  UniqueId id;
 @override final  PlaceCode issuer;
-/// Last day it is valid, when known.
-@override final  Option<CalendarDate> expiry;
+@override final  Validity validity;
  final  VisaEntries entries;
 
 /// Create a copy of TravelDocument
@@ -313,18 +310,18 @@ $VisaCopyWith<Visa> get copyWith => _$VisaCopyWithImpl<Visa>(this, _$identity);
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is Visa&&(identical(other.id, id) || other.id == id)&&(identical(other.issuer, issuer) || other.issuer == issuer)&&(identical(other.expiry, expiry) || other.expiry == expiry)&&(identical(other.entries, entries) || other.entries == entries));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is Visa&&(identical(other.id, id) || other.id == id)&&(identical(other.issuer, issuer) || other.issuer == issuer)&&(identical(other.validity, validity) || other.validity == validity)&&(identical(other.entries, entries) || other.entries == entries));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,issuer,expiry,entries);
+    return Object.hash(runtimeType,id,issuer,validity,entries);
 }
 
 @override
 String toString() {
-    return 'TravelDocument.visa(id: $id, issuer: $issuer, expiry: $expiry, entries: $entries)';
+    return 'TravelDocument.visa(id: $id, issuer: $issuer, validity: $validity, entries: $entries)';
 }
 
 
@@ -335,7 +332,7 @@ abstract mixin class $VisaCopyWith<$Res> implements $TravelDocumentCopyWith<$Res
   factory $VisaCopyWith(Visa value, $Res Function(Visa) _then) = _$VisaCopyWithImpl;
 @override @useResult
 $Res call({
- UniqueId id, PlaceCode issuer, Option<CalendarDate> expiry, VisaEntries entries
+ UniqueId id, PlaceCode issuer, Validity validity, VisaEntries entries
 });
 
 
@@ -352,12 +349,12 @@ class _$VisaCopyWithImpl<$Res>
 
 /// Create a copy of TravelDocument
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? issuer = null,Object? expiry = null,Object? entries = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? issuer = null,Object? validity = null,Object? entries = null,}) {
   return _then(Visa(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as UniqueId,issuer: null == issuer ? _self.issuer : issuer // ignore: cast_nullable_to_non_nullable
-as PlaceCode,expiry: null == expiry ? _self.expiry : expiry // ignore: cast_nullable_to_non_nullable
-as Option<CalendarDate>,entries: null == entries ? _self.entries : entries // ignore: cast_nullable_to_non_nullable
+as PlaceCode,validity: null == validity ? _self.validity : validity // ignore: cast_nullable_to_non_nullable
+as Validity,entries: null == entries ? _self.entries : entries // ignore: cast_nullable_to_non_nullable
 as VisaEntries,
   ));
 }
@@ -369,13 +366,12 @@ as VisaEntries,
 
 
 class ResidencePermit extends TravelDocument implements EntryDocument {
-  const ResidencePermit({required this.id, required this.issuer, required this.expiry, required this.duration}): super._();
+  const ResidencePermit({required this.id, required this.issuer, required this.validity, required this.duration}): super._();
   
 
 @override final  UniqueId id;
 @override final  PlaceCode issuer;
-/// Last day it is valid, when known.
-@override final  Option<CalendarDate> expiry;
+@override final  Validity validity;
  final  PermitDuration duration;
 
 /// Create a copy of TravelDocument
@@ -388,18 +384,18 @@ $ResidencePermitCopyWith<ResidencePermit> get copyWith => _$ResidencePermitCopyW
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is ResidencePermit&&(identical(other.id, id) || other.id == id)&&(identical(other.issuer, issuer) || other.issuer == issuer)&&(identical(other.expiry, expiry) || other.expiry == expiry)&&(identical(other.duration, duration) || other.duration == duration));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is ResidencePermit&&(identical(other.id, id) || other.id == id)&&(identical(other.issuer, issuer) || other.issuer == issuer)&&(identical(other.validity, validity) || other.validity == validity)&&(identical(other.duration, duration) || other.duration == duration));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,issuer,expiry,duration);
+    return Object.hash(runtimeType,id,issuer,validity,duration);
 }
 
 @override
 String toString() {
-    return 'TravelDocument.residencePermit(id: $id, issuer: $issuer, expiry: $expiry, duration: $duration)';
+    return 'TravelDocument.residencePermit(id: $id, issuer: $issuer, validity: $validity, duration: $duration)';
 }
 
 
@@ -410,7 +406,7 @@ abstract mixin class $ResidencePermitCopyWith<$Res> implements $TravelDocumentCo
   factory $ResidencePermitCopyWith(ResidencePermit value, $Res Function(ResidencePermit) _then) = _$ResidencePermitCopyWithImpl;
 @override @useResult
 $Res call({
- UniqueId id, PlaceCode issuer, Option<CalendarDate> expiry, PermitDuration duration
+ UniqueId id, PlaceCode issuer, Validity validity, PermitDuration duration
 });
 
 
@@ -427,12 +423,12 @@ class _$ResidencePermitCopyWithImpl<$Res>
 
 /// Create a copy of TravelDocument
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? issuer = null,Object? expiry = null,Object? duration = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? issuer = null,Object? validity = null,Object? duration = null,}) {
   return _then(ResidencePermit(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as UniqueId,issuer: null == issuer ? _self.issuer : issuer // ignore: cast_nullable_to_non_nullable
-as PlaceCode,expiry: null == expiry ? _self.expiry : expiry // ignore: cast_nullable_to_non_nullable
-as Option<CalendarDate>,duration: null == duration ? _self.duration : duration // ignore: cast_nullable_to_non_nullable
+as PlaceCode,validity: null == validity ? _self.validity : validity // ignore: cast_nullable_to_non_nullable
+as Validity,duration: null == duration ? _self.duration : duration // ignore: cast_nullable_to_non_nullable
 as PermitDuration,
   ));
 }

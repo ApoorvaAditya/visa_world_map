@@ -147,6 +147,13 @@ abstract final class AppIcons {
     sfSymbol: 'arrow.up.right.square',
   );
 
+  /// Change something.
+  static const AppIcon edit = AppIcon._(
+    material: Icons.edit_outlined,
+    cupertino: CupertinoIcons.pencil,
+    sfSymbol: 'pencil',
+  );
+
   /// Leads to another page.
   static const AppIcon forward = AppIcon._(
     material: Icons.chevron_right,

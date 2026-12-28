@@ -10,6 +10,7 @@ import 'package:visa_world_map/features/travel_documents/data/models/travel_docu
 import 'package:visa_world_map/features/travel_documents/data/repositories/travel_documents_repository_impl.dart';
 import 'package:visa_world_map/features/travel_documents/domain/entities/travel_document.dart';
 import 'package:visa_world_map/features/travel_documents/domain/failures/travel_documents_failure.dart';
+import 'package:visa_world_map/features/travel_documents/domain/value_objects/validity.dart';
 
 import '../../../helpers/fixtures.dart';
 
@@ -28,7 +29,7 @@ void main() {
   });
 
   final documents = [
-    passportOf('IND', expiry: '2030-01-31'),
+    passportOf('IND', issued: '2020-02-01', expiry: '2030-01-31'),
     passportOf('MEX'),
     visaOf('USA', expiry: '2027-03-14'),
     visaOf('GBR', entries: VisaEntries.single),
@@ -53,6 +54,7 @@ void main() {
       TravelDocument document,
       String kind,
       String issuer, {
+      String? issued,
       String? expiry,
       String? entries,
       String? duration,
@@ -60,6 +62,7 @@ void main() {
       'id': document.id.value,
       'kind': kind,
       'issuer': issuer,
+      'issued': issued,
       'expiry': expiry,
       'entries': entries,
       'duration': duration,
@@ -67,7 +70,13 @@ void main() {
 
     expect(json, {
       'documents': [
-        entry(documents[0], 'passport', 'IND', expiry: '2030-01-31'),
+        entry(
+          documents[0],
+          'passport',
+          'IND',
+          issued: '2020-02-01',
+          expiry: '2030-01-31',
+        ),
         entry(documents[1], 'passport', 'MEX'),
         entry(
           documents[2],
@@ -125,6 +134,35 @@ void main() {
           const TravelDocumentsFailure.corruptedData(),
         ),
         reason: raw,
+      );
+    }
+  });
+
+  test('a bad day of issue is dropped, not the document', () async {
+    for (final (issued, expiry, expected) in [
+      // As it was stored before there was one.
+      (null, '2027-03-14', validityOf(expiry: '2027-03-14')),
+      ('2026-02-30', '2027-03-14', validityOf(expiry: '2027-03-14')),
+      ('2027-03-15', '2027-03-14', validityOf(expiry: '2027-03-14')),
+      ('soon', null, Validity.unknown),
+      ('2026-03-01', null, validityOf(issued: '2026-03-01')),
+    ]) {
+      storage.data[TravelDocumentsLocalDataSourceImpl.key] = jsonEncode({
+        'documents': [
+          {
+            'id': idOf('x').value,
+            'kind': 'passport',
+            'issuer': 'IND',
+            'issued': ?issued,
+            'expiry': ?expiry,
+          },
+        ],
+      });
+      final documents = await repository.getAll();
+      expect(
+        documents.getOrElse((f) => fail('$f')).single.validity,
+        expected,
+        reason: '$issued',
       );
     }
   });

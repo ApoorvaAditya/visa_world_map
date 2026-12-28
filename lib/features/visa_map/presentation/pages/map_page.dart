@@ -13,6 +13,7 @@ import 'package:visa_world_map/features/travel_documents/domain/entities/travel_
 import 'package:visa_world_map/features/travel_documents/presentation/bloc/travel_documents_bloc.dart';
 import 'package:visa_world_map/features/visa_map/domain/entities/map_view.dart';
 import 'package:visa_world_map/features/visa_map/domain/entities/visa_catalog.dart';
+import 'package:visa_world_map/features/visa_map/domain/services/document_impact.dart';
 import 'package:visa_world_map/features/visa_map/domain/services/visa_advice.dart';
 import 'package:visa_world_map/features/visa_map/presentation/bloc/visa_map_bloc.dart';
 import 'package:visa_world_map/features/visa_map/presentation/l10n/visa_map_presentation.dart';
@@ -129,6 +130,15 @@ class _MapWithControls extends HookWidget {
           () => view.access,
           (idea) => view.accessAfter(idea.changes.items),
         ),
+        SceneDocument(:final id) => documentImpact(view, id).match(
+          () => view.access,
+          (impact) => switch (impact) {
+            ImpactOnEverything() => view.access,
+            ImpactOnPlaces(:final changes) => {
+              for (final change in changes) change.place: change.after,
+            },
+          },
+        ),
       };
       return {
         for (final MapEntry(key: code, value: access) in access.entries)
@@ -141,9 +151,13 @@ class _MapWithControls extends HookWidget {
         SceneWithVisa(issuer: IssuerZone(:final zone)) => {
           ...?view.catalog.zones[zone],
         },
+        SceneDocument(:final id) => {
+          for (final document in view.documents)
+            if (document.id == id && document is EntryDocument) document.issuer,
+        },
         SceneToday() || SceneCountry() || SceneLater() => const <PlaceCode>{},
       },
-      [scene, view.catalog],
+      [scene, view.catalog, view.documents],
     );
     final banner = switch (scene) {
       SceneToday() || SceneCountry() => null,
@@ -154,6 +168,16 @@ class _MapWithControls extends HookWidget {
         context.l10n,
         context.placeNames,
       ),
+      SceneDocument(:final id) => documentImpact(view, id).match(
+        () => null,
+        (impact) => switch (impact) {
+          ImpactOnPlaces(:final document, changes: [_, ...]) =>
+            context.l10n.impactBanner(
+              document.inSentence(context.l10n, context.placeNames),
+            ),
+          ImpactOnPlaces() || ImpactOnEverything() => null,
+        },
+      ),
     };
     return Stack(
       children: [
@@ -163,7 +187,10 @@ class _MapWithControls extends HookWidget {
             lit: lit,
             selected: switch (scene) {
               SceneCountry(:final code) => Some(code),
-              SceneToday() || SceneLater() || SceneWithVisa() => const None(),
+              SceneToday() ||
+              SceneLater() ||
+              SceneWithVisa() ||
+              SceneDocument() => const None(),
             },
             start: view.documents.whereType<Passport>().firstOption.map(
               (passport) => passport.issuer,
@@ -237,7 +264,7 @@ class _MapWithControls extends HookWidget {
     switch (scene) {
       case SceneCountry():
         country.replace(context);
-      case SceneToday() || SceneLater() || SceneWithVisa():
+      case SceneToday() || SceneLater() || SceneWithVisa() || SceneDocument():
         country.push<void>(context).ignore();
     }
   }

@@ -292,7 +292,7 @@ as List<TravelDocumentModel>,
 /// @nodoc
 mixin _$TravelDocumentModel {
 
- String get id; String get kind; String get issuer; String? get expiry; String? get entries; String? get duration;
+ String get id; String get kind; String get issuer; String? get issued; String? get expiry; String? get entries; String? get duration;
 /// Create a copy of TravelDocumentModel
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -306,20 +306,20 @@ $TravelDocumentModelCopyWith<TravelDocumentModel> get copyWith => _$TravelDocume
 @override
 bool operator ==(Object other) {
   final _this = this as TravelDocumentModel;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is TravelDocumentModel&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.kind, _this.kind) || other.kind == _this.kind)&&(identical(other.issuer, _this.issuer) || other.issuer == _this.issuer)&&(identical(other.expiry, _this.expiry) || other.expiry == _this.expiry)&&(identical(other.entries, _this.entries) || other.entries == _this.entries)&&(identical(other.duration, _this.duration) || other.duration == _this.duration));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is TravelDocumentModel&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.kind, _this.kind) || other.kind == _this.kind)&&(identical(other.issuer, _this.issuer) || other.issuer == _this.issuer)&&(identical(other.issued, _this.issued) || other.issued == _this.issued)&&(identical(other.expiry, _this.expiry) || other.expiry == _this.expiry)&&(identical(other.entries, _this.entries) || other.entries == _this.entries)&&(identical(other.duration, _this.duration) || other.duration == _this.duration));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as TravelDocumentModel;
-  return Object.hash(runtimeType,_this.id,_this.kind,_this.issuer,_this.expiry,_this.entries,_this.duration);
+  return Object.hash(runtimeType,_this.id,_this.kind,_this.issuer,_this.issued,_this.expiry,_this.entries,_this.duration);
 }
 
 @override
 String toString() {
   final _this = this as TravelDocumentModel;
-  return 'TravelDocumentModel(id: ${_this.id}, kind: ${_this.kind}, issuer: ${_this.issuer}, expiry: ${_this.expiry}, entries: ${_this.entries}, duration: ${_this.duration})';
+  return 'TravelDocumentModel(id: ${_this.id}, kind: ${_this.kind}, issuer: ${_this.issuer}, issued: ${_this.issued}, expiry: ${_this.expiry}, entries: ${_this.entries}, duration: ${_this.duration})';
 }
 
 
@@ -330,7 +330,7 @@ abstract mixin class $TravelDocumentModelCopyWith<$Res>  {
   factory $TravelDocumentModelCopyWith(TravelDocumentModel value, $Res Function(TravelDocumentModel) _then) = _$TravelDocumentModelCopyWithImpl;
 @useResult
 $Res call({
- String id, String kind, String issuer, String? expiry, String? entries, String? duration
+ String id, String kind, String issuer, String? issued, String? expiry, String? entries, String? duration
 });
 
 
@@ -347,12 +347,13 @@ class _$TravelDocumentModelCopyWithImpl<$Res>
 
 /// Create a copy of TravelDocumentModel
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? kind = null,Object? issuer = null,Object? expiry = freezed,Object? entries = freezed,Object? duration = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? kind = null,Object? issuer = null,Object? issued = freezed,Object? expiry = freezed,Object? entries = freezed,Object? duration = freezed,}) {
   return _then(TravelDocumentModel(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,kind: null == kind ? _self.kind : kind // ignore: cast_nullable_to_non_nullable
 as String,issuer: null == issuer ? _self.issuer : issuer // ignore: cast_nullable_to_non_nullable
-as String,expiry: freezed == expiry ? _self.expiry : expiry // ignore: cast_nullable_to_non_nullable
+as String,issued: freezed == issued ? _self.issued : issued // ignore: cast_nullable_to_non_nullable
+as String?,expiry: freezed == expiry ? _self.expiry : expiry // ignore: cast_nullable_to_non_nullable
 as String?,entries: freezed == entries ? _self.entries : entries // ignore: cast_nullable_to_non_nullable
 as String?,duration: freezed == duration ? _self.duration : duration // ignore: cast_nullable_to_non_nullable
 as String?,
@@ -440,10 +441,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String kind,  String issuer,  String? expiry,  String? entries,  String? duration)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String kind,  String issuer,  String? issued,  String? expiry,  String? entries,  String? duration)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _TravelDocumentModel() when $default != null:
-return $default(_that.id,_that.kind,_that.issuer,_that.expiry,_that.entries,_that.duration);case _:
+return $default(_that.id,_that.kind,_that.issuer,_that.issued,_that.expiry,_that.entries,_that.duration);case _:
   return orElse();
 
 }
@@ -461,10 +462,10 @@ return $default(_that.id,_that.kind,_that.issuer,_that.expiry,_that.entries,_tha
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String kind,  String issuer,  String? expiry,  String? entries,  String? duration)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String kind,  String issuer,  String? issued,  String? expiry,  String? entries,  String? duration)  $default,) {final _that = this;
 switch (_that) {
 case _TravelDocumentModel():
-return $default(_that.id,_that.kind,_that.issuer,_that.expiry,_that.entries,_that.duration);case _:
+return $default(_that.id,_that.kind,_that.issuer,_that.issued,_that.expiry,_that.entries,_that.duration);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -481,10 +482,10 @@ return $default(_that.id,_that.kind,_that.issuer,_that.expiry,_that.entries,_tha
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String kind,  String issuer,  String? expiry,  String? entries,  String? duration)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String kind,  String issuer,  String? issued,  String? expiry,  String? entries,  String? duration)?  $default,) {final _that = this;
 switch (_that) {
 case _TravelDocumentModel() when $default != null:
-return $default(_that.id,_that.kind,_that.issuer,_that.expiry,_that.entries,_that.duration);case _:
+return $default(_that.id,_that.kind,_that.issuer,_that.issued,_that.expiry,_that.entries,_that.duration);case _:
   return null;
 
 }
@@ -496,12 +497,13 @@ return $default(_that.id,_that.kind,_that.issuer,_that.expiry,_that.entries,_tha
 @JsonSerializable()
 
 class _TravelDocumentModel extends TravelDocumentModel {
-  const _TravelDocumentModel({required this.id, required this.kind, required this.issuer, this.expiry, this.entries, this.duration}): super._();
+  const _TravelDocumentModel({required this.id, required this.kind, required this.issuer, this.issued, this.expiry, this.entries, this.duration}): super._();
   factory _TravelDocumentModel.fromJson(Map<String, dynamic> json) => _$TravelDocumentModelFromJson(json);
 
 @override final  String id;
 @override final  String kind;
 @override final  String issuer;
+@override final  String? issued;
 @override final  String? expiry;
 @override final  String? entries;
 @override final  String? duration;
@@ -519,18 +521,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _TravelDocumentModel&&(identical(other.id, id) || other.id == id)&&(identical(other.kind, kind) || other.kind == kind)&&(identical(other.issuer, issuer) || other.issuer == issuer)&&(identical(other.expiry, expiry) || other.expiry == expiry)&&(identical(other.entries, entries) || other.entries == entries)&&(identical(other.duration, duration) || other.duration == duration));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _TravelDocumentModel&&(identical(other.id, id) || other.id == id)&&(identical(other.kind, kind) || other.kind == kind)&&(identical(other.issuer, issuer) || other.issuer == issuer)&&(identical(other.issued, issued) || other.issued == issued)&&(identical(other.expiry, expiry) || other.expiry == expiry)&&(identical(other.entries, entries) || other.entries == entries)&&(identical(other.duration, duration) || other.duration == duration));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,kind,issuer,expiry,entries,duration);
+    return Object.hash(runtimeType,id,kind,issuer,issued,expiry,entries,duration);
 }
 
 @override
 String toString() {
-    return 'TravelDocumentModel(id: $id, kind: $kind, issuer: $issuer, expiry: $expiry, entries: $entries, duration: $duration)';
+    return 'TravelDocumentModel(id: $id, kind: $kind, issuer: $issuer, issued: $issued, expiry: $expiry, entries: $entries, duration: $duration)';
 }
 
 
@@ -541,7 +543,7 @@ abstract mixin class _$TravelDocumentModelCopyWith<$Res> implements $TravelDocum
   factory _$TravelDocumentModelCopyWith(_TravelDocumentModel value, $Res Function(_TravelDocumentModel) _then) = __$TravelDocumentModelCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String kind, String issuer, String? expiry, String? entries, String? duration
+ String id, String kind, String issuer, String? issued, String? expiry, String? entries, String? duration
 });
 
 
@@ -558,12 +560,13 @@ class __$TravelDocumentModelCopyWithImpl<$Res>
 
 /// Create a copy of TravelDocumentModel
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? kind = null,Object? issuer = null,Object? expiry = freezed,Object? entries = freezed,Object? duration = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? kind = null,Object? issuer = null,Object? issued = freezed,Object? expiry = freezed,Object? entries = freezed,Object? duration = freezed,}) {
   return _then(_TravelDocumentModel(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,kind: null == kind ? _self.kind : kind // ignore: cast_nullable_to_non_nullable
 as String,issuer: null == issuer ? _self.issuer : issuer // ignore: cast_nullable_to_non_nullable
-as String,expiry: freezed == expiry ? _self.expiry : expiry // ignore: cast_nullable_to_non_nullable
+as String,issued: freezed == issued ? _self.issued : issued // ignore: cast_nullable_to_non_nullable
+as String?,expiry: freezed == expiry ? _self.expiry : expiry // ignore: cast_nullable_to_non_nullable
 as String?,entries: freezed == entries ? _self.entries : entries // ignore: cast_nullable_to_non_nullable
 as String?,duration: freezed == duration ? _self.duration : duration // ignore: cast_nullable_to_non_nullable
 as String?,

@@ -72,6 +72,9 @@ abstract class PlaceChange with _$PlaceChange {
       ? const None()
       : Some(PlaceChange._internal(place, before, after));
 
+  /// Whether you need no visit to an embassy any more.
+  bool get isOpening => !before.status.isReachable && after.status.isReachable;
+
   /// What it means.
   ChangeKind get kind {
     if (before.status.isEasierThan(after.status)) return ChangeKind.harder;

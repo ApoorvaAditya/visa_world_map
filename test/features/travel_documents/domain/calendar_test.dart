@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fpdart/fpdart.dart';
 import 'package:visa_world_map/features/travel_documents/domain/value_objects/calendar_date.dart';
 import 'package:visa_world_map/features/travel_documents/domain/value_objects/calendar_period.dart';
+import 'package:visa_world_map/features/travel_documents/domain/value_objects/validity.dart';
 
 import '../../../helpers/fixtures.dart';
 
@@ -148,6 +150,49 @@ void main() {
 
     test('without a last day it always counts', () {
       expect(passportOf('IND').isValidOn(dateOf('2099-01-01')), isTrue);
+    });
+
+    test('counts from the day it was issued', () {
+      final visa = visaOf('USA', issued: '2027-03-01', expiry: '2027-03-14');
+      expect(visa.isValidOn(dateOf('2027-02-28')), isFalse);
+      expect(visa.isValidOn(dateOf('2027-03-01')), isTrue);
+    });
+  });
+
+  group('Validity', () {
+    test('cannot end before it begins', () {
+      expect(
+        Validity.create(
+          issued: Some(dateOf('2027-03-02')),
+          expiry: Some(dateOf('2027-03-01')),
+        ).isLeft(),
+        isTrue,
+      );
+      expect(
+        validityOf(issued: '2027-03-01', expiry: '2027-03-01').issued,
+        Some(dateOf('2027-03-01')),
+      );
+    });
+
+    test('knows how much is left, with both days', () {
+      final tenDays = validityOf(issued: '2027-03-01', expiry: '2027-03-10');
+      for (final (day, share) in [
+        ('2027-02-01', 1.0),
+        ('2027-03-01', 1.0),
+        ('2027-03-06', 0.5),
+        ('2027-03-10', 0.1),
+        ('2027-03-11', 0.0),
+        ('2027-04-01', 0.0),
+      ]) {
+        expect(tenDays.shareLeftOn(dateOf(day)), Some(share), reason: day);
+      }
+      for (final half in [
+        Validity.unknown,
+        validityOf(issued: '2027-03-01'),
+        validityOf(expiry: '2027-03-01'),
+      ]) {
+        expect(half.shareLeftOn(dateOf('2027-03-01')), const None());
+      }
     });
   });
 }

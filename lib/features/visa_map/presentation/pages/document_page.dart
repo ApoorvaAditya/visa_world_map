@@ -1,0 +1,121 @@
+import 'package:app_core/app_core.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:fpdart/fpdart.dart' hide State;
+import 'package:material_ui/material_ui.dart';
+import 'package:visa_world_map/design_system/app_icon.dart';
+import 'package:visa_world_map/design_system/drawer_scaffold.dart';
+import 'package:visa_world_map/features/places/presentation/l10n/place_names.dart';
+import 'package:visa_world_map/features/places/presentation/widgets/place_flag.dart';
+import 'package:visa_world_map/features/visa_map/domain/entities/map_view.dart';
+import 'package:visa_world_map/features/visa_map/domain/entities/timeline_entry.dart';
+import 'package:visa_world_map/features/visa_map/domain/services/document_impact.dart';
+import 'package:visa_world_map/features/visa_map/presentation/bloc/visa_map_bloc.dart';
+import 'package:visa_world_map/features/visa_map/presentation/l10n/visa_map_presentation.dart';
+import 'package:visa_world_map/features/visa_map/presentation/routes/map_route.dart';
+import 'package:visa_world_map/features/visa_map/presentation/widgets/changes_page.dart';
+import 'package:visa_world_map/features/visa_map/presentation/widgets/place_changes.dart';
+import 'package:visa_world_map/l10n/l10n.dart';
+
+/// What one of your documents does for you, while the globe shows only the
+/// places where it makes a difference.
+class DocumentPage extends StatelessWidget {
+  /// Creates the page of the document with [id].
+  const new(this.id, {super.key});
+
+  /// Which document; `None` when the address makes no sense.
+  final Option<UniqueId> id;
+
+  @override
+  Widget build(BuildContext context) => BlocBuilder<VisaMapBloc, VisaMapState>(
+    builder: (context, state) => switch (state) {
+      VisaMapLoading() || VisaMapFailed() => const SizedBox.shrink(),
+      VisaMapReady(:final view) => _Content(id: id, view: view),
+    },
+  );
+}
+
+class _Content extends HookWidget {
+  const new({required this.id, required this.view});
+
+  final Option<UniqueId> id;
+  final MapView view;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final impact = useMemoized(
+      () => id.flatMap((id) => documentImpact(view, id)),
+      // The filter of the map does not matter here.
+      [id, view.catalog, view.documents, view.today],
+    );
+    return impact.match(
+      () => ChangesPage(
+        title: l10n.tabDocuments,
+        lines: [l10n.unknownDocument],
+        sections: const [],
+      ),
+      (impact) => _page(context, impact),
+    );
+  }
+
+  Widget _page(BuildContext context, DocumentImpact impact) {
+    final l10n = context.l10n;
+    final document = impact.subject;
+    final place = view.catalog.places[document.issuer];
+    return ChangesPage(
+      title: context.placeNames.nameOf(document.issuer),
+      picture: place == null ? null : PlaceFlag(place, size: 32),
+      action: DrawerIconButton(
+        icon: AppIcons.edit,
+        label: l10n.editDocument,
+        onPressed: () =>
+            EditDocumentRoute(id: document.id.value).push<void>(context),
+      ),
+      lines: [
+        [document.kind(l10n), ?document.detail(l10n)].join(', '),
+        if (document.issued case Some(value: final date))
+          l10n.issuedOn(date.label(l10n)),
+        if (document.expiry case Some(value: final date))
+          if (date.isBefore(view.today))
+            l10n.expiredOn(date.label(l10n))
+          else
+            l10n.validUntil(date.label(l10n)),
+        ...switch (impact) {
+          ImpactOnEverything() => [l10n.impactEverything],
+          ImpactOnPlaces(changes: []) => [l10n.impactNone],
+          ImpactOnPlaces() => const <String>[],
+        },
+      ],
+      sections: switch (impact) {
+        ImpactOnEverything() => const [],
+        ImpactOnPlaces(:final changes) => _sections(l10n, changes),
+      },
+    );
+  }
+
+  List<Widget> _sections(AppLocalizations l10n, List<PlaceChange> changes) {
+    final opened = changes.where((change) => change.isOpening).toList();
+    final eased = [
+      for (final change in changes)
+        if (change.kind == ChangeKind.easier && !change.isOpening) change,
+    ];
+    final others = [
+      for (final change in changes)
+        if (change.kind != ChangeKind.easier) change,
+    ];
+    return [
+      for (final (title, changes) in [
+        (l10n.impactOpens(opened.length), opened),
+        (l10n.impactEases(eased.length), eased),
+        (l10n.impactStay(others.length), others),
+      ])
+        if (changes.isNotEmpty)
+          PlaceChangesSection(
+            title: title,
+            changes: changes,
+            catalog: view.catalog,
+          ),
+    ];
+  }
+}

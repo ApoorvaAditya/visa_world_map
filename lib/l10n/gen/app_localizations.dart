@@ -962,12 +962,6 @@ abstract class AppLocalizations {
   /// **'Expiry date (optional)'**
   String get fieldExpiry;
 
-  /// Shown in the empty date field.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose a date'**
-  String get fieldExpiryHint;
-
   /// Label of the button that empties the date.
   ///
   /// In en, this message translates to:
@@ -1417,6 +1411,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Such as {places}'**
   String planExamples(String places);
+
+  /// The day a document was issued.
+  ///
+  /// In en, this message translates to:
+  /// **'Issued on {date}'**
+  String issuedOn(String date);
+
+  /// Name of the field for the day a document was issued.
+  ///
+  /// In en, this message translates to:
+  /// **'Issue date (optional)'**
+  String get fieldIssued;
+
+  /// Below the field for the issue date: why to fill it in. The card is the one of the document in the list.
+  ///
+  /// In en, this message translates to:
+  /// **'With both dates, the card shows how much time is left.'**
+  String get fieldIssuedHelp;
+
+  /// Button for the day a document was issued, while there is none.
+  ///
+  /// In en, this message translates to:
+  /// **'Add issue date'**
+  String get addIssued;
+
+  /// Button that empties the field for the issue date.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove issue date'**
+  String get fieldIssuedClear;
+
+  /// Above the control for picking the day a document was issued.
+  ///
+  /// In en, this message translates to:
+  /// **'Issue date'**
+  String get issuedPickerTitle;
+
+  /// On the page about a passport: what it does.
+  ///
+  /// In en, this message translates to:
+  /// **'This is your only valid passport, so everything depends on it. No visa or permit counts without it.'**
+  String get impactEverything;
+
+  /// On the page about a document that opens nothing, because it has expired or because others do the same.
+  ///
+  /// In en, this message translates to:
+  /// **'It makes no difference to where you can go right now.'**
+  String get impactNone;
+
+  /// Above the places you could not enter without an embassy visa if you did not have this document.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Opens 1 place} other{Opens {count} places}}'**
+  String impactOpens(int count);
+
+  /// Above the places that you could enter without this document too, but not as easily.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Makes 1 place easier} other{Makes {count} places easier}}'**
+  String impactEases(int count);
+
+  /// Above the places where this document only changes the length of the stay.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Changes how long you may stay in 1 place} other{Changes how long you may stay in {count} places}}'**
+  String impactStay(int count);
+
+  /// Over the globe, which shows only the places where one document makes a difference. The document is a phrase such as "United States visa".
+  ///
+  /// In en, this message translates to:
+  /// **'Where your {document} helps'**
+  String impactBanner(String document);
 }
 
 class _AppLocalizationsDelegate

@@ -54,6 +54,8 @@ void defineAppFlowTest({VoidCallback? beforeStart}) {
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(InkWell, 'India'));
     await tester.pumpAndSettle();
+    await tester.ensureVisible(buttonLabelled('Save'));
+    await tester.pumpAndSettle();
     await tester.pressButton('Save');
     await tester.pumpUntilFound(
       find.textContaining('without an embassy visit'),
@@ -66,6 +68,8 @@ void defineAppFlowTest({VoidCallback? beforeStart}) {
     await tester.ensureVisible(find.text('Add expiry date'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Add expiry date'));
+    await tester.pumpAndSettle();
+    await tester.pressButton('Edit document');
     await tester.pumpAndSettle();
     await tester.ensureVisible(buttonLabelled('Delete'));
     await tester.pumpAndSettle();

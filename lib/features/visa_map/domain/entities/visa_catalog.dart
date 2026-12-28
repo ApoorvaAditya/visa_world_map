@@ -326,5 +326,7 @@ abstract class VisaCatalog with _$VisaCatalog {
 
   /// Whether [document] unlocks [perk] on [date].
   bool unlocks(EntryDocument document, Perk perk, CalendarDate date) =>
-      accepts(perk, document) && perk.validity.isMetBy(document.expiry, date);
+      accepts(perk, document) &&
+      document.validity.hasBegunOn(date) &&
+      perk.validity.isMetBy(document.expiry, date);
 }

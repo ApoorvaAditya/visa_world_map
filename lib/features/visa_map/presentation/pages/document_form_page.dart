@@ -18,6 +18,7 @@ import 'package:visa_world_map/features/places/presentation/l10n/place_names.dar
 import 'package:visa_world_map/features/places/presentation/widgets/place_flag.dart';
 import 'package:visa_world_map/features/travel_documents/domain/entities/travel_document.dart';
 import 'package:visa_world_map/features/travel_documents/domain/value_objects/calendar_date.dart';
+import 'package:visa_world_map/features/travel_documents/domain/value_objects/validity.dart';
 import 'package:visa_world_map/features/travel_documents/presentation/bloc/travel_documents_bloc.dart';
 import 'package:visa_world_map/features/visa_map/domain/entities/map_view.dart';
 import 'package:visa_world_map/features/visa_map/presentation/bloc/visa_map_bloc.dart';
@@ -122,7 +123,7 @@ class _Form extends HookWidget {
       ),
     );
     final issuer = useState<PlaceCode?>(old?.issuer);
-    final expiry = useState(old?.expiry ?? const None());
+    final validity = useState(old?.validity ?? Validity.unknown);
     final entries = useState(switch (old) {
       Visa(:final entries) => entries,
       _ => VisaEntries.multiple,
@@ -132,24 +133,33 @@ class _Form extends HookWidget {
       _ => PermitDuration.temporary,
     });
 
+    // The pickers offer no day that would be refused here.
+    void setValidity(
+      Option<CalendarDate> issued,
+      Option<CalendarDate> expiry,
+    ) => validity.value = Validity.create(
+      issued: issued,
+      expiry: expiry,
+    ).getOrElse((_) => validity.value);
+
     void save(PlaceCode issuer) {
       context.read<TravelDocumentsBloc>().add(
         TravelDocumentsEvent.saved(switch (kind.value) {
           DocumentKind.passport => TravelDocument.passport(
             id: id,
             issuer: issuer,
-            expiry: expiry.value,
+            validity: validity.value,
           ),
           DocumentKind.visa => TravelDocument.visa(
             id: id,
             issuer: issuer,
-            expiry: expiry.value,
+            validity: validity.value,
             entries: entries.value,
           ),
           DocumentKind.permit => TravelDocument.residencePermit(
             id: id,
             issuer: issuer,
-            expiry: expiry.value,
+            validity: validity.value,
             duration: duration.value,
           ),
         }),
@@ -168,7 +178,8 @@ class _Form extends HookWidget {
       );
       if (confirmed && context.mounted) {
         bloc.add(TravelDocumentsEvent.deleted(id));
-        context.pop();
+        // The page below is about this document, too.
+        const MapRoute().go(context);
       }
     }
 
@@ -234,23 +245,32 @@ class _Form extends HookWidget {
             ),
           ),
         },
-        GroupedSection(
+        _DateSection(
+          header: l10n.fieldIssued,
+          footer: l10n.fieldIssuedHelp,
+          addLabel: l10n.addIssued,
+          clearLabel: l10n.fieldIssuedClear,
+          pickerTitle: l10n.issuedPickerTitle,
+          date: validity.value.issued,
+          first: CalendarDate.of(DateTime(view.today.local.year - 60)),
+          last: validity.value.expiry
+              .filter((day) => day.isBefore(view.today))
+              .getOrElse(() => view.today),
+          today: view.today,
+          onChanged: (issued) => setValidity(issued, validity.value.expiry),
+        ),
+        _DateSection(
           header: l10n.fieldExpiry,
-          children: [
-            _ExpiryRow(
-              expiry: expiry.value,
-              today: view.today,
-              onChanged: (value) => expiry.value = Some(value),
-            ),
-            // A row of its own: screen readers take a button inside another
-            // row for a part of it.
-            if (expiry.value.isSome())
-              GroupedRow(
-                leading: Icon(AppIcons.close.of(context)),
-                title: Text(l10n.fieldExpiryClear),
-                onTap: () => expiry.value = const None(),
-              ),
-          ],
+          addLabel: l10n.addExpiry,
+          clearLabel: l10n.fieldExpiryClear,
+          pickerTitle: l10n.expiryPickerTitle,
+          date: validity.value.expiry,
+          first: validity.value.issued.getOrElse(
+            () => CalendarDate.of(DateTime(view.today.local.year - 20)),
+          ),
+          last: CalendarDate.of(DateTime(view.today.local.year + 50, 12, 31)),
+          today: view.today,
+          onChanged: (expiry) => setValidity(validity.value.issued, expiry),
         ),
         AdaptiveButton(
           label: l10n.saveButton,
@@ -327,38 +347,70 @@ class _IssuerRow extends StatelessWidget {
   }
 }
 
-class _ExpiryRow extends StatelessWidget {
+/// A day that may be left out.
+class _DateSection extends StatelessWidget {
   const new({
-    required this.expiry,
+    required this.header,
+    required this.addLabel,
+    required this.clearLabel,
+    required this.pickerTitle,
+    required this.date,
+    required this.first,
+    required this.last,
     required this.today,
     required this.onChanged,
+    this.footer,
   });
 
-  final Option<CalendarDate> expiry;
+  final String header;
+  final String? footer;
+
+  /// Stands in the row while there is no day.
+  final String addLabel;
+  final String clearLabel;
+  final String pickerTitle;
+  final Option<CalendarDate> date;
+
+  /// The days to choose from.
+  final CalendarDate first;
+  final CalendarDate last;
   final CalendarDate today;
-  final ValueChanged<CalendarDate> onChanged;
+  final ValueChanged<Option<CalendarDate>> onChanged;
 
   @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    return GroupedRow(
-      leading: Icon(AppIcons.calendar.of(context)),
-      title: Text(
-        expiry.match(() => l10n.fieldExpiryHint, (date) => date.label(l10n)),
+  Widget build(BuildContext context) => GroupedSection(
+    header: header,
+    footer: footer,
+    children: [
+      GroupedRow(
+        leading: Icon(AppIcons.calendar.of(context)),
+        title: Text(
+          date.match(() => addLabel, (date) => date.label(context.l10n)),
+        ),
+        trailing: Icon(AppIcons.choose.of(context)),
+        onTap: () async {
+          final picked = await pickDate(
+            context,
+            title: pickerTitle,
+            initialDate: date
+                .getOrElse(() => today.isAfter(last) ? last : today)
+                .local,
+            firstDate: first.local,
+            lastDate: last.local,
+          );
+          if (picked != null && context.mounted) {
+            onChanged(Some(CalendarDate.of(picked)));
+          }
+        },
       ),
-      trailing: Icon(AppIcons.choose.of(context)),
-      onTap: () async {
-        final picked = await pickDate(
-          context,
-          title: l10n.expiryPickerTitle,
-          initialDate: expiry.getOrElse(() => today).local,
-          firstDate: DateTime(today.local.year - 20),
-          lastDate: DateTime(today.local.year + 50, 12, 31),
-        );
-        if (picked != null && context.mounted) {
-          onChanged(CalendarDate.of(picked));
-        }
-      },
-    );
-  }
+      // A row of its own: screen readers take a button inside another row for
+      // a part of it.
+      if (date.isSome())
+        GroupedRow(
+          leading: Icon(AppIcons.close.of(context)),
+          title: Text(clearLabel),
+          onTap: () => onChanged(const None()),
+        ),
+    ],
+  );
 }

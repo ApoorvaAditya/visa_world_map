@@ -1,3 +1,4 @@
+import 'package:app_core/app_core.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:visa_world_map/features/places/domain/value_objects/place_code.dart';
 import 'package:visa_world_map/features/travel_documents/domain/value_objects/calendar_date.dart';
@@ -19,4 +20,7 @@ sealed class MapScene with _$MapScene {
 
   /// Every country as it would be with the visa of [issuer].
   const factory withVisa(Issuer issuer) = SceneWithVisa;
+
+  /// Only the countries where your document with [id] makes a difference.
+  const factory document(UniqueId id) = SceneDocument;
 }

@@ -16,6 +16,8 @@ import 'package:visa_world_map/features/visa_map/presentation/pages/search_page.
 import 'package:visa_world_map/features/visa_map/presentation/widgets/access_bar.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/documents_tab.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/timeline_tab.dart';
+import 'package:visa_world_map/theme/app_theme.dart';
+import 'package:visa_world_map/theme/map_colors.dart';
 
 import '../../../../helpers/fixtures.dart';
 import '../../../../helpers/map_app.dart';
@@ -248,12 +250,49 @@ void main() {
       );
     });
 
-    testWidgets('open for changes; new ones start as a visa', (tester) async {
+    testWidgets('come with passports first, then the longest', (tester) async {
+      await open(tester, [
+        visaOf('GBR'),
+        visaOf('USA', expiry: '2027-02-14'),
+        permitOf('DEU', expiry: '2026-11-30'),
+        passportOf('BRA'),
+        permitOf('CAN', expiry: '2030-01-01'),
+        visaOf('JPN'),
+        passportOf('IND', expiry: '2031-12-27'),
+      ], tab: 'Documents');
+      final names = [
+        for (final card in tester.widgetList<DocumentCard>(
+          find.byType(DocumentCard, skipOffstage: false),
+        ))
+          card.document.issuer.value,
+      ];
+      expect(names, ['IND', 'BRA', 'CAN', 'USA', 'DEU', 'GBR', 'JPN']);
+    });
+
+    testWidgets('show what is left once both days are known', (tester) async {
+      await open(tester, [
+        passportOf('IND', issued: '2026-01-01', expiry: '2028-01-01'),
+        visaOf('USA', issued: '2026-01-01', expiry: '2027-04-01'),
+        visaOf('GBR', issued: '2026-01-01', expiry: '2027-01-20'),
+        visaOf('JPN', expiry: '2027-01-20'),
+      ], tab: 'Documents');
+      final bars = tester.widgetList<LinearProgressIndicator>(
+        find.byType(LinearProgressIndicator),
+      );
+      final scheme = AppTheme.standard().colorScheme;
+      expect(
+        [for (final bar in bars) bar.color],
+        [scheme.primary, MapColors.expiring, scheme.error],
+      );
+      expect(bars.first.value, closeTo(0.5, 0.01));
+    });
+
+    testWidgets('open what they do; new ones start as a visa', (tester) async {
       final visa = visaOf('USA');
       final app = await open(tester, [india, visa], tab: 'Documents');
       await tester.tap(find.text('Visa, Multiple entries'));
       await tester.pumpAndSettle();
-      expect(app.router.state.uri.path, '/documents/edit/${visa.id.value}');
+      expect(app.router.state.uri.path, '/documents/${visa.id.value}');
 
       app.router.pop();
       await tester.pumpAndSettle();
