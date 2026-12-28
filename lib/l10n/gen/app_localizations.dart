@@ -800,23 +800,17 @@ abstract class AppLocalizations {
   /// **'What will change'**
   String get changesTitle;
 
-  /// A future status of a country.
-  ///
-  /// In en, this message translates to:
-  /// **'From {date}: {status}'**
-  String changeItem(String date, String status);
-
   /// Tooltip and screen reader label of the cross that closes a page
   ///
   /// In en, this message translates to:
   /// **'Close'**
   String get closeButtonLabel;
 
-  /// On the page of a country, for the day on which the last passport is no longer valid. The document comes from the document messages.
+  /// On the page about a country, below the reason: the last passport has expired.
   ///
   /// In en, this message translates to:
-  /// **'From {date}: your {document} is no longer valid'**
-  String changeNoPassport(String date, String document);
+  /// **'From {date} you need a new passport'**
+  String changeNoPassport(String date);
 
   /// Shown for a link to a country that does not exist.
   ///
@@ -956,17 +950,11 @@ abstract class AppLocalizations {
   /// **'Choose a country'**
   String get fieldIssuerHint;
 
-  /// Label of a form field.
+  /// Heading of the date in the form for a document, and title of its calendar.
   ///
   /// In en, this message translates to:
-  /// **'Expiry date (optional)'**
+  /// **'Expiry date'**
   String get fieldExpiry;
-
-  /// Label of the button that empties the date.
-  ///
-  /// In en, this message translates to:
-  /// **'Remove expiry date'**
-  String get fieldExpiryClear;
 
   /// Label of a form field.
   ///
@@ -979,12 +967,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Residence'**
   String get fieldPermit;
-
-  /// Title of the calendar for the expiry date of a document.
-  ///
-  /// In en, this message translates to:
-  /// **'Expiry date'**
-  String get expiryPickerTitle;
 
   /// Button that takes over the day chosen in a calendar.
   ///
@@ -1382,35 +1364,17 @@ abstract class AppLocalizations {
   /// **'Issued on {date}'**
   String issuedOn(String date);
 
-  /// Name of the field for the day a document was issued.
+  /// Heading of the date in the form for a document, and title of its calendar.
   ///
   /// In en, this message translates to:
-  /// **'Issue date (optional)'**
+  /// **'Issue date'**
   String get fieldIssued;
-
-  /// Below the field for the issue date: why to fill it in. The card is the one of the document in the list.
-  ///
-  /// In en, this message translates to:
-  /// **'With both dates, the card shows how much time is left.'**
-  String get fieldIssuedHelp;
 
   /// Button for the day a document was issued, while there is none.
   ///
   /// In en, this message translates to:
   /// **'Add issue date'**
   String get addIssued;
-
-  /// Button that empties the field for the issue date.
-  ///
-  /// In en, this message translates to:
-  /// **'Remove issue date'**
-  String get fieldIssuedClear;
-
-  /// Above the control for picking the day a document was issued.
-  ///
-  /// In en, this message translates to:
-  /// **'Issue date'**
-  String get issuedPickerTitle;
 
   /// On the page about a passport: what it does.
   ///
@@ -1556,17 +1520,65 @@ abstract class AppLocalizations {
   /// **'Also gets you into: {places}'**
   String planAlsoOpens(String places);
 
-  /// On a visa the user does not have, when it opens nothing new: countries that would get easier. A list of names.
-  ///
-  /// In en, this message translates to:
-  /// **'Also easier to enter: {places}'**
-  String planAlsoEases(String places);
-
   /// A list of names that goes on.
   ///
   /// In en, this message translates to:
   /// **'{places} and more'**
   String listMore(String places);
+
+  /// On the page of the user's own country: how they get in.
+  ///
+  /// In en, this message translates to:
+  /// **'You are a passport holder'**
+  String get wayHome;
+
+  /// What a first passport brings, on a day to come.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{You can go to 1 place without an embassy visit} other{You can go to {count} places without an embassy visit}}'**
+  String timelineOpened(int count);
+
+  /// What a first passport brought, on a day in the past.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{You could go to 1 place without an embassy visit} other{You could go to {count} places without an embassy visit}}'**
+  String timelineOpenedPast(int count);
+
+  /// Badge on the day of the timeline from which the user can go to more places than on any other day.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Most access: 1 place} other{Most access: {count} places}}'**
+  String timelinePeak(int count);
+
+  /// On the page about a country: why something will change. {document} is such as "Canada visa".
+  ///
+  /// In en, this message translates to:
+  /// **'Your {document} expires'**
+  String causeExpires(String document);
+
+  /// On the page about a country, below the reason: how you get in from a day on. {status} is the name of an AccessStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'From {date} {status, select, home{you are a passport holder} noVisa{you need no visa} covered{your visa or permit gets you in} onArrival{you get a visa on arrival} online{you have to apply online} embassy{you need a visa from an embassy} restricted{entry is restricted} other{nothing is known}}'**
+  String changeEffect(String date, String status);
+
+  /// On the page about a country, below the reason: how long you may stay from a day on.
+  ///
+  /// In en, this message translates to:
+  /// **'From {date}: {stay}'**
+  String changeStay(String date, String stay);
+
+  /// When the rules no longer say how long you may stay.
+  ///
+  /// In en, this message translates to:
+  /// **'Length of stay not known'**
+  String get stayUnknown;
+
+  /// Below a field of a form that was left empty when saving.
+  ///
+  /// In en, this message translates to:
+  /// **'This field is required'**
+  String get fieldRequired;
 }
 
 class _AppLocalizationsDelegate

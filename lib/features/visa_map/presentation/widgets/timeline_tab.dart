@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:fpdart/fpdart.dart' hide State;
 import 'package:material_ui/material_ui.dart';
 import 'package:visa_world_map/design_system/app_icon.dart';
 import 'package:visa_world_map/design_system/glass.dart';
@@ -63,6 +64,7 @@ class TimelineTab extends HookWidget {
             itemBuilder: (context, index) => _Entry(
               entry: past[past.length - 1 - index],
               today: view.today,
+              peak: view.timeline.peak,
               startsLine: index == past.length - 1,
             ),
           ),
@@ -98,6 +100,7 @@ class TimelineTab extends HookWidget {
               itemBuilder: (context, index) => _Entry(
                 entry: upcoming[index],
                 today: view.today,
+                peak: view.timeline.peak,
                 endsLine: index == upcoming.length - 1,
               ),
             ),
@@ -258,12 +261,16 @@ class _Entry extends StatelessWidget {
   const new({
     required this.entry,
     required this.today,
+    required this.peak,
     this.startsLine = false,
     this.endsLine = false,
   });
 
   final TimelineEntry entry;
   final CalendarDate today;
+
+  /// The best day of the timeline, which may be this one.
+  final Option<AccessPeak> peak;
   final bool startsLine;
   final bool endsLine;
 
@@ -274,7 +281,7 @@ class _Entry extends StatelessWidget {
     final isPast = entry.isPastOn(today);
     final titleStyle = context.textTheme.titleLarge;
     final open = switch (entry) {
-      AccessChanged(:final date) => () {
+      AccessChanged(:final date) || AccessBegan(:final date) => () {
         uncoverGlobe(context);
         DayRoute.of(date).push<void>(context).ignore();
       },
@@ -313,6 +320,12 @@ class _Entry extends StatelessWidget {
                       spacing: context.spacing.xs,
                       children: [
                         Text(entry.date.label(l10n), style: titleStyle),
+                        if (peak case Some(value: final peak)
+                            when peak.date == entry.date)
+                          Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 4),
+                            child: _PeakBadge(peak),
+                          ),
                         Text(
                           entry.distance(l10n, today),
                           style: context.textTheme.bodyMedium,
@@ -344,6 +357,46 @@ class _Entry extends StatelessWidget {
                 ],
               ),
             ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Marks the day from which you can go to more places than on any other.
+class _PeakBadge extends StatelessWidget {
+  const new(this.peak);
+
+  final AccessPeak peak;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = context.colorScheme.onPrimary;
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: DecoratedBox(
+        decoration: ShapeDecoration(
+          shape: const StadiumBorder(),
+          color: context.colorScheme.primary,
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            spacing: 6,
+            children: [
+              Icon(AppIcons.best.of(context), size: 13, color: color),
+              Flexible(
+                child: Text(
+                  context.l10n.timelinePeak(peak.places),
+                  style: context.textTheme.labelMedium?.copyWith(
+                    color: color,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
       ),

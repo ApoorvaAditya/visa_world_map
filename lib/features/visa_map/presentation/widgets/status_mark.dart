@@ -80,6 +80,8 @@ class StatusChange extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    // Nothing was known before your first passport.
+    if (before.status == AccessStatus.notSet) return StatusLabel(after.status);
     final sameStatus = before.status == after.status;
     String words(PlaceAccess access) => sameStatus
         ? access.stayLabel(l10n) ?? access.status.label(l10n)

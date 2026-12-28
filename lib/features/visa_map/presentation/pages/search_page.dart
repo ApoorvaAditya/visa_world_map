@@ -34,6 +34,18 @@ class _Search extends HookWidget {
     final l10n = context.l10n;
     final names = context.placeNames;
     final query = useState('');
+    // The keyboard is up whenever this page is, also after a country that was
+    // opened from here.
+    final focus = useFocusNode();
+    final isOnTop = ModalRoute.of(context)?.isCurrent ?? true;
+    useEffect(() {
+      if (!isOnTop) return null;
+      // A covered drawer takes no focus until it has been built again.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (context.mounted) focus.requestFocus();
+      });
+      return null;
+    }, [isOnTop]);
     final found = useMemoized(
       () => view.catalog.search(query.value, names: names, l10n: l10n),
       [view.catalog, query.value, names, l10n],
@@ -42,7 +54,7 @@ class _Search extends HookWidget {
       children: [
         DrawerBar(
           child: PlaceSearchField(
-            autofocus: true,
+            focusNode: focus,
             onChanged: (text) => query.value = text,
           ),
         ),

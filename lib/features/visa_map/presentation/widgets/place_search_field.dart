@@ -13,13 +13,13 @@ import 'package:visa_world_map/theme/theme_context.dart';
 /// Searches places by name.
 class PlaceSearchField extends HookWidget {
   /// Creates the field.
-  const new({required this.onChanged, this.autofocus = false, super.key});
+  const new({required this.onChanged, this.focusNode, super.key});
 
   /// Called with what is typed.
   final ValueChanged<String> onChanged;
 
-  /// Whether to start with the keyboard open.
-  final bool autofocus;
+  /// Lets others open the keyboard again. It starts open.
+  final FocusNode? focusNode;
 
   static const double _height = 44;
 
@@ -31,7 +31,8 @@ class PlaceSearchField extends HookWidget {
     return switch (UiStyle.of(context)) {
       UiStyle.apple || UiStyle.appleDrawn => CupertinoSearchTextField(
         controller: controller,
-        autofocus: autofocus,
+        focusNode: focusNode,
+        autofocus: true,
         autocorrect: false,
         onChanged: onChanged,
         placeholder: context.l10n.searchPlaces,
@@ -57,7 +58,8 @@ class PlaceSearchField extends HookWidget {
       ),
       UiStyle.material => TextField(
         controller: controller,
-        autofocus: autofocus,
+        focusNode: focusNode,
+        autofocus: true,
         autocorrect: false,
         textInputAction: TextInputAction.search,
         onChanged: onChanged,

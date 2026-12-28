@@ -53,7 +53,8 @@ void main() {
       'Visa from an embassy',
       'With your India passport',
       'What will change',
-      'From Jul 1, 2027: Embassy',
+      'Your United States visa expires',
+      'From Jul 1, 2027 you need a visa from an embassy',
     ]) {
       expect(find.text(text), findsOneWidget, reason: text);
     }
@@ -288,8 +289,9 @@ void main() {
   group('without a valid passport', () {
     testWidgets('says from when, and why', (tester) async {
       await open(tester, 'MEX', [passportOf('IND', expiry: '2031-12-27')]);
+      expect(find.text('Your India passport expires'), findsOneWidget);
       expect(
-        find.text('From Dec 28, 2031: your India passport is no longer valid'),
+        find.text('From Dec 28, 2031 you need a new passport'),
         findsOneWidget,
       );
       expect(find.textContaining('Add a passport'), findsNothing);
@@ -299,10 +301,9 @@ void main() {
       await open(tester, 'MEX', [
         passportOf('IND', expiry: '2031-12-27'),
       ], locale: const Locale('es'));
+      expect(find.text('Tu pasaporte de India caduca'), findsOneWidget);
       expect(
-        find.text(
-          'A partir del 28 dic 2031: tu pasaporte de India ya no sirve',
-        ),
+        find.text('Desde el 28 dic 2031 necesitas un pasaporte nuevo'),
         findsOneWidget,
       );
     });
@@ -393,7 +394,7 @@ void main() {
   });
 
   for (final (code, text) in [
-    ('IND', 'Your country'),
+    ('IND', 'You are a passport holder'),
     ('USA', 'Covered'),
     ('UMI', 'No data'),
   ]) {

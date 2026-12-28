@@ -186,21 +186,43 @@ void main() {
         ),
       ),
     );
-    String news(PlaceAccess before, PlaceAccess after) => PlaceChange.between(
-      placeOf('MEX'),
-      before: before,
-      after: after,
-    ).match(() => fail('nothing changes'), (change) => change.news(l10n));
+    String effect(
+      PlaceAccess before,
+      PlaceAccess after, [
+      AppLocalizations? language,
+    ]) =>
+        PlaceChange.between(placeOf('MEX'), before: before, after: after).match(
+          () => fail('nothing changes'),
+          (change) => change.effect(language ?? l10n, 'May 1'),
+        );
     final month = entering(VisaType.visaFree, Stay.upTo(periodOf('P1M')));
     final week = entering(VisaType.visaFree, Stay.upTo(periodOf('P1W')));
 
-    expect(news(month, week), 'Up to 1 week');
-    expect(news(month, entering(VisaType.visaFree)), 'No visa');
+    expect(effect(month, week), 'From May 1: Up to 1 week');
     expect(
-      news(entering(VisaType.visaRequired), week),
-      'No visa, Up to 1 week',
+      effect(month, entering(VisaType.visaFree)),
+      'From May 1: Length of stay not known',
     );
-    expect(news(week, entering(VisaType.visaRequired)), 'Embassy');
+    expect(
+      effect(entering(VisaType.visaRequired), week),
+      'From May 1 you need no visa. Up to 1 week',
+    );
+    expect(
+      effect(week, entering(VisaType.visaRequired)),
+      'From May 1 you need a visa from an embassy',
+    );
+  });
+
+  test('every status reads as a sentence of its own', () {
+    final es = lookupAppLocalizations(const Locale('es'));
+    for (final language in [l10n, es]) {
+      final sentences = {
+        for (final status in AccessStatus.values)
+          if (status != AccessStatus.notSet)
+            language.changeEffect('X', status.name),
+      };
+      expect(sentences, hasLength(AccessStatus.values.length - 1));
+    }
   });
 
   test('issuers can be zones', () {

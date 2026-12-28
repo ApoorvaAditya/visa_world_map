@@ -29,6 +29,10 @@ enum AccessStatus {
   /// You have no valid passport, so nothing is known yet.
   notSet;
 
+  /// The group a filter and the counts put this in: your own country needs no
+  /// more than what you hold, like the ones your visas are for.
+  AccessStatus get group => this == home ? covered : this;
+
   /// The five answers the rules can give, for the legend and the filters.
   static const List<AccessStatus> groups = [
     noVisa,
@@ -38,10 +42,10 @@ enum AccessStatus {
     restricted,
   ];
 
-  /// Whether you can enter without an embassy visit. Your home does not count.
+  /// Whether you can enter without an embassy visit.
   bool get isReachable => switch (this) {
-    noVisa || covered || onArrival || online => true,
-    home || embassy || restricted || noData || notSet => false,
+    home || noVisa || covered || onArrival || online => true,
+    embassy || restricted || noData || notSet => false,
   };
 
   /// Whether this is easier than [other].

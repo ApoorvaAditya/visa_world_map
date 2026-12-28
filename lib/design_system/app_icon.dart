@@ -105,6 +105,13 @@ abstract final class AppIcons {
     sfSymbol: 'signpost.right.and.left.fill',
   );
 
+  /// The best of several.
+  static const AppIcon best = AppIcon._(
+    material: Icons.star,
+    cupertino: CupertinoIcons.star_fill,
+    sfSymbol: 'star.fill',
+  );
+
   /// What something turns into.
   static const AppIcon becomes = AppIcon._(
     material: Icons.arrow_forward,

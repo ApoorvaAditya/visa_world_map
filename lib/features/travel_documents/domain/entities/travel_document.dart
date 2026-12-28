@@ -16,19 +16,10 @@ enum VisaEntries {
   multiple,
 }
 
-/// How long a residence permit lasts.
-enum PermitDuration {
-  /// It has to be renewed.
-  temporary,
-
-  /// Permanent residence, such as a US green card.
-  permanent,
-}
-
 /// Something you hold that decides where you may travel.
 ///
 /// One variant per kind, so a residence permit cannot have a number of
-/// entries and a passport cannot be permanent.
+/// entries and permanent residence cannot end.
 @freezed
 sealed class TravelDocument with _$TravelDocument {
   const new _();
@@ -49,14 +40,32 @@ sealed class TravelDocument with _$TravelDocument {
     required VisaEntries entries,
   }) = Visa;
 
-  /// Permission to live in [issuer].
+  /// Permission to live in [issuer] for some time.
   @Implements<EntryDocument>()
   const factory residencePermit({
     required UniqueId id,
     required PlaceCode issuer,
     required Validity validity,
-    required PermitDuration duration,
   }) = ResidencePermit;
+
+  /// Permission to live in [issuer] for good, such as a US green card. The
+  /// card has to be renewed, but the right does not end.
+  @Implements<EntryDocument>()
+  const factory permanentResidence({
+    required UniqueId id,
+    required PlaceCode issuer,
+
+    /// The day it was issued, when known.
+    required Option<CalendarDate> issued,
+  }) = PermanentResidence;
+
+  /// From when until when it is valid.
+  Validity get validity => switch (this) {
+    Passport(:final validity) ||
+    Visa(:final validity) ||
+    ResidencePermit(:final validity) => validity,
+    PermanentResidence(:final issued) => Validity.since(issued),
+  };
 
   /// The day it was issued, when known.
   Option<CalendarDate> get issued => validity.issued;
@@ -68,8 +77,8 @@ sealed class TravelDocument with _$TravelDocument {
   bool isValidOn(CalendarDate date) => validity.includes(date);
 }
 
-/// A [Visa] or a [ResidencePermit]: what lets you into a country that is not
-/// your own. A [Passport] is not one.
+/// A [Visa], a [ResidencePermit] or [PermanentResidence]: what lets you into a
+/// country that is not your own. A [Passport] is not one.
 sealed class EntryDocument implements TravelDocument;
 
 /// How a list of documents is shown.
@@ -92,6 +101,6 @@ extension DocumentOrder on Iterable<TravelDocument> {
 
   static int _rank(TravelDocument document) => switch (document) {
     Passport() => 0,
-    Visa() || ResidencePermit() => 1,
+    Visa() || ResidencePermit() || PermanentResidence() => 1,
   };
 }

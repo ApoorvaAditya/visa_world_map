@@ -23,7 +23,7 @@ class DocumentIcon extends StatelessWidget {
         child: switch (document) {
           Passport() => const _Cover(),
           Visa() => const _Stamp(),
-          ResidencePermit() => const _Card(),
+          ResidencePermit() || PermanentResidence() => const _Card(),
         },
       ),
     ),

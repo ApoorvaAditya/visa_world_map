@@ -60,16 +60,19 @@ EntryDocument visaOf(
   entries: entries,
 );
 
-/// A residence permit of [issuer], valid from [issued] until [expiry]
-/// (`yyyy-mm-dd`).
-EntryDocument permitOf(
-  String issuer, {
-  String? issued,
-  String? expiry,
-  PermitDuration duration = PermitDuration.temporary,
-}) => ResidencePermit(
-  id: idOf('permit $issuer'),
-  issuer: placeOf(issuer),
-  validity: validityOf(issued: issued, expiry: expiry),
-  duration: duration,
-);
+/// A residence permit of [issuer] that has to be renewed, valid from [issued]
+/// until [expiry] (`yyyy-mm-dd`).
+EntryDocument permitOf(String issuer, {String? issued, String? expiry}) =>
+    ResidencePermit(
+      id: idOf('permit $issuer'),
+      issuer: placeOf(issuer),
+      validity: validityOf(issued: issued, expiry: expiry),
+    );
+
+/// Permanent residence in [issuer] since [issued] (`yyyy-mm-dd`).
+EntryDocument permanentPermitOf(String issuer, {String? issued}) =>
+    PermanentResidence(
+      id: idOf('permanent permit $issuer'),
+      issuer: placeOf(issuer),
+      issued: Option.fromNullable(issued).map(dateOf),
+    );

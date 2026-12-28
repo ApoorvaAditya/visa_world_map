@@ -105,7 +105,7 @@ abstract class PlaceAccess with _$PlaceAccess {
   /// is in both groups. When a document of yours opens an easier way, the
   /// harder ones no longer matter.
   Set<AccessStatus> get groups => {
-    status,
+    status.group,
     if (best case Some(value: RuleWay(:final passport)))
       for (final way in ways)
         if (way case RuleWay(passport: final other) when other == passport)

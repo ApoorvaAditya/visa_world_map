@@ -438,16 +438,11 @@ class AppLocalizationsEs extends AppLocalizations {
   String get changesTitle => 'Qué va a cambiar';
 
   @override
-  String changeItem(String date, String status) {
-    return 'A partir del $date: $status';
-  }
-
-  @override
   String get closeButtonLabel => 'Cerrar';
 
   @override
-  String changeNoPassport(String date, String document) {
-    return 'A partir del $date: tu $document ya no sirve';
+  String changeNoPassport(String date) {
+    return 'Desde el $date necesitas un pasaporte nuevo';
   }
 
   @override
@@ -590,19 +585,13 @@ class AppLocalizationsEs extends AppLocalizations {
   String get fieldIssuerHint => 'Elige un país';
 
   @override
-  String get fieldExpiry => 'Fecha de caducidad (opcional)';
-
-  @override
-  String get fieldExpiryClear => 'Quitar la fecha de caducidad';
+  String get fieldExpiry => 'Fecha de caducidad';
 
   @override
   String get fieldEntries => 'Entradas';
 
   @override
   String get fieldPermit => 'Residencia';
-
-  @override
-  String get expiryPickerTitle => 'Fecha de caducidad';
 
   @override
   String get doneButton => 'Listo';
@@ -974,20 +963,10 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get fieldIssued => 'Fecha de expedición (opcional)';
-
-  @override
-  String get fieldIssuedHelp =>
-      'Con las dos fechas, la tarjeta muestra cuánto tiempo queda.';
+  String get fieldIssued => 'Fecha de emisión';
 
   @override
   String get addIssued => 'Añadir fecha de expedición';
-
-  @override
-  String get fieldIssuedClear => 'Quitar la fecha de expedición';
-
-  @override
-  String get issuedPickerTitle => 'Fecha de expedición';
 
   @override
   String get impactEverything =>
@@ -1183,12 +1162,74 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String planAlsoEases(String places) {
-    return 'También más fáciles: $places';
-  }
-
-  @override
   String listMore(String places) {
     return '$places y más';
   }
+
+  @override
+  String get wayHome => 'Tienes pasaporte de este país';
+
+  @override
+  String timelineOpened(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Puedes ir a $count lugares sin pasar por una embajada',
+      one: 'Puedes ir a 1 lugar sin pasar por una embajada',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String timelineOpenedPast(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Podías ir a $count lugares sin pasar por una embajada',
+      one: 'Podías ir a 1 lugar sin pasar por una embajada',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String timelinePeak(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Mayor acceso: $count lugares',
+      one: 'Mayor acceso: 1 lugar',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String causeExpires(String document) {
+    return 'Tu $document caduca';
+  }
+
+  @override
+  String changeEffect(String date, String status) {
+    String _temp0 = intl.Intl.selectLogic(status, {
+      'home': 'tienes pasaporte de este país',
+      'noVisa': 'no necesitas visado',
+      'covered': 'entras con tu visado o permiso',
+      'onArrival': 'recibes el visado al llegar',
+      'online': 'tienes que solicitarlo en línea',
+      'embassy': 'necesitas un visado de una embajada',
+      'restricted': 'la entrada está restringida',
+      'other': 'no hay datos',
+    });
+    return 'Desde el $date $_temp0';
+  }
+
+  @override
+  String changeStay(String date, String stay) {
+    return 'Desde el $date: $stay';
+  }
+
+  @override
+  String get stayUnknown => 'Duración de la estancia desconocida';
+
+  @override
+  String get fieldRequired => 'Este campo es obligatorio';
 }

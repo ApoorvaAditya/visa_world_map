@@ -99,6 +99,9 @@ class DocumentFormPage extends StatelessWidget {
   };
 }
 
+/// Whether a residence permit has to be renewed.
+enum _PermitDuration { temporary, permanent }
+
 class _Form extends HookWidget {
   const new({required this.view, required this.start});
 
@@ -118,54 +121,91 @@ class _Form extends HookWidget {
         (document) => switch (document) {
           Passport() => DocumentKind.passport,
           Visa() => DocumentKind.visa,
-          ResidencePermit() => DocumentKind.permit,
+          ResidencePermit() || PermanentResidence() => DocumentKind.permit,
         },
       ),
     );
     final issuer = useState<PlaceCode?>(old?.issuer);
-    final validity = useState(old?.validity ?? Validity.unknown);
+    final issued = useState(old?.issued ?? const None());
+    final expiry = useState(old?.expiry ?? const None());
     final entries = useState(switch (old) {
       Visa(:final entries) => entries,
       _ => VisaEntries.multiple,
     });
     final duration = useState(switch (old) {
-      ResidencePermit(:final duration) => duration,
-      _ => PermitDuration.temporary,
+      PermanentResidence() => _PermitDuration.permanent,
+      _ => _PermitDuration.temporary,
+    });
+    final expires = switch ((kind.value, duration.value)) {
+      (DocumentKind.permit, _PermitDuration.permanent) => false,
+      (DocumentKind.permit, _PermitDuration.temporary) ||
+      (DocumentKind.passport || DocumentKind.visa, _) => true,
+    };
+    // Nothing is wrong before the first attempt to save.
+    final hasTried = useState(false);
+    String? errorFor(Option<Object> value) =>
+        hasTried.value && value.isNone() ? l10n.fieldRequired : null;
+    final issuerKey = useMemoized(GlobalKey.new);
+
+    /// `None` while something is missing.
+    Option<TravelDocument> filledIn() => Option.Do(($) {
+      final from = $(Option.fromNullable(issuer.value));
+      final first = $(issued.value);
+      Validity validity() => $(
+        expiry.value.flatMap(
+          (last) => Validity.create(
+            issued: Some(first),
+            expiry: Some(last),
+          ).toOption(),
+        ),
+      );
+      return switch (kind.value) {
+        DocumentKind.passport => TravelDocument.passport(
+          id: id,
+          issuer: from,
+          validity: validity(),
+        ),
+        DocumentKind.visa => TravelDocument.visa(
+          id: id,
+          issuer: from,
+          validity: validity(),
+          entries: entries.value,
+        ),
+        DocumentKind.permit => switch (duration.value) {
+          _PermitDuration.temporary => TravelDocument.residencePermit(
+            id: id,
+            issuer: from,
+            validity: validity(),
+          ),
+          _PermitDuration.permanent => TravelDocument.permanentResidence(
+            id: id,
+            issuer: from,
+            issued: Some(first),
+          ),
+        },
+      };
     });
 
-    // The pickers offer no day that would be refused here.
-    void setValidity(
-      Option<CalendarDate> issued,
-      Option<CalendarDate> expiry,
-    ) => validity.value = Validity.create(
-      issued: issued,
-      expiry: expiry,
-    ).getOrElse((_) => validity.value);
-
-    void save(PlaceCode issuer) {
-      context.read<TravelDocumentsBloc>().add(
-        TravelDocumentsEvent.saved(switch (kind.value) {
-          DocumentKind.passport => TravelDocument.passport(
-            id: id,
-            issuer: issuer,
-            validity: validity.value,
-          ),
-          DocumentKind.visa => TravelDocument.visa(
-            id: id,
-            issuer: issuer,
-            validity: validity.value,
-            entries: entries.value,
-          ),
-          DocumentKind.permit => TravelDocument.residencePermit(
-            id: id,
-            issuer: issuer,
-            validity: validity.value,
-            duration: duration.value,
-          ),
-        }),
-      );
-      context.pop();
-    }
+    void save() => filledIn().match(
+      () {
+        hasTried.value = true;
+        // The dates are right above the button, the country may be far away.
+        if (issuerKey.currentContext case final BuildContext field
+            when issuer.value == null) {
+          Scrollable.ensureVisible(
+            field,
+            alignment: 0.1,
+            duration: const Duration(milliseconds: 250),
+          ).ignore();
+        }
+      },
+      (document) {
+        context.read<TravelDocumentsBloc>().add(
+          TravelDocumentsEvent.saved(document),
+        );
+        context.pop();
+      },
+    );
 
     Future<void> delete(UniqueId id) async {
       final bloc = context.read<TravelDocumentsBloc>();
@@ -202,7 +242,9 @@ class _Form extends HookWidget {
           ),
         ),
         GroupedSection(
+          key: issuerKey,
           header: l10n.fieldIssuer,
+          error: errorFor(Option.fromNullable(chosen)),
           children: [
             _IssuerRow(
               place: chosen == null ? null : view.catalog.places[chosen],
@@ -236,46 +278,48 @@ class _Form extends HookWidget {
           ),
           DocumentKind.permit => _Labelled(
             label: l10n.fieldPermit,
-            child: AdaptiveSegmentedControl<PermitDuration>(
-              values: PermitDuration.values,
+            child: AdaptiveSegmentedControl<_PermitDuration>(
+              values: _PermitDuration.values,
               selected: duration.value,
               semanticLabel: l10n.fieldPermit,
-              labelOf: (value) => value.label(l10n),
+              labelOf: (value) => switch (value) {
+                _PermitDuration.temporary => l10n.permitTemporary,
+                _PermitDuration.permanent => l10n.permitPermanent,
+              },
               onChanged: (value) => duration.value = value,
             ),
           ),
         },
         _DateSection(
           header: l10n.fieldIssued,
-          footer: l10n.fieldIssuedHelp,
           addLabel: l10n.addIssued,
-          clearLabel: l10n.fieldIssuedClear,
-          pickerTitle: l10n.issuedPickerTitle,
-          date: validity.value.issued,
+          error: errorFor(issued.value),
+          date: issued.value,
           first: CalendarDate.of(DateTime(view.today.local.year - 60)),
-          last: validity.value.expiry
-              .filter((day) => day.isBefore(view.today))
+          last: expiry.value
+              .filter((day) => expires && day.isBefore(view.today))
               .getOrElse(() => view.today),
           today: view.today,
-          onChanged: (issued) => setValidity(issued, validity.value.expiry),
+          onChanged: (day) {
+            issued.value = Some(day);
+            // One left over from before the permit was a permanent one.
+            expiry.value = expiry.value.filter((last) => !last.isBefore(day));
+          },
         ),
-        _DateSection(
-          header: l10n.fieldExpiry,
-          addLabel: l10n.addExpiry,
-          clearLabel: l10n.fieldExpiryClear,
-          pickerTitle: l10n.expiryPickerTitle,
-          date: validity.value.expiry,
-          first: validity.value.issued.getOrElse(
-            () => CalendarDate.of(DateTime(view.today.local.year - 20)),
+        if (expires)
+          _DateSection(
+            header: l10n.fieldExpiry,
+            addLabel: l10n.addExpiry,
+            error: errorFor(expiry.value),
+            date: expiry.value,
+            first: issued.value.getOrElse(
+              () => CalendarDate.of(DateTime(view.today.local.year - 20)),
+            ),
+            last: CalendarDate.of(DateTime(view.today.local.year + 50, 12, 31)),
+            today: view.today,
+            onChanged: (day) => expiry.value = Some(day),
           ),
-          last: CalendarDate.of(DateTime(view.today.local.year + 50, 12, 31)),
-          today: view.today,
-          onChanged: (expiry) => setValidity(validity.value.issued, expiry),
-        ),
-        AdaptiveButton(
-          label: l10n.saveButton,
-          onPressed: chosen == null ? null : () => save(chosen),
-        ),
+        AdaptiveButton(label: l10n.saveButton, onPressed: save),
         if (old != null) ...[
           SizedBox(height: context.spacing.sm),
           AdaptiveButton(
@@ -347,40 +391,35 @@ class _IssuerRow extends StatelessWidget {
   }
 }
 
-/// A day that may be left out.
 class _DateSection extends StatelessWidget {
   const new({
     required this.header,
     required this.addLabel,
-    required this.clearLabel,
-    required this.pickerTitle,
+    required this.error,
     required this.date,
     required this.first,
     required this.last,
     required this.today,
     required this.onChanged,
-    this.footer,
   });
 
   final String header;
-  final String? footer;
 
   /// Stands in the row while there is no day.
   final String addLabel;
-  final String clearLabel;
-  final String pickerTitle;
+  final String? error;
   final Option<CalendarDate> date;
 
   /// The days to choose from.
   final CalendarDate first;
   final CalendarDate last;
   final CalendarDate today;
-  final ValueChanged<Option<CalendarDate>> onChanged;
+  final ValueChanged<CalendarDate> onChanged;
 
   @override
   Widget build(BuildContext context) => GroupedSection(
     header: header,
-    footer: footer,
+    error: error,
     children: [
       GroupedRow(
         leading: Icon(AppIcons.calendar.of(context)),
@@ -391,7 +430,7 @@ class _DateSection extends StatelessWidget {
         onTap: () async {
           final picked = await pickDate(
             context,
-            title: pickerTitle,
+            title: header,
             initialDate: date
                 .getOrElse(() => today.isAfter(last) ? last : today)
                 .local,
@@ -399,18 +438,10 @@ class _DateSection extends StatelessWidget {
             lastDate: last.local,
           );
           if (picked != null && context.mounted) {
-            onChanged(Some(CalendarDate.of(picked)));
+            onChanged(CalendarDate.of(picked));
           }
         },
       ),
-      // A row of its own: screen readers take a button inside another row for
-      // a part of it.
-      if (date.isSome())
-        GroupedRow(
-          leading: Icon(AppIcons.close.of(context)),
-          title: Text(clearLabel),
-          onTap: () => onChanged(const None()),
-        ),
     ],
   );
 }

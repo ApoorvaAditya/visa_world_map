@@ -34,7 +34,7 @@ void main() {
     visaOf('USA', expiry: '2027-03-14'),
     visaOf('GBR', entries: VisaEntries.single),
     permitOf('FRA', expiry: '2028-06-30'),
-    permitOf('CAN', duration: PermitDuration.permanent),
+    permanentPermitOf('CAN'),
   ];
 
   test('nothing stored is no documents', () async {
@@ -96,6 +96,20 @@ void main() {
         entry(documents[5], 'residence_permit', 'CAN', duration: 'permanent'),
       ],
     });
+  });
+
+  test('permanent residence from an older version loses its last day', () {
+    final model = TravelDocumentModel(
+      id: idOf('x').value,
+      kind: 'residence_permit',
+      issuer: 'CAN',
+      issued: '2020-01-01',
+      expiry: '2030-01-01',
+      duration: 'permanent',
+    );
+    final permit = model.toDomain().getOrElse(() => fail('not read'));
+    expect(permit.issued, Some(dateOf('2020-01-01')));
+    expect(permit.expiry, const None());
   });
 
   test('stored data that makes no sense is reported as corrupted', () async {

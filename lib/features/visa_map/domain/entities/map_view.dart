@@ -135,18 +135,18 @@ abstract class MapView with _$MapView {
   bool shows(PlaceCode place) =>
       filter.isEmpty || (access[place]?.groups.any(filter.contains) ?? false);
 
-  /// How many places have [status] as their easiest way in. Every place counts
-  /// once, so the numbers add up.
+  /// How many places have an easiest way in that belongs to the group
+  /// [status]. Every place counts once, so the numbers add up.
   int countOf(AccessStatus status) =>
-      access.values.where((answer) => answer.status == status).length;
+      access.values.where((answer) => answer.status.group == status).length;
 
-  /// How many places the rules have an answer for, home not counted.
+  /// How many places the rules have an answer for.
   int get total => [
     AccessStatus.covered,
     ...AccessStatus.groups,
   ].fold(0, (sum, status) => sum + countOf(status));
 
-  /// Places you can enter without an embassy visit, home not counted.
+  /// Places you can enter without an embassy visit.
   int get reachable =>
       access.values.where((answer) => answer.status.isReachable).length;
 }

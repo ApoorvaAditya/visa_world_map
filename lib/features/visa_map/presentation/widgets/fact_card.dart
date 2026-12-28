@@ -77,14 +77,19 @@ class FactCard extends StatelessWidget {
 /// A detail below a fact, in quieter type.
 class FactDetail extends StatelessWidget {
   /// Creates the detail.
-  const new(this.text, {super.key});
+  const new(this.text, {this.maxLines, super.key});
 
   /// The detail.
   final String text;
 
+  /// Where it is cut off, if anywhere.
+  final int? maxLines;
+
   @override
   Widget build(BuildContext context) => Text(
     text,
+    maxLines: maxLines,
+    overflow: maxLines == null ? null : TextOverflow.ellipsis,
     style: context.textTheme.bodyMedium?.copyWith(
       color: context.colorScheme.onSurfaceVariant,
     ),

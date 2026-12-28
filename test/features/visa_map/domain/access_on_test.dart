@@ -61,11 +61,7 @@ void main() {
       status('TWN', [india, visa], on: '2030-02-01'),
       AccessStatus.embassy,
     );
-    final permit = permitOf(
-      'USA',
-      expiry: '2020-01-31',
-      duration: PermitDuration.permanent,
-    );
+    final permit = permitOf('USA', expiry: '2020-01-31');
     expect(status('TWN', [india, permit]), AccessStatus.embassy);
   });
 
@@ -110,10 +106,7 @@ void main() {
   test('only a permanent US permit opens Canada', () {
     expect(status('CAN', [india, permitOf('USA')]), AccessStatus.embassy);
     expect(
-      status('CAN', [
-        india,
-        permitOf('USA', duration: PermitDuration.permanent),
-      ]),
+      status('CAN', [india, permanentPermitOf('USA')]),
       AccessStatus.noVisa,
     );
   });

@@ -90,7 +90,7 @@ class DocumentCard extends StatelessWidget {
     // Only a passport can lack rules.
     final hasRules = switch (document) {
       Passport() => catalog.passports.containsKey(document.issuer),
-      Visa() || ResidencePermit() => true,
+      Visa() || ResidencePermit() || PermanentResidence() => true,
     };
     return Material(
       color: scheme.surfaceContainerHigh,
@@ -180,8 +180,7 @@ class _TimeLeft extends StatelessWidget {
         return Align(
           alignment: AlignmentDirectional.centerStart,
           child: Text(switch (document) {
-            ResidencePermit(duration: PermitDuration.permanent) =>
-              l10n.noExpiry,
+            PermanentResidence() => l10n.noExpiry,
             Passport() || Visa() || ResidencePermit() => l10n.addExpiry,
           }, style: style),
         );

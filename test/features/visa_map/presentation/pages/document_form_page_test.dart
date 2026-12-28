@@ -67,19 +67,53 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  Future<void> pickIssued(WidgetTester tester) async {
+    await tap(tester, 'Add issue date');
+    await tester.tap(find.text('1'));
+    await tap(tester, 'OK');
+  }
+
+  /// From 1 to 28 January 2027.
+  Future<void> pickDates(WidgetTester tester) async {
+    await pickIssued(tester);
+    await tap(tester, 'Add expiry date');
+    await tester.tap(find.text('28'));
+    await tap(tester, 'OK');
+  }
+
   testWidgets('adds a passport', (tester) async {
     final app = await open(tester, '/documents/new?kind=passport');
-    final save = find.widgetWithText(FilledButton, 'Save');
-    expect(tester.widget<FilledButton>(save).onPressed, isNull);
-
     await pick(tester, 'indi', 'India');
     expect(find.text('No visa rules yet'), findsNothing);
+    await pickDates(tester);
     await tap(tester, 'Save');
     final saved = savedBy(app);
     expect(saved, isA<Passport>());
     expect(saved.issuer, placeOf('IND'));
-    expect(saved.expiry, const None());
+    expect(
+      saved.validity,
+      validityOf(issued: '2027-01-01', expiry: '2027-01-28'),
+    );
     expect(app.router.state.uri.path, '/');
+  });
+
+  testWidgets('says what is missing, once you try to save', (tester) async {
+    final app = await open(tester, '/documents/new');
+    final missing = find.text('This field is required');
+    expect(missing, findsNothing);
+
+    await tap(tester, 'Save');
+    expect(missing, findsNWidgets(3));
+    verifyNever(() => app.documents.add(any()));
+
+    await pick(tester, 'usa', 'United States');
+    expect(missing, findsNWidgets(2));
+    await tap(tester, 'Save');
+    verifyNever(() => app.documents.add(any()));
+    await pickDates(tester);
+    expect(missing, findsNothing);
+    await tap(tester, 'Save');
+    expect(savedBy(app), isA<Visa>());
   });
 
   testWidgets('says which passports have no rules', (tester) async {
@@ -92,9 +126,7 @@ void main() {
     final app = await open(tester, '/documents/new');
     await pick(tester, 'usa', 'United States');
     await tester.tap(find.text('Single entry'));
-    await tap(tester, 'Add expiry date');
-    await tester.tap(find.text('28'));
-    await tap(tester, 'OK');
+    await pickDates(tester);
     expect(find.text('Jan 28, 2027'), findsOneWidget);
 
     await tap(tester, 'Save');
@@ -104,7 +136,7 @@ void main() {
       TravelDocument.visa(
         id: saved.id,
         issuer: placeOf('USA'),
-        validity: validityOf(expiry: '2027-01-28'),
+        validity: validityOf(issued: '2027-01-01', expiry: '2027-01-28'),
         entries: VisaEntries.single,
       ),
     );
@@ -114,17 +146,30 @@ void main() {
     final app = await open(tester, '/documents/new');
     await tap(tester, 'Permit');
     expect(find.text('Entries'), findsNothing);
+    expect(find.text('Expiry date'), findsOneWidget);
     await tester.tap(find.text('Permanent'));
+    await tester.pumpAndSettle();
+    // It does not end.
+    expect(find.text('Expiry date'), findsNothing);
     await pick(tester, 'canad', 'Canada');
+    await pickIssued(tester);
     await tap(tester, 'Save');
     expect(
       savedBy(app),
-      isA<ResidencePermit>().having(
-        (permit) => permit.duration,
-        'duration',
-        PermitDuration.permanent,
+      isA<PermanentResidence>().having(
+        (permit) => permit.issued,
+        'issued',
+        Some(dateOf('2027-01-01')),
       ),
     );
+  });
+
+  testWidgets('adds a permit that ends', (tester) async {
+    final app = await open(tester, '/documents/new?kind=permit');
+    await pick(tester, 'canad', 'Canada');
+    await pickDates(tester);
+    await tap(tester, 'Save');
+    expect(savedBy(app), isA<ResidencePermit>());
   });
 
   testWidgets('closing a picker changes nothing', (tester) async {
@@ -190,25 +235,30 @@ void main() {
     await tester.tap(find.text('25'));
     await tap(tester, 'OK');
     expect(find.text('May 20, 2020'), findsNWidgets(2));
-    await tap(tester, 'Remove issue date');
-    expect(find.text('Add issue date'), findsOneWidget);
     await tap(tester, 'Save');
-    expect(savedBy(app), visa);
+    expect(
+      savedBy(app),
+      visaOf('USA', issued: '2020-05-20', expiry: '2020-05-20'),
+    );
   });
 
-  testWidgets('screen readers can remove the expiry date', (tester) async {
-    final semantics = tester.ensureSemantics();
-    final visa = visaOf('USA', expiry: '2027-02-14');
-    await open(tester, '/documents/edit/${visa.id.value}', documents: [visa]);
-    tester.semantics.tap(find.semantics.byLabel('Remove expiry date'));
-    await tester.pumpAndSettle();
+  testWidgets('forgets an expiry that a permanent permit left behind', (
+    tester,
+  ) async {
+    final permit = permitOf('USA', expiry: '2020-05-20');
+    await open(
+      tester,
+      '/documents/edit/${permit.id.value}',
+      documents: [permit],
+    );
+    await tap(tester, 'Permanent');
+    await pickIssued(tester);
+    await tap(tester, 'Temporary');
     expect(find.text('Add expiry date'), findsOneWidget);
-    expect(find.text('Remove expiry date'), findsNothing);
-    semantics.dispose();
   });
 
   testWidgets("takes the day from Apple's wheels", (tester) async {
-    final visa = visaOf('USA', expiry: '2027-02-14');
+    final visa = visaOf('USA', issued: '2026-02-14', expiry: '2027-02-14');
     final app = await open(
       tester,
       '/documents/edit/${visa.id.value}',
@@ -233,7 +283,10 @@ void main() {
     await press('Done');
     expect(find.text('Feb 14, 2028'), findsOneWidget);
     await press('Save');
-    expect(savedBy(app), visaOf('USA', expiry: '2028-02-14'));
+    expect(
+      savedBy(app),
+      visaOf('USA', issued: '2026-02-14', expiry: '2028-02-14'),
+    );
   }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
   testWidgets('changes a document and keeps its identity', (tester) async {
@@ -245,13 +298,20 @@ void main() {
     );
     expect(find.text('Edit document'), findsWidgets);
     expect(find.text('United States'), findsOneWidget);
-    await tap(tester, 'Remove expiry date');
+    // It is from a time when no date was needed.
     await tap(tester, 'Save');
-    expect(savedBy(app), visaOf('USA'));
+    expect(find.text('This field is required'), findsOneWidget);
+    await pickIssued(tester);
+    await tap(tester, 'Save');
+    expect(
+      savedBy(app),
+      visaOf('USA', issued: '2027-01-01', expiry: '2027-02-14'),
+    );
   });
 
   testWidgets('shows a permit and a passport as they are', (tester) async {
-    final permit = permitOf('DEU', duration: PermitDuration.permanent);
+    final permit = permanentPermitOf('DEU', issued: '2020-01-01');
+    final india = passportOf('IND', issued: '2025-12-27', expiry: '2035-12-27');
     final app = await open(
       tester,
       '/documents/edit/${permit.id.value}',

@@ -58,7 +58,7 @@ abstract class TravelDocumentModel with _$TravelDocumentModel {
     kind: switch (document) {
       Passport() => 'passport',
       Visa() => 'visa',
-      ResidencePermit() => 'residence_permit',
+      ResidencePermit() || PermanentResidence() => 'residence_permit',
     },
     issuer: document.issuer.value,
     issued: document.issued.map((date) => date.iso).toNullable(),
@@ -66,11 +66,11 @@ abstract class TravelDocumentModel with _$TravelDocumentModel {
     entries: switch (document) {
       Visa(entries: VisaEntries.single) => 'single',
       Visa(entries: VisaEntries.multiple) => 'multiple',
-      Passport() || ResidencePermit() => null,
+      Passport() || ResidencePermit() || PermanentResidence() => null,
     },
     duration: switch (document) {
-      ResidencePermit(duration: PermitDuration.temporary) => 'temporary',
-      ResidencePermit(duration: PermitDuration.permanent) => 'permanent',
+      ResidencePermit() => 'temporary',
+      PermanentResidence() => 'permanent',
       Passport() || Visa() => null,
     },
   );
@@ -126,15 +126,14 @@ abstract class TravelDocumentModel with _$TravelDocumentModel {
           id: id,
           issuer: issuer,
           validity: validity,
-          duration: PermitDuration.temporary,
         ),
       ),
       ('residence_permit', _, 'permanent') => Some(
-        TravelDocument.residencePermit(
+        // An older version of the app let you enter an expiry date.
+        TravelDocument.permanentResidence(
           id: id,
           issuer: issuer,
-          validity: validity,
-          duration: PermitDuration.permanent,
+          issued: validity.issued,
         ),
       ),
       _ => const None(),

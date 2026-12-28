@@ -266,9 +266,35 @@ void main() {
           milestones: NonEmptyList.of(DocumentIssued(visa)),
         ),
       );
-      expect(second, isA<NothingToCompare>());
+      expect(second, isA<AccessBegan>());
       expect(second.reasons, [TimelineCause.issued(passport)]);
-      expect(second.placeChanges, isEmpty);
+      // What the passport and the older visa open together, and home.
+      expect(places(second), containsAll(['IND', 'NPL', 'USA', 'MEX']));
+      expect(places(second), isNot(contains('BRA')));
+      expect(second.changesByKind.keys, [ChangeKind.opened]);
+      final usa = second.placeChanges.firstWhere((c) => c.place.value == 'USA');
+      // The visa had been there before.
+      expect(second.reasonFor(usa), const None());
+      final nepal = second.placeChanges.firstWhere(
+        (c) => c.place.value == 'NPL',
+      );
+      expect(second.reasonFor(nepal), Some(TimelineCause.issued(passport)));
+    });
+
+    test('knows the day with the most access', () {
+      Option<AccessPeak> peak(List<TravelDocument> documents) =>
+          buildTimeline(dateOf('2027-01-02'), documents, catalog).peak;
+      final passport = passportOf('IND', issued: '2020-03-01');
+      final visa = visaOf('USA', issued: '2024-05-01', expiry: '2026-04-30');
+
+      final alone = peak([passport]).getOrElse(() => fail('no peak'));
+      expect(alone.date, dateOf('2020-03-01'));
+      final best = peak([passport, visa]).getOrElse(() => fail('no peak'));
+      expect(best.date, dateOf('2024-05-01'));
+      expect(best.places, greaterThan(alone.places));
+      // It was as good before the first day that is known.
+      expect(peak([india]), const None());
+      expect(peak([]), const None());
     });
 
     test('a visa is not too short before it exists', () {

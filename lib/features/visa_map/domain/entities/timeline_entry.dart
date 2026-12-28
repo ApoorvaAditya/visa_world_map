@@ -5,6 +5,7 @@ import 'package:visa_world_map/features/places/domain/value_objects/place_code.d
 import 'package:visa_world_map/features/travel_documents/domain/entities/travel_document.dart';
 import 'package:visa_world_map/features/travel_documents/domain/value_objects/calendar_date.dart';
 import 'package:visa_world_map/features/visa_map/domain/entities/place_access.dart';
+import 'package:visa_world_map/features/visa_map/domain/value_objects/access_status.dart';
 
 part 'timeline_entry.freezed.dart';
 
@@ -47,6 +48,9 @@ sealed class DocumentMilestone implements TimelineCause;
 
 /// What a change means to a traveller.
 enum ChangeKind {
+  /// You can go there with your first passport. Nothing was known before.
+  opened,
+
   /// It takes more to get in.
   harder,
 
@@ -87,6 +91,7 @@ abstract class PlaceChange with _$PlaceChange {
 
   /// What it means.
   ChangeKind get kind {
+    if (before.status == AccessStatus.notSet) return ChangeKind.opened;
     if (before.status.isEasierThan(after.status)) return ChangeKind.harder;
     if (after.status.isEasierThan(before.status)) return ChangeKind.easier;
     return switch ((before.stay, after.stay)) {
@@ -120,8 +125,18 @@ sealed class TimelineEntry with _$TimelineEntry {
     required NonEmptyList<DocumentMilestone> milestones,
   }) = NothingChanged;
 
-  /// Documents begin or end while you had no valid passport the day before.
-  /// Nothing is known about any place then, so there is nothing to compare.
+  /// You get a passport that counts, after a time without one.
+  const factory began({
+    /// First day with the passport.
+    required CalendarDate date,
+    required NonEmptyList<DocumentMilestone> milestones,
+
+    /// The places you can enter without an embassy visit from then on.
+    required NonEmptyList<PlaceChange> opened,
+  }) = AccessBegan;
+
+  /// Documents begin or end while you have no valid passport. Nothing is known
+  /// about any place then, so there is nothing to compare.
   const factory noComparison({
     /// First day of the new situation.
     required CalendarDate date,
@@ -144,6 +159,7 @@ sealed class TimelineEntry with _$TimelineEntry {
   /// Why the day is listed.
   List<TimelineCause> get reasons => switch (this) {
     AccessChanged(:final causes) => causes.items,
+    AccessBegan(:final milestones) ||
     NothingChanged(:final milestones) ||
     NothingToCompare(:final milestones) => milestones.items,
     PassportsEnded(:final expired) => [
@@ -194,9 +210,14 @@ sealed class TimelineEntry with _$TimelineEntry {
   /// Places with a different answer, if any.
   List<PlaceChange> get placeChanges => switch (this) {
     AccessChanged(:final changes) => changes.items,
+    AccessBegan(:final opened) => opened.items,
     NothingChanged() || NothingToCompare() || PassportsEnded() => const [],
   };
 }
+
+/// The day from which you can go to more places than ever before or after, and
+/// how many those are.
+typedef AccessPeak = ({CalendarDate date, int places});
 
 /// The days that matter for your documents, seen from one of them. Both lists
 /// are in the order of time.
@@ -209,6 +230,10 @@ abstract class Timeline with _$Timeline {
 
     /// After today.
     required List<TimelineEntry> upcoming,
+
+    /// The best of these days. `None` when none of them brings more than you
+    /// had before the first one.
+    required Option<AccessPeak> peak,
   }) = _Timeline;
 
   const new _();

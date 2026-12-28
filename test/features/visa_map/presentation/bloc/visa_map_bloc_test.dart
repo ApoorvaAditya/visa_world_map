@@ -189,12 +189,16 @@ void main() {
     expect(state.countOf(AccessStatus.notSet), data.catalog.places.length);
   });
 
-  test('home does not count as a place you can reach', () async {
+  test('home counts as covered', () async {
     final state = await ready([
       const VisaMapEvent.started(),
       VisaMapEvent.documentsChanged([passportOf('BRA')]),
     ]);
-    expect(state.countOf(AccessStatus.home), 1);
-    expect(state.reachable, 0);
+    expect(state.countOf(AccessStatus.covered), 1);
+    expect(state.reachable, 1);
+    expect(state.total, 1);
+    final covered = state.toggling(AccessStatus.covered);
+    expect(covered.shows(placeOf('BRA')), isTrue);
+    expect(covered.shows(placeOf('IND')), isFalse);
   });
 }

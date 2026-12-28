@@ -318,10 +318,8 @@ abstract class VisaCatalog with _$VisaCatalog {
       perk.accepts.items.contains(switch (document) {
         Visa(entries: VisaEntries.single) => AcceptedDocument.singleVisa,
         Visa(entries: VisaEntries.multiple) => AcceptedDocument.multipleVisa,
-        ResidencePermit(duration: PermitDuration.temporary) =>
-          AcceptedDocument.temporaryPermit,
-        ResidencePermit(duration: PermitDuration.permanent) =>
-          AcceptedDocument.permanentPermit,
+        ResidencePermit() => AcceptedDocument.temporaryPermit,
+        PermanentResidence() => AcceptedDocument.permanentPermit,
       });
 
   /// Whether [document] unlocks [perk] on [date].

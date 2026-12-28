@@ -42,6 +42,11 @@ abstract class Validity with _$Validity {
   static Validity until(CalendarDate expiry) =>
       Validity._internal(issued: const None(), expiry: Some(expiry));
 
+  /// From [issued], without an end.
+  // ignore: prefer_constructors_over_static_methods (a public constructor would look like it takes any combination)
+  static Validity since(Option<CalendarDate> issued) =>
+      Validity._internal(issued: issued, expiry: const None());
+
   /// Whether it has begun by [date].
   bool hasBegunOn(CalendarDate date) =>
       issued.match(() => true, (first) => !first.isAfter(date));

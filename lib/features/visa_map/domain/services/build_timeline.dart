@@ -81,6 +81,11 @@ Timeline buildTimeline(
     for (final date in causes.keys.toList()..sort())
       ?_entryOn(date, causes[date] ?? const [], documents, catalog),
   ];
+  int reachableOn(CalendarDate date) => accessOn(
+    date,
+    documents,
+    catalog,
+  ).values.where((access) => access.status.isReachable).length;
   return Timeline(
     past: [
       for (final entry in entries)
@@ -90,6 +95,22 @@ Timeline buildTimeline(
       for (final entry in entries)
         if (!entry.isPastOn(today) && entry is! NothingToCompare) entry,
     ],
+    peak: entries.firstOption.flatMap((first) {
+      final before = reachableOn(first.date.addDays(-1));
+      return [
+            for (final entry in entries)
+              (date: entry.date, places: reachableOn(entry.date)),
+          ]
+          .where((day) => day.places > before)
+          // The first of several equal ones.
+          .fold(
+            const None(),
+            (best, day) =>
+                best.match(() => true, (best) => day.places > best.places)
+                ? Some(day)
+                : best,
+          );
+    }),
   );
 }
 
@@ -105,10 +126,31 @@ TimelineEntry? _entryOn(
     causes.whereType<DocumentMilestone>().toList(),
   );
   if (!hasPassportOn(date.addDays(-1))) {
+    // Without a passport on [date], there are none.
+    final opened = NonEmptyList.fromList([
+      for (final MapEntry(key: place, value: access) in accessOn(
+        date,
+        documents,
+        catalog,
+      ).entries)
+        if (access.status.isReachable)
+          ?PlaceChange.between(
+            place,
+            before: PlaceAccess.notSet,
+            after: access,
+          ).toNullable(),
+    ]);
     return milestones
         .map(
-          (milestones) =>
-              TimelineEntry.noComparison(date: date, milestones: milestones),
+          (milestones) => opened.match(
+            () =>
+                TimelineEntry.noComparison(date: date, milestones: milestones),
+            (opened) => TimelineEntry.began(
+              date: date,
+              milestones: milestones,
+              opened: opened,
+            ),
+          ),
         )
         .toNullable();
   }

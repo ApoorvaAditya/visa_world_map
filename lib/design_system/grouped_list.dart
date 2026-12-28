@@ -37,13 +37,22 @@ class GroupedPage extends StatelessWidget {
 /// Rows that belong together, on one rounded card.
 class GroupedSection extends StatelessWidget {
   /// Creates the section.
-  const new({required this.children, this.header, this.footer, super.key});
+  const new({
+    required this.children,
+    this.header,
+    this.footer,
+    this.error,
+    super.key,
+  });
 
   /// Name of the section, above the card.
   final String? header;
 
   /// Explanation below the card.
   final String? footer;
+
+  /// What is wrong with what the rows say. Shown below the card.
+  final String? error;
 
   /// The rows.
   final List<Widget> children;
@@ -91,6 +100,19 @@ class GroupedSection extends StatelessWidget {
               ],
             ),
           ),
+          if (error case final String error)
+            Padding(
+              padding: inset,
+              child: Semantics(
+                liveRegion: true,
+                child: Text(
+                  error,
+                  style: context.textTheme.bodySmall?.copyWith(
+                    color: context.colorScheme.error,
+                  ),
+                ),
+              ),
+            ),
           if (footer case final String footer)
             Padding(
               padding: inset,

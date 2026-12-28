@@ -73,6 +73,12 @@ abstract class VisaIdea with _$VisaIdea {
       if (change.isOpening) change,
   ];
 
+  /// The new places that the visa is not for.
+  List<PlaceChange> get newPlacesBeyond => [
+    for (final change in newPlaces)
+      if (change.after.status != AccessStatus.covered) change,
+  ];
+
   /// How many places you can already enter, but not as easily.
   int get easierPlaces => changes.items.length - newPlaces.length;
 
@@ -115,6 +121,13 @@ List<VisaIdea> visaIdeas(MapView view) {
       .toList()
       .sortWith((idea) => idea, _mostNewFirst);
 }
+
+/// The [visaIdeas] worth planning for: those that open more than what the visa
+/// itself is for, which is a country with its territories, or a zone.
+List<VisaIdea> visasToPlan(MapView view) => [
+  for (final idea in visaIdeas(view))
+    if (idea.newPlacesBeyond.isNotEmpty) idea,
+];
 
 /// The one of [visaIdeas] from [issuer], if there is one.
 Option<VisaIdea> visaIdeaOf(MapView view, Issuer issuer) =>

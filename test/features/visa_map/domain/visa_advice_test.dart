@@ -86,6 +86,32 @@ void main() {
       expect(issuers, isNot(contains(country('NZL'))));
     });
 
+    test(
+      'are worth planning for when they open more than what they are for',
+      () {
+        final view = holding([india]);
+        final all = visaIdeas(view);
+        final planned = visasToPlan(view);
+
+        expect(planned.length, lessThan(all.length));
+        expect(planned, everyElement(isIn(all)));
+        expect(
+          planned.map((idea) => idea.issuer),
+          containsAll([schengen, country('USA')]),
+        );
+        for (final idea in all) {
+          final others = idea.newPlaces.where(
+            (change) => change.after.status != AccessStatus.covered,
+          );
+          expect(planned.contains(idea), others.isNotEmpty);
+        }
+        expect(
+          visasToPlan(holding([india, visaOf('USA')])).map((i) => i.issuer),
+          isNot(contains(country('USA'))),
+        );
+      },
+    );
+
     test('come back once a visa has expired', () {
       final view = holding([india, visaOf('USA', expiry: '2027-02-14')]);
       final later = MapView.of(

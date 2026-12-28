@@ -569,33 +569,16 @@
   "@changesTitle": {
     "description": "Heading above future changes for one country."
   },
-  "changeItem": "From {date}: {status}",
-  "@changeItem": {
-    "description": "A future status of a country.",
-    "placeholders": {
-      "date": {
-        "type": "String"
-      },
-      "status": {
-        "type": "String"
-      }
-    }
-  },
   "closeButtonLabel": "Close",
   "@closeButtonLabel": {
     "description": "Tooltip and screen reader label of the cross that closes a page"
   },
-  "changeNoPassport": "From {date}: your {document} is no longer valid",
+  "changeNoPassport": "From {date} you need a new passport",
   "@changeNoPassport": {
-    "description": "On the page of a country, for the day on which the last passport is no longer valid. The document comes from the document messages.",
+    "description": "On the page about a country, below the reason: the last passport has expired.",
     "placeholders": {
       "date": {
-        "type": "String",
-        "example": "Dec 28, 2031"
-      },
-      "document": {
-        "type": "String",
-        "example": "India passport"
+        "type": "String"
       }
     }
   },
@@ -780,13 +763,9 @@
   "@fieldIssuerHint": {
     "description": "Shown in the empty country field."
   },
-  "fieldExpiry": "Expiry date (optional)",
+  "fieldExpiry": "Expiry date",
   "@fieldExpiry": {
-    "description": "Label of a form field."
-  },
-  "fieldExpiryClear": "Remove expiry date",
-  "@fieldExpiryClear": {
-    "description": "Label of the button that empties the date."
+    "description": "Heading of the date in the form for a document, and title of its calendar."
   },
   "fieldEntries": "Entries",
   "@fieldEntries": {
@@ -795,10 +774,6 @@
   "fieldPermit": "Residence",
   "@fieldPermit": {
     "description": "Label of a form field."
-  },
-  "expiryPickerTitle": "Expiry date",
-  "@expiryPickerTitle": {
-    "description": "Title of the calendar for the expiry date of a document."
   },
   "doneButton": "Done",
   "@doneButton": {
@@ -1223,25 +1198,13 @@
       }
     }
   },
-  "fieldIssued": "Issue date (optional)",
+  "fieldIssued": "Issue date",
   "@fieldIssued": {
-    "description": "Name of the field for the day a document was issued."
-  },
-  "fieldIssuedHelp": "With both dates, the card shows how much time is left.",
-  "@fieldIssuedHelp": {
-    "description": "Below the field for the issue date: why to fill it in. The card is the one of the document in the list."
+    "description": "Heading of the date in the form for a document, and title of its calendar."
   },
   "addIssued": "Add issue date",
   "@addIssued": {
     "description": "Button for the day a document was issued, while there is none."
-  },
-  "fieldIssuedClear": "Remove issue date",
-  "@fieldIssuedClear": {
-    "description": "Button that empties the field for the issue date."
-  },
-  "issuedPickerTitle": "Issue date",
-  "@issuedPickerTitle": {
-    "description": "Above the control for picking the day a document was issued."
   },
   "impactEverything": "This is your only valid passport, so everything depends on it. No visa or permit counts without it.",
   "@impactEverything": {
@@ -1442,15 +1405,6 @@
       }
     }
   },
-  "planAlsoEases": "Also easier to enter: {places}",
-  "@planAlsoEases": {
-    "description": "On a visa the user does not have, when it opens nothing new: countries that would get easier. A list of names.",
-    "placeholders": {
-      "places": {
-        "type": "String"
-      }
-    }
-  },
   "listMore": "{places} and more",
   "@listMore": {
     "description": "A list of names that goes on.",
@@ -1459,5 +1413,77 @@
         "type": "String"
       }
     }
+  },
+  "wayHome": "You are a passport holder",
+  "@wayHome": {
+    "description": "On the page of the user's own country: how they get in."
+  },
+  "timelineOpened": "{count, plural, =1{You can go to 1 place without an embassy visit} other{You can go to {count} places without an embassy visit}}",
+  "@timelineOpened": {
+    "description": "What a first passport brings, on a day to come.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "timelineOpenedPast": "{count, plural, =1{You could go to 1 place without an embassy visit} other{You could go to {count} places without an embassy visit}}",
+  "@timelineOpenedPast": {
+    "description": "What a first passport brought, on a day in the past.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "timelinePeak": "{count, plural, =1{Most access: 1 place} other{Most access: {count} places}}",
+  "@timelinePeak": {
+    "description": "Badge on the day of the timeline from which the user can go to more places than on any other day.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "causeExpires": "Your {document} expires",
+  "@causeExpires": {
+    "description": "On the page about a country: why something will change. {document} is such as \"Canada visa\".",
+    "placeholders": {
+      "document": {
+        "type": "String"
+      }
+    }
+  },
+  "changeEffect": "From {date} {status, select, home{you are a passport holder} noVisa{you need no visa} covered{your visa or permit gets you in} onArrival{you get a visa on arrival} online{you have to apply online} embassy{you need a visa from an embassy} restricted{entry is restricted} other{nothing is known}}",
+  "@changeEffect": {
+    "description": "On the page about a country, below the reason: how you get in from a day on. {status} is the name of an AccessStatus.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "changeStay": "From {date}: {stay}",
+  "@changeStay": {
+    "description": "On the page about a country, below the reason: how long you may stay from a day on.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "stay": {
+        "type": "String"
+      }
+    }
+  },
+  "stayUnknown": "Length of stay not known",
+  "@stayUnknown": {
+    "description": "When the rules no longer say how long you may stay."
+  },
+  "fieldRequired": "This field is required",
+  "@fieldRequired": {
+    "description": "Below a field of a form that was left empty when saving."
   }
 }

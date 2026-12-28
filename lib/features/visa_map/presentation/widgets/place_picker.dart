@@ -56,10 +56,7 @@ class _PlacePicker extends HookWidget {
     return Column(
       children: [
         DrawerBar(
-          child: PlaceSearchField(
-            autofocus: true,
-            onChanged: (text) => query.value = text,
-          ),
+          child: PlaceSearchField(onChanged: (text) => query.value = text),
         ),
         Expanded(
           child: ScrollInk(

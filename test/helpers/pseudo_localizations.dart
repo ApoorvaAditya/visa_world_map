@@ -393,15 +393,11 @@ class PseudoAppLocalizations extends AppLocalizationsEn {
   String get changesTitle => pseudoLocalize(super.changesTitle);
 
   @override
-  String changeItem(String date, String status) =>
-      pseudoLocalize(super.changeItem(date, status));
-
-  @override
   String get closeButtonLabel => pseudoLocalize(super.closeButtonLabel);
 
   @override
-  String changeNoPassport(String date, String document) =>
-      pseudoLocalize(super.changeNoPassport(date, document));
+  String changeNoPassport(String date) =>
+      pseudoLocalize(super.changeNoPassport(date));
 
   @override
   String get unknownPlace => pseudoLocalize(super.unknownPlace);
@@ -484,16 +480,10 @@ class PseudoAppLocalizations extends AppLocalizationsEn {
   String get fieldExpiry => pseudoLocalize(super.fieldExpiry);
 
   @override
-  String get fieldExpiryClear => pseudoLocalize(super.fieldExpiryClear);
-
-  @override
   String get fieldEntries => pseudoLocalize(super.fieldEntries);
 
   @override
   String get fieldPermit => pseudoLocalize(super.fieldPermit);
-
-  @override
-  String get expiryPickerTitle => pseudoLocalize(super.expiryPickerTitle);
 
   @override
   String get doneButton => pseudoLocalize(super.doneButton);
@@ -724,16 +714,7 @@ class PseudoAppLocalizations extends AppLocalizationsEn {
   String get fieldIssued => pseudoLocalize(super.fieldIssued);
 
   @override
-  String get fieldIssuedHelp => pseudoLocalize(super.fieldIssuedHelp);
-
-  @override
   String get addIssued => pseudoLocalize(super.addIssued);
-
-  @override
-  String get fieldIssuedClear => pseudoLocalize(super.fieldIssuedClear);
-
-  @override
-  String get issuedPickerTitle => pseudoLocalize(super.issuedPickerTitle);
 
   @override
   String get impactEverything => pseudoLocalize(super.impactEverything);
@@ -825,9 +806,37 @@ class PseudoAppLocalizations extends AppLocalizationsEn {
       pseudoLocalize(super.planAlsoOpens(places));
 
   @override
-  String planAlsoEases(String places) =>
-      pseudoLocalize(super.planAlsoEases(places));
+  String listMore(String places) => pseudoLocalize(super.listMore(places));
 
   @override
-  String listMore(String places) => pseudoLocalize(super.listMore(places));
+  String get wayHome => pseudoLocalize(super.wayHome);
+
+  @override
+  String timelineOpened(int count) =>
+      pseudoLocalize(super.timelineOpened(count));
+
+  @override
+  String timelineOpenedPast(int count) =>
+      pseudoLocalize(super.timelineOpenedPast(count));
+
+  @override
+  String timelinePeak(int count) => pseudoLocalize(super.timelinePeak(count));
+
+  @override
+  String causeExpires(String document) =>
+      pseudoLocalize(super.causeExpires(document));
+
+  @override
+  String changeEffect(String date, String status) =>
+      pseudoLocalize(super.changeEffect(date, status));
+
+  @override
+  String changeStay(String date, String stay) =>
+      pseudoLocalize(super.changeStay(date, stay));
+
+  @override
+  String get stayUnknown => pseudoLocalize(super.stayUnknown);
+
+  @override
+  String get fieldRequired => pseudoLocalize(super.fieldRequired);
 }

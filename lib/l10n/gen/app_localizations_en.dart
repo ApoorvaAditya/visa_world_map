@@ -439,16 +439,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get changesTitle => 'What will change';
 
   @override
-  String changeItem(String date, String status) {
-    return 'From $date: $status';
-  }
-
-  @override
   String get closeButtonLabel => 'Close';
 
   @override
-  String changeNoPassport(String date, String document) {
-    return 'From $date: your $document is no longer valid';
+  String changeNoPassport(String date) {
+    return 'From $date you need a new passport';
   }
 
   @override
@@ -579,19 +574,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fieldIssuerHint => 'Choose a country';
 
   @override
-  String get fieldExpiry => 'Expiry date (optional)';
-
-  @override
-  String get fieldExpiryClear => 'Remove expiry date';
+  String get fieldExpiry => 'Expiry date';
 
   @override
   String get fieldEntries => 'Entries';
 
   @override
   String get fieldPermit => 'Residence';
-
-  @override
-  String get expiryPickerTitle => 'Expiry date';
 
   @override
   String get doneButton => 'Done';
@@ -963,20 +952,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get fieldIssued => 'Issue date (optional)';
-
-  @override
-  String get fieldIssuedHelp =>
-      'With both dates, the card shows how much time is left.';
+  String get fieldIssued => 'Issue date';
 
   @override
   String get addIssued => 'Add issue date';
-
-  @override
-  String get fieldIssuedClear => 'Remove issue date';
-
-  @override
-  String get issuedPickerTitle => 'Issue date';
 
   @override
   String get impactEverything =>
@@ -1174,12 +1153,74 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String planAlsoEases(String places) {
-    return 'Also easier to enter: $places';
-  }
-
-  @override
   String listMore(String places) {
     return '$places and more';
   }
+
+  @override
+  String get wayHome => 'You are a passport holder';
+
+  @override
+  String timelineOpened(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'You can go to $count places without an embassy visit',
+      one: 'You can go to 1 place without an embassy visit',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String timelineOpenedPast(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'You could go to $count places without an embassy visit',
+      one: 'You could go to 1 place without an embassy visit',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String timelinePeak(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Most access: $count places',
+      one: 'Most access: 1 place',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String causeExpires(String document) {
+    return 'Your $document expires';
+  }
+
+  @override
+  String changeEffect(String date, String status) {
+    String _temp0 = intl.Intl.selectLogic(status, {
+      'home': 'you are a passport holder',
+      'noVisa': 'you need no visa',
+      'covered': 'your visa or permit gets you in',
+      'onArrival': 'you get a visa on arrival',
+      'online': 'you have to apply online',
+      'embassy': 'you need a visa from an embassy',
+      'restricted': 'entry is restricted',
+      'other': 'nothing is known',
+    });
+    return 'From $date $_temp0';
+  }
+
+  @override
+  String changeStay(String date, String stay) {
+    return 'From $date: $stay';
+  }
+
+  @override
+  String get stayUnknown => 'Length of stay not known';
+
+  @override
+  String get fieldRequired => 'This field is required';
 }

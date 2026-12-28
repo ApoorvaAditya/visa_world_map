@@ -59,6 +59,15 @@ void defineAppFlowTest({VoidCallback? beforeStart}) {
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(InkWell, 'India'));
     await tester.pumpAndSettle();
+    // For one day. The pickers start at today.
+    for (final field in ['Add issue date', 'Add expiry date']) {
+      await tester.ensureVisible(find.text(field));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(field));
+      await tester.pumpAndSettle();
+      await tester.confirmDate();
+      await tester.pumpAndSettle();
+    }
     await tester.ensureVisible(buttonLabelled('Save'));
     await tester.pumpAndSettle();
     await tester.pressButton('Save');
@@ -70,9 +79,9 @@ void defineAppFlowTest({VoidCallback? beforeStart}) {
     // It is a card among the documents. Leave no trace of it.
     await tester.openTab('Documents');
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Add expiry date'));
+    await tester.ensureVisible(find.textContaining('Valid until'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Add expiry date'));
+    await tester.tap(find.textContaining('Valid until'));
     await tester.pumpAndSettle();
     await tester.pressButton('Edit document');
     await tester.pumpAndSettle();
@@ -136,6 +145,17 @@ extension on WidgetTester {
       await pump();
     } else {
       await tap(finder);
+    }
+  }
+
+  /// Takes the day that the open picker shows: Apple's wheels, or Material's
+  /// calendar.
+  Future<void> confirmDate() async {
+    final done = buttonLabelled('Done');
+    if (done.evaluate().isEmpty) {
+      await tap(find.text('OK'));
+    } else {
+      await pressButton('Done');
     }
   }
 

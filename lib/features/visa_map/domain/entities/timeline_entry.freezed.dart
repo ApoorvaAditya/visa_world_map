@@ -698,12 +698,13 @@ extension TimelineEntryPatterns on TimelineEntry {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( AccessChanged value)?  changed,TResult Function( NothingChanged value)?  noEffect,TResult Function( NothingToCompare value)?  noComparison,TResult Function( PassportsEnded value)?  noPassport,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( AccessChanged value)?  changed,TResult Function( NothingChanged value)?  noEffect,TResult Function( AccessBegan value)?  began,TResult Function( NothingToCompare value)?  noComparison,TResult Function( PassportsEnded value)?  noPassport,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case AccessChanged() when changed != null:
 return changed(_that);case NothingChanged() when noEffect != null:
-return noEffect(_that);case NothingToCompare() when noComparison != null:
+return noEffect(_that);case AccessBegan() when began != null:
+return began(_that);case NothingToCompare() when noComparison != null:
 return noComparison(_that);case PassportsEnded() when noPassport != null:
 return noPassport(_that);case _:
   return orElse();
@@ -723,12 +724,13 @@ return noPassport(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( AccessChanged value)  changed,required TResult Function( NothingChanged value)  noEffect,required TResult Function( NothingToCompare value)  noComparison,required TResult Function( PassportsEnded value)  noPassport,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( AccessChanged value)  changed,required TResult Function( NothingChanged value)  noEffect,required TResult Function( AccessBegan value)  began,required TResult Function( NothingToCompare value)  noComparison,required TResult Function( PassportsEnded value)  noPassport,}){
 final _that = this;
 switch (_that) {
 case AccessChanged():
 return changed(_that);case NothingChanged():
-return noEffect(_that);case NothingToCompare():
+return noEffect(_that);case AccessBegan():
+return began(_that);case NothingToCompare():
 return noComparison(_that);case PassportsEnded():
 return noPassport(_that);}
 }
@@ -744,12 +746,13 @@ return noPassport(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( AccessChanged value)?  changed,TResult? Function( NothingChanged value)?  noEffect,TResult? Function( NothingToCompare value)?  noComparison,TResult? Function( PassportsEnded value)?  noPassport,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( AccessChanged value)?  changed,TResult? Function( NothingChanged value)?  noEffect,TResult? Function( AccessBegan value)?  began,TResult? Function( NothingToCompare value)?  noComparison,TResult? Function( PassportsEnded value)?  noPassport,}){
 final _that = this;
 switch (_that) {
 case AccessChanged() when changed != null:
 return changed(_that);case NothingChanged() when noEffect != null:
-return noEffect(_that);case NothingToCompare() when noComparison != null:
+return noEffect(_that);case AccessBegan() when began != null:
+return began(_that);case NothingToCompare() when noComparison != null:
 return noComparison(_that);case PassportsEnded() when noPassport != null:
 return noPassport(_that);case _:
   return null;
@@ -768,11 +771,12 @@ return noPassport(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( CalendarDate date,  NonEmptyList<TimelineCause> causes,  NonEmptyList<PlaceChange> changes)?  changed,TResult Function( CalendarDate date,  NonEmptyList<DocumentMilestone> milestones)?  noEffect,TResult Function( CalendarDate date,  NonEmptyList<DocumentMilestone> milestones)?  noComparison,TResult Function( CalendarDate date,  NonEmptyList<Passport> expired)?  noPassport,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( CalendarDate date,  NonEmptyList<TimelineCause> causes,  NonEmptyList<PlaceChange> changes)?  changed,TResult Function( CalendarDate date,  NonEmptyList<DocumentMilestone> milestones)?  noEffect,TResult Function( CalendarDate date,  NonEmptyList<DocumentMilestone> milestones,  NonEmptyList<PlaceChange> opened)?  began,TResult Function( CalendarDate date,  NonEmptyList<DocumentMilestone> milestones)?  noComparison,TResult Function( CalendarDate date,  NonEmptyList<Passport> expired)?  noPassport,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case AccessChanged() when changed != null:
 return changed(_that.date,_that.causes,_that.changes);case NothingChanged() when noEffect != null:
-return noEffect(_that.date,_that.milestones);case NothingToCompare() when noComparison != null:
+return noEffect(_that.date,_that.milestones);case AccessBegan() when began != null:
+return began(_that.date,_that.milestones,_that.opened);case NothingToCompare() when noComparison != null:
 return noComparison(_that.date,_that.milestones);case PassportsEnded() when noPassport != null:
 return noPassport(_that.date,_that.expired);case _:
   return orElse();
@@ -792,11 +796,12 @@ return noPassport(_that.date,_that.expired);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( CalendarDate date,  NonEmptyList<TimelineCause> causes,  NonEmptyList<PlaceChange> changes)  changed,required TResult Function( CalendarDate date,  NonEmptyList<DocumentMilestone> milestones)  noEffect,required TResult Function( CalendarDate date,  NonEmptyList<DocumentMilestone> milestones)  noComparison,required TResult Function( CalendarDate date,  NonEmptyList<Passport> expired)  noPassport,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( CalendarDate date,  NonEmptyList<TimelineCause> causes,  NonEmptyList<PlaceChange> changes)  changed,required TResult Function( CalendarDate date,  NonEmptyList<DocumentMilestone> milestones)  noEffect,required TResult Function( CalendarDate date,  NonEmptyList<DocumentMilestone> milestones,  NonEmptyList<PlaceChange> opened)  began,required TResult Function( CalendarDate date,  NonEmptyList<DocumentMilestone> milestones)  noComparison,required TResult Function( CalendarDate date,  NonEmptyList<Passport> expired)  noPassport,}) {final _that = this;
 switch (_that) {
 case AccessChanged():
 return changed(_that.date,_that.causes,_that.changes);case NothingChanged():
-return noEffect(_that.date,_that.milestones);case NothingToCompare():
+return noEffect(_that.date,_that.milestones);case AccessBegan():
+return began(_that.date,_that.milestones,_that.opened);case NothingToCompare():
 return noComparison(_that.date,_that.milestones);case PassportsEnded():
 return noPassport(_that.date,_that.expired);}
 }
@@ -812,11 +817,12 @@ return noPassport(_that.date,_that.expired);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( CalendarDate date,  NonEmptyList<TimelineCause> causes,  NonEmptyList<PlaceChange> changes)?  changed,TResult? Function( CalendarDate date,  NonEmptyList<DocumentMilestone> milestones)?  noEffect,TResult? Function( CalendarDate date,  NonEmptyList<DocumentMilestone> milestones)?  noComparison,TResult? Function( CalendarDate date,  NonEmptyList<Passport> expired)?  noPassport,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( CalendarDate date,  NonEmptyList<TimelineCause> causes,  NonEmptyList<PlaceChange> changes)?  changed,TResult? Function( CalendarDate date,  NonEmptyList<DocumentMilestone> milestones)?  noEffect,TResult? Function( CalendarDate date,  NonEmptyList<DocumentMilestone> milestones,  NonEmptyList<PlaceChange> opened)?  began,TResult? Function( CalendarDate date,  NonEmptyList<DocumentMilestone> milestones)?  noComparison,TResult? Function( CalendarDate date,  NonEmptyList<Passport> expired)?  noPassport,}) {final _that = this;
 switch (_that) {
 case AccessChanged() when changed != null:
 return changed(_that.date,_that.causes,_that.changes);case NothingChanged() when noEffect != null:
-return noEffect(_that.date,_that.milestones);case NothingToCompare() when noComparison != null:
+return noEffect(_that.date,_that.milestones);case AccessBegan() when began != null:
+return began(_that.date,_that.milestones,_that.opened);case NothingToCompare() when noComparison != null:
 return noComparison(_that.date,_that.milestones);case PassportsEnded() when noPassport != null:
 return noPassport(_that.date,_that.expired);case _:
   return null;
@@ -974,6 +980,80 @@ as NonEmptyList<DocumentMilestone>,
 /// @nodoc
 
 
+class AccessBegan extends TimelineEntry {
+  const AccessBegan({required this.date, required this.milestones, required this.opened}): super._();
+  
+
+/// First day with the passport.
+@override final  CalendarDate date;
+ final  NonEmptyList<DocumentMilestone> milestones;
+/// The places you can enter without an embassy visit from then on.
+ final  NonEmptyList<PlaceChange> opened;
+
+/// Create a copy of TimelineEntry
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$AccessBeganCopyWith<AccessBegan> get copyWith => _$AccessBeganCopyWithImpl<AccessBegan>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is AccessBegan&&(identical(other.date, date) || other.date == date)&&(identical(other.milestones, milestones) || other.milestones == milestones)&&(identical(other.opened, opened) || other.opened == opened));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,date,milestones,opened);
+}
+
+@override
+String toString() {
+    return 'TimelineEntry.began(date: $date, milestones: $milestones, opened: $opened)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $AccessBeganCopyWith<$Res> implements $TimelineEntryCopyWith<$Res> {
+  factory $AccessBeganCopyWith(AccessBegan value, $Res Function(AccessBegan) _then) = _$AccessBeganCopyWithImpl;
+@override @useResult
+$Res call({
+ CalendarDate date, NonEmptyList<DocumentMilestone> milestones, NonEmptyList<PlaceChange> opened
+});
+
+
+
+
+}
+/// @nodoc
+class _$AccessBeganCopyWithImpl<$Res>
+    implements $AccessBeganCopyWith<$Res> {
+  _$AccessBeganCopyWithImpl(this._self, this._then);
+
+  final AccessBegan _self;
+  final $Res Function(AccessBegan) _then;
+
+/// Create a copy of TimelineEntry
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? date = null,Object? milestones = null,Object? opened = null,}) {
+  return _then(AccessBegan(
+date: null == date ? _self.date : date // ignore: cast_nullable_to_non_nullable
+as CalendarDate,milestones: null == milestones ? _self.milestones : milestones // ignore: cast_nullable_to_non_nullable
+as NonEmptyList<DocumentMilestone>,opened: null == opened ? _self.opened : opened // ignore: cast_nullable_to_non_nullable
+as NonEmptyList<PlaceChange>,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
 class NothingToCompare extends TimelineEntry {
   const NothingToCompare({required this.date, required this.milestones}): super._();
   
@@ -1119,7 +1199,9 @@ mixin _$Timeline {
 
 /// Until today.
  List<TimelineEntry> get past;/// After today.
- List<TimelineEntry> get upcoming;
+ List<TimelineEntry> get upcoming;/// The best of these days. `None` when none of them brings more than you
+/// had before the first one.
+ Option<AccessPeak> get peak;
 /// Create a copy of Timeline
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -1131,20 +1213,20 @@ $TimelineCopyWith<Timeline> get copyWith => _$TimelineCopyWithImpl<Timeline>(thi
 @override
 bool operator ==(Object other) {
   final _this = this as Timeline;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Timeline&&const DeepCollectionEquality().equals(other.past, _this.past)&&const DeepCollectionEquality().equals(other.upcoming, _this.upcoming));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Timeline&&const DeepCollectionEquality().equals(other.past, _this.past)&&const DeepCollectionEquality().equals(other.upcoming, _this.upcoming)&&(identical(other.peak, _this.peak) || other.peak == _this.peak));
 }
 
 
 @override
 int get hashCode {
   final _this = this as Timeline;
-  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.past),const DeepCollectionEquality().hash(_this.upcoming));
+  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.past),const DeepCollectionEquality().hash(_this.upcoming),_this.peak);
 }
 
 @override
 String toString() {
   final _this = this as Timeline;
-  return 'Timeline(past: ${_this.past}, upcoming: ${_this.upcoming})';
+  return 'Timeline(past: ${_this.past}, upcoming: ${_this.upcoming}, peak: ${_this.peak})';
 }
 
 
@@ -1155,7 +1237,7 @@ abstract mixin class $TimelineCopyWith<$Res>  {
   factory $TimelineCopyWith(Timeline value, $Res Function(Timeline) _then) = _$TimelineCopyWithImpl;
 @useResult
 $Res call({
- List<TimelineEntry> past, List<TimelineEntry> upcoming
+ List<TimelineEntry> past, List<TimelineEntry> upcoming, Option<AccessPeak> peak
 });
 
 
@@ -1172,11 +1254,12 @@ class _$TimelineCopyWithImpl<$Res>
 
 /// Create a copy of Timeline
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? past = null,Object? upcoming = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? past = null,Object? upcoming = null,Object? peak = null,}) {
   return _then(Timeline(
 past: null == past ? _self.past : past // ignore: cast_nullable_to_non_nullable
 as List<TimelineEntry>,upcoming: null == upcoming ? _self.upcoming : upcoming // ignore: cast_nullable_to_non_nullable
-as List<TimelineEntry>,
+as List<TimelineEntry>,peak: null == peak ? _self.peak : peak // ignore: cast_nullable_to_non_nullable
+as Option<AccessPeak>,
   ));
 }
 
@@ -1261,10 +1344,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<TimelineEntry> past,  List<TimelineEntry> upcoming)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<TimelineEntry> past,  List<TimelineEntry> upcoming,  Option<AccessPeak> peak)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Timeline() when $default != null:
-return $default(_that.past,_that.upcoming);case _:
+return $default(_that.past,_that.upcoming,_that.peak);case _:
   return orElse();
 
 }
@@ -1282,10 +1365,10 @@ return $default(_that.past,_that.upcoming);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<TimelineEntry> past,  List<TimelineEntry> upcoming)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<TimelineEntry> past,  List<TimelineEntry> upcoming,  Option<AccessPeak> peak)  $default,) {final _that = this;
 switch (_that) {
 case _Timeline():
-return $default(_that.past,_that.upcoming);case _:
+return $default(_that.past,_that.upcoming,_that.peak);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -1302,10 +1385,10 @@ return $default(_that.past,_that.upcoming);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<TimelineEntry> past,  List<TimelineEntry> upcoming)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<TimelineEntry> past,  List<TimelineEntry> upcoming,  Option<AccessPeak> peak)?  $default,) {final _that = this;
 switch (_that) {
 case _Timeline() when $default != null:
-return $default(_that.past,_that.upcoming);case _:
+return $default(_that.past,_that.upcoming,_that.peak);case _:
   return null;
 
 }
@@ -1317,7 +1400,7 @@ return $default(_that.past,_that.upcoming);case _:
 
 
 class _Timeline extends Timeline {
-  const _Timeline({required  List<TimelineEntry> past, required  List<TimelineEntry> upcoming}): _past = past,_upcoming = upcoming,super._();
+  const _Timeline({required  List<TimelineEntry> past, required  List<TimelineEntry> upcoming, required this.peak}): _past = past,_upcoming = upcoming,super._();
   
 
 /// Until today.
@@ -1338,6 +1421,9 @@ class _Timeline extends Timeline {
   return EqualUnmodifiableListView(_upcoming);
 }
 
+/// The best of these days. `None` when none of them brings more than you
+/// had before the first one.
+@override final  Option<AccessPeak> peak;
 
 /// Create a copy of Timeline
 /// with the given fields replaced by the non-null parameter values.
@@ -1349,18 +1435,18 @@ _$TimelineCopyWith<_Timeline> get copyWith => __$TimelineCopyWithImpl<_Timeline>
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Timeline&&const DeepCollectionEquality().equals(other.past, _past)&&const DeepCollectionEquality().equals(other.upcoming, _upcoming));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Timeline&&const DeepCollectionEquality().equals(other.past, _past)&&const DeepCollectionEquality().equals(other.upcoming, _upcoming)&&(identical(other.peak, peak) || other.peak == peak));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_past),const DeepCollectionEquality().hash(_upcoming));
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_past),const DeepCollectionEquality().hash(_upcoming),peak);
 }
 
 @override
 String toString() {
-    return 'Timeline(past: $past, upcoming: $upcoming)';
+    return 'Timeline(past: $past, upcoming: $upcoming, peak: $peak)';
 }
 
 
@@ -1371,7 +1457,7 @@ abstract mixin class _$TimelineCopyWith<$Res> implements $TimelineCopyWith<$Res>
   factory _$TimelineCopyWith(_Timeline value, $Res Function(_Timeline) _then) = __$TimelineCopyWithImpl;
 @override @useResult
 $Res call({
- List<TimelineEntry> past, List<TimelineEntry> upcoming
+ List<TimelineEntry> past, List<TimelineEntry> upcoming, Option<AccessPeak> peak
 });
 
 
@@ -1388,11 +1474,12 @@ class __$TimelineCopyWithImpl<$Res>
 
 /// Create a copy of Timeline
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? past = null,Object? upcoming = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? past = null,Object? upcoming = null,Object? peak = null,}) {
   return _then(_Timeline(
 past: null == past ? _self._past : past // ignore: cast_nullable_to_non_nullable
 as List<TimelineEntry>,upcoming: null == upcoming ? _self._upcoming : upcoming // ignore: cast_nullable_to_non_nullable
-as List<TimelineEntry>,
+as List<TimelineEntry>,peak: null == peak ? _self.peak : peak // ignore: cast_nullable_to_non_nullable
+as Option<AccessPeak>,
   ));
 }
 

@@ -69,6 +69,29 @@ void main() {
     expect(found('Albania'), findsOneWidget);
   }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
+  testWidgets('the keyboard comes back with the search', (tester) async {
+    final app = await open(tester);
+    await push(tester, app, '/search');
+    expect(tester.testTextInput.isVisible, isTrue);
+    await tester.enterText(find.byType(TextField), 'mexi');
+    await tester.pumpAndSettle();
+
+    await tester.tap(
+      find.descendant(
+        of: find.byType(SearchPage),
+        matching: find.text('Mexico'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(app.router.state.uri.path, '/country/MEX');
+    expect(tester.testTextInput.isVisible, isFalse);
+
+    app.router.pop();
+    await tester.pumpAndSettle();
+    expect(tester.testTextInput.isVisible, isTrue);
+    expect(find.text('mexi'), findsOneWidget);
+  });
+
   testWidgets('a drawer dims what it covers by itself', (tester) async {
     final app = await open(tester);
     await push(tester, app, '/search');

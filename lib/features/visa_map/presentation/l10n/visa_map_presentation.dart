@@ -138,14 +138,15 @@ extension TravelDocumentPresentation on TravelDocument {
   String kind(AppLocalizations l10n) => switch (this) {
     Passport() => l10n.kindPassport,
     Visa() => l10n.kindVisa,
-    ResidencePermit() => l10n.kindPermit,
+    ResidencePermit() || PermanentResidence() => l10n.kindPermit,
   };
 
   /// What makes it different from others of its kind. `null` for a passport.
   String? detail(AppLocalizations l10n) => switch (this) {
     Passport() => null,
     Visa(:final entries) => entries.label(l10n),
-    ResidencePermit(:final duration) => duration.label(l10n),
+    ResidencePermit() => l10n.permitTemporary,
+    PermanentResidence() => l10n.permitPermanent,
   };
 
   /// Its name inside a sentence.
@@ -154,7 +155,7 @@ extension TravelDocumentPresentation on TravelDocument {
     return switch (this) {
       Passport() => l10n.documentPassport(country),
       Visa() => l10n.documentVisa(country),
-      ResidencePermit() => l10n.documentPermit(country),
+      ResidencePermit() || PermanentResidence() => l10n.documentPermit(country),
     };
   }
 }
@@ -165,15 +166,6 @@ extension VisaEntriesPresentation on VisaEntries {
   String label(AppLocalizations l10n) => switch (this) {
     VisaEntries.single => l10n.entriesSingle,
     VisaEntries.multiple => l10n.entriesMultiple,
-  };
-}
-
-/// How the kind of residence reads.
-extension PermitDurationPresentation on PermitDuration {
-  /// Its name.
-  String label(AppLocalizations l10n) => switch (this) {
-    PermitDuration.temporary => l10n.permitTemporary,
-    PermitDuration.permanent => l10n.permitPermanent,
   };
 }
 
@@ -238,6 +230,8 @@ extension ChangeKindPresentation on ChangeKind {
   /// [count] places change like this, or have.
   String counted(AppLocalizations l10n, int count, {required bool isPast}) =>
       switch (this) {
+        ChangeKind.opened =>
+          isPast ? l10n.timelineOpenedPast(count) : l10n.timelineOpened(count),
         ChangeKind.harder =>
           isPast ? l10n.timelineHarderPast(count) : l10n.timelineHarder(count),
         ChangeKind.shorter =>
@@ -276,7 +270,8 @@ extension RequiredValidityPresentation on RequiredValidity {
 extension AccessWayPresentation on AccessWay {
   /// What you need, exactly.
   String label(AppLocalizations l10n) => switch (this) {
-    HomeWay() || CoveredWay() => status.label(l10n),
+    HomeWay() => l10n.wayHome,
+    CoveredWay() => status.label(l10n),
     RuleWay(:final option) => option.type.label(l10n),
     PerkWay(:final perk) => perk.option.type.label(l10n),
   };
@@ -350,6 +345,17 @@ extension TimelineCausePresentation on TimelineCause {
     ),
   };
 
+  /// A sentence for a single place, seen from a day before.
+  String labelAhead(AppLocalizations l10n, PlaceNames names) => switch (this) {
+    DocumentExpired(:final document) => l10n.causeExpires(
+      document.inSentence(l10n, names),
+    ),
+    DocumentIssued() ||
+    DocumentTooShort() ||
+    DocumentTooOld() ||
+    RulesChanged() => labelForPlace(l10n, names, isPast: false),
+  };
+
   /// A sentence for a single place, shown with that place.
   String labelForPlace(
     AppLocalizations l10n,
@@ -377,51 +383,56 @@ extension TimelineEntryPresentation on TimelineEntry {
   /// What to say instead of a list of places. `null` when there is a list, or
   /// when nothing is known.
   String? note(AppLocalizations l10n, {required bool isPast}) => switch (this) {
-    AccessChanged() || NothingToCompare() => null,
+    AccessChanged() || AccessBegan() || NothingToCompare() => null,
     NothingChanged() =>
       isPast ? l10n.timelineNoChangePast : l10n.timelineNoChange,
     PassportsEnded() =>
       isPast ? l10n.timelineNoPassportPast : l10n.timelineNoPassport,
   };
 
-  /// What it means for [place], a line each, with the status from then on.
-  List<({AccessStatus status, String text})> linesFor(
+  /// What it means for [place], seen from a day before: why something
+  /// changes, and what it is like from then on.
+  List<({AccessStatus status, String reason, String effect})> linesFor(
     PlaceCode place,
     AppLocalizations l10n,
     PlaceNames names,
-  ) => switch (this) {
-    AccessChanged(:final changes) => [
-      for (final change in changes.items)
-        if (change.place == place)
+  ) {
+    final from = date.label(l10n);
+    return switch (this) {
+      AccessChanged() || AccessBegan() => [
+        for (final change in placeChanges)
+          if (change.place == place)
+            (
+              status: change.after.status,
+              reason: reasonFor(change).match(
+                () => change.after.status.label(l10n),
+                (cause) => cause.labelAhead(l10n, names),
+              ),
+              effect: change.effect(l10n, from),
+            ),
+      ],
+      NothingChanged() || NothingToCompare() => const [],
+      PassportsEnded(:final expired) => [
+        for (final passport in expired.items)
           (
-            status: change.after.status,
-            text: l10n.changeItem(date.label(l10n), change.news(l10n)),
+            status: AccessStatus.notSet,
+            reason: l10n.causeExpires(passport.inSentence(l10n, names)),
+            effect: l10n.changeNoPassport(from),
           ),
-    ],
-    NothingChanged() || NothingToCompare() => const [],
-    PassportsEnded(:final expired) => [
-      for (final passport in expired.items)
-        (
-          status: AccessStatus.notSet,
-          text: l10n.changeNoPassport(
-            date.label(l10n),
-            passport.inSentence(l10n, names),
-          ),
-        ),
-    ],
-  };
+      ],
+    };
+  }
 }
 
 /// How a change for one place reads.
 extension PlaceChangePresentation on PlaceChange {
-  /// Only what is new: the stay alone when you enter in the same way.
-  String news(AppLocalizations l10n) {
+  /// What it is like from the day [from]. Only the stay when you enter in the
+  /// same way.
+  String effect(AppLocalizations l10n, String from) {
     final stay = after.stayLabel(l10n);
-    return [
-      if (before.status != after.status || stay == null)
-        after.status.label(l10n),
-      ?stay,
-    ].join(', ');
+    return before.status == after.status
+        ? l10n.changeStay(from, stay ?? l10n.stayUnknown)
+        : [l10n.changeEffect(from, after.status.name), ?stay].join('. ');
   }
 }
 

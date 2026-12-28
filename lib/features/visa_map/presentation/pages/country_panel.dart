@@ -173,8 +173,19 @@ class _Details extends HookWidget {
           FactCard(
             title: l10n.changesTitle,
             children: [
-              for (final (:status, :text) in changes)
-                StatusLabel(status, text: text),
+              for (final (:status, :reason, :effect) in changes)
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: context.spacing.xs,
+                  children: [
+                    StatusLabel(
+                      status,
+                      text: reason,
+                      style: context.textTheme.titleMedium,
+                    ),
+                    FactDetail(effect),
+                  ],
+                ),
             ],
           ),
         if (comparison case Some(value: final comparison))

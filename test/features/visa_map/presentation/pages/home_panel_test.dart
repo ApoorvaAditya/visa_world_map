@@ -219,7 +219,7 @@ void main() {
         visaOf('USA', expiry: '2027-02-14'),
         visaOf('GBR', expiry: '2027-01-02', entries: VisaEntries.single),
         permitOf('DEU', expiry: '2027-01-01'),
-        permitOf('CAN', duration: PermitDuration.permanent),
+        permanentPermitOf('CAN'),
       ], tab: 'Documents');
       expect(find.byType(DocumentCard), findsNWidgets(6));
       for (final text in [
@@ -444,10 +444,24 @@ void main() {
       expect(labelled('60 new places'), findsOneWidget);
       expect(find.text('You apply online'), findsWidgets);
       expect(
-        find.textContaining('Also gets you into: Andorra, '),
+        find.textContaining('Also gets you into: Andorra'),
         findsOneWidget,
       );
       expect(find.text('Germany'), findsNothing);
+    });
+
+    testWidgets('names as many places as fit on two lines', (tester) async {
+      await open(tester, [india], tab: 'Plan');
+      final texts = tester.widgetList<Text>(
+        find.textContaining('Also gets you into'),
+      );
+      expect(texts, isNotEmpty);
+      expect(texts.every((text) => text.maxLines == 2), isTrue);
+      // The letters of tests are wide: there is room for one name or two.
+      expect(
+        texts.where((text) => text.data?.endsWith(' and more') ?? false),
+        isNotEmpty,
+      );
     });
 
     testWidgets('opens the page of a visa', (tester) async {
