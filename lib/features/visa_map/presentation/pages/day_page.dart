@@ -29,9 +29,11 @@ class DayPage extends StatelessWidget {
   Widget _content(BuildContext context, MapView view) {
     final l10n = context.l10n;
     final names = context.placeNames;
-    final entry = view.timeline
-        .where((entry) => Some(entry.date) == date)
-        .firstOption;
+    final entry = date.flatMap(view.timeline.on);
+    final isPast = entry.match(
+      () => false,
+      (entry) => entry.isPastOn(view.today),
+    );
     // With one reason it is said at the top, with several next to each place.
     final hasOneReason = entry.match(
       () => false,
@@ -42,10 +44,11 @@ class DayPage extends StatelessWidget {
       lines: entry.match(
         () => [l10n.dayWithoutChanges],
         (entry) => [
-          view.today.timeUntil(entry.date).countdown(l10n).label,
+          entry.distance(l10n, view.today),
           if (hasOneReason)
-            for (final reason in entry.reasons) reason.label(l10n, names),
-          ?entry.note(l10n),
+            for (final reason in entry.reasons)
+              reason.label(l10n, names, isPast: isPast),
+          ?entry.note(l10n, isPast: isPast),
         ],
       ),
       sections: entry.match(
@@ -54,10 +57,16 @@ class DayPage extends StatelessWidget {
           for (final MapEntry(key: kind, value: changes)
               in entry.changesByKind.entries)
             PlaceChangesSection(
-              title: kind.counted(l10n, changes.length),
+              title: kind.counted(l10n, changes.length, isPast: isPast),
               changes: changes,
               catalog: view.catalog,
-              reasonOf: hasOneReason ? null : entry.reasonFor,
+              reasonOf: hasOneReason
+                  ? null
+                  : (change) => entry
+                        .reasonFor(change)
+                        .map(
+                          (r) => r.labelForPlace(l10n, names, isPast: isPast),
+                        ),
             ),
         ],
       ),

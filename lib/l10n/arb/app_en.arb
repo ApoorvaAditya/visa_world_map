@@ -883,33 +883,6 @@
       }
     }
   },
-  "timelineDays": "{count, plural, =1{day} other{days}}",
-  "@timelineDays": {
-    "description": "Unit below the number of days until a change.",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "timelineMonths": "{count, plural, =1{month} other{months}}",
-  "@timelineMonths": {
-    "description": "Unit below the number of months until a change.",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "timelineYears": "{count, plural, =1{year} other{years}}",
-  "@timelineYears": {
-    "description": "Unit below the number of years until a change, rounded to the nearest.",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "causeExpired": "Your {document} is no longer valid",
   "@causeExpired": {
     "description": "Why access changes on a day. The document comes from the document messages.",
@@ -1332,6 +1305,152 @@
     "placeholders": {
       "document": {
         "type": "String"
+      }
+    }
+  },
+  "causeIssued": "Your {document} was issued",
+  "@causeIssued": {
+    "description": "Why access changed: the first day of a document.",
+    "placeholders": {
+      "document": {
+        "type": "String"
+      }
+    }
+  },
+  "causeExpiredPast": "Your {document} was no longer valid",
+  "@causeExpiredPast": {
+    "description": "causeExpired, about the past.",
+    "placeholders": {
+      "document": {
+        "type": "String"
+      }
+    }
+  },
+  "causeTooShortPast": "Your {document} had too little time left for some countries",
+  "@causeTooShortPast": {
+    "description": "causeTooShort, about the past.",
+    "placeholders": {
+      "document": {
+        "type": "String"
+      }
+    }
+  },
+  "causeTooShortForPlacePast": "Your {document} had too little time left",
+  "@causeTooShortForPlacePast": {
+    "description": "causeTooShortForPlace, about the past.",
+    "placeholders": {
+      "document": {
+        "type": "String"
+      }
+    }
+  },
+  "causeTooOldPast": "Your {document} had expired too long ago to count anywhere",
+  "@causeTooOldPast": {
+    "description": "causeTooOld, about the past.",
+    "placeholders": {
+      "document": {
+        "type": "String"
+      }
+    }
+  },
+  "timelineHarderPast": "{count, plural, =1{1 country got harder} other{{count} countries got harder}}",
+  "@timelineHarderPast": {
+    "description": "timelineHarder, about the past.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "timelineEasierPast": "{count, plural, =1{1 country got easier} other{{count} countries got easier}}",
+  "@timelineEasierPast": {
+    "description": "timelineEasier, about the past.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "timelineShorterPast": "{count, plural, =1{1 country shortened your stay} other{{count} countries shortened your stay}}",
+  "@timelineShorterPast": {
+    "description": "timelineShorter, about the past.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "timelineSameStatusPast": "{count, plural, =1{1 country changed how long you may stay} other{{count} countries changed how long you may stay}}",
+  "@timelineSameStatusPast": {
+    "description": "timelineSameStatus, about the past.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "timelineNoChangePast": "It changed nothing about where you could go.",
+  "@timelineNoChangePast": {
+    "description": "A document began or ended in the past, and no country changed because of it."
+  },
+  "timelineNoPassportPast": "From this day you had no valid passport.",
+  "@timelineNoPassportPast": {
+    "description": "timelineNoPassport, about the past."
+  },
+  "timelineAgo": "{count, plural, =0{Today} =1{Yesterday} other{{count} days ago}}",
+  "@timelineAgo": {
+    "description": "How long ago something happened.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "timelineAgoMonths": "{count, plural, =1{1 month ago} other{{count} months ago}}",
+  "@timelineAgoMonths": {
+    "description": "How long ago something happened.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "timelineAgoYears": "{count, plural, =1{1 year ago} other{{count} years ago}}",
+  "@timelineAgoYears": {
+    "description": "How long ago something happened.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "timelineAgoYearsMonths": "{years, plural, =1{1 year} other{{years} years}} and {months, plural, =1{1 month} other{{months} months}} ago",
+  "@timelineAgoYearsMonths": {
+    "description": "How long ago something happened.",
+    "placeholders": {
+      "years": {
+        "type": "int"
+      },
+      "months": {
+        "type": "int"
+      }
+    }
+  },
+  "timelineToday": "Today, {date}",
+  "@timelineToday": {
+    "description": "The line in the timeline between what has happened and what will.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "timelineEarlier": "{count, plural, =1{1 earlier event} other{{count} earlier events}}",
+  "@timelineEarlier": {
+    "description": "Button at the line for today: scrolls up to what has happened before.",
+    "placeholders": {
+      "count": {
+        "type": "int"
       }
     }
   }

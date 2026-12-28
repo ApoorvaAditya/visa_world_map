@@ -681,39 +681,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String timelineDays(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'days',
-      one: 'day',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String timelineMonths(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'months',
-      one: 'month',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String timelineYears(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'years',
-      one: 'year',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String causeExpired(String document) {
     return 'Your $document is no longer valid';
   }
@@ -1067,5 +1034,149 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String impactBanner(String document) {
     return 'Where your $document helps';
+  }
+
+  @override
+  String causeIssued(String document) {
+    return 'Your $document was issued';
+  }
+
+  @override
+  String causeExpiredPast(String document) {
+    return 'Your $document was no longer valid';
+  }
+
+  @override
+  String causeTooShortPast(String document) {
+    return 'Your $document had too little time left for some countries';
+  }
+
+  @override
+  String causeTooShortForPlacePast(String document) {
+    return 'Your $document had too little time left';
+  }
+
+  @override
+  String causeTooOldPast(String document) {
+    return 'Your $document had expired too long ago to count anywhere';
+  }
+
+  @override
+  String timelineHarderPast(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count countries got harder',
+      one: '1 country got harder',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String timelineEasierPast(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count countries got easier',
+      one: '1 country got easier',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String timelineShorterPast(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count countries shortened your stay',
+      one: '1 country shortened your stay',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String timelineSameStatusPast(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count countries changed how long you may stay',
+      one: '1 country changed how long you may stay',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get timelineNoChangePast =>
+      'It changed nothing about where you could go.';
+
+  @override
+  String get timelineNoPassportPast =>
+      'From this day you had no valid passport.';
+
+  @override
+  String timelineAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days ago',
+      one: 'Yesterday',
+      zero: 'Today',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String timelineAgoMonths(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count months ago',
+      one: '1 month ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String timelineAgoYears(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count years ago',
+      one: '1 year ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String timelineAgoYearsMonths(int years, int months) {
+    String _temp0 = intl.Intl.pluralLogic(
+      years,
+      locale: localeName,
+      other: '$years years',
+      one: '1 year',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      months,
+      locale: localeName,
+      other: '$months months',
+      one: '1 month',
+    );
+    return '$_temp0 and $_temp1 ago';
+  }
+
+  @override
+  String timelineToday(String date) {
+    return 'Today, $date';
+  }
+
+  @override
+  String timelineEarlier(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count earlier events',
+      one: '1 earlier event',
+    );
+    return '$_temp0';
   }
 }

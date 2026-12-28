@@ -92,10 +92,6 @@ extension CalendarDatePresentation on CalendarDate {
       DateFormat.yMMMd(l10n.localeName).format(local);
 }
 
-/// A large number, what it counts, and both in one exact phrase for screen
-/// readers.
-typedef Countdown = ({int number, String unit, String label});
-
 /// How the time until a day reads.
 extension TimeLeftPresentation on TimeLeft {
   /// Until a document expires, short enough to stand next to the date: such
@@ -117,29 +113,22 @@ extension TimeLeftPresentation on TimeLeft {
         : l10n.yearsMonthsLeftLabel(years, months),
   );
 
-  /// Until something changes. Years are rounded to the nearest; only the
-  /// label is exact.
-  Countdown countdown(AppLocalizations l10n) => match(
-    days: (count) => (
-      number: count,
-      unit: l10n.timelineDays(count),
-      label: l10n.timelineIn(count),
-    ),
-    months: (count) => (
-      number: count,
-      unit: l10n.timelineMonths(count),
-      label: l10n.timelineInMonths(count),
-    ),
-    years: (years, months) {
-      final nearest = months < 6 ? years : years + 1;
-      return (
-        number: nearest,
-        unit: l10n.timelineYears(nearest),
-        label: months == 0
-            ? l10n.timelineInYears(years)
-            : l10n.timelineInYearsMonths(years, months),
-      );
-    },
+  /// Until something happens, such as "In 4 years and 11 months".
+  String ahead(AppLocalizations l10n) => match(
+    days: l10n.timelineIn,
+    months: l10n.timelineInMonths,
+    years: (years, months) => months == 0
+        ? l10n.timelineInYears(years)
+        : l10n.timelineInYearsMonths(years, months),
+  );
+
+  /// Since something happened, such as "4 years and 11 months ago".
+  String ago(AppLocalizations l10n) => match(
+    days: l10n.timelineAgo,
+    months: l10n.timelineAgoMonths,
+    years: (years, months) => months == 0
+        ? l10n.timelineAgoYears(years)
+        : l10n.timelineAgoYearsMonths(years, months),
   );
 }
 
@@ -246,13 +235,22 @@ extension IssuerPresentation on Issuer {
 
 /// How a kind of change reads.
 extension ChangeKindPresentation on ChangeKind {
-  /// [count] places change like this.
-  String counted(AppLocalizations l10n, int count) => switch (this) {
-    ChangeKind.harder => l10n.timelineHarder(count),
-    ChangeKind.shorter => l10n.timelineShorter(count),
-    ChangeKind.easier => l10n.timelineEasier(count),
-    ChangeKind.otherStay => l10n.timelineSameStatus(count),
-  };
+  /// [count] places change like this, or have.
+  String counted(AppLocalizations l10n, int count, {required bool isPast}) =>
+      switch (this) {
+        ChangeKind.harder =>
+          isPast ? l10n.timelineHarderPast(count) : l10n.timelineHarder(count),
+        ChangeKind.shorter =>
+          isPast
+              ? l10n.timelineShorterPast(count)
+              : l10n.timelineShorter(count),
+        ChangeKind.easier =>
+          isPast ? l10n.timelineEasierPast(count) : l10n.timelineEasier(count),
+        ChangeKind.otherStay =>
+          isPast
+              ? l10n.timelineSameStatusPast(count)
+              : l10n.timelineSameStatus(count),
+      };
 }
 
 /// How applying for a visa reads.
@@ -333,40 +331,63 @@ extension PlaceAccessPresentation on PlaceAccess {
 /// How the reason for a change reads.
 extension TimelineCausePresentation on TimelineCause {
   /// A sentence.
-  String label(AppLocalizations l10n, PlaceNames names) => switch (this) {
-    DocumentExpired(:final document) => l10n.causeExpired(
+  String label(
+    AppLocalizations l10n,
+    PlaceNames names, {
+    required bool isPast,
+  }) => switch (this) {
+    DocumentIssued(:final document) => l10n.causeIssued(
       document.inSentence(l10n, names),
     ),
-    DocumentTooShort(:final document) => l10n.causeTooShort(
-      document.inSentence(l10n, names),
-    ),
-    DocumentTooOld(:final document) => l10n.causeTooOld(
-      document.inSentence(l10n, names),
-    ),
+    DocumentExpired(:final document) =>
+      (isPast ? l10n.causeExpiredPast : l10n.causeExpired)(
+        document.inSentence(l10n, names),
+      ),
+    DocumentTooShort(:final document) =>
+      (isPast ? l10n.causeTooShortPast : l10n.causeTooShort)(
+        document.inSentence(l10n, names),
+      ),
+    DocumentTooOld(:final document) =>
+      (isPast ? l10n.causeTooOldPast : l10n.causeTooOld)(
+        document.inSentence(l10n, names),
+      ),
     RulesChanged(:final passport) => l10n.causeRules(
       passport.inSentence(l10n, names),
     ),
   };
 
   /// A sentence for a single place, shown with that place.
-  String labelForPlace(AppLocalizations l10n, PlaceNames names) =>
-      switch (this) {
-        DocumentTooShort(:final document) => l10n.causeTooShortForPlace(
-          document.inSentence(l10n, names),
-        ),
-        DocumentExpired() ||
-        DocumentTooOld() ||
-        RulesChanged() => label(l10n, names),
-      };
+  String labelForPlace(
+    AppLocalizations l10n,
+    PlaceNames names, {
+    required bool isPast,
+  }) => switch (this) {
+    DocumentTooShort(:final document) =>
+      (isPast ? l10n.causeTooShortForPlacePast : l10n.causeTooShortForPlace)(
+        document.inSentence(l10n, names),
+      ),
+    DocumentIssued() ||
+    DocumentExpired() ||
+    DocumentTooOld() ||
+    RulesChanged() => label(l10n, names, isPast: isPast),
+  };
 }
 
 /// How a day that matters reads.
 extension TimelineEntryPresentation on TimelineEntry {
-  /// What to say instead of a list of places. `null` when there is a list.
-  String? note(AppLocalizations l10n) => switch (this) {
-    AccessChanged() => null,
-    NothingChanged() => l10n.timelineNoChange,
-    PassportsEnded() => l10n.timelineNoPassport,
+  /// How far it is from [today].
+  String distance(AppLocalizations l10n, CalendarDate today) => isPastOn(today)
+      ? date.timeUntil(today).ago(l10n)
+      : today.timeUntil(date).ahead(l10n);
+
+  /// What to say instead of a list of places. `null` when there is a list, or
+  /// when nothing is known.
+  String? note(AppLocalizations l10n, {required bool isPast}) => switch (this) {
+    AccessChanged() || NothingToCompare() => null,
+    NothingChanged() =>
+      isPast ? l10n.timelineNoChangePast : l10n.timelineNoChange,
+    PassportsEnded() =>
+      isPast ? l10n.timelineNoPassportPast : l10n.timelineNoPassport,
   };
 
   /// What it means for [place], a line each, with the status from then on.
@@ -383,7 +404,7 @@ extension TimelineEntryPresentation on TimelineEntry {
             text: l10n.changeItem(date.label(l10n), change.news(l10n)),
           ),
     ],
-    NothingChanged() => const [],
+    NothingChanged() || NothingToCompare() => const [],
     PassportsEnded(:final expired) => [
       for (final passport in expired.items)
         (

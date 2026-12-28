@@ -35,50 +35,39 @@ class HomePanel extends HookWidget {
         VisaMapReady(:final view) => Stack(
           children: [
             Positioned.fill(
-              // The title scrolls too: the panel can be too low, and the text
-              // too large, for one that stays.
-              child: CustomScrollView(
-                controller: scroll,
-                slivers: [
-                  SliverToBoxAdapter(
-                    child: Padding(
-                      padding: EdgeInsets.fromLTRB(
-                        context.spacing.lg,
-                        context.spacing.lg + 4,
-                        context.spacing.lg,
-                        context.spacing.md,
-                      ),
-                      child: switch (tab.value) {
-                        _Tab.countries => _Headline(view),
-                        _Tab.documents => _Title(
-                          l10n.tabDocuments,
-                          action: DrawerIconButton(
-                            icon: AppIcons.add,
-                            label: l10n.addDocument,
-                            onPressed: () =>
-                                const NewDocumentRoute().push<void>(context),
-                          ),
-                        ),
-                        _Tab.timeline => _Title(l10n.tabTimeline),
-                        _Tab.plan => _Title(l10n.planTitle),
-                      },
+              child: switch (tab.value) {
+                // It scrolls both ways from today, so its title stays.
+                _Tab.timeline => Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _Top(_Title(l10n.tabTimeline)),
+                    Expanded(child: TimelineTab(view: view)),
+                  ],
+                ),
+                _Tab.countries => _Page(
+                  controller: scroll,
+                  title: _Headline(view),
+                  content: CountriesTab(view: view),
+                ),
+                _Tab.documents => _Page(
+                  controller: scroll,
+                  title: _Title(
+                    l10n.tabDocuments,
+                    action: DrawerIconButton(
+                      icon: AppIcons.add,
+                      label: l10n.addDocument,
+                      onPressed: () =>
+                          const NewDocumentRoute().push<void>(context),
                     ),
                   ),
-                  const SliverToBoxAdapter(child: DocumentsNotice()),
-                  switch (tab.value) {
-                    _Tab.countries => CountriesTab(view: view),
-                    _Tab.documents => DocumentsTab(view: view),
-                    _Tab.timeline => TimelineTab(view: view),
-                    _Tab.plan => PlanTab(view: view),
-                  },
-                  const SliverSafeArea(
-                    top: false,
-                    sliver: SliverToBoxAdapter(
-                      child: SizedBox(height: GlassTabs.height),
-                    ),
-                  ),
-                ],
-              ),
+                  content: DocumentsTab(view: view),
+                ),
+                _Tab.plan => _Page(
+                  controller: scroll,
+                  title: _Title(l10n.planTitle),
+                  content: PlanTab(view: view),
+                ),
+              },
             ),
             Align(
               alignment: Alignment.bottomCenter,
@@ -111,6 +100,60 @@ class HomePanel extends HookWidget {
       },
     );
   }
+}
+
+/// A tab that scrolls as a whole. Its title does too: the panel can be too low,
+/// and the text too large, for one that stays.
+class _Page extends StatelessWidget {
+  const new({
+    required this.controller,
+    required this.title,
+    required this.content,
+  });
+
+  final ScrollController controller;
+  final Widget title;
+
+  /// A sliver.
+  final Widget content;
+
+  @override
+  Widget build(BuildContext context) => CustomScrollView(
+    controller: controller,
+    slivers: [
+      SliverToBoxAdapter(child: _Top(title)),
+      content,
+      const SliverSafeArea(
+        top: false,
+        sliver: SliverToBoxAdapter(child: SizedBox(height: GlassTabs.height)),
+      ),
+    ],
+  );
+}
+
+/// The title of a tab, and below it what is wrong with the documents.
+class _Top extends StatelessWidget {
+  const new(this.title);
+
+  final Widget title;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Padding(
+        padding: EdgeInsets.fromLTRB(
+          context.spacing.lg,
+          context.spacing.lg + 4,
+          context.spacing.lg,
+          context.spacing.md,
+        ),
+        child: title,
+      ),
+      const DocumentsNotice(),
+    ],
+  );
 }
 
 class _Title extends StatelessWidget {

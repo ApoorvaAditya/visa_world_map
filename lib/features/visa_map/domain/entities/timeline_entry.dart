@@ -13,7 +13,12 @@ part 'timeline_entry.freezed.dart';
 sealed class TimelineCause with _$TimelineCause {
   const new _();
 
+  /// It is the first day of [document].
+  @Implements<DocumentMilestone>()
+  const factory issued(TravelDocument document) = DocumentIssued;
+
   /// The day before was the last day of [document].
+  @Implements<DocumentMilestone>()
   const factory expired(TravelDocument document) = DocumentExpired;
 
   /// [document] is still valid, but no longer for as long as some countries
@@ -28,12 +33,17 @@ sealed class TimelineCause with _$TimelineCause {
 
   /// What it is about.
   TravelDocument get _document => switch (this) {
+    DocumentIssued(:final document) => document,
     DocumentExpired(:final document) => document,
     DocumentTooShort(:final document) => document,
     DocumentTooOld(:final document) => document,
     RulesChanged(:final passport) => passport,
   };
 }
+
+/// The beginning or the end of a document. That is worth knowing about even
+/// when it changes nothing.
+sealed class DocumentMilestone implements TimelineCause;
 
 /// What a change means to a traveller.
 enum ChangeKind {
@@ -103,12 +113,20 @@ sealed class TimelineEntry with _$TimelineEntry {
     required NonEmptyList<PlaceChange> changes,
   }) = AccessChanged;
 
-  /// Documents expire, but others make up for all of them.
+  /// Documents begin or end, but others open the same places.
   const factory noEffect({
-    /// First day without them.
+    /// First day of the new situation.
     required CalendarDate date,
-    required NonEmptyList<DocumentExpired> expired,
+    required NonEmptyList<DocumentMilestone> milestones,
   }) = NothingChanged;
+
+  /// Documents begin or end while you had no valid passport the day before.
+  /// Nothing is known about any place then, so there is nothing to compare.
+  const factory noComparison({
+    /// First day of the new situation.
+    required CalendarDate date,
+    required NonEmptyList<DocumentMilestone> milestones,
+  }) = NothingToCompare;
 
   /// Your last valid passport expires. No visa or permit counts without one,
   /// so nothing can be said about any place from then on.
@@ -120,36 +138,47 @@ sealed class TimelineEntry with _$TimelineEntry {
     required NonEmptyList<Passport> expired,
   }) = PassportsEnded;
 
+  /// Whether it has happened by [today].
+  bool isPastOn(CalendarDate today) => !date.isAfter(today);
+
   /// Why the day is listed.
   List<TimelineCause> get reasons => switch (this) {
     AccessChanged(:final causes) => causes.items,
-    NothingChanged(:final expired) => expired.items,
+    NothingChanged(:final milestones) ||
+    NothingToCompare(:final milestones) => milestones.items,
     PassportsEnded(:final expired) => [
       for (final passport in expired.items) TimelineCause.expired(passport),
     ],
   };
 
   /// Which of the [reasons] explains [change], when one of them does: the one
-  /// about a document that the old way in needed.
+  /// about a document that the old way in needed, or a new one that the new way
+  /// in needs.
   Option<TimelineCause> reasonFor(PlaceChange change) {
-    final needed = switch (change.before.best) {
-      Some(value: HomeWay(:final passport) || RuleWay(:final passport)) => [
-        passport,
-      ],
-      Some(value: CoveredWay(:final document)) => [document],
-      Some(value: PerkWay(:final passport, :final document)) => [
-        document,
-        passport,
-      ],
-      None() => const <TravelDocument>[],
-    };
     // The visa or permit comes first: a perk also needs a passport, whose
     // rules may change for other places on the same day.
     return [
-      for (final document in needed)
-        ...reasons.where((reason) => reason._document == document),
+      for (final document in _neededFor(change.before))
+        ...reasons.where(
+          (reason) => reason is! DocumentIssued && reason._document == document,
+        ),
+      for (final document in _neededFor(change.after))
+        ...reasons.where((reason) => reason == DocumentIssued(document)),
     ].firstOption;
   }
+
+  static List<TravelDocument> _neededFor(PlaceAccess access) =>
+      switch (access.best) {
+        Some(value: HomeWay(:final passport) || RuleWay(:final passport)) => [
+          passport,
+        ],
+        Some(value: CoveredWay(:final document)) => [document],
+        Some(value: PerkWay(:final passport, :final document)) => [
+          document,
+          passport,
+        ],
+        None() => const [],
+      };
 
   /// The places with a different answer, by what it means for them. Nothing
   /// is empty.
@@ -165,6 +194,26 @@ sealed class TimelineEntry with _$TimelineEntry {
   /// Places with a different answer, if any.
   List<PlaceChange> get placeChanges => switch (this) {
     AccessChanged(:final changes) => changes.items,
-    NothingChanged() || PassportsEnded() => const [],
+    NothingChanged() || NothingToCompare() || PassportsEnded() => const [],
   };
+}
+
+/// The days that matter for your documents, seen from one of them. Both lists
+/// are in the order of time.
+@freezed
+abstract class Timeline with _$Timeline {
+  /// Creates a timeline.
+  const factory({
+    /// Until today.
+    required List<TimelineEntry> past,
+
+    /// After today.
+    required List<TimelineEntry> upcoming,
+  }) = _Timeline;
+
+  const new _();
+
+  /// What happens on [date], if anything.
+  Option<TimelineEntry> on(CalendarDate date) =>
+      [...past, ...upcoming].where((entry) => entry.date == date).firstOption;
 }

@@ -106,11 +106,11 @@ abstract class TimeLeft with _$TimeLeft {
   const factory _internal(int totalDays, int wholeMonths) = _TimeLeft;
 
   static const int _daysShown = 60;
-  static const int _monthsShown = 24;
+  static const int _monthsShown = 12;
 
   /// Calls the function for the unit to use.
   ///
-  /// Under 60 days that is [days], under 24 months [months], rounded down, and
+  /// Under 60 days that is [days], under a year [months], rounded down, and
   /// otherwise [years] with the whole months on top of them (0 to 11).
   T match<T>({
     required T Function(int count) days,

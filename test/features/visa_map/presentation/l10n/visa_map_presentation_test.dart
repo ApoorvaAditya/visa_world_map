@@ -32,7 +32,11 @@ void main() {
         allDifferent(AccessStatus.values.map((v) => v.label(l10n)));
         allDifferent(VisaType.values.map((v) => v.label(l10n)));
         allDifferent(Zone.values.map((v) => v.label(l10n)));
-        allDifferent(ChangeKind.values.map((v) => v.counted(l10n, 3)));
+        allDifferent([
+          for (final isPast in [false, true])
+            for (final kind in ChangeKind.values)
+              kind.counted(l10n, 3, isPast: isPast),
+        ]);
       });
 
       test('every document, failure and cause has its own words', () {
@@ -45,14 +49,28 @@ void main() {
             TravelDocumentsFailure.corruptedData(),
           ].map((f) => f.message(l10n)),
         );
-        allDifferent(
-          [
-            TimelineCause.expired(visaOf('USA')),
-            TimelineCause.tooShort(visaOf('USA')),
-            TimelineCause.tooOld(visaOf('USA')),
-            TimelineCause.newRules(passportOf('IND')),
-          ].map((c) => c.label(l10n, names)),
-        );
+        final causes = [
+          TimelineCause.expired(visaOf('USA')),
+          TimelineCause.tooShort(visaOf('USA')),
+          TimelineCause.tooOld(visaOf('USA')),
+        ];
+        // What begins is said in one way, whenever that is.
+        final beginnings = [
+          TimelineCause.issued(visaOf('USA')),
+          TimelineCause.newRules(passportOf('IND')),
+        ];
+        allDifferent([
+          for (final isPast in [false, true])
+            for (final cause in causes)
+              cause.label(l10n, names, isPast: isPast),
+          for (final cause in beginnings)
+            cause.label(l10n, names, isPast: true),
+        ]);
+        allDifferent([
+          for (final isPast in [false, true])
+            for (final cause in [...causes, if (isPast) ...beginnings])
+              cause.labelForPlace(l10n, names, isPast: isPast),
+        ]);
       });
 
       test('every set of accepted documents has its own words', () {
@@ -91,7 +109,14 @@ void main() {
       ('2027-01-15', 'Last day', null, 'Último día', null),
       ('2027-01-16', '1 day left', null, 'Queda 1 día', null),
       ('2027-03-05', '49 days left', null, 'Quedan 49 días', null),
-      ('2028-03-20', '14 months left', null, 'Quedan 14 meses', null),
+      ('2027-12-20', '11 months left', null, 'Quedan 11 meses', null),
+      (
+        '2028-03-20',
+        '1 yr 2 mo left',
+        '1 year and 2 months left',
+        '1 año y 2 meses',
+        'Queda 1 año y 2 meses',
+      ),
       ('2031-01-15', '4 years left', null, 'Quedan 4 años', null),
       (
         '2031-02-15',
@@ -116,45 +141,35 @@ void main() {
       });
     }
 
-    for (final (date, number, unit, label, spanishUnit, spanishLabel) in [
-      ('2027-01-16', 1, 'day', 'Tomorrow', 'día', 'Mañana'),
-      ('2027-03-05', 49, 'days', 'In 49 days', 'días', 'En 49 días'),
-      ('2028-03-20', 14, 'months', 'In 14 months', 'meses', 'En 14 meses'),
-      ('2029-01-15', 2, 'years', 'In 2 years', 'años', 'En 2 años'),
+    for (final (date, ahead, ago, spanishAhead, spanishAgo) in [
+      ('2027-01-16', 'Tomorrow', 'Yesterday', 'Mañana', 'Ayer'),
+      ('2027-03-05', 'In 49 days', '49 days ago', 'En 49 días', 'Hace 49 días'),
       (
-        '2029-06-15',
-        2,
-        'years',
-        'In 2 years and 5 months',
-        'años',
-        'En 2 años y 5 meses',
+        '2027-12-20',
+        'In 11 months',
+        '11 months ago',
+        'En 11 meses',
+        'Hace 11 meses',
+      ),
+      ('2029-01-15', 'In 2 years', '2 years ago', 'En 2 años', 'Hace 2 años'),
+      (
+        '2028-06-15',
+        'In 1 year and 5 months',
+        '1 year and 5 months ago',
+        'En 1 año y 5 meses',
+        'Hace 1 año y 5 meses',
       ),
     ]) {
-      test('until a change on $date', () {
-        expect(until(date).countdown(l10n), (
-          number: number,
-          unit: unit,
-          label: label,
-        ));
-        expect(until(date).countdown(es), (
-          number: number,
-          unit: spanishUnit,
-          label: spanishLabel,
-        ));
+      test('until and since a change, $date', () {
+        expect(until(date).ahead(l10n), ahead);
+        expect(until(date).ago(l10n), ago);
+        expect(until(date).ahead(es), spanishAhead);
+        expect(until(date).ago(es), spanishAgo);
       });
     }
 
-    test('rounds years, but says them exactly', () {
-      expect(until('2029-07-15').countdown(l10n), (
-        number: 3,
-        unit: 'years',
-        label: 'In 2 years and 6 months',
-      ));
-      expect(until('2031-12-20').countdown(l10n), (
-        number: 5,
-        unit: 'years',
-        label: 'In 4 years and 11 months',
-      ));
+    test('since today is none', () {
+      expect(until('2027-01-15').ago(l10n), 'Today');
     });
   });
 

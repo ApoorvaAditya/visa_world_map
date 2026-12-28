@@ -20,7 +20,12 @@ void main() {
   List<TimelineEntry> timeline(
     List<TravelDocument> documents, {
     String today = '2027-01-02',
-  }) => buildTimeline(dateOf(today), documents, catalog);
+  }) => buildTimeline(dateOf(today), documents, catalog).upcoming;
+
+  List<TimelineEntry> history(
+    List<TravelDocument> documents, {
+    String today = '2027-01-02',
+  }) => buildTimeline(dateOf(today), documents, catalog).past;
 
   /// The day documents end. After it comes only Taiwan, ten years later: it
   /// takes visas that expired.
@@ -213,7 +218,76 @@ void main() {
     expect(entry.placeChanges, isEmpty);
   });
 
-  test('documents that already expired are not listed', () {
-    expect(timeline([india, permitOf('USA', expiry: '2027-01-01')]), isEmpty);
+  group('the past', () {
+    test('has what was issued and what expired, oldest first', () {
+      final visa = visaOf('USA', issued: '2024-05-01', expiry: '2026-04-30');
+      final entries = history([india, visa], today: '2026-12-27');
+      final [issued, ..., expired] = entries;
+
+      expect(issued.date, dateOf('2024-05-01'));
+      expect(issued.reasons, [TimelineCause.issued(visa)]);
+      expect(places(issued), containsAll(['USA', 'MEX']));
+      final mexico = issued.placeChanges.firstWhere(
+        (change) => change.place.value == 'MEX',
+      );
+      expect(mexico.kind, ChangeKind.easier);
+      expect(issued.reasonFor(mexico), Some(TimelineCause.issued(visa)));
+
+      expect(expired.date, dateOf('2026-05-01'));
+      expect(expired.reasons, [TimelineCause.expired(visa)]);
+      expect(places(expired), containsAll(['USA', 'MEX']));
+      expect(
+        entries.every((entry) => entry.isPastOn(dateOf('2026-12-27'))),
+        isTrue,
+      );
+    });
+
+    test('has rules that have changed by now', () {
+      final entry = history([india], today: '2027-01-01').single;
+      expect(entry.reasons, [TimelineCause.newRules(india)]);
+      expect(entry.isPastOn(dateOf('2027-01-01')), isTrue);
+    });
+
+    test('ends today, where the future begins', () {
+      final visa = permitOf('USA', expiry: '2027-01-01');
+      expect(timeline([india, visa]), isEmpty);
+      expect(history([india, visa]).last.date, dateOf('2027-01-02'));
+      expect(timeline([india, visa], today: '2027-01-01'), hasLength(1));
+    });
+
+    test('compares nothing with a time without a passport', () {
+      final passport = passportOf('IND', issued: '2020-03-01');
+      final visa = visaOf('USA', issued: '2018-01-01');
+      final [first, second, _] = history([passport, visa]);
+      expect(
+        first,
+        TimelineEntry.noComparison(
+          date: dateOf('2018-01-01'),
+          milestones: NonEmptyList.of(DocumentIssued(visa)),
+        ),
+      );
+      expect(second, isA<NothingToCompare>());
+      expect(second.reasons, [TimelineCause.issued(passport)]);
+      expect(second.placeChanges, isEmpty);
+    });
+
+    test('a visa is not too short before it exists', () {
+      // It never had the year that Panama asks for.
+      final visa = visaOf('USA', issued: '2026-01-01', expiry: '2026-09-30');
+      final entries = history([india, visa]);
+      expect(entries.first.reasons, [TimelineCause.issued(visa)]);
+      expect(places(entries.first), isNot(contains('PAN')));
+      expect(entries.skip(1).expand(places), isNot(contains('PAN')));
+    });
+
+    test('is found by its day, like the future', () {
+      final view = buildTimeline(dateOf('2027-01-02'), [
+        india,
+        visaOf('USA', issued: '2024-05-01', expiry: '2027-02-14'),
+      ], catalog);
+      expect(view.on(dateOf('2024-05-01')).isSome(), isTrue);
+      expect(view.on(dateOf('2027-02-15')).isSome(), isTrue);
+      expect(view.on(dateOf('2027-02-16')), const None());
+    });
   });
 }

@@ -32,8 +32,8 @@ abstract class MapView with _$MapView {
     /// Per place, today.
     required Map<PlaceCode, PlaceAccess> access,
 
-    /// What will change after today.
-    required List<TimelineEntry> timeline,
+    /// What has changed until today, and what will.
+    required Timeline timeline,
 
     /// Only show these. Empty shows everything.
     required Set<AccessStatus> filter,

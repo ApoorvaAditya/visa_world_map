@@ -242,7 +242,7 @@ void main() {
         visaOf('GBR', expiry: '2030-01-02'),
       ], tab: 'Documents');
       expect(find.text('4 yr 11 mo left'), findsOneWidget);
-      expect(find.text('14 months left'), findsOneWidget);
+      expect(find.text('1 yr 2 mo left'), findsOneWidget);
       expect(find.text('3 years left'), findsOneWidget);
       expect(
         find.bySemanticsLabel(RegExp('4 years and 11 months left')),
@@ -314,7 +314,8 @@ void main() {
         visaOf('USA', expiry: '2027-02-14'),
       ], tab: 'Timeline');
       expect(find.text('Feb 15, 2027'), findsOneWidget);
-      expect(find.text('44'), findsOneWidget);
+      expect(find.text('In 44 days'), findsOneWidget);
+      expect(find.text('Today, Jan 2, 2027'), findsOneWidget);
       expect(
         find.text('Your United States visa is no longer valid'),
         findsOneWidget,
@@ -349,9 +350,7 @@ void main() {
         passportOf('IND', expiry: '2031-12-10'),
         visaOf('USA', expiry: '2035-01-01'),
       ], tab: 'Timeline');
-      expect(find.text('5'), findsOneWidget);
-      expect(find.text('years'), findsOneWidget);
-      expect(labelled('In 4 years and 11 months'), findsOneWidget);
+      expect(find.text('In 4 years and 11 months'), findsOneWidget);
       expect(
         find.text('Your India passport is no longer valid'),
         findsOneWidget,
@@ -375,6 +374,46 @@ void main() {
       ], tab: 'Timeline');
       expect(find.textContaining('stay less long'), findsWidgets);
     });
+
+    for (final reduceMotion in [false, true]) {
+      testWidgets('has the past above today '
+          '(reduced motion: $reduceMotion)', (tester) async {
+        tester.platformDispatcher.accessibilityFeaturesTestValue =
+            FakeAccessibilityFeatures(disableAnimations: reduceMotion);
+        addTearDown(
+          tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+        );
+        final app = await open(tester, [
+          india,
+          visaOf('USA', issued: '2024-05-01', expiry: '2026-04-30'),
+        ], tab: 'Timeline');
+        final today = find.text('Today, Jan 2, 2027');
+        final start = tester.getTopLeft(today).dy;
+        expect(find.text('May 1, 2026').hitTestable(), findsNothing);
+
+        await tester.tap(find.textContaining('earlier events'));
+        await tester.pumpAndSettle();
+        expect(tester.getTopLeft(today).dy, greaterThan(start));
+
+        await tester.scrollUntilVisible(
+          find.text('May 1, 2024'),
+          -100,
+          scrollable: find
+              .descendant(
+                of: find.byType(TimelineTab),
+                matching: find.byType(Scrollable),
+              )
+              .first,
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('2 years and 8 months ago'), findsOneWidget);
+        expect(find.text('Your United States visa was issued'), findsOneWidget);
+        await tester.tap(find.text('May 1, 2024'));
+        await tester.pumpAndSettle();
+        expect(app.router.state.uri.path, '/timeline/2024-05-01');
+        expect(find.textContaining('countries got easier'), findsWidgets);
+      });
+    }
 
     testWidgets('puts changes in order', (tester) async {
       await open(

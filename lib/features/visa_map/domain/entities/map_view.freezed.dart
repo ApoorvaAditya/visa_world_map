@@ -16,8 +16,8 @@ T _$identity<T>(T value) => value;
 mixin _$MapView {
 
  VisaMapData get data; List<TravelDocument> get documents; CalendarDate get today;/// Per place, today.
- Map<PlaceCode, PlaceAccess> get access;/// What will change after today.
- List<TimelineEntry> get timeline;/// Only show these. Empty shows everything.
+ Map<PlaceCode, PlaceAccess> get access;/// What has changed until today, and what will.
+ Timeline get timeline;/// Only show these. Empty shows everything.
  Set<AccessStatus> get filter;
 
 
@@ -25,14 +25,14 @@ mixin _$MapView {
 @override
 bool operator ==(Object other) {
   final _this = this as MapView;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is MapView&&(identical(other.data, _this.data) || other.data == _this.data)&&const DeepCollectionEquality().equals(other.documents, _this.documents)&&(identical(other.today, _this.today) || other.today == _this.today)&&const DeepCollectionEquality().equals(other.access, _this.access)&&const DeepCollectionEquality().equals(other.timeline, _this.timeline)&&const DeepCollectionEquality().equals(other.filter, _this.filter));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is MapView&&(identical(other.data, _this.data) || other.data == _this.data)&&const DeepCollectionEquality().equals(other.documents, _this.documents)&&(identical(other.today, _this.today) || other.today == _this.today)&&const DeepCollectionEquality().equals(other.access, _this.access)&&(identical(other.timeline, _this.timeline) || other.timeline == _this.timeline)&&const DeepCollectionEquality().equals(other.filter, _this.filter));
 }
 
 
 @override
 int get hashCode {
   final _this = this as MapView;
-  return Object.hash(runtimeType,_this.data,const DeepCollectionEquality().hash(_this.documents),_this.today,const DeepCollectionEquality().hash(_this.access),const DeepCollectionEquality().hash(_this.timeline),const DeepCollectionEquality().hash(_this.filter));
+  return Object.hash(runtimeType,_this.data,const DeepCollectionEquality().hash(_this.documents),_this.today,const DeepCollectionEquality().hash(_this.access),_this.timeline,const DeepCollectionEquality().hash(_this.filter));
 }
 
 @override
@@ -52,7 +52,7 @@ String toString() {
 
 
 class _MapView extends MapView {
-  const _MapView({required this.data, required  List<TravelDocument> documents, required this.today, required  Map<PlaceCode, PlaceAccess> access, required  List<TimelineEntry> timeline, required  Set<AccessStatus> filter}): _documents = documents,_access = access,_timeline = timeline,_filter = filter,super._();
+  const _MapView({required this.data, required  List<TravelDocument> documents, required this.today, required  Map<PlaceCode, PlaceAccess> access, required this.timeline, required  Set<AccessStatus> filter}): _documents = documents,_access = access,_filter = filter,super._();
   
 
 @override final  VisaMapData data;
@@ -73,15 +73,8 @@ class _MapView extends MapView {
   return EqualUnmodifiableMapView(_access);
 }
 
-/// What will change after today.
- final  List<TimelineEntry> _timeline;
-/// What will change after today.
-@override List<TimelineEntry> get timeline {
-  if (_timeline is EqualUnmodifiableListView) return _timeline;
-  // ignore: implicit_dynamic_type
-  return EqualUnmodifiableListView(_timeline);
-}
-
+/// What has changed until today, and what will.
+@override final  Timeline timeline;
 /// Only show these. Empty shows everything.
  final  Set<AccessStatus> _filter;
 /// Only show these. Empty shows everything.
@@ -97,13 +90,13 @@ class _MapView extends MapView {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _MapView&&(identical(other.data, data) || other.data == data)&&const DeepCollectionEquality().equals(other.documents, _documents)&&(identical(other.today, today) || other.today == today)&&const DeepCollectionEquality().equals(other.access, _access)&&const DeepCollectionEquality().equals(other.timeline, _timeline)&&const DeepCollectionEquality().equals(other.filter, _filter));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _MapView&&(identical(other.data, data) || other.data == data)&&const DeepCollectionEquality().equals(other.documents, _documents)&&(identical(other.today, today) || other.today == today)&&const DeepCollectionEquality().equals(other.access, _access)&&(identical(other.timeline, timeline) || other.timeline == timeline)&&const DeepCollectionEquality().equals(other.filter, _filter));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,data,const DeepCollectionEquality().hash(_documents),today,const DeepCollectionEquality().hash(_access),const DeepCollectionEquality().hash(_timeline),const DeepCollectionEquality().hash(_filter));
+    return Object.hash(runtimeType,data,const DeepCollectionEquality().hash(_documents),today,const DeepCollectionEquality().hash(_access),timeline,const DeepCollectionEquality().hash(_filter));
 }
 
 @override

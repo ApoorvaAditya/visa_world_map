@@ -3,10 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:visa_world_map/features/places/domain/entities/place.dart';
 import 'package:visa_world_map/features/places/presentation/l10n/place_names.dart';
 import 'package:visa_world_map/features/places/presentation/widgets/place_flag.dart';
-import 'package:visa_world_map/features/travel_documents/domain/value_objects/calendar_date.dart';
 import 'package:visa_world_map/features/visa_map/domain/entities/timeline_entry.dart';
 import 'package:visa_world_map/features/visa_map/domain/entities/visa_catalog.dart';
-import 'package:visa_world_map/features/visa_map/presentation/l10n/visa_map_presentation.dart';
 import 'package:visa_world_map/features/visa_map/presentation/routes/map_route.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/status_mark.dart';
 import 'package:visa_world_map/l10n/l10n.dart';
@@ -61,22 +59,6 @@ class LeadingNumber extends StatelessWidget {
   );
 }
 
-/// How long it is until something happens, as a [LeadingNumber] in the unit
-/// that suits it.
-class LeadingTime extends StatelessWidget {
-  /// Creates the number.
-  const new(this.time, {super.key});
-
-  /// The time until then.
-  final TimeLeft time;
-
-  @override
-  Widget build(BuildContext context) {
-    final (:number, :unit, :label) = time.countdown(context.l10n);
-    return LeadingNumber(number, caption: unit, semanticLabel: label);
-  }
-}
-
 /// Puts changes in the order of the names in the user's language.
 extension SortedChanges on PlaceNames {
   /// [changes] by name.
@@ -107,7 +89,7 @@ class PlaceChangesSection extends StatelessWidget {
   final VisaCatalog catalog;
 
   /// Finds the reason of a change, when that is worth saying.
-  final Option<TimelineCause> Function(PlaceChange change)? reasonOf;
+  final Option<String> Function(PlaceChange change)? reasonOf;
 
   @override
   Widget build(BuildContext context) {
@@ -170,7 +152,7 @@ class PlaceChangeRow extends StatelessWidget {
   final PlaceChange change;
 
   /// Why, when that is worth saying.
-  final Option<TimelineCause> reason;
+  final Option<String> reason;
 
   @override
   Widget build(BuildContext context) => MergeSemantics(
@@ -198,7 +180,7 @@ class PlaceChangeRow extends StatelessWidget {
                   StatusChange(before: change.before, after: change.after),
                   if (reason case Some(value: final reason))
                     Text(
-                      reason.labelForPlace(context.l10n, context.placeNames),
+                      reason,
                       style: context.textTheme.bodySmall?.copyWith(
                         color: context.colorScheme.onSurfaceVariant,
                       ),

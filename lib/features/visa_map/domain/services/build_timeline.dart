@@ -8,26 +8,36 @@ import 'package:visa_world_map/features/visa_map/domain/entities/timeline_entry.
 import 'package:visa_world_map/features/visa_map/domain/entities/visa_catalog.dart';
 import 'package:visa_world_map/features/visa_map/domain/services/access_on.dart';
 
-/// Every day after [today] on which your access changes, soonest first.
+/// Every day on which your access changes, seen from [today].
 ///
-/// That is the day after a document expires, but also the day a visa has less
-/// time left than a country asks for, and the day a country changes its
-/// rules. Each entry lists only places that no other document makes up for.
-/// Nothing comes after the day your last passport expires, because nothing
-/// counts without one.
-List<TimelineEntry> buildTimeline(
+/// That is the day a document is issued and the day after it expires, but also
+/// the day a visa has less time left than a country asks for, and the day a
+/// country changes its rules. Each entry lists only places that no other
+/// document makes up for. Nothing comes after the day your last passport
+/// expires, because nothing counts without one.
+///
+/// The past goes by the rules known today, so what a country asked for years
+/// ago may have been different.
+Timeline buildTimeline(
   CalendarDate today,
   List<TravelDocument> documents,
   VisaCatalog catalog,
 ) {
   final causes = <CalendarDate, List<TimelineCause>>{};
   void add(CalendarDate date, TimelineCause cause) {
-    if (!date.isAfter(today)) return;
     final known = causes.putIfAbsent(date, () => []);
     if (!known.contains(cause)) known.add(cause);
   }
 
+  void addFor(EntryDocument document, CalendarDate date, TimelineCause cause) {
+    // A short visa can have too little time left from the start.
+    if (document.validity.hasBegunOn(date)) add(date, cause);
+  }
+
   for (final document in documents) {
+    if (document.issued case Some(value: final issued)) {
+      add(issued, TimelineCause.issued(document));
+    }
     if (document.expiry case Some(value: final expiry)) {
       add(expiry.addDays(1), TimelineCause.expired(document));
     }
@@ -50,12 +60,14 @@ List<TimelineEntry> buildTimeline(
             case ValidOnTheDay():
               break;
             case ValidStillFor(:final period):
-              add(
+              addFor(
+                document,
                 _lastDayWith(period, until: expiry).addDays(1),
                 TimelineCause.tooShort(document),
               );
             case ExpiredWithin(:final period):
-              add(
+              addFor(
+                document,
                 expiry.add(period).addDays(1),
                 TimelineCause.tooOld(document),
               );
@@ -65,10 +77,20 @@ List<TimelineEntry> buildTimeline(
     }
   }
 
-  return [
+  final entries = [
     for (final date in causes.keys.toList()..sort())
       ?_entryOn(date, causes[date] ?? const [], documents, catalog),
   ];
+  return Timeline(
+    past: [
+      for (final entry in entries)
+        if (entry.isPastOn(today)) entry,
+    ],
+    upcoming: [
+      for (final entry in entries)
+        if (!entry.isPastOn(today) && entry is! NothingToCompare) entry,
+    ],
+  );
 }
 
 TimelineEntry? _entryOn(
@@ -77,7 +99,20 @@ TimelineEntry? _entryOn(
   List<TravelDocument> documents,
   VisaCatalog catalog,
 ) {
-  if (!documents.whereType<Passport>().any((p) => p.isValidOn(date))) {
+  bool hasPassportOn(CalendarDate date) =>
+      documents.whereType<Passport>().any((p) => p.isValidOn(date));
+  final milestones = NonEmptyList.fromList(
+    causes.whereType<DocumentMilestone>().toList(),
+  );
+  if (!hasPassportOn(date.addDays(-1))) {
+    return milestones
+        .map(
+          (milestones) =>
+              TimelineEntry.noComparison(date: date, milestones: milestones),
+        )
+        .toNullable();
+  }
+  if (!hasPassportOn(date)) {
     final expired = [
       for (final cause in causes)
         if (cause case DocumentExpired(document: final Passport passport))
@@ -99,14 +134,13 @@ TimelineEntry? _entryOn(
   return switch ((
     NonEmptyList.fromList(causes),
     NonEmptyList.fromList(changes),
-    // An expired document is worth knowing about even when nothing changes.
-    NonEmptyList.fromList(causes.whereType<DocumentExpired>().toList()),
+    milestones,
   )) {
     (Some(value: final causes), Some(value: final changes), _) =>
       TimelineEntry.changed(date: date, causes: causes, changes: changes),
-    (_, None(), Some(value: final expired)) => TimelineEntry.noEffect(
+    (_, None(), Some(value: final milestones)) => TimelineEntry.noEffect(
       date: date,
-      expired: expired,
+      milestones: milestones,
     ),
     _ => null,
   };

@@ -104,7 +104,9 @@ void main() {
     final later = view.accessLater(dateOf('2027-01-01'));
     expect(later[malaysia]?.status, AccessStatus.embassy);
 
-    final changes = view.timeline.expand((entry) => entry.placeChanges);
+    final changes = view.timeline.upcoming.expand(
+      (entry) => entry.placeChanges,
+    );
     expect(view.accessAfter(changes)[malaysia]?.status, AccessStatus.embassy);
     expect(view.accessAfter(const []), view.access);
   });
@@ -173,12 +175,12 @@ void main() {
       VisaMapEvent.documentsChanged([india]),
     ]);
     expect(await ready([const VisaMapEvent.resumed()]), same(before));
-    expect(before.timeline, isNotEmpty);
+    expect(before.timeline.upcoming, isNotEmpty);
 
     clock.advance(const Duration(days: 10));
     final after = await ready([const VisaMapEvent.resumed()]);
     expect(after.today, dateOf('2027-01-06'));
-    expect(after.timeline, isEmpty);
+    expect(after.timeline.upcoming, isEmpty);
   });
 
   test('without a passport nothing can be reached', () async {

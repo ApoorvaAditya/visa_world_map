@@ -546,16 +546,6 @@ class PseudoAppLocalizations extends AppLocalizationsEn {
       pseudoLocalize(super.timelineInYearsMonths(years, months));
 
   @override
-  String timelineDays(int count) => pseudoLocalize(super.timelineDays(count));
-
-  @override
-  String timelineMonths(int count) =>
-      pseudoLocalize(super.timelineMonths(count));
-
-  @override
-  String timelineYears(int count) => pseudoLocalize(super.timelineYears(count));
-
-  @override
   String causeExpired(String document) =>
       pseudoLocalize(super.causeExpired(document));
 
@@ -773,4 +763,70 @@ class PseudoAppLocalizations extends AppLocalizationsEn {
   @override
   String impactBanner(String document) =>
       pseudoLocalize(super.impactBanner(document));
+
+  @override
+  String causeIssued(String document) =>
+      pseudoLocalize(super.causeIssued(document));
+
+  @override
+  String causeExpiredPast(String document) =>
+      pseudoLocalize(super.causeExpiredPast(document));
+
+  @override
+  String causeTooShortPast(String document) =>
+      pseudoLocalize(super.causeTooShortPast(document));
+
+  @override
+  String causeTooShortForPlacePast(String document) =>
+      pseudoLocalize(super.causeTooShortForPlacePast(document));
+
+  @override
+  String causeTooOldPast(String document) =>
+      pseudoLocalize(super.causeTooOldPast(document));
+
+  @override
+  String timelineHarderPast(int count) =>
+      pseudoLocalize(super.timelineHarderPast(count));
+
+  @override
+  String timelineEasierPast(int count) =>
+      pseudoLocalize(super.timelineEasierPast(count));
+
+  @override
+  String timelineShorterPast(int count) =>
+      pseudoLocalize(super.timelineShorterPast(count));
+
+  @override
+  String timelineSameStatusPast(int count) =>
+      pseudoLocalize(super.timelineSameStatusPast(count));
+
+  @override
+  String get timelineNoChangePast => pseudoLocalize(super.timelineNoChangePast);
+
+  @override
+  String get timelineNoPassportPast =>
+      pseudoLocalize(super.timelineNoPassportPast);
+
+  @override
+  String timelineAgo(int count) => pseudoLocalize(super.timelineAgo(count));
+
+  @override
+  String timelineAgoMonths(int count) =>
+      pseudoLocalize(super.timelineAgoMonths(count));
+
+  @override
+  String timelineAgoYears(int count) =>
+      pseudoLocalize(super.timelineAgoYears(count));
+
+  @override
+  String timelineAgoYearsMonths(int years, int months) =>
+      pseudoLocalize(super.timelineAgoYearsMonths(years, months));
+
+  @override
+  String timelineToday(String date) =>
+      pseudoLocalize(super.timelineToday(date));
+
+  @override
+  String timelineEarlier(int count) =>
+      pseudoLocalize(super.timelineEarlier(count));
 }

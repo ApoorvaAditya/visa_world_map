@@ -1,4 +1,8 @@
+import 'dart:math';
+
+import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:visa_world_map/design_system/app_icon.dart';
 import 'package:visa_world_map/design_system/glass.dart';
 import 'package:visa_world_map/features/places/presentation/l10n/place_names.dart';
 import 'package:visa_world_map/features/travel_documents/domain/value_objects/calendar_date.dart';
@@ -7,13 +11,12 @@ import 'package:visa_world_map/features/visa_map/domain/entities/timeline_entry.
 import 'package:visa_world_map/features/visa_map/presentation/l10n/visa_map_presentation.dart';
 import 'package:visa_world_map/features/visa_map/presentation/routes/map_route.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/fact_card.dart';
-import 'package:visa_world_map/features/visa_map/presentation/widgets/place_changes.dart';
-import 'package:visa_world_map/features/visa_map/presentation/widgets/summary_row.dart';
 import 'package:visa_world_map/l10n/l10n.dart';
 import 'package:visa_world_map/theme/theme_context.dart';
 
-/// What will change, and when. Each day opens a page with its map. A sliver.
-class TimelineTab extends StatelessWidget {
+/// What has changed and what will, along a line. It opens at today: the past
+/// is above, the future below. Each day opens a page with its map.
+class TimelineTab extends HookWidget {
   /// Creates the tab.
   const new({required this.view, super.key});
 
@@ -21,60 +24,324 @@ class TimelineTab extends StatelessWidget {
   final MapView view;
 
   @override
-  Widget build(BuildContext context) => view.timeline.isEmpty
-      ? SliverPadding(
-          padding: EdgeInsets.symmetric(horizontal: context.spacing.lg),
-          sliver: SliverToBoxAdapter(child: Text(_empty(context))),
-        )
-      : SliverList.separated(
-          itemCount: view.timeline.length,
-          separatorBuilder: (context, _) => Divider(
-            height: 0.5,
-            thickness: 0.5,
-            indent: context.spacing.lg,
-            endIndent: context.spacing.lg,
-          ),
-          itemBuilder: (context, index) =>
-              _Entry(entry: view.timeline[index], today: view.today),
-        );
+  Widget build(BuildContext context) {
+    final scroll = useScrollController();
+    final (:past, :upcoming) = (
+      past: view.timeline.past,
+      upcoming: view.timeline.upcoming,
+    );
+    void showPast() {
+      final position = scroll.position;
+      final target = max(
+        position.minScrollExtent,
+        position.pixels - position.viewportDimension * 0.7,
+      );
+      if (MediaQuery.disableAnimationsOf(context)) {
+        scroll.jumpTo(target);
+      } else {
+        scroll
+            .animateTo(
+              target,
+              duration: const Duration(milliseconds: 400),
+              curve: Curves.easeOutCubic,
+            )
+            .ignore();
+      }
+    }
 
-  String _empty(BuildContext context) => view.endedPassport.match(
-    () => context.l10n.timelineEmpty,
-    (_) => context.l10n.timelineNoPassport,
+    const today = ValueKey('today');
+    return CustomScrollView(
+      controller: scroll,
+      // What stands before this sliver grows upwards from it.
+      center: today,
+      slivers: [
+        SliverList.builder(
+          itemCount: past.length,
+          // The first one is right above today.
+          itemBuilder: (context, index) => _Entry(
+            entry: past[past.length - 1 - index],
+            today: view.today,
+            startsLine: index == past.length - 1,
+          ),
+        ),
+        SliverToBoxAdapter(
+          key: today,
+          child: _Today(
+            date: view.today,
+            earlier: past.length,
+            onShowEarlier: showPast,
+            endsLine: upcoming.isEmpty,
+          ),
+        ),
+        if (upcoming.isEmpty)
+          SliverPadding(
+            padding: EdgeInsets.fromLTRB(
+              context.spacing.lg,
+              context.spacing.sm,
+              context.spacing.lg,
+              0,
+            ),
+            sliver: SliverToBoxAdapter(
+              child: Text(
+                view.endedPassport.match(
+                  () => context.l10n.timelineEmpty,
+                  (_) => context.l10n.timelineNoPassport,
+                ),
+              ),
+            ),
+          )
+        else
+          SliverList.builder(
+            itemCount: upcoming.length,
+            itemBuilder: (context, index) => _Entry(
+              entry: upcoming[index],
+              today: view.today,
+              endsLine: index == upcoming.length - 1,
+            ),
+          ),
+        const SliverSafeArea(
+          top: false,
+          sliver: SliverToBoxAdapter(child: SizedBox(height: GlassTabs.height)),
+        ),
+      ],
+    );
+  }
+}
+
+/// Something on the line, with a dot next to the first row of [child].
+class _OnLine extends StatelessWidget {
+  const new({
+    required this.dot,
+    required this.dotTop,
+    required this.child,
+    this.startsLine = false,
+    this.endsLine = false,
+  });
+
+  /// Room for the line and the dots.
+  static const double width = 14;
+
+  final Widget dot;
+
+  /// Where the middle of the dot is.
+  final double dotTop;
+  final bool startsLine;
+  final bool endsLine;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Stack(
+    children: [
+      PositionedDirectional(
+        start: context.spacing.lg + (width - 2) / 2,
+        width: 2,
+        top: startsLine ? dotTop : 0,
+        // The last one leaves nothing below its dot.
+        bottom: endsLine ? null : 0,
+        height: endsLine ? dotTop : null,
+        child: ColoredBox(color: context.colorScheme.outline),
+      ),
+      PositionedDirectional(
+        start: context.spacing.lg,
+        top: dotTop - width / 2,
+        child: SizedBox.square(
+          dimension: width,
+          child: Center(child: dot),
+        ),
+      ),
+      Padding(
+        padding: EdgeInsetsDirectional.only(
+          start: context.spacing.lg + width + context.spacing.md,
+          end: context.spacing.lg,
+        ),
+        child: child,
+      ),
+    ],
   );
 }
 
-class _Entry extends StatelessWidget {
-  const new({required this.entry, required this.today});
+/// The middle of the first line of text in [style], [top] pixels down.
+double _middleOf(BuildContext context, TextStyle? style, double top) =>
+    top +
+    MediaQuery.textScalerOf(context).scale(style?.fontSize ?? 14) *
+        (style?.height ?? 1.2) /
+        2;
 
-  final TimelineEntry entry;
-  final CalendarDate today;
+/// Where the past ends and the future begins.
+class _Today extends StatelessWidget {
+  const new({
+    required this.date,
+    required this.earlier,
+    required this.onShowEarlier,
+    required this.endsLine,
+  });
+
+  final CalendarDate date;
+
+  /// How many days are above.
+  final int earlier;
+  final VoidCallback onShowEarlier;
+  final bool endsLine;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return SummaryRow(
-      leading: LeadingTime(today.timeUntil(entry.date)),
-      title: entry.date.label(l10n),
-      lines: [
-        for (final reason in entry.reasons)
-          FactDetail(reason.label(l10n, context.placeNames)),
-        for (final line in [
-          for (final MapEntry(key: kind, value: changes)
-              in entry.changesByKind.entries)
-            kind.counted(l10n, changes.length),
-          ?entry.note(l10n),
-        ])
-          Text(line, style: context.textTheme.titleSmall),
-      ],
-      onTap: switch (entry) {
-        AccessChanged(:final date) => () {
-          uncoverGlobe(context);
-          DayRoute.of(date).push<void>(context).ignore();
-        },
-        // There is no place to list.
-        NothingChanged() || PassportsEnded() => null,
+    final scheme = context.colorScheme;
+    final style = context.textTheme.titleMedium;
+    const padding = 12.0;
+    return _OnLine(
+      dotTop: _middleOf(context, style, padding),
+      startsLine: earlier == 0,
+      endsLine: endsLine,
+      dot: DecoratedBox(
+        decoration: ShapeDecoration(
+          shape: const CircleBorder(),
+          color: scheme.primary,
+        ),
+        child: const SizedBox.square(dimension: _OnLine.width),
+      ),
+      child: Wrap(
+        alignment: WrapAlignment.spaceBetween,
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: padding),
+            child: Semantics(
+              header: true,
+              child: Text(l10n.timelineToday(date.label(l10n)), style: style),
+            ),
+          ),
+          if (earlier > 0)
+            InkWell(
+              onTap: onShowEarlier,
+              customBorder: const StadiumBorder(),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 48),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 4,
+                    vertical: padding,
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    spacing: 6,
+                    children: [
+                      Icon(
+                        AppIcons.up.of(context),
+                        size: 16,
+                        color: scheme.onSurfaceVariant,
+                      ),
+                      Flexible(
+                        child: Text(
+                          l10n.timelineEarlier(earlier),
+                          style: context.textTheme.bodyMedium?.copyWith(
+                            color: scheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Entry extends StatelessWidget {
+  const new({
+    required this.entry,
+    required this.today,
+    this.startsLine = false,
+    this.endsLine = false,
+  });
+
+  final TimelineEntry entry;
+  final CalendarDate today;
+  final bool startsLine;
+  final bool endsLine;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final scheme = context.colorScheme;
+    final isPast = entry.isPastOn(today);
+    final titleStyle = context.textTheme.titleLarge;
+    final open = switch (entry) {
+      AccessChanged(:final date) => () {
+        uncoverGlobe(context);
+        DayRoute.of(date).push<void>(context).ignore();
       },
+      // There is no place to list.
+      NothingChanged() || NothingToCompare() || PassportsEnded() => null,
+    };
+    return MergeSemantics(
+      child: Semantics(
+        button: open != null,
+        child: InkWell(
+          onTap: open,
+          child: _OnLine(
+            dotTop: _middleOf(context, titleStyle, context.spacing.md),
+            startsLine: startsLine,
+            endsLine: endsLine,
+            dot: DecoratedBox(
+              decoration: ShapeDecoration(
+                shape: CircleBorder(
+                  side: BorderSide(
+                    color: isPast ? scheme.outline : scheme.primary,
+                    width: 2,
+                  ),
+                ),
+                color: scheme.surface,
+              ),
+              child: const SizedBox.square(dimension: 10),
+            ),
+            child: Padding(
+              padding: EdgeInsets.symmetric(vertical: context.spacing.md),
+              child: Row(
+                spacing: context.spacing.md,
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: context.spacing.xs,
+                      children: [
+                        Text(entry.date.label(l10n), style: titleStyle),
+                        Text(
+                          entry.distance(l10n, today),
+                          style: context.textTheme.bodyMedium,
+                        ),
+                        for (final reason in entry.reasons)
+                          FactDetail(
+                            reason.label(
+                              l10n,
+                              context.placeNames,
+                              isPast: isPast,
+                            ),
+                          ),
+                        for (final line in [
+                          for (final MapEntry(key: kind, value: changes)
+                              in entry.changesByKind.entries)
+                            kind.counted(l10n, changes.length, isPast: isPast),
+                          ?entry.note(l10n, isPast: isPast),
+                        ])
+                          Text(line, style: context.textTheme.titleSmall),
+                      ],
+                    ),
+                  ),
+                  if (open != null)
+                    Icon(
+                      AppIcons.forward.of(context),
+                      size: 16,
+                      color: scheme.onSurfaceVariant,
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

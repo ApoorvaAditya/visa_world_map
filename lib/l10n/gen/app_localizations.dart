@@ -1076,24 +1076,6 @@ abstract class AppLocalizations {
   /// **'In {years, plural, =1{1 year} other{{years} years}} and {months, plural, =1{1 month} other{{months} months}}'**
   String timelineInYearsMonths(int years, int months);
 
-  /// Unit below the number of days until a change.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{day} other{days}}'**
-  String timelineDays(int count);
-
-  /// Unit below the number of months until a change.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{month} other{months}}'**
-  String timelineMonths(int count);
-
-  /// Unit below the number of years until a change, rounded to the nearest.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{year} other{years}}'**
-  String timelineYears(int count);
-
   /// Why access changes on a day. The document comes from the document messages.
   ///
   /// In en, this message translates to:
@@ -1483,6 +1465,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Where your {document} helps'**
   String impactBanner(String document);
+
+  /// Why access changed: the first day of a document.
+  ///
+  /// In en, this message translates to:
+  /// **'Your {document} was issued'**
+  String causeIssued(String document);
+
+  /// causeExpired, about the past.
+  ///
+  /// In en, this message translates to:
+  /// **'Your {document} was no longer valid'**
+  String causeExpiredPast(String document);
+
+  /// causeTooShort, about the past.
+  ///
+  /// In en, this message translates to:
+  /// **'Your {document} had too little time left for some countries'**
+  String causeTooShortPast(String document);
+
+  /// causeTooShortForPlace, about the past.
+  ///
+  /// In en, this message translates to:
+  /// **'Your {document} had too little time left'**
+  String causeTooShortForPlacePast(String document);
+
+  /// causeTooOld, about the past.
+  ///
+  /// In en, this message translates to:
+  /// **'Your {document} had expired too long ago to count anywhere'**
+  String causeTooOldPast(String document);
+
+  /// timelineHarder, about the past.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 country got harder} other{{count} countries got harder}}'**
+  String timelineHarderPast(int count);
+
+  /// timelineEasier, about the past.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 country got easier} other{{count} countries got easier}}'**
+  String timelineEasierPast(int count);
+
+  /// timelineShorter, about the past.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 country shortened your stay} other{{count} countries shortened your stay}}'**
+  String timelineShorterPast(int count);
+
+  /// timelineSameStatus, about the past.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 country changed how long you may stay} other{{count} countries changed how long you may stay}}'**
+  String timelineSameStatusPast(int count);
+
+  /// A document began or ended in the past, and no country changed because of it.
+  ///
+  /// In en, this message translates to:
+  /// **'It changed nothing about where you could go.'**
+  String get timelineNoChangePast;
+
+  /// timelineNoPassport, about the past.
+  ///
+  /// In en, this message translates to:
+  /// **'From this day you had no valid passport.'**
+  String get timelineNoPassportPast;
+
+  /// How long ago something happened.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Today} =1{Yesterday} other{{count} days ago}}'**
+  String timelineAgo(int count);
+
+  /// How long ago something happened.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 month ago} other{{count} months ago}}'**
+  String timelineAgoMonths(int count);
+
+  /// How long ago something happened.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 year ago} other{{count} years ago}}'**
+  String timelineAgoYears(int count);
+
+  /// How long ago something happened.
+  ///
+  /// In en, this message translates to:
+  /// **'{years, plural, =1{1 year} other{{years} years}} and {months, plural, =1{1 month} other{{months} months}} ago'**
+  String timelineAgoYearsMonths(int years, int months);
+
+  /// The line in the timeline between what has happened and what will.
+  ///
+  /// In en, this message translates to:
+  /// **'Today, {date}'**
+  String timelineToday(String date);
+
+  /// Button at the line for today: scrolls up to what has happened before.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 earlier event} other{{count} earlier events}}'**
+  String timelineEarlier(int count);
 }
 
 class _AppLocalizationsDelegate

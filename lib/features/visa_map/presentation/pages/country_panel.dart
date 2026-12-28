@@ -116,7 +116,7 @@ class _Details extends HookWidget {
             .toNullable(),
     };
     final changes = [
-      for (final entry in view.timeline)
+      for (final entry in view.timeline.upcoming)
         if (entry.date.isAfter(view.today))
           ...entry.linesFor(place.code, l10n, context.placeNames),
     ];
