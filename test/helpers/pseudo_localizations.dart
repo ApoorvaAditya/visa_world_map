@@ -595,6 +595,17 @@ class PseudoAppLocalizations extends AppLocalizationsEn {
   String get visaWithoutChanges => pseudoLocalize(super.visaWithoutChanges);
 
   @override
+  String get permitWithoutChanges => pseudoLocalize(super.permitWithoutChanges);
+
+  @override
+  String mapWithPermitCountry(String country) =>
+      pseudoLocalize(super.mapWithPermitCountry(country));
+
+  @override
+  String mapWithPermitZone(String zone) =>
+      pseudoLocalize(super.mapWithPermitZone(zone));
+
+  @override
   String mapWithVisaCountry(String country) =>
       pseudoLocalize(super.mapWithVisaCountry(country));
 
@@ -664,6 +675,17 @@ class PseudoAppLocalizations extends AppLocalizationsEn {
 
   @override
   String get planAssumption => pseudoLocalize(super.planAssumption);
+
+  @override
+  String planPermitCountry(String country) =>
+      pseudoLocalize(super.planPermitCountry(country));
+
+  @override
+  String planPermitZone(String zone) =>
+      pseudoLocalize(super.planPermitZone(zone));
+
+  @override
+  String planPermanent(int count) => pseudoLocalize(super.planPermanent(count));
 
   @override
   String planVisaCountry(String country) =>

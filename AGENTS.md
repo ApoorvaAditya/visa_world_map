@@ -95,8 +95,8 @@ Features: `visa_map` (map, countries, timeline, plan), `travel_documents` (the
 user's passports, visas and permits), `places` (codes, names and flags) and
 `settings` (map colours and language, consumed by the `App` root). Visa rules
 and map shapes are assets made by `tool/data/`; `accessOn` is the only code
-that decides how you get into a country (ADR 0017), also for a visa the user
-could get (`visa_advice.dart`, ADR 0020).
+that decides how you get into a country (ADR 0017), also for a visa
+or permit the user could get (`visa_advice.dart`, ADR 0020).
 
 ## Layers
 

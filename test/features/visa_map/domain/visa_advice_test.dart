@@ -22,7 +22,7 @@ void main() {
   Issuer country(String code) => Issuer.country(placeOf(code));
 
   MapView holding(List<TravelDocument> documents) => readyMap(data, documents);
-  VisaIdea ideaOf(MapView view, Issuer issuer) =>
+  VisaIdea visaIdeaOf(MapView view, Issuer issuer) =>
       visaIdeas(view).firstWhere((idea) => idea.issuer == issuer);
   VisaComparison compare(MapView view, String place) => VisaComparison.between(
     view,
@@ -43,7 +43,7 @@ void main() {
 
     test('count exactly what the map would gain', () {
       final before = holding([india]);
-      final idea = ideaOf(before, country('USA'));
+      final idea = visaIdeaOf(before, country('USA'));
       final after = holding([india, visaOf('USA')]);
       final single = holding([
         india,
@@ -61,7 +61,7 @@ void main() {
       final ideas = visaIdeas(holding([india]));
 
       expect(ideas.where((idea) => idea.issuer is IssuerZone), hasLength(1));
-      expect(ideaOf(holding([india]), schengen).lessFrom.toSet(), {
+      expect(visaIdeaOf(holding([india]), schengen).lessFrom.toSet(), {
         placeOf('CHE'),
         placeOf('ISL'),
         placeOf('LIE'),
@@ -70,8 +70,8 @@ void main() {
     });
 
     test('only count what your documents do not open already', () {
-      final alone = ideaOf(holding([india]), schengen);
-      final withUs = ideaOf(holding([india, visaOf('USA')]), schengen);
+      final alone = visaIdeaOf(holding([india]), schengen);
+      final withUs = visaIdeaOf(holding([india, visaOf('USA')]), schengen);
 
       expect(withUs.newPlaces.length, lessThan(alone.newPlaces.length));
     });
@@ -91,7 +91,7 @@ void main() {
       () {
         final view = holding([india]);
         final all = visaIdeas(view);
-        final planned = visasToPlan(view);
+        final planned = ideasToPlan(view).whereType<VisaIdea>();
 
         expect(planned.length, lessThan(all.length));
         expect(planned, everyElement(isIn(all)));
@@ -106,7 +106,9 @@ void main() {
           expect(planned.contains(idea), others.isNotEmpty);
         }
         expect(
-          visasToPlan(holding([india, visaOf('USA')])).map((i) => i.issuer),
+          ideasToPlan(holding([india, visaOf('USA')]))
+              .whereType<VisaIdea>()
+              .map((i) => i.issuer),
           isNot(contains(country('USA'))),
         );
       },
@@ -120,7 +122,10 @@ void main() {
       test('are not worth planning for when you have one $name', () {
         final wanted = issuer == 'schengen' ? schengen : country(issuer);
         List<Issuer> planned(List<TravelDocument> documents) => [
-          for (final idea in visasToPlan(holding(documents))) idea.issuer,
+          for (final idea in ideasToPlan(
+            holding(documents),
+          ).whereType<VisaIdea>())
+            idea.issuer,
         ];
         expect(planned([india]), contains(wanted));
         expect(planned([india, held]), isNot(contains(wanted)));
@@ -148,6 +153,89 @@ void main() {
     test('need a passport with rules', () {
       expect(visaIdeas(holding([])), isEmpty);
       expect(visaIdeas(holding([passportOf('CHN')])), isEmpty);
+    });
+  });
+
+  group('residence permits', () {
+    PermitIdea permitOf(MapView view, Issuer issuer) =>
+        permitIdeas(view).firstWhere((idea) => idea.issuer == issuer);
+    List<Issuer> planned(List<TravelDocument> documents) => [
+      for (final idea in ideasToPlan(holding(documents)))
+        if (idea is PermitIdea) idea.issuer,
+    ];
+
+    test('count exactly what the map would gain', () {
+      final before = holding([india]);
+      final idea = permitOf(before, country('USA'));
+      int gain(TravelDocument document) =>
+          holding([india, document]).reachable - before.reachable;
+
+      expect(
+        idea.newPlaces.length,
+        gain(
+          ResidencePermit(
+            id: idOf('permit'),
+            issuer: placeOf('USA'),
+            validity: validityOf(expiry: '2035-01-01'),
+          ),
+        ),
+      );
+      expect(
+        idea.newWhenPermanent,
+        gain(
+          PermanentResidence(
+            id: idOf('green card'),
+            issuer: placeOf('USA'),
+            since: before.today,
+          ),
+        ),
+      );
+      expect(idea.newWhenPermanent, greaterThan(idea.newPlaces.length));
+    });
+
+    test('are planned among the visas, by how much they open', () {
+      final ideas = ideasToPlan(holding([india]));
+      final counts = [for (final idea in ideas) idea.newPlaces.length];
+
+      expect(counts, [...counts]..sort((a, b) => b.compareTo(a)));
+      expect(ideas.take(3).map((idea) => (idea.kind, idea.issuer)), [
+        (IdeaKind.visa, schengen),
+        (IdeaKind.permit, schengen),
+        (IdeaKind.visa, country('USA')),
+      ]);
+    });
+
+    test('help where you need no visa to go', () {
+      final view = holding([india]);
+      expect(view.access[placeOf('QAT')]?.status, AccessStatus.noVisa);
+      expect(planned([india]), contains(country('QAT')));
+    });
+
+    test('are left out for one you hold, and for your own country', () {
+      final permit = ResidencePermit(
+        id: idOf('permit'),
+        issuer: placeOf('USA'),
+        validity: validityOf(expiry: '2035-01-01'),
+      );
+      expect(planned([india]), contains(country('USA')));
+      expect(planned([india, permit]), isNot(contains(country('USA'))));
+      expect(
+        planned([india, passportOf('USA')]),
+        isNot(contains(country('USA'))),
+      );
+    });
+
+    test('are found by who issues them', () {
+      final view = holding([india]);
+      for (final kind in IdeaKind.values) {
+        final idea = ideaOf(view, kind, country('USA')).toNullable();
+        expect((idea?.kind, idea?.issuer), (kind, country('USA')));
+        expect(ideaOf(view, kind, country('IND')), const None());
+      }
+    });
+
+    test('need a passport', () {
+      expect(permitIdeas(holding([])), isEmpty);
     });
   });
 

@@ -8,8 +8,8 @@ import 'package:visa_world_map/design_system/glass.dart';
 import 'package:visa_world_map/features/visa_map/domain/entities/visa_map_data.dart';
 import 'package:visa_world_map/features/visa_map/presentation/pages/country_panel.dart';
 import 'package:visa_world_map/features/visa_map/presentation/pages/home_panel.dart';
+import 'package:visa_world_map/features/visa_map/presentation/pages/idea_page.dart';
 import 'package:visa_world_map/features/visa_map/presentation/pages/search_page.dart';
-import 'package:visa_world_map/features/visa_map/presentation/pages/visa_page.dart';
 import 'package:visa_world_map/features/visa_map/presentation/routes/map_route.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/world_map.dart';
 
@@ -150,7 +150,7 @@ void main() {
 
     // A visa for where you are at home changes nothing.
     await push(tester, app, '/plan/IND');
-    final top = topOf(tester, VisaPage);
+    final top = topOf(tester, IdeaPage);
     expect(top, greaterThan(screen * 0.6));
     expect(covered(), closeTo(screen - top, 1));
 

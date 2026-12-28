@@ -7,7 +7,7 @@ import 'package:visa_world_map/features/visa_map/domain/value_objects/access_sta
 import 'package:visa_world_map/features/visa_map/presentation/l10n/visa_map_presentation.dart';
 import 'package:visa_world_map/features/visa_map/presentation/pages/day_page.dart';
 import 'package:visa_world_map/features/visa_map/presentation/pages/document_page.dart';
-import 'package:visa_world_map/features/visa_map/presentation/pages/visa_page.dart';
+import 'package:visa_world_map/features/visa_map/presentation/pages/idea_page.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/map_banner.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/place_changes.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/world_map.dart';
@@ -256,8 +256,8 @@ void main() {
     testWidgets('of a zone tells the small print', (tester) async {
       await open(tester, [india], '/plan/schengen');
       expect(find.text('If you had the Schengen area visa'), findsOneWidget);
-      expect(on(VisaPage, find.text('Schengen area visa')), findsOneWidget);
-      expect(on(VisaPage, find.text('60 new places')), findsOneWidget);
+      expect(on(IdeaPage, find.text('Schengen area visa')), findsOneWidget);
+      expect(on(IdeaPage, find.text('60 new places')), findsOneWidget);
       expect(
         find.text('Only 47 new places with a single-entry visa'),
         findsOneWidget,
@@ -270,16 +270,16 @@ void main() {
         findsOneWidget,
       );
       await tester.scrollUntilVisible(
-        on(VisaPage, find.text('10 more places get easier')),
+        on(IdeaPage, find.text('10 more places get easier')),
         400,
-        scrollable: on(VisaPage, find.byType(Scrollable)).first,
+        scrollable: on(IdeaPage, find.byType(Scrollable)).first,
       );
     });
 
     testWidgets('may only make places easier', (tester) async {
       await open(tester, [india], '/plan/ISR');
-      expect(on(VisaPage, find.text('2 countries get easier')), findsOneWidget);
-      expect(on(VisaPage, find.textContaining('more places')), findsNothing);
+      expect(on(IdeaPage, find.text('2 countries get easier')), findsOneWidget);
+      expect(on(IdeaPage, find.textContaining('more places')), findsNothing);
     });
 
     for (final address in ['/plan/IND', '/plan/nowhere', '/plan/gcc']) {
@@ -293,7 +293,64 @@ void main() {
     }
   });
 
-  for (final address in ['/timeline/2027-02-15', '/plan/schengen']) {
+  group('a residence permit', () {
+    testWidgets('has a map as if you had it', (tester) async {
+      await open(tester, [india], '/plan/USA/permit');
+      expect(
+        find.text('If you had the United States residence permit'),
+        findsOneWidget,
+      );
+      expect(
+        on(IdeaPage, find.text('United States residence permit')),
+        findsOneWidget,
+      );
+      expect(on(IdeaPage, find.text('15 new places')), findsOneWidget);
+      expect(
+        find.text('24 new places with permanent residence'),
+        findsOneWidget,
+      );
+      expect(on(IdeaPage, find.textContaining('You apply')), findsNothing);
+      expect(colorOf(tester, 'MEX'), colorFor(tester, AccessStatus.embassy));
+      expect(colorOf(tester, 'USA'), colorFor(tester, AccessStatus.covered));
+    });
+
+    testWidgets('of a zone is the one of a member', (tester) async {
+      await open(tester, [india], '/plan/schengen/permit');
+      expect(
+        find.text('If you had a Schengen area residence permit'),
+        findsOneWidget,
+      );
+      expect(
+        on(IdeaPage, find.text('Schengen area residence permit')),
+        findsOneWidget,
+      );
+      expect(find.textContaining('Fewer if it comes from'), findsOneWidget);
+    });
+
+    testWidgets('says no more when a permanent one is no better', (
+      tester,
+    ) async {
+      await open(tester, [india], '/plan/ARE/permit');
+      expect(on(IdeaPage, find.text('3 new places')), findsOneWidget);
+      expect(find.textContaining('permanent residence'), findsNothing);
+    });
+
+    for (final address in ['/plan/IND/permit', '/plan/nowhere/permit']) {
+      testWidgets('$address opens nothing', (tester) async {
+        await open(tester, [india], address);
+        expect(
+          find.text('This residence permit opens nothing new for you.'),
+          findsOneWidget,
+        );
+      });
+    }
+  });
+
+  for (final address in [
+    '/timeline/2027-02-15',
+    '/plan/schengen',
+    '/plan/schengen/permit',
+  ]) {
     testWidgets('$address meets accessibility guidelines', (tester) async {
       final semantics = tester.ensureSemantics();
       final documents = [india, visaOf('USA', expiry: '2027-02-14')];

@@ -7,16 +7,17 @@ import 'package:visa_world_map/features/places/domain/value_objects/place_code.d
 import 'package:visa_world_map/features/settings/presentation/pages/settings_page.dart';
 import 'package:visa_world_map/features/travel_documents/domain/value_objects/calendar_date.dart';
 import 'package:visa_world_map/features/visa_map/domain/entities/visa_catalog.dart';
+import 'package:visa_world_map/features/visa_map/domain/services/visa_advice.dart';
 import 'package:visa_world_map/features/visa_map/presentation/pages/about_data_page.dart';
 import 'package:visa_world_map/features/visa_map/presentation/pages/country_panel.dart';
 import 'package:visa_world_map/features/visa_map/presentation/pages/day_page.dart';
 import 'package:visa_world_map/features/visa_map/presentation/pages/document_form_page.dart';
 import 'package:visa_world_map/features/visa_map/presentation/pages/document_page.dart';
 import 'package:visa_world_map/features/visa_map/presentation/pages/home_panel.dart';
+import 'package:visa_world_map/features/visa_map/presentation/pages/idea_page.dart';
 import 'package:visa_world_map/features/visa_map/presentation/pages/map_page.dart';
 import 'package:visa_world_map/features/visa_map/presentation/pages/map_scene.dart';
 import 'package:visa_world_map/features/visa_map/presentation/pages/search_page.dart';
-import 'package:visa_world_map/features/visa_map/presentation/pages/visa_page.dart';
 
 part 'map_route.g.dart';
 
@@ -33,6 +34,7 @@ part 'map_route.g.dart';
         TypedGoRoute<CountryRoute>(path: 'country/:code'),
         TypedGoRoute<DayRoute>(path: 'timeline/:date'),
         TypedGoRoute<VisaRoute>(path: 'plan/:issuer'),
+        TypedGoRoute<PermitRoute>(path: 'plan/:issuer/permit'),
         TypedGoRoute<SearchRoute>(path: 'search'),
         TypedGoRoute<NewDocumentRoute>(path: 'documents/new'),
         TypedGoRoute<EditDocumentRoute>(path: 'documents/edit/:id'),
@@ -67,7 +69,16 @@ Option<MapScene> _sceneAt(Uri address) => switch (address.pathSegments) {
         .match((_) => const MapScene.today(), MapScene.later),
   ),
   ['plan', final issuer] => Some(
-    _issuerIn(issuer).match(MapScene.today, MapScene.withVisa),
+    _issuerIn(issuer).match(
+      MapScene.today,
+      (issuer) => MapScene.withIdea(IdeaKind.visa, issuer),
+    ),
+  ),
+  ['plan', final issuer, 'permit'] => Some(
+    _issuerIn(issuer).match(
+      MapScene.today,
+      (issuer) => MapScene.withIdea(IdeaKind.permit, issuer),
+    ),
   ),
   ['documents', final id] when id != 'new' => Some(
     UniqueId.create(id).match((_) => const MapScene.today(), MapScene.document),
@@ -85,6 +96,12 @@ Option<Issuer> _issuerIn(String name) => Zone.values
     .firstOption
     .map<Issuer>(Issuer.zone)
     .alt(() => _placeIn(name).map(Issuer.country));
+
+/// How an address names [issuer], the other way round from [_issuerIn].
+String _nameOf(Issuer issuer) => switch (issuer) {
+  IssuerCountry(:final code) => code.value,
+  IssuerZone(:final zone) => zone.name,
+};
 
 Page<void> _drawer(GoRouterState state, DrawerKind kind, Widget child) =>
     DrawerPage(key: state.pageKey, kind: kind, child: child);
@@ -142,19 +159,36 @@ class VisaRoute extends GoRouteData with $VisaRoute {
   const new({required this.issuer});
 
   /// Creates the route to the visa of [issuer].
-  factory of(Issuer issuer) => VisaRoute(
-    issuer: switch (issuer) {
-      IssuerCountry(:final code) => code.value,
-      IssuerZone(:final zone) => zone.name,
-    },
-  );
+  factory of(Issuer issuer) => VisaRoute(issuer: _nameOf(issuer));
 
   /// Three-letter code of a country, or the name of a zone.
   final String issuer;
 
   @override
-  Page<void> buildPage(BuildContext context, GoRouterState state) =>
-      _drawer(state, DrawerKind.map, VisaPage(_issuerIn(issuer)));
+  Page<void> buildPage(BuildContext context, GoRouterState state) => _drawer(
+    state,
+    DrawerKind.map,
+    IdeaPage(IdeaKind.visa, _issuerIn(issuer)),
+  );
+}
+
+/// `/plan/USA/permit`: the same for a residence permit.
+class PermitRoute extends GoRouteData with $PermitRoute {
+  /// Creates the route to the permit of [issuer], written as in the address.
+  const new({required this.issuer});
+
+  /// Creates the route to the permit of [issuer].
+  factory of(Issuer issuer) => PermitRoute(issuer: _nameOf(issuer));
+
+  /// Three-letter code of a country, or the name of a zone.
+  final String issuer;
+
+  @override
+  Page<void> buildPage(BuildContext context, GoRouterState state) => _drawer(
+    state,
+    DrawerKind.map,
+    IdeaPage(IdeaKind.permit, _issuerIn(issuer)),
+  );
 }
 
 /// `/search`: finds a country.

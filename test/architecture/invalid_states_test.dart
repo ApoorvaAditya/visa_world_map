@@ -108,6 +108,7 @@ void main() {
           'PassportRules',
           'VisaCatalog',
           'VisaIdea',
+          'PermitIdea',
           'VisaComparison',
           'LocalizedText',
           'GlobeAim',

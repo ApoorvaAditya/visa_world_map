@@ -128,10 +128,11 @@ class _MapWithControls extends HookWidget {
             if (view.shows(code)) code: access,
         },
         SceneLater(:final date) => view.accessLater(date),
-        SceneWithVisa(:final issuer) => visaIdeaOf(view, issuer).match(
-          () => view.access,
-          (idea) => view.accessAfter(idea.changes.items),
-        ),
+        SceneWithIdea(:final kind, :final issuer) =>
+          ideaOf(view, kind, issuer).match(
+            () => view.access,
+            (idea) => view.accessAfter(idea.changes.items),
+          ),
         SceneDocument(:final id) => documentImpact(view, id).match(
           () => view.access,
           (impact) => {
@@ -146,8 +147,8 @@ class _MapWithControls extends HookWidget {
     }, [scene, view, palette]);
     final turnTo = useMemoized(
       () => switch (scene) {
-        SceneWithVisa(issuer: IssuerCountry(:final code)) => {code},
-        SceneWithVisa(issuer: IssuerZone(:final zone)) => {
+        SceneWithIdea(issuer: IssuerCountry(:final code)) => {code},
+        SceneWithIdea(issuer: IssuerZone(:final zone)) => {
           ...?view.catalog.zones[zone],
         },
         SceneDocument(:final id) => {
@@ -163,7 +164,8 @@ class _MapWithControls extends HookWidget {
       SceneLater(:final date) => context.l10n.previewBanner(
         date.label(context.l10n),
       ),
-      SceneWithVisa(:final issuer) => issuer.mapLabel(
+      SceneWithIdea(:final kind, :final issuer) => kind.mapLabel(
+        issuer,
         context.l10n,
         context.placeNames,
       ),
@@ -186,7 +188,7 @@ class _MapWithControls extends HookWidget {
               SceneCountry(:final code) => Some(code),
               SceneToday() ||
               SceneLater() ||
-              SceneWithVisa() ||
+              SceneWithIdea() ||
               SceneDocument() => const None(),
             },
             start: view.documents.whereType<Passport>().firstOption.map(
@@ -257,7 +259,7 @@ class _MapWithControls extends HookWidget {
     switch (scene) {
       case SceneCountry():
         country.replace(context);
-      case SceneToday() || SceneLater() || SceneWithVisa() || SceneDocument():
+      case SceneToday() || SceneLater() || SceneWithIdea() || SceneDocument():
         country.push<void>(context).ignore();
     }
   }

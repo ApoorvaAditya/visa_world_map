@@ -13,27 +13,35 @@ import 'package:visa_world_map/features/visa_map/presentation/widgets/issuer_fla
 import 'package:visa_world_map/features/visa_map/presentation/widgets/place_changes.dart';
 import 'package:visa_world_map/l10n/l10n.dart';
 
-/// What the visa of one country or zone would open, while the globe shows how
-/// that would look.
-class VisaPage extends StatelessWidget {
-  /// Creates the page of the visa from [issuer].
-  const new(this.issuer, {super.key});
+/// What a visa or residence permit of one country or zone would open, while the
+/// globe shows how that would look.
+class IdeaPage extends StatelessWidget {
+  /// Creates the page of the document of [kind] from [issuer].
+  const new(this.kind, this.issuer, {super.key});
 
-  /// Whose visa; `None` when the address makes no sense.
+  /// What it is.
+  final IdeaKind kind;
+
+  /// Whose it is; `None` when the address makes no sense.
   final Option<Issuer> issuer;
 
   @override
   Widget build(BuildContext context) => BlocBuilder<VisaMapBloc, VisaMapState>(
     builder: (context, state) => switch (state) {
       VisaMapLoading() || VisaMapFailed() => const SizedBox.shrink(),
-      VisaMapReady(:final view) => _Content(issuer: issuer, view: view),
+      VisaMapReady(:final view) => _Content(
+        kind: kind,
+        issuer: issuer,
+        view: view,
+      ),
     },
   );
 }
 
 class _Content extends HookWidget {
-  const new({required this.issuer, required this.view});
+  const new({required this.kind, required this.issuer, required this.view});
 
+  final IdeaKind kind;
   final Option<Issuer> issuer;
   final MapView view;
 
@@ -42,26 +50,38 @@ class _Content extends HookWidget {
     final l10n = context.l10n;
     final names = context.placeNames;
     final idea = useMemoized(
-      () => issuer.flatMap((issuer) => visaIdeaOf(view, issuer)),
+      () => issuer.flatMap((issuer) => ideaOf(view, kind, issuer)),
       // The filter of the map does not matter here.
-      [issuer, view.catalog, view.documents, view.today],
+      [kind, issuer, view.catalog, view.documents, view.today],
     );
     return ChangesPage(
       title: issuer.match(
         () => l10n.planTitle,
-        (issuer) => issuer.visaLabel(l10n, names),
+        (issuer) => kind.label(issuer, l10n, names),
       ),
       picture: issuer
           .map((issuer) => IssuerFlag(issuer, catalog: view.catalog, size: 32))
           .toNullable(),
       lines: idea.match(
-        () => [l10n.visaWithoutChanges],
+        () => [
+          switch (kind) {
+            IdeaKind.visa => l10n.visaWithoutChanges,
+            IdeaKind.permit => l10n.permitWithoutChanges,
+          },
+        ],
         (idea) => [
-          idea.application.label(l10n),
+          if (idea case VisaIdea(:final application)) application.label(l10n),
           if (idea.newWithCondition > 0)
             l10n.planConditions(idea.newWithCondition),
-          if (idea.newWithSingleEntry < idea.newPlaces.length)
-            l10n.planSingleEntry(idea.newWithSingleEntry),
+          ...switch (idea) {
+            VisaIdea(newWithSingleEntry: final count)
+                when count < idea.newPlaces.length =>
+              [l10n.planSingleEntry(count)],
+            PermitIdea(newWhenPermanent: final count)
+                when count > idea.newPlaces.length =>
+              [l10n.planPermanent(count)],
+            VisaIdea() || PermitIdea() => const <String>[],
+          },
           if (idea.lessFrom.isNotEmpty)
             l10n.planLessFrom(
               joinOr(l10n, [

@@ -1151,6 +1151,24 @@ abstract class AppLocalizations {
   /// **'This visa opens nothing new for you.'**
   String get visaWithoutChanges;
 
+  /// On the page of a residence permit that would not change anything.
+  ///
+  /// In en, this message translates to:
+  /// **'This residence permit opens nothing new for you.'**
+  String get permitWithoutChanges;
+
+  /// Over the globe, which shows how all countries would look with a residence permit the user does not have.
+  ///
+  /// In en, this message translates to:
+  /// **'If you had the {country} residence permit'**
+  String mapWithPermitCountry(String country);
+
+  /// Over the globe, which shows how all countries would look with a residence permit from a group of countries.
+  ///
+  /// In en, this message translates to:
+  /// **'If you had a {zone} residence permit'**
+  String mapWithPermitZone(String zone);
+
   /// Over the globe, which shows how all countries would look with a visa the user does not have.
   ///
   /// In en, this message translates to:
@@ -1268,20 +1286,38 @@ abstract class AppLocalizations {
   /// Stands in for recommendations before there is a passport.
   ///
   /// In en, this message translates to:
-  /// **'Add your passport to see which visa would open the most places.'**
+  /// **'Add your passport to see which visa or residence permit would open the most places.'**
   String get planNoPassport;
 
   /// Stands in for recommendations when there are none.
   ///
   /// In en, this message translates to:
-  /// **'No other visa opens more than the country it is for.'**
+  /// **'No other visa or residence permit opens more than the country it is for.'**
   String get planEmpty;
 
   /// Small print below the recommendations.
   ///
   /// In en, this message translates to:
-  /// **'This counts multiple-entry visas that are valid for long enough. It doesn\'t know what a visa costs, or whether you would get it.'**
+  /// **'This counts multiple-entry visas and temporary residence permits that are valid for long enough. It doesn\'t know what they cost, or whether you would get them.'**
   String get planAssumption;
+
+  /// A residence permit that you could get, as a title.
+  ///
+  /// In en, this message translates to:
+  /// **'{country} residence permit'**
+  String planPermitCountry(String country);
+
+  /// A residence permit that you could get, as a title. The zone is a group of countries, such as the Schengen area.
+  ///
+  /// In en, this message translates to:
+  /// **'{zone} residence permit'**
+  String planPermitZone(String zone);
+
+  /// On the page of a residence permit: how many places would be new if it were permanent, which is more than with one that has to be renewed.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 new place with permanent residence} other{{count} new places with permanent residence}}'**
+  String planPermanent(int count);
 
   /// A visa that you could get, as a title.
   ///

@@ -453,9 +453,10 @@ void main() {
       );
       expect(labelled('60 new places'), findsOneWidget);
       expect(find.text('You apply online'), findsWidgets);
+      // The visa and the residence permit of the Schengen area.
       expect(
         find.textContaining('Also gets you into: Andorra'),
-        findsOneWidget,
+        findsNWidgets(2),
       );
       expect(find.text('Germany'), findsNothing);
     });
@@ -484,6 +485,21 @@ void main() {
       expect(app.router.state.uri.path, '/plan/USA');
     });
 
+    testWidgets('has residence permits among the visas', (tester) async {
+      final app = await open(tester, [india], tab: 'Plan');
+      final permit = find.text('Schengen area residence permit');
+      expect(
+        tester.getTopLeft(permit).dy,
+        inExclusiveRange(
+          tester.getTopLeft(find.text('Schengen area visa')).dy,
+          tester.getTopLeft(find.text('United States visa')).dy,
+        ),
+      );
+      await tester.tap(permit);
+      await tester.pumpAndSettle();
+      expect(app.router.state.uri.path, '/plan/schengen/permit');
+    });
+
     testWidgets('says when no visa opens more', (tester) async {
       await open(tester, [
         india,
@@ -491,11 +507,20 @@ void main() {
           ...['USA', 'FRA', 'GBR', 'CAN', 'AUS', 'JPN', 'NZL', 'IRL', 'CYP'],
           ...['KOR', 'SGP', 'RUS', 'ARE', 'ISR', 'SAU', 'QAT', 'KWT', 'OMN'],
           'BHR',
-        ])
+        ]) ...[
           visaOf(issuer),
+          PermanentResidence(
+            id: idOf('$issuer residence'),
+            issuer: placeOf(issuer),
+            since: dateOf('2020-01-01'),
+          ),
+        ],
       ], tab: 'Plan');
-      expect(find.textContaining('No other visa opens more'), findsOneWidget);
-      expect(find.textContaining('what a visa costs'), findsOneWidget);
+      expect(
+        find.textContaining('No other visa or residence permit opens more'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('what they cost'), findsOneWidget);
     });
 
     testWidgets('needs a passport, with rules', (tester) async {

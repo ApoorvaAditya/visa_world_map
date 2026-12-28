@@ -15,11 +15,8 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$VisaIdea {
 
-/// Whose visa: a country, or a zone that shares one.
- Issuer get issuer; VisaApplication get application;/// Every place that gets easier with a multiple-entry visa.
- NonEmptyList<PlaceChange> get changes;/// How many places are new with a visa for a single entry.
- int get newWithSingleEntry;/// Members of the zone whose visas open fewer new places than this.
- List<PlaceCode> get lessFrom;
+ Issuer get issuer; VisaApplication get application; NonEmptyList<PlaceChange> get changes;/// How many places are new with a visa for a single entry.
+ int get newWithSingleEntry; List<PlaceCode> get lessFrom;
 
 
 
@@ -56,16 +53,12 @@ class _VisaIdea extends VisaIdea {
   const _VisaIdea({required this.issuer, required this.application, required this.changes, required this.newWithSingleEntry, required  List<PlaceCode> lessFrom}): _lessFrom = lessFrom,super._();
   
 
-/// Whose visa: a country, or a zone that shares one.
 @override final  Issuer issuer;
 @override final  VisaApplication application;
-/// Every place that gets easier with a multiple-entry visa.
 @override final  NonEmptyList<PlaceChange> changes;
 /// How many places are new with a visa for a single entry.
 @override final  int newWithSingleEntry;
-/// Members of the zone whose visas open fewer new places than this.
  final  List<PlaceCode> _lessFrom;
-/// Members of the zone whose visas open fewer new places than this.
 @override List<PlaceCode> get lessFrom {
   if (_lessFrom is EqualUnmodifiableListView) return _lessFrom;
   // ignore: implicit_dynamic_type
@@ -90,6 +83,84 @@ int get hashCode {
 @override
 String toString() {
     return 'VisaIdea._internal(issuer: $issuer, application: $application, changes: $changes, newWithSingleEntry: $newWithSingleEntry, lessFrom: $lessFrom)';
+}
+
+
+}
+
+
+
+
+/// @nodoc
+mixin _$PermitIdea {
+
+ Issuer get issuer; NonEmptyList<PlaceChange> get changes;/// How many places are new with permanent residence.
+ int get newWhenPermanent; List<PlaceCode> get lessFrom;
+
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as PermitIdea;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PermitIdea&&(identical(other.issuer, _this.issuer) || other.issuer == _this.issuer)&&(identical(other.changes, _this.changes) || other.changes == _this.changes)&&(identical(other.newWhenPermanent, _this.newWhenPermanent) || other.newWhenPermanent == _this.newWhenPermanent)&&const DeepCollectionEquality().equals(other.lessFrom, _this.lessFrom));
+}
+
+
+@override
+int get hashCode {
+  final _this = this as PermitIdea;
+  return Object.hash(runtimeType,_this.issuer,_this.changes,_this.newWhenPermanent,const DeepCollectionEquality().hash(_this.lessFrom));
+}
+
+@override
+String toString() {
+  final _this = this as PermitIdea;
+  return 'PermitIdea(issuer: ${_this.issuer}, changes: ${_this.changes}, newWhenPermanent: ${_this.newWhenPermanent}, lessFrom: ${_this.lessFrom})';
+}
+
+
+}
+
+
+
+
+
+/// @nodoc
+
+
+class _PermitIdea extends PermitIdea {
+  const _PermitIdea({required this.issuer, required this.changes, required this.newWhenPermanent, required  List<PlaceCode> lessFrom}): _lessFrom = lessFrom,super._();
+  
+
+@override final  Issuer issuer;
+@override final  NonEmptyList<PlaceChange> changes;
+/// How many places are new with permanent residence.
+@override final  int newWhenPermanent;
+ final  List<PlaceCode> _lessFrom;
+@override List<PlaceCode> get lessFrom {
+  if (_lessFrom is EqualUnmodifiableListView) return _lessFrom;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_lessFrom);
+}
+
+
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PermitIdea&&(identical(other.issuer, issuer) || other.issuer == issuer)&&(identical(other.changes, changes) || other.changes == changes)&&(identical(other.newWhenPermanent, newWhenPermanent) || other.newWhenPermanent == newWhenPermanent)&&const DeepCollectionEquality().equals(other.lessFrom, _lessFrom));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,issuer,changes,newWhenPermanent,const DeepCollectionEquality().hash(_lessFrom));
+}
+
+@override
+String toString() {
+    return 'PermitIdea._internal(issuer: $issuer, changes: $changes, newWhenPermanent: $newWhenPermanent, lessFrom: $lessFrom)';
 }
 
 

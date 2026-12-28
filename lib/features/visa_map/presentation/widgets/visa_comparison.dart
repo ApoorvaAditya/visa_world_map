@@ -121,7 +121,7 @@ class _Choice extends StatelessWidget {
               IssuerFlag(idea.issuer, catalog: catalog, size: _flag),
               Expanded(
                 child: Text(
-                  idea.issuer.visaLabel(l10n, context.placeNames),
+                  idea.kind.label(idea.issuer, l10n, context.placeNames),
                   style: context.textTheme.titleMedium,
                 ),
               ),

@@ -28,6 +28,7 @@ Short records of the decisions this template is built on: what the situation was
 | 22 | [Only the cross closes a page](0022-only-the-cross-closes-a-page.md) |
 | 23 | [Countries change colour together](0023-countries-change-colour-together.md) |
 | 24 | [Say what a visa is the best at](0024-say-what-a-visa-is-the-best-at.md) |
+| 25 | [Residence permits in the plan](0025-residence-permits-in-the-plan.md) |
 
 ## Adding one
 

@@ -970,6 +970,28 @@
   "@visaWithoutChanges": {
     "description": "On the page of one visa, when it makes no place easier to enter."
   },
+  "permitWithoutChanges": "This residence permit opens nothing new for you.",
+  "@permitWithoutChanges": {
+    "description": "On the page of a residence permit that would not change anything."
+  },
+  "mapWithPermitCountry": "If you had the {country} residence permit",
+  "@mapWithPermitCountry": {
+    "description": "Over the globe, which shows how all countries would look with a residence permit the user does not have.",
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "mapWithPermitZone": "If you had a {zone} residence permit",
+  "@mapWithPermitZone": {
+    "description": "Over the globe, which shows how all countries would look with a residence permit from a group of countries.",
+    "placeholders": {
+      "zone": {
+        "type": "String"
+      }
+    }
+  },
   "mapWithVisaCountry": "If you had the {country} visa",
   "@mapWithVisaCountry": {
     "description": "Over the globe, which shows how all countries would look with a visa the user does not have.",
@@ -1071,17 +1093,44 @@
   "@planTitle": {
     "description": "Title of the section that recommends which visa to get next."
   },
-  "planNoPassport": "Add your passport to see which visa would open the most places.",
+  "planNoPassport": "Add your passport to see which visa or residence permit would open the most places.",
   "@planNoPassport": {
     "description": "Stands in for recommendations before there is a passport."
   },
-  "planEmpty": "No other visa opens more than the country it is for.",
+  "planEmpty": "No other visa or residence permit opens more than the country it is for.",
   "@planEmpty": {
     "description": "Stands in for recommendations when there are none."
   },
-  "planAssumption": "This counts multiple-entry visas that are valid for long enough. It doesn't know what a visa costs, or whether you would get it.",
+  "planAssumption": "This counts multiple-entry visas and temporary residence permits that are valid for long enough. It doesn't know what they cost, or whether you would get them.",
   "@planAssumption": {
     "description": "Small print below the recommendations."
+  },
+  "planPermitCountry": "{country} residence permit",
+  "@planPermitCountry": {
+    "description": "A residence permit that you could get, as a title.",
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "planPermitZone": "{zone} residence permit",
+  "@planPermitZone": {
+    "description": "A residence permit that you could get, as a title. The zone is a group of countries, such as the Schengen area.",
+    "placeholders": {
+      "zone": {
+        "type": "String"
+      }
+    }
+  },
+  "planPermanent": "{count, plural, =1{1 new place with permanent residence} other{{count} new places with permanent residence}}",
+  "@planPermanent": {
+    "description": "On the page of a residence permit: how many places would be new if it were permanent, which is more than with one that has to be renewed.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "planVisaCountry": "{country} visa",
   "@planVisaCountry": {

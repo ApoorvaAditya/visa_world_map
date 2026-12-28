@@ -773,6 +773,20 @@ class AppLocalizationsEs extends AppLocalizations {
   String get visaWithoutChanges => 'Este visado no te abre nada nuevo.';
 
   @override
+  String get permitWithoutChanges =>
+      'Este permiso de residencia no te abre nada nuevo.';
+
+  @override
+  String mapWithPermitCountry(String country) {
+    return 'Si tuvieras el permiso de residencia de $country';
+  }
+
+  @override
+  String mapWithPermitZone(String zone) {
+    return 'Si tuvieras un permiso de residencia del $zone';
+  }
+
+  @override
   String mapWithVisaCountry(String country) {
     return 'Si tuvieras el visado de $country';
   }
@@ -846,15 +860,36 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get planNoPassport =>
-      'Añade tu pasaporte para ver qué visado te abriría más lugares.';
+      'Añade tu pasaporte para ver qué visado o permiso de residencia te abriría más lugares.';
 
   @override
   String get planEmpty =>
-      'Ningún otro visado abre más que el país que lo emite.';
+      'Ningún otro visado ni permiso de residencia abre más que el país que lo emite.';
 
   @override
   String get planAssumption =>
-      'Se cuentan visados de varias entradas con validez suficiente. No se tiene en cuenta cuánto cuesta un visado ni si te lo darían.';
+      'Se cuentan visados de varias entradas y permisos de residencia temporales con validez suficiente. No se tiene en cuenta cuánto cuestan ni si te los darían.';
+
+  @override
+  String planPermitCountry(String country) {
+    return 'Permiso de residencia de $country';
+  }
+
+  @override
+  String planPermitZone(String zone) {
+    return 'Permiso de residencia del $zone';
+  }
+
+  @override
+  String planPermanent(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count lugares nuevos con residencia permanente',
+      one: '1 lugar nuevo con residencia permanente',
+    );
+    return '$_temp0';
+  }
 
   @override
   String planVisaCountry(String country) {
