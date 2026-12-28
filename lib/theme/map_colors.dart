@@ -48,8 +48,12 @@ final class MapColors extends ThemeExtension<MapColors> {
     embassy: Color(0xFF9C4A94),
   );
 
-  /// A document with little time left.
-  static const Color expiring = Color(0xFFFFB84D);
+  /// A document with little time left: yellow.
+  static const Color expiring = Color(0xFFFFD60A);
+
+  /// A document with next to no time left: red. The scheme's error colour is
+  /// a pale pink, made for text.
+  static const Color almostExpired = Color(0xFFFF453A);
 
   /// How much of a colour covers the ground of the globe.
   static const double litOpacity = 0.62;

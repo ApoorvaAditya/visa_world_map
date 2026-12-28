@@ -288,7 +288,7 @@ void main() {
       final scheme = AppTheme.standard().colorScheme;
       expect(
         [for (final bar in bars) bar.color],
-        [scheme.primary, MapColors.expiring, scheme.error],
+        [scheme.primary, MapColors.expiring, MapColors.almostExpired],
       );
       expect(bars.first.value, closeTo(0.5, 0.01));
     });

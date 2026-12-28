@@ -1,3 +1,5 @@
+import 'dart:math' show max;
+
 import 'package:fpdart/fpdart.dart' hide State;
 import 'package:material_ui/material_ui.dart';
 import 'package:visa_world_map/design_system/glass.dart';
@@ -231,13 +233,14 @@ class _TimeLeft extends StatelessWidget {
             ))
               ExcludeSemantics(
                 child: LinearProgressIndicator(
-                  value: share,
+                  // The last days stay visible, not a dot.
+                  value: max(share, 0.03),
                   borderRadius: BorderRadius.circular(2),
                   backgroundColor: context.colorScheme.onSurface.withValues(
                     alpha: 0.15,
                   ),
                   color: switch (share) {
-                    <= 0.10 => context.colorScheme.error,
+                    <= 0.10 => MapColors.almostExpired,
                     < 0.25 => MapColors.expiring,
                     _ => context.colorScheme.primary,
                   },
