@@ -3,6 +3,7 @@ import 'package:cupertino_native_better/cupertino_native_better.dart'
 import 'package:material_ui/material_ui.dart';
 import 'package:visa_world_map/design_system/app_icon.dart';
 import 'package:visa_world_map/design_system/ui_style.dart';
+import 'package:visa_world_map/design_system/unclipped.dart';
 import 'package:visa_world_map/theme/theme_context.dart';
 
 /// Visual weight of a button.
@@ -51,13 +52,15 @@ class AdaptiveIconButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => switch (UiStyle.of(context)) {
-    UiStyle.apple => CNButton.icon(
-      autoHideOnModal: false,
-      icon: CNSymbol(icon.sfSymbol, size: 17),
-      semanticLabel: label,
-      enabled: onPressed != null,
-      onPressed: onPressed,
-      config: _appleConfig(context, emphasis),
+    UiStyle.apple => Unclipped(
+      child: CNButton.icon(
+        autoHideOnModal: false,
+        icon: CNSymbol(icon.sfSymbol, size: 17),
+        semanticLabel: label,
+        enabled: onPressed != null,
+        onPressed: onPressed,
+        config: _appleConfig(context, emphasis),
+      ),
     ),
     UiStyle.appleDrawn || UiStyle.material => switch (emphasis) {
       ButtonEmphasis.subtle => IconButton(
@@ -122,16 +125,18 @@ class AdaptiveButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => switch (UiStyle.of(context)) {
-    UiStyle.apple => CNButton(
-      autoHideOnModal: false,
-      label: label,
-      semanticLabel: label,
-      enabled: onPressed != null,
-      onPressed: onPressed,
-      tint: emphasis == ButtonEmphasis.prominent
-          ? context.colorScheme.primary
-          : null,
-      config: _appleConfig(context, emphasis),
+    UiStyle.apple => Unclipped(
+      child: CNButton(
+        autoHideOnModal: false,
+        label: label,
+        semanticLabel: label,
+        enabled: onPressed != null,
+        onPressed: onPressed,
+        tint: emphasis == ButtonEmphasis.prominent
+            ? context.colorScheme.primary
+            : null,
+        config: _appleConfig(context, emphasis),
+      ),
     ),
     UiStyle.appleDrawn || UiStyle.material => switch (emphasis) {
       ButtonEmphasis.subtle => TextButton(

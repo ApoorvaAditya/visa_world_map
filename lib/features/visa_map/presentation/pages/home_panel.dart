@@ -40,6 +40,7 @@ class HomePanel extends HookWidget {
                 _Tab.timeline => Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    const SizedBox(height: GlassSheet.handleHeight),
                     _Top(_Title(l10n.tabTimeline)),
                     Expanded(child: TimelineTab(view: view)),
                   ],
@@ -118,16 +119,19 @@ class _Page extends StatelessWidget {
   final Widget content;
 
   @override
-  Widget build(BuildContext context) => CustomScrollView(
-    controller: controller,
-    slivers: [
-      SliverToBoxAdapter(child: _Top(title)),
-      content,
-      const SliverSafeArea(
-        top: false,
-        sliver: SliverToBoxAdapter(child: SizedBox(height: GlassTabs.height)),
-      ),
-    ],
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: GlassSheet.handleHeight),
+    child: CustomScrollView(
+      controller: controller,
+      slivers: [
+        SliverToBoxAdapter(child: _Top(title)),
+        content,
+        const SliverSafeArea(
+          top: false,
+          sliver: SliverToBoxAdapter(child: SizedBox(height: GlassTabs.height)),
+        ),
+      ],
+    ),
   );
 }
 
@@ -145,7 +149,7 @@ class _Top extends StatelessWidget {
       Padding(
         padding: EdgeInsets.fromLTRB(
           context.spacing.lg,
-          context.spacing.lg + 4,
+          context.spacing.sm,
           context.spacing.lg,
           context.spacing.md,
         ),

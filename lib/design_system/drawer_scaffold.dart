@@ -43,7 +43,7 @@ class DrawerBar extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
     padding: EdgeInsets.fromLTRB(
       context.spacing.md,
-      20,
+      GlassSheet.handleHeight,
       context.spacing.md,
       context.spacing.sm,
     ),

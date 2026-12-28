@@ -12,6 +12,7 @@ import 'package:visa_world_map/design_system/adaptive_buttons.dart';
 import 'package:visa_world_map/design_system/app_icon.dart';
 import 'package:visa_world_map/design_system/drawer_route.dart';
 import 'package:visa_world_map/design_system/ui_style.dart';
+import 'package:visa_world_map/design_system/unclipped.dart';
 import 'package:visa_world_map/l10n/l10n.dart';
 import 'package:visa_world_map/theme/theme_context.dart';
 
@@ -117,6 +118,10 @@ class GlassSheet extends HookWidget {
 
   /// Part of the height that [SheetHeight.half] covers.
   static const double halfFraction = 0.5;
+
+  /// Room at the top for what the sheet is dragged by. Nothing may scroll
+  /// there: a cover over it would also cut off buttons that grow.
+  static const double handleHeight = 20;
 
   /// How many pixels [SheetHeight.peek] covers.
   static const double peekHeight = 188;
@@ -457,50 +462,20 @@ class _Grabber extends StatelessWidget {
 
   final bool isFocused;
 
-  static const double _height = 20;
-
-  // That of `GlassModalSheet`.
-  static const double _radius = 38;
-
   @override
   Widget build(BuildContext context) => IgnorePointer(
-    // Hides what scrolls below it.
     child: SizedBox(
-      height: _height,
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          // The top of a panel with the corners of the sheet: Android does not
-          // cut this off at them.
-          Positioned.fill(
-            child: ClipRect(
-              child: OverflowBox(
-                alignment: Alignment.topCenter,
-                maxHeight: 2 * _radius,
-                child: DecoratedBox(
-                  decoration: ShapeDecoration(
-                    color: context.colorScheme.surfaceContainerLow,
-                    shape: const RoundedSuperellipseBorder(
-                      borderRadius: BorderRadius.vertical(
-                        top: Radius.circular(_radius),
-                      ),
-                    ),
-                  ),
-                  child: const SizedBox.expand(),
-                ),
-              ),
-            ),
+      height: GlassSheet.handleHeight,
+      child: Center(
+        child: DecoratedBox(
+          decoration: ShapeDecoration(
+            shape: const StadiumBorder(),
+            color: isFocused
+                ? context.colorScheme.primary
+                : context.colorScheme.outline,
           ),
-          DecoratedBox(
-            decoration: ShapeDecoration(
-              shape: const StadiumBorder(),
-              color: isFocused
-                  ? context.colorScheme.primary
-                  : context.colorScheme.outline,
-            ),
-            child: const SizedBox(width: 36, height: 5),
-          ),
-        ],
+          child: const SizedBox(width: 36, height: 5),
+        ),
       ),
     ),
   );
@@ -730,14 +705,16 @@ class GlassTabs<T extends Enum> extends StatelessWidget {
               bottom: _nativeInset,
               width: _nativeBar,
               height: _nativeBar,
-              child: CNButton.icon(
-                autoHideOnModal: false,
-                icon: CNSymbol(action.sfSymbol, size: 17),
-                semanticLabel: actionLabel,
-                onPressed: onAction,
-                config: const CNButtonConfig(
-                  width: _nativeBar,
-                  minHeight: _nativeBar,
+              child: Unclipped(
+                child: CNButton.icon(
+                  autoHideOnModal: false,
+                  icon: CNSymbol(action.sfSymbol, size: 17),
+                  semanticLabel: actionLabel,
+                  onPressed: onAction,
+                  config: const CNButtonConfig(
+                    width: _nativeBar,
+                    minHeight: _nativeBar,
+                  ),
                 ),
               ),
             ),
