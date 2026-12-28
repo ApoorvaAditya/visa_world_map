@@ -170,18 +170,19 @@ sealed class TimelineEntry with _$TimelineEntry {
   /// Which of the [reasons] explains [change], when one of them does: the one
   /// about a document that the old way in needed, or a new one that the new way
   /// in needs.
-  Option<TimelineCause> reasonFor(PlaceChange change) {
-    // The visa or permit comes first: a perk also needs a passport, whose
-    // rules may change for other places on the same day.
-    return [
-      for (final document in _neededFor(change.before))
-        ...reasons.where(
-          (reason) => reason is! DocumentIssued && reason._document == document,
-        ),
-      for (final document in _neededFor(change.after))
-        ...reasons.where((reason) => reason == DocumentIssued(document)),
-    ].firstOption;
-  }
+  Option<TimelineCause> reasonFor(
+    PlaceChange change,
+  ) => // The visa or permit comes first: a perk also needs a passport, whose
+      // rules may change for other places on the same day.
+      [
+        for (final document in _neededFor(change.before))
+          ...reasons.where(
+            (reason) =>
+                reason is! DocumentIssued && reason._document == document,
+          ),
+        for (final document in _neededFor(change.after))
+          ...reasons.where((reason) => reason == DocumentIssued(document)),
+      ].firstOption;
 
   static List<TravelDocument> _neededFor(PlaceAccess access) =>
       switch (access.best) {

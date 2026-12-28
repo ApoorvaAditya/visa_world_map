@@ -58,7 +58,9 @@ dependencies:
   webview_flutter: ^4.14.1
 dev_dependencies:
   alchemist: ^0.14.1
+  bloc_lint: ^0.4.5
   bloc_test: ^10.0.0
+  bloc_tools: ^0.1.0-dev.28
   build_runner: ^2.16.1
   dartproptest: ^0.2.1
   flutter_flavorizr: ^2.6.0

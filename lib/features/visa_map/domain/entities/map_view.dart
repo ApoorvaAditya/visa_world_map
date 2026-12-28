@@ -49,16 +49,14 @@ abstract class MapView with _$MapView {
     required List<TravelDocument> documents,
     required CalendarDate today,
     Set<AccessStatus> filter = const {},
-  }) {
-    return MapView._internal(
-      data: data,
-      documents: documents,
-      today: today,
-      access: accessOn(today, documents, data.catalog),
-      timeline: buildTimeline(today, documents, data.catalog),
-      filter: _passportsOn(today, documents).isEmpty ? const {} : filter,
-    );
-  }
+  }) => MapView._internal(
+    data: data,
+    documents: documents,
+    today: today,
+    access: accessOn(today, documents, data.catalog),
+    timeline: buildTimeline(today, documents, data.catalog),
+    filter: _passportsOn(today, documents).isEmpty ? const {} : filter,
+  );
 
   static List<Passport> _passportsOn(
     CalendarDate date,

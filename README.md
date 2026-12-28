@@ -31,7 +31,7 @@ The toolchain is pinned with [FVM](https://fvm.app) (`.fvmrc`). Always go
 through it.
 
 ```bash
-fvm install
+fvm use          # installs it and links .fvm, which the editor needs too
 fvm flutter pub get
 fvm dart run build_runner build --workspace    # generated files are committed too
 fvm flutter run --dart-define-from-file=config/development.json
@@ -105,6 +105,7 @@ turns it off). CI runs the same checks plus the tests.
 fvm dart format lib test integration_test packages tool
 fvm dart fix --apply
 fvm dart analyze --fatal-infos
+fvm dart run bloc_tools:bloc lint .
 fvm dart run tool/check_packages.dart          # app_core and every package, 100% each
 fvm flutter test --coverage
 fvm dart run tool/check_coverage.dart coverage/lcov.info 100 packages/

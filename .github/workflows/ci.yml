@@ -63,7 +63,9 @@ jobs:
         run: dart format --output=none --set-exit-if-changed lib test integration_test packages tool
 
       - name: Analyze
-        run: dart analyze --fatal-infos
+        run: |
+          dart analyze --fatal-infos
+          dart run bloc_tools:bloc lint .
 
       - name: Package tests and coverage (app_core and every package, 100% each)
         run: dart run tool/check_packages.dart

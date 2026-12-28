@@ -44,23 +44,20 @@ void main() {
     expect(_Module().authRoutePolicy(), AuthRoutePolicy.open);
   });
 
-  test(
-    'StreamRefreshListenable notifies on every event until disposed',
-    () async {
-      final controller = StreamController<int>.broadcast(sync: true);
-      addTearDown(controller.close);
-      final listenable = StreamRefreshListenable(controller.stream);
-      var calls = 0;
-      listenable.addListener(() => calls++);
-      controller
-        ..add(1)
-        ..add(2);
-      expect(calls, 2);
-      listenable.dispose();
-      controller.add(3);
-      expect(calls, 2);
-    },
-  );
+  test('StreamRefreshListenable notifies on every event until disposed', () {
+    final controller = StreamController<int>.broadcast(sync: true);
+    addTearDown(controller.close);
+    final listenable = StreamRefreshListenable(controller.stream);
+    var calls = 0;
+    listenable.addListener(() => calls++);
+    controller
+      ..add(1)
+      ..add(2);
+    expect(calls, 2);
+    listenable.dispose();
+    controller.add(3);
+    expect(calls, 2);
+  });
 
   group('SessionDataCleaner', () {
     late _MockEraser eraser;
