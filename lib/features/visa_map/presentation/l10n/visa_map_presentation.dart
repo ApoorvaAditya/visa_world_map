@@ -347,6 +347,17 @@ extension TimelineCausePresentation on TimelineCause {
       passport.inSentence(l10n, names),
     ),
   };
+
+  /// A sentence for a single place, shown with that place.
+  String labelForPlace(AppLocalizations l10n, PlaceNames names) =>
+      switch (this) {
+        DocumentTooShort(:final document) => l10n.causeTooShortForPlace(
+          document.inSentence(l10n, names),
+        ),
+        DocumentExpired() ||
+        DocumentTooOld() ||
+        RulesChanged() => label(l10n, names),
+      };
 }
 
 /// How a day that matters reads.

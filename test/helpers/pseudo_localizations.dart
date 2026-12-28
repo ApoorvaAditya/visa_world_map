@@ -563,6 +563,10 @@ class PseudoAppLocalizations extends AppLocalizationsEn {
       pseudoLocalize(super.causeExpired(document));
 
   @override
+  String causeTooShortForPlace(String document) =>
+      pseudoLocalize(super.causeTooShortForPlace(document));
+
+  @override
   String causeTooShort(String document) =>
       pseudoLocalize(super.causeTooShort(document));
 

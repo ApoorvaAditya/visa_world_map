@@ -1106,6 +1106,12 @@ abstract class AppLocalizations {
   /// **'Your {document} is no longer valid'**
   String causeExpired(String document);
 
+  /// Why access to one country changes on a day. Shown below that country.
+  ///
+  /// In en, this message translates to:
+  /// **'Your {document} has too little time left'**
+  String causeTooShortForPlace(String document);
+
   /// Why access changes on a day.
   ///
   /// In en, this message translates to:

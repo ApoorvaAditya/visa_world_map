@@ -722,6 +722,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String causeTooShortForPlace(String document) {
+    return 'Your $document has too little time left';
+  }
+
+  @override
   String causeTooShort(String document) {
     return 'Your $document has too little time left for some countries';
   }

@@ -133,7 +133,7 @@ void main() {
 
       await expectReason(
         'Bermuda',
-        'Your United States visa has too little time left for some countries',
+        'Your United States visa has too little time left',
       );
       await expectReason('Malaysia', 'New rules for your India passport');
     });

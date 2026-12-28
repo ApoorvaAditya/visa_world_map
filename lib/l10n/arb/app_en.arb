@@ -923,6 +923,15 @@
       }
     }
   },
+  "causeTooShortForPlace": "Your {document} has too little time left",
+  "@causeTooShortForPlace": {
+    "description": "Why access to one country changes on a day. Shown below that country.",
+    "placeholders": {
+      "document": {
+        "type": "String"
+      }
+    }
+  },
   "causeTooShort": "Your {document} has too little time left for some countries",
   "@causeTooShort": {
     "description": "Why access changes on a day.",

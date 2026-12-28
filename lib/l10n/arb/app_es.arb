@@ -168,6 +168,7 @@
   "timelineMonths": "{count, plural, =1{mes} other{meses}}",
   "timelineYears": "{count, plural, =1{año} other{años}}",
   "causeExpired": "Tu {document} ya no sirve",
+  "causeTooShortForPlace": "A tu {document} le queda poco tiempo",
   "causeTooShort": "A tu {document} le queda poco tiempo para algunos países",
   "causeRules": "Nuevas reglas para tu {document}",
   "timelineHarder": "{count, plural, =1{1 país se complica} other{{count} países se complican}}",

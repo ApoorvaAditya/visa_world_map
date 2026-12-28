@@ -180,7 +180,7 @@ class PlaceChangeRow extends StatelessWidget {
         constraints: const BoxConstraints(minHeight: 64),
         padding: EdgeInsets.symmetric(
           horizontal: context.spacing.lg,
-          vertical: 10,
+          vertical: 12,
         ),
         child: Row(
           spacing: context.spacing.md,
@@ -189,6 +189,7 @@ class PlaceChangeRow extends StatelessWidget {
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: context.spacing.xs,
                 children: [
                   Text(
                     context.placeNames.nameOf(place.code),
@@ -197,7 +198,7 @@ class PlaceChangeRow extends StatelessWidget {
                   StatusChange(before: change.before, after: change.after),
                   if (reason case Some(value: final reason))
                     Text(
-                      reason.label(context.l10n, context.placeNames),
+                      reason.labelForPlace(context.l10n, context.placeNames),
                       style: context.textTheme.bodySmall?.copyWith(
                         color: context.colorScheme.onSurfaceVariant,
                       ),
