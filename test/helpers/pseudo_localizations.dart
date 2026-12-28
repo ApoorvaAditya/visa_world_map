@@ -179,15 +179,18 @@ class PseudoAppLocalizations extends AppLocalizationsEn {
   String get tabTimeline => pseudoLocalize(super.tabTimeline);
 
   @override
-  String headlineReachable(int count) =>
-      pseudoLocalize(super.headlineReachable(count));
+  String headlineReachable(int count, int total) =>
+      pseudoLocalize(super.headlineReachable(count, total));
 
   @override
   String number(int value) => pseudoLocalize(super.number(value));
 
   @override
-  String headlineReachableCaption(int count) =>
-      pseudoLocalize(super.headlineReachableCaption(count));
+  String headlineTotal(int total) => pseudoLocalize(super.headlineTotal(total));
+
+  @override
+  String get headlineReachableCaption =>
+      pseudoLocalize(super.headlineReachableCaption);
 
   @override
   String get headlineWelcome => pseudoLocalize(super.headlineWelcome);

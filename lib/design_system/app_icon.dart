@@ -69,32 +69,40 @@ abstract final class AppIcons {
     sfSymbol: 'xmark',
   );
 
-  /// Every country, and the globe.
+  /// The globe.
   static const AppIcon globe = AppIcon._(
     material: Icons.public,
     cupertino: CupertinoIcons.globe,
     sfSymbol: 'globe',
   );
 
+  /// The list of countries.
+  static const AppIcon places = AppIcon._(
+    material: Icons.public,
+    // Apple's own icon font has no globe with land on it.
+    cupertino: Icons.public,
+    sfSymbol: 'globe.americas.fill',
+  );
+
   /// The documents of the user.
   static const AppIcon documents = AppIcon._(
-    material: Icons.badge,
-    cupertino: CupertinoIcons.doc_text_fill,
-    sfSymbol: 'person.text.rectangle.fill',
+    material: Icons.wallet,
+    cupertino: Icons.wallet,
+    sfSymbol: 'wallet.pass.fill',
   );
 
   /// What changes over time.
   static const AppIcon timeline = AppIcon._(
-    material: Icons.event_note,
-    cupertino: CupertinoIcons.calendar,
-    sfSymbol: 'calendar',
+    material: Icons.watch_later,
+    cupertino: CupertinoIcons.clock_fill,
+    sfSymbol: 'clock.fill',
   );
 
-  /// What to do next.
+  /// Where to go from here.
   static const AppIcon plan = AppIcon._(
-    material: Icons.lightbulb,
-    cupertino: CupertinoIcons.lightbulb_fill,
-    sfSymbol: 'lightbulb.fill',
+    material: Icons.signpost,
+    cupertino: Icons.signpost,
+    sfSymbol: 'signpost.right.and.left.fill',
   );
 
   /// What something turns into.
@@ -118,25 +126,18 @@ abstract final class AppIcons {
     sfSymbol: 'calendar',
   );
 
-  /// A passport.
-  static const AppIcon passport = AppIcon._(
-    material: Icons.menu_book_outlined,
-    cupertino: CupertinoIcons.book,
-    sfSymbol: 'book.closed',
+  /// Travel by air.
+  static const AppIcon flight = AppIcon._(
+    material: Icons.flight,
+    cupertino: CupertinoIcons.airplane,
+    sfSymbol: 'airplane',
   );
 
-  /// A visa.
-  static const AppIcon visa = AppIcon._(
-    material: Icons.approval_outlined,
-    cupertino: CupertinoIcons.checkmark_seal,
-    sfSymbol: 'checkmark.seal',
-  );
-
-  /// A residence permit.
-  static const AppIcon permit = AppIcon._(
-    material: Icons.badge_outlined,
-    cupertino: CupertinoIcons.person_crop_rectangle,
-    sfSymbol: 'person.text.rectangle',
+  /// Somebody.
+  static const AppIcon person = AppIcon._(
+    material: Icons.person,
+    cupertino: CupertinoIcons.person_fill,
+    sfSymbol: 'person.fill',
   );
 
   /// Opens outside the app.

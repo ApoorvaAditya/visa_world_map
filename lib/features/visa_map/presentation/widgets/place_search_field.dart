@@ -1,6 +1,9 @@
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoSearchTextField;
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:visa_world_map/design_system/app_icon.dart';
+import 'package:visa_world_map/design_system/drawer_scaffold.dart';
+import 'package:visa_world_map/design_system/ui_style.dart';
 import 'package:visa_world_map/features/places/domain/entities/place.dart';
 import 'package:visa_world_map/features/places/presentation/l10n/place_names.dart';
 import 'package:visa_world_map/features/visa_map/domain/entities/visa_catalog.dart';
@@ -19,39 +22,66 @@ class PlaceSearchField extends HookWidget {
   /// Whether to start with the keyboard open.
   final bool autofocus;
 
+  static const double _height = 44;
+
   @override
   Widget build(BuildContext context) {
     final controller = useTextEditingController();
     final text = useValueListenable(controller).text;
-    return TextField(
-      controller: controller,
-      autofocus: autofocus,
-      autocorrect: false,
-      textInputAction: TextInputAction.search,
-      onChanged: onChanged,
-      decoration: InputDecoration(
-        hintText: context.l10n.searchPlaces,
-        prefixIcon: Icon(AppIcons.search.of(context)),
-        filled: true,
-        fillColor: context.colorScheme.onSurface.withValues(alpha: 0.1),
-        isDense: true,
-        contentPadding: const EdgeInsets.symmetric(vertical: 13),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: BorderSide.none,
+    final scheme = context.colorScheme;
+    return switch (UiStyle.of(context)) {
+      UiStyle.apple || UiStyle.appleDrawn => CupertinoSearchTextField(
+        controller: controller,
+        autofocus: autofocus,
+        autocorrect: false,
+        onChanged: onChanged,
+        placeholder: context.l10n.searchPlaces,
+        // As high as the cross next to it, and round like Apple's fields of
+        // glass.
+        decoration: BoxDecoration(
+          color: scheme.surfaceContainerHigh,
+          borderRadius: BorderRadius.circular(_height / 2),
+          border: Border.fromBorderSide(glassEdge(context)),
         ),
-        suffixIcon: text.isEmpty
-            ? null
-            : IconButton(
-                tooltip: context.l10n.searchClear,
-                icon: Icon(AppIcons.close.of(context)),
-                onPressed: () {
-                  controller.clear();
-                  onChanged('');
-                },
-              ),
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 11),
+        prefixInsets: const EdgeInsetsDirectional.only(start: 14),
+        suffixInsets: const EdgeInsetsDirectional.only(end: 12),
+        itemColor: scheme.onSurfaceVariant,
+        style: context.textTheme.bodyLarge,
+        placeholderStyle: context.textTheme.bodyLarge?.copyWith(
+          color: scheme.onSurfaceVariant,
+        ),
       ),
-    );
+      UiStyle.material => TextField(
+        controller: controller,
+        autofocus: autofocus,
+        autocorrect: false,
+        textInputAction: TextInputAction.search,
+        onChanged: onChanged,
+        decoration: InputDecoration(
+          hintText: context.l10n.searchPlaces,
+          prefixIcon: Icon(AppIcons.search.of(context)),
+          filled: true,
+          fillColor: scheme.surfaceContainerHigh,
+          isDense: true,
+          contentPadding: const EdgeInsets.symmetric(vertical: 13),
+          border: const OutlineInputBorder(
+            borderRadius: BorderRadius.all(Radius.circular(_height / 2)),
+            borderSide: BorderSide.none,
+          ),
+          suffixIcon: text.isEmpty
+              ? null
+              : IconButton(
+                  tooltip: context.l10n.searchClear,
+                  icon: Icon(AppIcons.close.of(context)),
+                  onPressed: () {
+                    controller.clear();
+                    onChanged('');
+                  },
+                ),
+        ),
+      ),
+    };
   }
 }
 

@@ -1,7 +1,6 @@
 import 'package:app_core/app_core.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:visa_world_map/design_system/app_icon.dart';
 import 'package:visa_world_map/features/places/presentation/l10n/place_names.dart';
 import 'package:visa_world_map/features/travel_documents/domain/entities/travel_document.dart';
 import 'package:visa_world_map/features/travel_documents/domain/failures/travel_documents_failure.dart';
@@ -117,13 +116,6 @@ extension TravelDocumentPresentation on TravelDocument {
       ResidencePermit() => l10n.documentPermit(country),
     };
   }
-
-  /// Its icon.
-  AppIcon get icon => switch (this) {
-    Passport() => AppIcons.passport,
-    Visa() => AppIcons.visa,
-    ResidencePermit() => AppIcons.permit,
-  };
 }
 
 /// How the number of entries reads.

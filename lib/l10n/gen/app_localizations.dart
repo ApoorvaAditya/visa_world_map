@@ -404,11 +404,11 @@ abstract class AppLocalizations {
   /// **'Timeline'**
   String get tabTimeline;
 
-  /// Headline above the lists: how many places the user can enter without going to an embassy.
+  /// Headline above the lists, for screen readers: how many of all places the user can enter without going to an embassy.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 place without an embassy visit} other{{count} places without an embassy visit}}'**
-  String headlineReachable(int count);
+  /// **'{count} of {total} places without an embassy visit'**
+  String headlineReachable(int count, int total);
 
   /// A number on its own, such as how many places there are.
   ///
@@ -416,11 +416,17 @@ abstract class AppLocalizations {
   /// **'{value}'**
   String number(int value);
 
-  /// Stands next to the number itself, which is shown large. How many places can be entered without going to an embassy.
+  /// Stands next to a large number, such as 154: how many places there are in all. The next line is headlineReachableCaption.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{place without an embassy visit} other{places without an embassy visit}}'**
-  String headlineReachableCaption(int count);
+  /// **'of {total} places'**
+  String headlineTotal(int total);
+
+  /// Second line next to a large number, such as 154, after headlineTotal: how these places can be entered.
+  ///
+  /// In en, this message translates to:
+  /// **'without an embassy visit'**
+  String get headlineReachableCaption;
 
   /// Headline before the user has added a passport.
   ///
@@ -1157,7 +1163,7 @@ abstract class AppLocalizations {
   /// Title of the section that recommends which visa to get next.
   ///
   /// In en, this message translates to:
-  /// **'Your next visa'**
+  /// **'Your next passport or visa'**
   String get planTitle;
 
   /// Button that asks for a country, to compare the visas that get you in.

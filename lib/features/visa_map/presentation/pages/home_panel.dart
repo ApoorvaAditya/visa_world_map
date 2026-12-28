@@ -89,7 +89,7 @@ class HomePanel extends HookWidget {
                   _Tab.plan => l10n.tabPlan,
                 },
                 iconOf: (value) => switch (value) {
-                  _Tab.countries => AppIcons.globe,
+                  _Tab.countries => AppIcons.places,
                   _Tab.documents => AppIcons.documents,
                   _Tab.timeline => AppIcons.timeline,
                   _Tab.plan => AppIcons.plan,
@@ -157,7 +157,7 @@ class _Headline extends StatelessWidget {
     }
     return Semantics(
       header: true,
-      label: l10n.headlineReachable(view.reachable),
+      label: l10n.headlineReachable(view.reachable, view.total),
       excludeSemantics: true,
       child: Flex(
         direction: context.hasLargeText ? Axis.vertical : Axis.horizontal,
@@ -175,11 +175,22 @@ class _Headline extends StatelessWidget {
                 .clamp(maxScaleFactor: 1.3),
           ),
           Flexible(
-            child: Text(
-              l10n.headlineReachableCaption(view.reachable),
-              style: context.textTheme.titleMedium?.copyWith(
-                color: context.colorScheme.onSurfaceVariant,
-              ),
+            // Each on a line of its own, so that neither ever breaks
+            // elsewhere.
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  l10n.headlineTotal(view.total),
+                  style: context.textTheme.titleMedium,
+                ),
+                Text(
+                  l10n.headlineReachableCaption,
+                  style: context.textTheme.titleMedium?.copyWith(
+                    color: context.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
             ),
           ),
         ],

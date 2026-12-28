@@ -10,6 +10,7 @@ import 'package:visa_world_map/features/visa_map/domain/entities/visa_catalog.da
 import 'package:visa_world_map/features/visa_map/presentation/l10n/visa_map_presentation.dart';
 import 'package:visa_world_map/features/visa_map/presentation/pages/home_panel.dart';
 import 'package:visa_world_map/features/visa_map/presentation/routes/map_route.dart';
+import 'package:visa_world_map/features/visa_map/presentation/widgets/document_icon.dart';
 import 'package:visa_world_map/l10n/l10n.dart';
 import 'package:visa_world_map/theme/map_colors.dart';
 import 'package:visa_world_map/theme/theme_context.dart';
@@ -130,10 +131,7 @@ class DocumentCard extends StatelessWidget {
                       ],
                     ),
                   ),
-                  Icon(
-                    document.icon.of(context),
-                    color: scheme.onSurfaceVariant,
-                  ),
+                  DocumentIcon(document),
                 ],
               ),
             ),

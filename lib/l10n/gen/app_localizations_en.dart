@@ -179,14 +179,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tabTimeline => 'Timeline';
 
   @override
-  String headlineReachable(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count places without an embassy visit',
-      one: '1 place without an embassy visit',
-    );
-    return '$_temp0';
+  String headlineReachable(int count, int total) {
+    return '$count of $total places without an embassy visit';
   }
 
   @override
@@ -199,15 +193,12 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String headlineReachableCaption(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'places without an embassy visit',
-      one: 'place without an embassy visit',
-    );
-    return '$_temp0';
+  String headlineTotal(int total) {
+    return 'of $total places';
   }
+
+  @override
+  String get headlineReachableCaption => 'without an embassy visit';
 
   @override
   String get headlineWelcome => 'See where your passport takes you';
@@ -730,7 +721,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tabPlan => 'Plan';
 
   @override
-  String get planTitle => 'Your next visa';
+  String get planTitle => 'Your next passport or visa';
 
   @override
   String get planGoalButton => 'Choose where you want to go';

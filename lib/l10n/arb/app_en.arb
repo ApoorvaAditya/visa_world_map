@@ -204,11 +204,14 @@
   "@tabTimeline": {
     "description": "Section with future changes."
   },
-  "headlineReachable": "{count, plural, =1{1 place without an embassy visit} other{{count} places without an embassy visit}}",
+  "headlineReachable": "{count} of {total} places without an embassy visit",
   "@headlineReachable": {
-    "description": "Headline above the lists: how many places the user can enter without going to an embassy.",
+    "description": "Headline above the lists, for screen readers: how many of all places the user can enter without going to an embassy.",
     "placeholders": {
       "count": {
+        "type": "int"
+      },
+      "total": {
         "type": "int"
       }
     }
@@ -223,14 +226,18 @@
       }
     }
   },
-  "headlineReachableCaption": "{count, plural, =1{place without an embassy visit} other{places without an embassy visit}}",
-  "@headlineReachableCaption": {
-    "description": "Stands next to the number itself, which is shown large. How many places can be entered without going to an embassy.",
+  "headlineTotal": "of {total} places",
+  "@headlineTotal": {
+    "description": "Stands next to a large number, such as 154: how many places there are in all. The next line is headlineReachableCaption.",
     "placeholders": {
-      "count": {
+      "total": {
         "type": "int"
       }
     }
+  },
+  "headlineReachableCaption": "without an embassy visit",
+  "@headlineReachableCaption": {
+    "description": "Second line next to a large number, such as 154, after headlineTotal: how these places can be entered."
   },
   "headlineWelcome": "See where your passport takes you",
   "@headlineWelcome": {
@@ -951,7 +958,7 @@
   "@tabPlan": {
     "description": "Section that recommends which visa to get next."
   },
-  "planTitle": "Your next visa",
+  "planTitle": "Your next passport or visa",
   "@planTitle": {
     "description": "Title of the section that recommends which visa to get next."
   },

@@ -130,6 +130,11 @@ abstract class MapView with _$MapView {
   int countOf(AccessStatus status) =>
       access.values.where((answer) => answer.status == status).length;
 
+  /// How many places there are, home not counted.
+  int get total => access.values
+      .where((answer) => answer.status != AccessStatus.home)
+      .length;
+
   /// Places you can enter without an embassy visit, home not counted.
   int get reachable =>
       access.values.where((answer) => answer.status.isReachable).length;

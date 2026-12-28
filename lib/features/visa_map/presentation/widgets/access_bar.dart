@@ -27,7 +27,7 @@ class AccessBar extends StatelessWidget {
     ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: context.spacing.sm,
+      spacing: 12,
       children: [
         ExcludeSemantics(
           child: ClipRRect(
@@ -62,16 +62,18 @@ class AccessBar extends StatelessWidget {
         LayoutBuilder(
           builder: (context, constraints) {
             final perRow = context.hasLargeText ? 1 : 3;
+            final gap = context.spacing.sm;
             return Wrap(
+              spacing: gap,
+              runSpacing: gap,
               children: [
                 for (final (status, count) in parts)
                   SizedBox(
-                    width: constraints.maxWidth / perRow,
+                    width: (constraints.maxWidth - gap * (perRow - 1)) / perRow,
                     child: _Part(
                       status: status,
                       count: count,
                       isSelected: view.filter.contains(status),
-                      isShown: _isShown(status),
                     ),
                   ),
               ],
@@ -86,22 +88,23 @@ class AccessBar extends StatelessWidget {
       view.filter.isEmpty || view.filter.contains(status);
 }
 
+/// A button that shows only its part on the globe and in the list. Several can
+/// be on.
 class _Part extends StatelessWidget {
   const new({
     required this.status,
     required this.count,
     required this.isSelected,
-    required this.isShown,
   });
 
   final AccessStatus status;
   final int count;
   final bool isSelected;
-  final bool isShown;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final scheme = context.colorScheme;
     void toggle() =>
         context.read<VisaMapBloc>().add(VisaMapEvent.filterToggled(status));
     return Semantics(
@@ -111,44 +114,44 @@ class _Part extends StatelessWidget {
       onTap: toggle,
       excludeSemantics: true,
       child: Material(
-        color: isSelected
-            ? context.colorScheme.surfaceContainerHighest
-            : context.colorScheme.surfaceContainerLow,
+        color: isSelected ? scheme.onSurface : scheme.surfaceContainerHigh,
         shape: const RoundedSuperellipseBorder(
-          borderRadius: BorderRadius.all(Radius.circular(12)),
+          borderRadius: BorderRadius.all(Radius.circular(16)),
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: toggle,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 48),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4),
-              child: Row(
-                spacing: 5,
-                children: [
-                  StatusDot(status),
-                  Expanded(
-                    child: Text.rich(
-                      TextSpan(
-                        children: [
-                          TextSpan(
-                            text: l10n.number(count),
-                            style: const TextStyle(fontWeight: FontWeight.w700),
-                          ),
-                          TextSpan(text: ' ${status.label(l10n)}'),
-                        ],
-                      ),
-                      style: context.textTheme.bodyMedium?.copyWith(
-                        height: 1.15,
-                        color: isShown
-                            ? null
-                            : context.colorScheme.onSurfaceVariant,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  spacing: 6,
+                  children: [
+                    StatusDot(status),
+                    Expanded(
+                      child: Text(
+                        l10n.number(count),
+                        style: context.textTheme.titleMedium?.copyWith(
+                          color: isSelected ? scheme.surface : null,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
                       ),
                     ),
+                  ],
+                ),
+                Text(
+                  status.label(l10n),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: context.textTheme.bodySmall?.copyWith(
+                    color: isSelected
+                        ? scheme.surface
+                        : scheme.onSurfaceVariant,
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
         ),
