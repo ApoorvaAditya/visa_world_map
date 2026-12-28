@@ -272,7 +272,7 @@ abstract class AppLocalizations {
   /// Name of the setting for vibration when something is touched.
   ///
   /// In en, this message translates to:
-  /// **'Vibration'**
+  /// **'Haptics'**
   String get settingsHapticsSection;
 
   /// Vibration option, the default: the app never vibrates.
@@ -286,12 +286,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'System Default'**
   String get settingsHapticsSystem;
-
-  /// Explains the vibration option that follows the OS. Uses its name.
-  ///
-  /// In en, this message translates to:
-  /// **'System Default follows your phone\'s own settings for vibration.'**
-  String get settingsHapticsHint;
 
   /// Shown when settings cannot be read or written.
   ///

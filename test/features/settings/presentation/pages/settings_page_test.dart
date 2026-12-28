@@ -153,11 +153,11 @@ void main() {
         .called(1);
   });
 
-  testWidgets('vibration is off, and can follow the phone', (tester) async {
+  testWidgets('haptics are off, and can follow the phone', (tester) async {
     final semantics = tester.ensureSemantics();
     await pump(tester, const SettingsState.ready(AppSettings.defaults));
 
-    expect(find.bySemanticsLabel('Vibration, Off'), findsOneWidget);
+    expect(find.bySemanticsLabel('Haptics, Off'), findsOneWidget);
     await tester.ensureVisible(find.text('Off'));
     await tester.tap(find.text('Off'));
     await tester.pumpAndSettle();
@@ -171,7 +171,7 @@ void main() {
     semantics.dispose();
   });
 
-  testWidgets('a Mac has no setting for vibration', (tester) async {
+  testWidgets('a Mac has no setting for haptics', (tester) async {
     await pump(
       tester,
       const SettingsState.ready(AppSettings.defaults),
@@ -180,7 +180,7 @@ void main() {
     // Apple's buttons take a moment to appear.
     await tester.pump(const Duration(seconds: 1));
     expect(find.text('Language'), findsOneWidget);
-    expect(find.text('Vibration'), findsNothing);
+    expect(find.text('Haptics'), findsNothing);
   });
 
   testWidgets('reports a failure in a snack bar', (tester) async {

@@ -116,7 +116,7 @@
   "@settingsLanguageSystem": {
     "description": "Language option that follows the OS."
   },
-  "settingsHapticsSection": "Vibration",
+  "settingsHapticsSection": "Haptics",
   "@settingsHapticsSection": {
     "description": "Name of the setting for vibration when something is touched."
   },
@@ -127,10 +127,6 @@
   "settingsHapticsSystem": "System Default",
   "@settingsHapticsSystem": {
     "description": "Vibration option that follows the OS."
-  },
-  "settingsHapticsHint": "System Default follows your phone's own settings for vibration.",
-  "@settingsHapticsHint": {
-    "description": "Explains the vibration option that follows the OS. Uses its name."
   },
   "settingsErrorStorage": "Couldn't save your settings. Please try again.",
   "@settingsErrorStorage": {

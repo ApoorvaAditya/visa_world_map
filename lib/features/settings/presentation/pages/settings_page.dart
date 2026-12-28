@@ -139,7 +139,6 @@ class _Haptics extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return GroupedSection(
-      footer: l10n.settingsHapticsHint,
       children: [
         _PopUpRow<HapticsPreference>(
           title: l10n.settingsHapticsSection,

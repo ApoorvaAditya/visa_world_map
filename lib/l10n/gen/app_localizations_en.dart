@@ -109,17 +109,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsLanguageSystem => 'System Default';
 
   @override
-  String get settingsHapticsSection => 'Vibration';
+  String get settingsHapticsSection => 'Haptics';
 
   @override
   String get settingsHapticsOff => 'Off';
 
   @override
   String get settingsHapticsSystem => 'System Default';
-
-  @override
-  String get settingsHapticsHint =>
-      'System Default follows your phone\'s own settings for vibration.';
 
   @override
   String get settingsErrorStorage =>

@@ -122,9 +122,6 @@ class PseudoAppLocalizations extends AppLocalizationsEn {
       pseudoLocalize(super.settingsHapticsSystem);
 
   @override
-  String get settingsHapticsHint => pseudoLocalize(super.settingsHapticsHint);
-
-  @override
   String get settingsErrorStorage => pseudoLocalize(super.settingsErrorStorage);
 
   @override
