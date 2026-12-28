@@ -114,9 +114,12 @@ class _Part extends StatelessWidget {
       onTap: toggle,
       excludeSemantics: true,
       child: Material(
-        color: isSelected ? scheme.onSurface : scheme.surfaceContainerHigh,
-        shape: const RoundedSuperellipseBorder(
-          borderRadius: BorderRadius.all(Radius.circular(16)),
+        color: scheme.surfaceContainerHigh,
+        shape: RoundedSuperellipseBorder(
+          borderRadius: const BorderRadius.all(Radius.circular(16)),
+          side: isSelected
+              ? BorderSide(color: scheme.onSurface, width: 2)
+              : BorderSide.none,
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
@@ -134,7 +137,6 @@ class _Part extends StatelessWidget {
                       child: Text(
                         l10n.number(count),
                         style: context.textTheme.titleMedium?.copyWith(
-                          color: isSelected ? scheme.surface : null,
                           fontFeatures: const [FontFeature.tabularFigures()],
                         ),
                       ),
@@ -146,9 +148,7 @@ class _Part extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: context.textTheme.bodySmall?.copyWith(
-                    color: isSelected
-                        ? scheme.surface
-                        : scheme.onSurfaceVariant,
+                    color: scheme.onSurfaceVariant,
                   ),
                 ),
               ],

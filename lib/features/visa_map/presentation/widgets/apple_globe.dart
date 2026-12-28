@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:fpdart/fpdart.dart' hide State;
 import 'package:mapkit_flutter/mapkit_flutter.dart';
@@ -55,21 +56,7 @@ class AppleGlobe extends HookWidget {
   Widget build(BuildContext context) {
     final animate = !MediaQuery.disableAnimationsOf(context);
     final controller = useRef<Option<MKMapViewController>>(const None());
-    final polygons = useMemoized(
-      () => {
-        for (final (s, shape) in outline.shapes.indexed)
-          for (final (p, polygon) in shape.polygons.indexed)
-            _polygon(
-              '$s-$p',
-              polygon,
-              color: shape.place
-                  .flatMap((code) => Option.fromNullable(lit[code]))
-                  .toNullable(),
-              isSelected: selected.isSome() && shape.place == selected,
-            ),
-      },
-      [outline, lit, selected],
-    );
+    final polygons = _usePolygons(outline, _styleOf);
     final dots = useMemoized(
       () => {
         for (final MapEntry(key: code, value: position)
@@ -161,30 +148,98 @@ class AppleGlobe extends HookWidget {
     );
   }
 
-  static MKPolygon _polygon(
-    String id,
-    OutlinePolygon polygon, {
-    required Color? color,
-    required bool isSelected,
-  }) => MKPolygon(
-    id: MKPolygonId(id),
-    coordinates: polygon.border.map(_coordinate).toList(),
-    interiorPolygons: [
-      for (final hole in polygon.holes) hole.map(_coordinate).toList(),
-    ],
-    fillColor:
-        color?.withValues(alpha: MapColors.litOpacity) ?? MapColors.unlit,
-    strokeColor: isSelected
-        ? MapColors.selectedBorder
-        : color?.withValues(alpha: 0.6) ?? MapColors.unlitBorder,
-    lineWidth: isSelected
-        ? 1.8
-        : color == null
-        ? 0.5
-        : 0.8,
-    zIndex: isSelected ? 1 : 0,
+  _Style _styleOf(Option<PlaceCode> place) => (
+    color: place.map((code) => lit[code]).toNullable(),
+    isSelected: selected.isSome() && place == selected,
   );
-
-  static CLLocationCoordinate2D _coordinate(GeoPoint point) =>
-      CLLocationCoordinate2D(latitude: point.lat, longitude: point.lng);
 }
+
+CLLocationCoordinate2D _coordinate(GeoPoint point) =>
+    CLLocationCoordinate2D(latitude: point.lat, longitude: point.lng);
+
+/// How a piece of land looks. Without a colour it is dark.
+typedef _Style = ({Color? color, bool isSelected});
+
+/// One piece of land, on the map.
+typedef _Land = ({Option<PlaceCode> place, _Style style, MKPolygon polygon});
+
+/// How many pieces of land change in one frame.
+const int _step = 40;
+
+/// The land of [outline] as [styleOf] wants it, a few pieces per frame.
+///
+/// MapKit cannot change a colour: it takes a polygon away and adds a new one,
+/// and the app stands still until it is done. For the whole world that took
+/// more than half a second after each tap on a filter. In steps nothing
+/// stops, and the colours run over the globe from west to east.
+Set<MKPolygon> _usePolygons(
+  WorldOutline outline,
+  _Style Function(Option<PlaceCode> place) styleOf,
+) {
+  // The plugin looks through all polygons, one by one, for the first that
+  // belongs above a new one. Below all others, that is the very first.
+  final bottom = useRef(0);
+  _Land styled(_Land land) {
+    final style = styleOf(land.place);
+    final (:color, :isSelected) = style;
+    return (
+      place: land.place,
+      style: style,
+      polygon: land.polygon.copyWith(
+        fillColor:
+            color?.withValues(alpha: MapColors.litOpacity) ?? MapColors.unlit,
+        strokeColor: isSelected
+            ? MapColors.selectedBorder
+            : color?.withValues(alpha: 0.6) ?? MapColors.unlitBorder,
+        lineWidth: isSelected
+            ? 1.8
+            : color == null
+            ? 0.5
+            : 0.8,
+        zIndex: isSelected ? 1 : --bottom.value,
+      ),
+    );
+  }
+
+  final start = useMemoized(
+    () => [for (final land in _landOf(outline)) styled(land)],
+    [outline],
+  );
+  final shown = useState(start);
+  bool isDone(_Land land) => land.style == styleOf(land.place);
+  useEffect(() {
+    if (shown.value.every(isDone)) return null;
+    final frame = SchedulerBinding.instance.scheduleFrameCallback((_) {
+      var left = _step;
+      shown.value = [
+        for (final land in shown.value)
+          if (isDone(land) || left-- <= 0) land else styled(land),
+      ];
+    });
+    return () => SchedulerBinding.instance.cancelFrameCallbackWithId(frame);
+  });
+  // A polygon's hash code goes through all its points.
+  return useMemoized(
+    () => Set.identity()..addAll(shown.value.map((land) => land.polygon)),
+    [shown.value],
+  );
+}
+
+/// All land of [outline] from west to east, not coloured yet.
+List<_Land> _landOf(WorldOutline outline) => [
+  for (final (s, shape) in outline.shapes.indexed)
+    for (final (p, polygon) in shape.polygons.indexed)
+      (
+        place: shape.place,
+        style: (color: null, isSelected: false),
+        polygon: MKPolygon(
+          id: MKPolygonId('$s-$p'),
+          coordinates: polygon.border.map(_coordinate).toList(),
+          interiorPolygons: [
+            for (final hole in polygon.holes) hole.map(_coordinate).toList(),
+          ],
+        ),
+      ),
+]..sort((a, b) => _west(a).compareTo(_west(b)));
+
+double _west(_Land land) => land.polygon.coordinates.first.longitude;

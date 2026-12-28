@@ -97,11 +97,15 @@ abstract class MapView with _$MapView {
   };
 
   /// The same map with [status] added to the filter, or taken out.
-  MapView toggling(AccessStatus status) => MapView.of(
+  MapView toggling(AccessStatus status) => MapView._internal(
     data: data,
     documents: documents,
     today: today,
-    filter: filter.contains(status)
+    access: access,
+    timeline: timeline,
+    filter: passports.isEmpty
+        ? const {}
+        : filter.contains(status)
         ? filter.difference({status})
         : {...filter, status},
   );

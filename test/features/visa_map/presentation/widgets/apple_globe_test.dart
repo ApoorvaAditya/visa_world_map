@@ -47,6 +47,8 @@ void main() {
     Option<PlaceCode> selected = const None(),
     EdgeInsets covered = const EdgeInsets.only(bottom: 300),
     bool reduceMotion = false,
+    Map<PlaceCode, Color>? lit,
+    bool settle = true,
   }) async {
     await tester.pumpApp(
       MediaQuery(
@@ -57,10 +59,12 @@ void main() {
                 MKMapViewControllerImpl(viewId: 1, sink: sink, hostApi: host),
             child: WorldMap(
               outline: outline,
-              lit: {
-                placeOf('IND'): MapColors.home,
-                placeOf('MDV'): MapColors.greenToRed.noVisa,
-              },
+              lit:
+                  lit ??
+                  {
+                    placeOf('IND'): MapColors.home,
+                    placeOf('MDV'): MapColors.greenToRed.noVisa,
+                  },
               selected: selected,
               start: Some(placeOf('IND')),
               turnTo: const {},
@@ -71,7 +75,7 @@ void main() {
         ),
       ),
     );
-    await tester.pumpAndSettle();
+    if (settle) await tester.pumpAndSettle();
   }
 
   MKMapView map(WidgetTester tester) => tester.widget(find.byType(MKMapView));
@@ -94,6 +98,33 @@ void main() {
     expect(shapeOf(tester, 'CHN').fillColor, MapColors.unlit);
     final maldives = map(tester).circles.firstWhere((c) => c.id.value == 'MDV');
     expect(maldives.fillColor, MapColors.greenToRed.noVisa);
+  }, variant: iOS);
+
+  testWidgets('changes many colours in steps, and the newest wins', (
+    tester,
+  ) async {
+    Map<PlaceCode, Color> all(Color color) => {
+      for (final code in outline.positions.keys) code: color,
+    };
+    Iterable<MKPolygon> coloured(Color color) => map(tester).polygons.where(
+      (p) => p.fillColor == color.withValues(alpha: MapColors.litOpacity),
+    );
+    final first = MapColors.greenToRed.noVisa;
+    final second = MapColors.greenToRed.online;
+    await pump(tester);
+    final before = coloured(first).length;
+
+    await pump(tester, lit: all(first), settle: false);
+    expect(coloured(first), hasLength(before));
+    await tester.pump();
+    expect(coloured(first), hasLength(before + 40));
+
+    await pump(tester, lit: all(second), settle: false);
+    await tester.pump();
+    expect(coloured(second), hasLength(40));
+    await tester.pumpAndSettle();
+    expect(coloured(first), isEmpty);
+    expect(coloured(second).length, greaterThan(1000));
   }, variant: iOS);
 
   testWidgets('outlines the selected place and turns to it', (tester) async {
