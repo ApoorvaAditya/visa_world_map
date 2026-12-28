@@ -131,6 +131,19 @@ void main() {
     expect(entries.last, isA<PassportsEnded>());
   });
 
+  test('an expired passport has nothing to do with new rules', () {
+    final old = passportOf('IND', issued: '2014-01-01', expiry: '2024-01-01');
+    final renewed = Passport(
+      id: idOf('renewed passport'),
+      issuer: placeOf('IND'),
+      validity: validityOf(issued: '2023-10-01', expiry: '2033-09-30'),
+    );
+    final entry = timeline([old, renewed], today: '2026-12-27').first;
+
+    expect(entry.date, dateOf('2027-01-01'));
+    expect(entry.reasons, [TimelineCause.newRules(renewed)]);
+  });
+
   group('without a passport', () {
     final passport = passportOf('IND', expiry: '2027-03-14');
 

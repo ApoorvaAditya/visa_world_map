@@ -329,14 +329,12 @@ class _Entry extends StatelessWidget {
                           entry.distance(l10n, today),
                           style: context.textTheme.bodyMedium,
                         ),
-                        for (final reason in entry.reasons)
-                          FactDetail(
-                            reason.label(
-                              l10n,
-                              context.placeNames,
-                              isPast: isPast,
-                            ),
-                          ),
+                        for (final reason in entry.reasonLabels(
+                          l10n,
+                          context.placeNames,
+                          isPast: isPast,
+                        ))
+                          FactDetail(reason),
                         for (final line in [
                           for (final MapEntry(key: kind, value: changes)
                               in entry.changesByKind.entries)
