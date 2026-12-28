@@ -1,8 +1,11 @@
+import 'dart:math' show max;
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:fpdart/fpdart.dart' hide State;
 import 'package:material_ui/material_ui.dart';
 import 'package:visa_world_map/design_system/drawer_scaffold.dart';
+import 'package:visa_world_map/design_system/glass.dart';
 import 'package:visa_world_map/design_system/scroll_ink.dart';
 import 'package:visa_world_map/features/places/domain/entities/place.dart';
 import 'package:visa_world_map/features/places/domain/value_objects/place_code.dart';
@@ -43,32 +46,38 @@ class CountryPanel extends StatelessWidget {
     final place = code
         .flatMap((code) => Option.fromNullable(view.catalog.places[code]))
         .toNullable();
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        DrawerBar(child: _Title(place: place)),
-        Expanded(
-          child: ScrollInk(
-            child: ListView(
-              padding: EdgeInsets.only(
-                left: context.spacing.md,
-                right: context.spacing.md,
-                bottom:
-                    MediaQuery.paddingOf(context).bottom + context.spacing.lg,
+    return FitsDrawer(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          DrawerBar(child: _Title(place: place)),
+          Flexible(
+            child: ScrollInk(
+              child: ListView(
+                shrinkWrap: true,
+                padding: EdgeInsets.only(
+                  left: context.spacing.md,
+                  right: context.spacing.md,
+                  bottom: max(
+                    context.spacing.lg,
+                    MediaQuery.paddingOf(context).bottom,
+                  ),
+                ),
+                children: [
+                  if (place == null)
+                    Padding(
+                      padding: EdgeInsets.all(context.spacing.md),
+                      child: Text(context.l10n.unknownPlace),
+                    )
+                  else
+                    _Details(place: place, view: view),
+                ],
               ),
-              children: [
-                if (place == null)
-                  Padding(
-                    padding: EdgeInsets.all(context.spacing.md),
-                    child: Text(context.l10n.unknownPlace),
-                  )
-                else
-                  _Details(place: place, view: view),
-              ],
             ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

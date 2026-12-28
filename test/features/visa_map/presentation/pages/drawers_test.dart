@@ -9,7 +9,9 @@ import 'package:visa_world_map/features/visa_map/domain/entities/visa_map_data.d
 import 'package:visa_world_map/features/visa_map/presentation/pages/country_panel.dart';
 import 'package:visa_world_map/features/visa_map/presentation/pages/home_panel.dart';
 import 'package:visa_world_map/features/visa_map/presentation/pages/search_page.dart';
+import 'package:visa_world_map/features/visa_map/presentation/pages/visa_page.dart';
 import 'package:visa_world_map/features/visa_map/presentation/routes/map_route.dart';
+import 'package:visa_world_map/features/visa_map/presentation/widgets/world_map.dart';
 
 import '../../../../helpers/fake_globe.dart';
 import '../../../../helpers/fixtures.dart';
@@ -133,6 +135,29 @@ void main() {
     await drag(tester, HomePanel, -700);
     await push(tester, app, '/country/MEX');
     expect(topOf(tester, CountryPanel), lessThan(screen * 0.2));
+  });
+
+  testWidgets('a short page leaves the rest to the globe', (tester) async {
+    double covered() => tester
+        .widget<WorldMap>(find.byType(WorldMap))
+        .covered
+        .resolve(TextDirection.ltr)
+        .bottom;
+    final app = await open(tester);
+    expect(covered(), closeTo(screen / 2, 1));
+    await drag(tester, HomePanel, -700);
+    final home = topOf(tester, HomePanel);
+
+    // A visa for where you are at home changes nothing.
+    await push(tester, app, '/plan/IND');
+    final top = topOf(tester, VisaPage);
+    expect(top, greaterThan(screen * 0.6));
+    expect(covered(), closeTo(screen - top, 1));
+
+    await tester.tap(find.byTooltip('Close').last);
+    await tester.pumpAndSettle();
+    expect(topOf(tester, HomePanel), closeTo(home, 1));
+    expect(covered(), closeTo(screen / 2, 1));
   });
 
   testWidgets('a drawer that comes back is no higher than what covered it', (

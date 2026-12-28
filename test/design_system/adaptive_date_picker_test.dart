@@ -1,6 +1,7 @@
 import 'package:cupertino_native_better/cupertino_native_better.dart'
     show CNButton;
-import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
+import 'package:cupertino_ui/cupertino_ui.dart'
+    show CupertinoDatePicker, CupertinoIcons;
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -102,6 +103,43 @@ void main() {
       await tester.pumpAndSettle();
       expect(picked?.year, lessThan(2027));
       expect((picked?.month, picked?.day), (1, 2));
+    });
+
+    testWidgets('never move the drawer', (tester) async {
+      await ask(tester, UiStyle.appleDrawn);
+      double top() => tester.getTopLeft(find.text('Expiry date')).dy;
+      final before = top();
+      for (final wheel in ['January', '2', '2027']) {
+        for (final way in [1, -1]) {
+          final finger = await tester.startGesture(
+            tester.getCenter(find.text(wheel).first),
+          );
+          for (var i = 0; i < 12; i++) {
+            await finger.moveBy(Offset(0, 10.0 * way));
+            await tester.pump(const Duration(milliseconds: 16));
+            // The finger is still down: later the drawer would be back.
+            expect(top(), before, reason: '$wheel, way $way, step $i');
+          }
+          await finger.up();
+          await tester.pumpAndSettle();
+          await finger.removePointer();
+          // Back to where it was, for the next way.
+          await tester.tap(find.byIcon(CupertinoIcons.xmark));
+          await tester.pumpAndSettle();
+          await tester.tap(find.text('ask'));
+          await tester.pumpAndSettle();
+        }
+      }
+    });
+
+    testWidgets('leave no empty space below the button', (tester) async {
+      await ask(tester, UiStyle.appleDrawn);
+      expect(844 - tester.getBottomLeft(doneButton).dy, lessThan(40));
+      expect(
+        tester.getTopLeft(doneButton).dy -
+            tester.getBottomLeft(find.byType(CupertinoDatePicker)).dy,
+        lessThan(40),
+      );
     });
 
     testWidgets('speak the language of the app', (tester) async {

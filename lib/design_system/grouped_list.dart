@@ -1,6 +1,9 @@
+import 'dart:math' show max;
+
 import 'package:material_ui/material_ui.dart';
 import 'package:visa_world_map/design_system/app_icon.dart';
 import 'package:visa_world_map/design_system/drawer_scaffold.dart';
+import 'package:visa_world_map/design_system/glass.dart';
 import 'package:visa_world_map/theme/theme_context.dart';
 
 /// A drawer with [GroupedSection]s, like the ones of Apple's settings.
@@ -15,22 +18,26 @@ class GroupedPage extends StatelessWidget {
   final List<Widget> children;
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      DrawerTitleBar(title: title),
-      Expanded(
-        child: ListView(
-          padding: EdgeInsets.fromLTRB(
-            context.spacing.md,
-            context.spacing.sm,
-            context.spacing.md,
-            context.spacing.md + MediaQuery.paddingOf(context).bottom,
+  Widget build(BuildContext context) => FitsDrawer(
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        DrawerTitleBar(title: title),
+        Flexible(
+          child: ListView(
+            shrinkWrap: true,
+            padding: EdgeInsets.fromLTRB(
+              context.spacing.md,
+              context.spacing.sm,
+              context.spacing.md,
+              max(context.spacing.md, MediaQuery.paddingOf(context).bottom),
+            ),
+            children: children,
           ),
-          children: children,
         ),
-      ),
-    ],
+      ],
+    ),
   );
 }
 

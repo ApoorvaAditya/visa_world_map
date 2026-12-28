@@ -174,6 +174,171 @@ void main() {
     });
   });
 
+  group('a page that fits', () {
+    const screen = Size(390, 800);
+    final rows = ValueNotifier(0);
+
+    /// Shows a sheet with a bar of 90 and rows of 50 below it.
+    Future<ValueNotifier<SheetHeight>> pumpPage(
+      WidgetTester tester,
+      DrawerKind kind,
+      int count, {
+      SheetHeight start = SheetHeight.half,
+    }) async {
+      tester.view
+        ..physicalSize = screen
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      rows.value = count;
+      final shared = ValueNotifier(start);
+      addTearDown(shared.dispose);
+      await tester.pumpWidget(
+        GlassScope(
+          child: MaterialApp(
+            localizationsDelegates: appLocalizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: DrawerHeights(
+              notifier: shared,
+              child: GlassSheet(
+                kind: kind,
+                child: FitsDrawer(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const SizedBox(
+                        height: 90,
+                        child: Center(child: Text('bar')),
+                      ),
+                      Flexible(
+                        child: ValueListenableBuilder(
+                          valueListenable: rows,
+                          builder: (context, count, _) => ListView.builder(
+                            shrinkWrap: true,
+                            itemExtent: 50,
+                            itemCount: count,
+                            itemBuilder: (context, index) => Text('row $index'),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      return shared;
+    }
+
+    /// How much of the screen the sheet covers.
+    double height(WidgetTester tester) =>
+        screen.height - tester.getCenter(find.text('bar')).dy + 45;
+
+    Future<void> pull(WidgetTester tester, double dy) async {
+      await tester.timedDrag(
+        find.text('bar'),
+        Offset(0, dy),
+        const Duration(milliseconds: 200),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('has the height of what it holds', (tester) async {
+      await pumpPage(tester, DrawerKind.page, 4);
+      expect(height(tester), closeTo(290, 1));
+      // It follows, also while it is open.
+      rows.value = 8;
+      await tester.pumpAndSettle();
+      expect(height(tester), closeTo(490, 1));
+      rows.value = 100;
+      await tester.pumpAndSettle();
+      expect(height(tester), closeTo(688, 1));
+      rows.value = 1;
+      await tester.pumpAndSettle();
+      expect(height(tester), closeTo(140, 1));
+    });
+
+    testWidgets('comes up at its height at once', (tester) async {
+      await pumpPage(tester, DrawerKind.page, 4);
+      await tester.pumpWidget(const SizedBox.shrink());
+      tester.view.physicalSize = screen;
+      await tester.pumpWidget(
+        const MaterialApp(
+          localizationsDelegates: appLocalizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: GlassSheet(
+            kind: DrawerKind.page,
+            child: FitsDrawer(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  SizedBox(height: 90, child: Center(child: Text('bar'))),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+      expect(height(tester), closeTo(90, 1));
+    });
+
+    testWidgets('over the globe is no higher than what it holds', (
+      tester,
+    ) async {
+      await pumpPage(tester, DrawerKind.map, 4);
+      // It floats 8 above the edge.
+      expect(height(tester), closeTo(298, 1));
+      expect(find.text('row 3').hitTestable(), findsOneWidget);
+      await pull(tester, -300);
+      expect(height(tester), closeTo(298, 1));
+      await pull(tester, 200);
+      expect(height(tester), closeTo(GlassSheet.peekHeight, 1));
+      await pull(tester, -200);
+      expect(height(tester), closeTo(298, 1));
+    });
+
+    testWidgets('over the globe starts at half when it holds more', (
+      tester,
+    ) async {
+      await pumpPage(tester, DrawerKind.map, 9);
+      expect(height(tester), closeTo(400, 1));
+      await pull(tester, -300);
+      expect(height(tester), closeTo(540, 1));
+      expect(find.text('row 8').hitTestable(), findsOneWidget);
+    });
+
+    testWidgets('over the globe leaves the others as high as they were', (
+      tester,
+    ) async {
+      final shared = await pumpPage(
+        tester,
+        DrawerKind.map,
+        4,
+        start: SheetHeight.full,
+      );
+      expect(height(tester), closeTo(290, 1));
+      expect(shared.value, SheetHeight.full);
+      // It can be asked for a height that it does not have.
+      const SheetHeightRequest(SheetHeight.half)
+          .dispatch(tester.element(find.text('bar')));
+      await tester.pumpAndSettle();
+      expect(height(tester), closeTo(290, 1));
+    });
+
+    testWidgets('over the globe has one height when it is very low', (
+      tester,
+    ) async {
+      await pumpPage(tester, DrawerKind.map, 1);
+      expect(height(tester), closeTo(148, 1));
+      await pull(tester, 100);
+      expect(height(tester), closeTo(148, 1));
+    });
+  });
+
   testWidgets('focus inside does not move the sheet by itself', (tester) async {
     await pumpSheet(tester);
     final half = top(tester);

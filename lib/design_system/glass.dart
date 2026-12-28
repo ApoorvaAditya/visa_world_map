@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:cupertino_native_better/cupertino_native_better.dart'
     show CNButton, CNButtonConfig, CNSymbol, CNTabBar, CNTabBarItem;
 import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
@@ -62,6 +63,121 @@ class SheetHeightRequest extends Notification {
   final SheetHeight height;
 }
 
+/// Tells the [AppDrawer] around the sender how high its page is, so that it
+/// comes up no higher than that. Sent by [FitsDrawer].
+class _PageHeight extends Notification {
+  const new(this.height);
+
+  final double height;
+}
+
+/// A page that may be lower than its drawer: the drawer then ends where the
+/// page does. Without this around its page, a drawer has the same heights
+/// whatever lies on it.
+///
+/// [child] has to take no more height than it needs. What scrolls in it has to
+/// be as high as what it holds, as with [ScrollView.shrinkWrap].
+class FitsDrawer extends HookWidget {
+  /// Wraps the page [child].
+  const new({required this.child, super.key});
+
+  /// The page.
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final height = useRef<double>(0);
+    void tell(double height) => _PageHeight(height).dispatch(context);
+    return NotificationListener<ScrollMetricsNotification>(
+      onNotification: (notification) {
+        final metrics = notification.metrics;
+        final hidden = metrics.maxScrollExtent - metrics.minScrollExtent;
+        // Without room for the list, what stands above it is cut off, too.
+        if (metrics.axis == Axis.vertical &&
+            metrics.viewportDimension > 0 &&
+            hidden > 0) {
+          tell(height.value + hidden);
+        }
+        return false;
+      },
+      child: _Measured(
+        onLayout: (value, room) {
+          height.value = value;
+          // One that takes all the room there is may need more.
+          if (value > room - 0.5) return;
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (context.mounted) tell(value);
+          });
+        },
+        child: child,
+      ),
+    );
+  }
+}
+
+/// Calls [onLayout] with the height of [child] and the one it had room for,
+/// whenever they change.
+class _Measured extends SingleChildRenderObjectWidget {
+  const new({required this.onLayout, required super.child});
+
+  final void Function(double height, double room) onLayout;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderMeasured(onLayout);
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderMeasured renderObject) =>
+      renderObject.onLayout = onLayout;
+}
+
+class _RenderMeasured extends RenderProxyBox {
+  new(this.onLayout);
+
+  void Function(double height, double room) onLayout;
+  (double, double)? _told;
+
+  @override
+  void performLayout() {
+    super.performLayout();
+    final now = (size.height, constraints.maxHeight);
+    if (now == _told) return;
+    _told = now;
+    onLayout(now.$1, now.$2);
+  }
+}
+
+/// Keeps all drags on [child] from the drawer it lies on, for controls that
+/// turn or slide by themselves.
+class KeepsDrags extends HookWidget {
+  /// Wraps the control [child].
+  const new({required this.child, super.key});
+
+  /// The control.
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final start = useRef<PointerDownEvent?>(null);
+    return Listener(
+      onPointerDown: (event) => start.value = event,
+      // The package forgets at once what it hears when a finger goes down.
+      onPointerMove: (_) {
+        if (start.value case final PointerDownEvent event) {
+          InteractionNotification(event).dispatch(context);
+        }
+      },
+      child: NotificationListener<Notification>(
+        // The drawer would take the control for a list it has to work with.
+        onNotification: (notification) =>
+            notification is ScrollNotification ||
+            notification is ScrollMetricsNotification,
+        child: child,
+      ),
+    );
+  }
+}
+
 /// Pulls the drawer around [context] down to half, so that the globe can be
 /// seen. A page that opens over it right after starts there too.
 void uncoverGlobe(BuildContext context) {
@@ -94,6 +210,7 @@ class AppDrawer extends StatelessWidget {
       alignment: AlignmentDirectional.centerStart,
       child: SizedBox(
         width: asideWidth,
+        height: double.infinity,
         child: SafeArea(
           minimum: const EdgeInsets.all(16),
           child: SolidPanel(
@@ -130,6 +247,9 @@ class GlassSheet extends HookWidget {
 
   static const double _margin = 8;
 
+  /// Two heights closer to each other than this are one.
+  static const double _sameHeight = 48;
+
   /// What it is for.
   final DrawerKind kind;
 
@@ -152,8 +272,51 @@ class GlassSheet extends HookWidget {
     );
     final height = useState(start);
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
-    void moveTo(SheetHeight height, {bool animate = true}) => controller
-        .snapToState(_stateOf(height), animate: animate && !reduceMotion);
+    final screen = MediaQuery.sizeOf(context).height;
+    final page = useState<double?>(null);
+    final full = min(screen * _fullFraction, page.value ?? double.infinity);
+    // The height at which a low page is all in sight. It keeps the one it has,
+    // so that the drawer does not count as moved.
+    final raised = useRef(start);
+    final stops = switch (kind) {
+      DrawerKind.page => const [SheetHeight.full],
+      DrawerKind.map when full > screen * halfFraction + _sameHeight =>
+        SheetHeight.values,
+      DrawerKind.map when full > peekHeight + _sameHeight => [
+        SheetHeight.peek,
+        raised.value,
+      ],
+      DrawerKind.map => [raised.value],
+    };
+    final peek = min(peekHeight, full * 0.75);
+    void moveTo(SheetHeight height, {bool animate = true}) =>
+        controller.snapToState(
+          _stateOf(stops.contains(height) ? height : stops.last),
+          animate: animate && !reduceMotion,
+        );
+    final wasMeasured = useRef(false);
+    useEffect(() {
+      if (page.value == null || wasMeasured.value) return null;
+      wasMeasured.value = true;
+      // It is still on its way up, and must not shrink in sight.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (context.mounted) moveTo(height.value, animate: false);
+      });
+      return null;
+    }, [page.value]);
+    final low = min(screen * halfFraction, full + _margin);
+    final covered = switch (height.value) {
+      SheetHeight.peek => peek,
+      SheetHeight.half => low,
+      SheetHeight.full => min(screen * halfFraction, full),
+    };
+    useEffect(() {
+      if (kind == DrawerKind.page || !isOnTop) return null;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (context.mounted) DrawerHeights.coveredOf(context)?.value = covered;
+      });
+      return null;
+    }, [isOnTop, covered]);
     final wasCovered = useRef(false);
     useEffect(() {
       if (!isOnTop) {
@@ -178,22 +341,25 @@ class GlassSheet extends HookWidget {
         GlassModalSheet(
           controller: controller,
           initialState: _stateOf(start),
-          mode: switch (kind) {
-            DrawerKind.map => GlassSheetMode.persistent,
-            DrawerKind.page => GlassSheetMode.dismissible,
+          mode: stops.contains(SheetHeight.peek)
+              ? GlassSheetMode.persistent
+              : GlassSheetMode.dismissible,
+          detents: {
+            for (final stop in stops)
+              switch (stop) {
+                SheetHeight.peek => GlassSheetDetent.small,
+                SheetHeight.half => GlassSheetDetent.medium,
+                SheetHeight.full => GlassSheetDetent.large,
+              },
           },
-          detents: switch (kind) {
-            DrawerKind.map => const {
-              GlassSheetDetent.small,
-              GlassSheetDetent.medium,
-              GlassSheetDetent.large,
-            },
-            DrawerKind.page => const {GlassSheetDetent.large},
-          },
-          halfSize: halfFraction,
+          // The package looks at the lower heights also when they are no stops.
+          halfSize: stops.contains(SheetHeight.half)
+              // Half a sheet floats above the edge of the screen.
+              ? low
+              : peek,
           // Stays below the settings button.
-          fullSize: _fullFraction,
-          peekSize: peekHeight,
+          fullSize: full,
+          peekSize: peek,
           // Glass here would also lose touches on iOS: the globe is a native
           // view, the blur over it is another one, and it goes away when the
           // sheet is full. A finger that is still down on it is never reported
@@ -217,11 +383,21 @@ class GlassSheet extends HookWidget {
               GlassSheetState.full => SheetHeight.full,
             };
             height.value = now;
+            if (now != SheetHeight.peek) raised.value = now;
             if (kind == DrawerKind.map && isOnTop) shared?.value = now;
           },
-          child: NotificationListener<SheetHeightRequest>(
-            onNotification: (request) {
-              moveTo(request.height);
+          child: NotificationListener<Notification>(
+            onNotification: (notification) {
+              switch (notification) {
+                case SheetHeightRequest(:final height):
+                  moveTo(height);
+                case _PageHeight(:final height):
+                  if ((height - (page.value ?? 0)).abs() > 0.5) {
+                    page.value = height;
+                  }
+                default:
+                  return false;
+              }
               return true;
             },
             // The package pulls the sheet up whenever something in it gets
@@ -240,6 +416,13 @@ class GlassSheet extends HookWidget {
                       children: [
                         Positioned.fill(
                           child: _OnScreen(
+                            full: full,
+                            room: switch (kind) {
+                              // It is never lowered, so that it can have all
+                              // the room it may need from the start.
+                              DrawerKind.page => screen * _fullFraction,
+                              DrawerKind.map => null,
+                            },
                             child: _SheetDrags(
                               height: height.value,
                               child: child,
@@ -252,6 +435,7 @@ class GlassSheet extends HookWidget {
                           child: switch (kind) {
                             DrawerKind.map => _Handle(
                               height: height.value,
+                              stops: stops,
                               onChanged: moveTo,
                             ),
                             DrawerKind.page => const _Grabber(),
@@ -373,27 +557,34 @@ class _WhenOnTop extends StatelessWidget {
 /// When full, the sheet sinks below the edge of the screen to hide its lower
 /// corners. This keeps [child] above that edge, and equally wide.
 class _OnScreen extends StatelessWidget {
-  const new({required this.child});
+  const new({required this.full, required this.room, required this.child});
+
+  /// How much of a full sheet is above the edge.
+  final double full;
+
+  /// How high [child] may be. `null` for as high as the sheet is now.
+  final double? room;
 
   final Widget child;
 
   @override
-  Widget build(BuildContext context) {
-    final full = MediaQuery.sizeOf(context).height * GlassSheet._fullFraction;
-    return LayoutBuilder(
-      builder: (context, constraints) => Padding(
-        padding: EdgeInsets.only(bottom: max(0, constraints.maxHeight - full)),
-        child: Center(
-          child: SizedBox(
-            // The sheet gets wider when it is full. Its text must not wrap
-            // in other places because of that.
-            width: MediaQuery.sizeOf(context).width - 2 * GlassSheet._margin,
-            child: child,
-          ),
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) => Padding(
+      padding: EdgeInsets.only(bottom: max(0, constraints.maxHeight - full)),
+      child: OverflowBox(
+        alignment: Alignment.topCenter,
+        minWidth: 0,
+        minHeight: 0,
+        maxHeight: room,
+        child: SizedBox(
+          // The sheet gets wider when it is full. Its text must not wrap
+          // in other places because of that.
+          width: MediaQuery.sizeOf(context).width - 2 * GlassSheet._margin,
+          child: child,
         ),
       ),
-    );
-  }
+    ),
+  );
 }
 
 /// In browsers the globe is a page of its own that would take every tap, also
@@ -411,9 +602,16 @@ class _OverGlobe extends StatelessWidget {
 /// Lets screen readers and the keyboard change the height of the sheet, as a
 /// control with a value that can be raised and lowered.
 class _Handle extends StatelessWidget {
-  const new({required this.height, required this.onChanged});
+  const new({
+    required this.height,
+    required this.stops,
+    required this.onChanged,
+  });
 
   final SheetHeight height;
+
+  /// The heights it can have, from low to high.
+  final List<SheetHeight> stops;
   final ValueChanged<SheetHeight> onChanged;
 
   @override
@@ -424,10 +622,8 @@ class _Handle extends StatelessWidget {
       SheetHeight.half => l10n.sheetHalf,
       SheetHeight.full => l10n.sheetFull,
     };
-    final higher = SheetHeight.values.elementAtOrNull(height.index + 1);
-    final lower = height == SheetHeight.peek
-        ? null
-        : SheetHeight.values[height.index - 1];
+    final higher = stops.where((stop) => stop.index > height.index).firstOrNull;
+    final lower = stops.where((stop) => stop.index < height.index).lastOrNull;
     return Semantics(
       container: true,
       label: l10n.sheetHandleLabel,

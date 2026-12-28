@@ -37,12 +37,21 @@ class DrawerHeights extends InheritedNotifier<ValueNotifier<SheetHeight>> {
   const new({
     required ValueNotifier<SheetHeight> super.notifier,
     required super.child,
+    this.covered,
     super.key,
   });
+
+  /// Gets how many pixels of the globe the drawer on top covers, but never
+  /// more than half the screen.
+  final ValueNotifier<double?>? covered;
 
   /// The shared height, without listening to it. `null` outside.
   static ValueNotifier<SheetHeight>? maybeOf(BuildContext context) =>
       context.getInheritedWidgetOfExactType<DrawerHeights>()?.notifier;
+
+  /// The shared [covered], without listening to it. `null` outside.
+  static ValueNotifier<double?>? coveredOf(BuildContext context) =>
+      context.getInheritedWidgetOfExactType<DrawerHeights>()?.covered;
 }
 
 /// A page of the app: a drawer that comes up over the one before.

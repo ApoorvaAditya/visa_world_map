@@ -42,6 +42,7 @@ class MapPage extends HookWidget {
     final shown = useRef<MapScene>(const MapScene.today());
     shown.value = scene.getOrElse(() => shown.value);
     final height = useValueNotifier(SheetHeight.half);
+    final covered = useValueNotifier<double?>(null);
     useOnAppLifecycleStateChange((_, state) {
       if (state == AppLifecycleState.resumed) {
         bloc.add(const VisaMapEvent.resumed());
@@ -80,16 +81,20 @@ class MapPage extends HookWidget {
                 children: [
                   Positioned.fill(
                     child: ValueListenableBuilder(
-                      valueListenable: height,
-                      builder: (context, height, _) => _MapWithControls(
+                      valueListenable: covered,
+                      builder: (context, covered, _) => _MapWithControls(
                         view: view,
                         scene: shown.value,
-                        height: height,
+                        covered: covered,
                       ),
                     ),
                   ),
                   Positioned.fill(
-                    child: DrawerHeights(notifier: height, child: drawers),
+                    child: DrawerHeights(
+                      notifier: height,
+                      covered: covered,
+                      child: drawers,
+                    ),
                   ),
                 ],
               ),
@@ -102,13 +107,13 @@ class MapPage extends HookWidget {
 }
 
 class _MapWithControls extends HookWidget {
-  const new({required this.view, required this.scene, required this.height});
+  const new({required this.view, required this.scene, required this.covered});
 
   final MapView view;
   final MapScene scene;
 
-  /// How high the drawer over the map is.
-  final SheetHeight height;
+  /// How much of the map the drawer over it covers. `null` until there is one.
+  final double? covered;
 
   @override
   Widget build(BuildContext context) {
@@ -201,11 +206,7 @@ class _MapWithControls extends HookWidget {
                       .resolve(Directionality.of(context))
                 : EdgeInsets.only(
                     top: MediaQuery.paddingOf(context).top,
-                    bottom: switch (height) {
-                      SheetHeight.peek => GlassSheet.peekHeight,
-                      SheetHeight.half ||
-                      SheetHeight.full => size.height * GlassSheet.halfFraction,
-                    },
+                    bottom: covered ?? size.height * GlassSheet.halfFraction,
                   ),
             onSelected: (code) => _select(context, code),
           ),
