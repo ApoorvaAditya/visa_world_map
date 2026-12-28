@@ -1,3 +1,4 @@
+import 'package:diacritic/diacritic.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:l10n_countries/l10n_countries.dart';
@@ -69,26 +70,13 @@ final class PlaceNames {
 }
 
 /// [text] in lower case and without accents, to compare what people type.
-String foldForSearch(String text) => text
-    .trim()
-    .toLowerCase()
-    .split('')
-    .map((char) => _withoutAccent[char] ?? char)
-    .join();
+String foldForSearch(String text) =>
+    removeDiacritics(text.trim()).toLowerCase().replaceAll('’', "'");
 
 /// Whether a word of [text] starts with [wanted], both from [foldForSearch].
 /// "land" is not a way to find Iceland.
 bool startsAWord(String text, String wanted) =>
     text.startsWith(wanted) || text.contains(' $wanted');
-
-const _withoutAccent = {
-  'á': 'a', 'à': 'a', 'â': 'a', 'ã': 'a', 'ä': 'a', 'å': 'a', //
-  'é': 'e', 'è': 'e', 'ê': 'e', 'ë': 'e',
-  'í': 'i', 'ì': 'i', 'î': 'i', 'ï': 'i',
-  'ó': 'o', 'ò': 'o', 'ô': 'o', 'õ': 'o', 'ö': 'o', 'ø': 'o',
-  'ú': 'u', 'ù': 'u', 'û': 'u', 'ü': 'u',
-  'ñ': 'n', 'ç': 'c', '’': "'",
-};
 
 class _PlaceNamesDelegate extends LocalizationsDelegate<PlaceNames> {
   const new();
