@@ -4,6 +4,7 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:visa_world_map/design_system/app_icon.dart';
 import 'package:visa_world_map/design_system/glass.dart';
+import 'package:visa_world_map/design_system/scroll_ink.dart';
 import 'package:visa_world_map/features/places/presentation/l10n/place_names.dart';
 import 'package:visa_world_map/features/travel_documents/domain/value_objects/calendar_date.dart';
 import 'package:visa_world_map/features/visa_map/domain/entities/map_view.dart';
@@ -50,60 +51,64 @@ class TimelineTab extends HookWidget {
     }
 
     const today = ValueKey('today');
-    return CustomScrollView(
-      controller: scroll,
-      // What stands before this sliver grows upwards from it.
-      center: today,
-      slivers: [
-        SliverList.builder(
-          itemCount: past.length,
-          // The first one is right above today.
-          itemBuilder: (context, index) => _Entry(
-            entry: past[past.length - 1 - index],
-            today: view.today,
-            startsLine: index == past.length - 1,
-          ),
-        ),
-        SliverToBoxAdapter(
-          key: today,
-          child: _Today(
-            date: view.today,
-            earlier: past.length,
-            onShowEarlier: showPast,
-            endsLine: upcoming.isEmpty,
-          ),
-        ),
-        if (upcoming.isEmpty)
-          SliverPadding(
-            padding: EdgeInsets.fromLTRB(
-              context.spacing.lg,
-              context.spacing.sm,
-              context.spacing.lg,
-              0,
+    return ScrollInk(
+      child: CustomScrollView(
+        controller: scroll,
+        // What stands before this sliver grows upwards from it.
+        center: today,
+        slivers: [
+          SliverList.builder(
+            itemCount: past.length,
+            // The first one is right above today.
+            itemBuilder: (context, index) => _Entry(
+              entry: past[past.length - 1 - index],
+              today: view.today,
+              startsLine: index == past.length - 1,
             ),
-            sliver: SliverToBoxAdapter(
-              child: Text(
-                view.endedPassport.match(
-                  () => context.l10n.timelineEmpty,
-                  (_) => context.l10n.timelineNoPassport,
+          ),
+          SliverToBoxAdapter(
+            key: today,
+            child: _Today(
+              date: view.today,
+              earlier: past.length,
+              onShowEarlier: showPast,
+              endsLine: upcoming.isEmpty,
+            ),
+          ),
+          if (upcoming.isEmpty)
+            SliverPadding(
+              padding: EdgeInsets.fromLTRB(
+                context.spacing.lg,
+                context.spacing.sm,
+                context.spacing.lg,
+                0,
+              ),
+              sliver: SliverToBoxAdapter(
+                child: Text(
+                  view.endedPassport.match(
+                    () => context.l10n.timelineEmpty,
+                    (_) => context.l10n.timelineNoPassport,
+                  ),
                 ),
               ),
+            )
+          else
+            SliverList.builder(
+              itemCount: upcoming.length,
+              itemBuilder: (context, index) => _Entry(
+                entry: upcoming[index],
+                today: view.today,
+                endsLine: index == upcoming.length - 1,
+              ),
             ),
-          )
-        else
-          SliverList.builder(
-            itemCount: upcoming.length,
-            itemBuilder: (context, index) => _Entry(
-              entry: upcoming[index],
-              today: view.today,
-              endsLine: index == upcoming.length - 1,
+          const SliverSafeArea(
+            top: false,
+            sliver: SliverToBoxAdapter(
+              child: SizedBox(height: GlassTabs.height),
             ),
           ),
-        const SliverSafeArea(
-          top: false,
-          sliver: SliverToBoxAdapter(child: SizedBox(height: GlassTabs.height)),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

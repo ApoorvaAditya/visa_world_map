@@ -2,6 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:visa_world_map/design_system/drawer_scaffold.dart';
+import 'package:visa_world_map/design_system/scroll_ink.dart';
 import 'package:visa_world_map/features/places/presentation/l10n/place_names.dart';
 import 'package:visa_world_map/features/visa_map/domain/entities/map_view.dart';
 import 'package:visa_world_map/features/visa_map/presentation/bloc/visa_map_bloc.dart';
@@ -46,21 +47,23 @@ class _Search extends HookWidget {
           ),
         ),
         Expanded(
-          child: CustomScrollView(
-            // Another word is another list, from its start.
-            key: ValueKey(query.value),
-            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-            slivers: [
-              CountryRows(places: found, view: view),
-              SliverSafeArea(
-                top: false,
-                sliver: SliverToBoxAdapter(
-                  child: SizedBox(
-                    height: MediaQuery.viewInsetsOf(context).bottom,
+          child: ScrollInk(
+            child: CustomScrollView(
+              // Another word is another list, from its start.
+              key: ValueKey(query.value),
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+              slivers: [
+                CountryRows(places: found, view: view),
+                SliverSafeArea(
+                  top: false,
+                  sliver: SliverToBoxAdapter(
+                    child: SizedBox(
+                      height: MediaQuery.viewInsetsOf(context).bottom,
+                    ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ],

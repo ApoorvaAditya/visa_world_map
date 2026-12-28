@@ -3,6 +3,7 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:fpdart/fpdart.dart' hide State;
 import 'package:material_ui/material_ui.dart';
 import 'package:visa_world_map/design_system/drawer_scaffold.dart';
+import 'package:visa_world_map/design_system/scroll_ink.dart';
 import 'package:visa_world_map/features/places/domain/entities/place.dart';
 import 'package:visa_world_map/features/places/domain/value_objects/place_code.dart';
 import 'package:visa_world_map/features/places/presentation/l10n/place_names.dart';
@@ -47,21 +48,24 @@ class CountryPanel extends StatelessWidget {
       children: [
         DrawerBar(child: _Title(place: place)),
         Expanded(
-          child: ListView(
-            padding: EdgeInsets.only(
-              left: context.spacing.md,
-              right: context.spacing.md,
-              bottom: MediaQuery.paddingOf(context).bottom + context.spacing.lg,
+          child: ScrollInk(
+            child: ListView(
+              padding: EdgeInsets.only(
+                left: context.spacing.md,
+                right: context.spacing.md,
+                bottom:
+                    MediaQuery.paddingOf(context).bottom + context.spacing.lg,
+              ),
+              children: [
+                if (place == null)
+                  Padding(
+                    padding: EdgeInsets.all(context.spacing.md),
+                    child: Text(context.l10n.unknownPlace),
+                  )
+                else
+                  _Details(place: place, view: view),
+              ],
             ),
-            children: [
-              if (place == null)
-                Padding(
-                  padding: EdgeInsets.all(context.spacing.md),
-                  child: Text(context.l10n.unknownPlace),
-                )
-              else
-                _Details(place: place, view: view),
-            ],
           ),
         ),
       ],

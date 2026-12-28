@@ -1,6 +1,7 @@
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:visa_world_map/design_system/drawer_scaffold.dart';
+import 'package:visa_world_map/design_system/scroll_ink.dart';
 import 'package:visa_world_map/design_system/show_drawer.dart';
 import 'package:visa_world_map/features/places/domain/entities/place.dart';
 import 'package:visa_world_map/features/places/domain/value_objects/place_code.dart';
@@ -61,46 +62,51 @@ class _PlacePicker extends HookWidget {
           ),
         ),
         Expanded(
-          child: CustomScrollView(
-            // Another word is another list, from its start.
-            key: ValueKey(query.value),
-            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-            slivers: [
-              if (found.isEmpty)
-                SliverPadding(
-                  padding: EdgeInsets.all(context.spacing.lg),
+          child: ScrollInk(
+            child: CustomScrollView(
+              // Another word is another list, from its start.
+              key: ValueKey(query.value),
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+              slivers: [
+                if (found.isEmpty)
+                  SliverPadding(
+                    padding: EdgeInsets.all(context.spacing.lg),
+                    sliver: SliverToBoxAdapter(
+                      child: Text(
+                        l10n.searchEmpty,
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
+                  )
+                else
+                  SliverList.separated(
+                    itemCount: found.length,
+                    separatorBuilder: (context, _) => Divider(
+                      height: 1,
+                      thickness: 0.5,
+                      indent: context.spacing.lg + 52,
+                      endIndent: context.spacing.lg,
+                    ),
+                    itemBuilder: (context, index) {
+                      final place = found[index];
+                      return _PlaceRow(
+                        place: place,
+                        hasNoRules:
+                            purpose == PickerPurpose.passport &&
+                            !catalog.passports.containsKey(place.code),
+                      );
+                    },
+                  ),
+                SliverSafeArea(
+                  top: false,
                   sliver: SliverToBoxAdapter(
-                    child: Text(l10n.searchEmpty, textAlign: TextAlign.center),
-                  ),
-                )
-              else
-                SliverList.separated(
-                  itemCount: found.length,
-                  separatorBuilder: (context, _) => Divider(
-                    height: 1,
-                    thickness: 0.5,
-                    indent: context.spacing.lg + 52,
-                    endIndent: context.spacing.lg,
-                  ),
-                  itemBuilder: (context, index) {
-                    final place = found[index];
-                    return _PlaceRow(
-                      place: place,
-                      hasNoRules:
-                          purpose == PickerPurpose.passport &&
-                          !catalog.passports.containsKey(place.code),
-                    );
-                  },
-                ),
-              SliverSafeArea(
-                top: false,
-                sliver: SliverToBoxAdapter(
-                  child: SizedBox(
-                    height: MediaQuery.viewInsetsOf(context).bottom,
+                    child: SizedBox(
+                      height: MediaQuery.viewInsetsOf(context).bottom,
+                    ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ],

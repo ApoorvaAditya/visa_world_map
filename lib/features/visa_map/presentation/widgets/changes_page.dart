@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:visa_world_map/design_system/drawer_scaffold.dart';
+import 'package:visa_world_map/design_system/scroll_ink.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/fact_card.dart';
 import 'package:visa_world_map/theme/theme_context.dart';
 
@@ -39,30 +40,32 @@ class ChangesPage extends StatelessWidget {
         child: DrawerHeading(title, picture: picture),
       ),
       Expanded(
-        child: CustomScrollView(
-          slivers: [
-            SliverPadding(
-              padding: EdgeInsets.fromLTRB(
-                context.spacing.lg,
-                context.spacing.xs,
-                context.spacing.lg,
-                context.spacing.sm,
+        child: ScrollInk(
+          child: CustomScrollView(
+            slivers: [
+              SliverPadding(
+                padding: EdgeInsets.fromLTRB(
+                  context.spacing.lg,
+                  context.spacing.xs,
+                  context.spacing.lg,
+                  context.spacing.sm,
+                ),
+                sliver: SliverList.separated(
+                  itemCount: lines.length,
+                  separatorBuilder: (context, _) =>
+                      SizedBox(height: context.spacing.xs),
+                  itemBuilder: (context, index) => FactDetail(lines[index]),
+                ),
               ),
-              sliver: SliverList.separated(
-                itemCount: lines.length,
-                separatorBuilder: (context, _) =>
-                    SizedBox(height: context.spacing.xs),
-                itemBuilder: (context, index) => FactDetail(lines[index]),
+              ...sections,
+              SliverPadding(
+                padding: EdgeInsets.only(
+                  bottom:
+                      MediaQuery.paddingOf(context).bottom + context.spacing.lg,
+                ),
               ),
-            ),
-            ...sections,
-            SliverPadding(
-              padding: EdgeInsets.only(
-                bottom:
-                    MediaQuery.paddingOf(context).bottom + context.spacing.lg,
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     ],
