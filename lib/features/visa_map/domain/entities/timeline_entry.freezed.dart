@@ -187,8 +187,8 @@ return newRules(_that.passport);case _:
 /// @nodoc
 
 
-class DocumentExpired implements TimelineCause {
-  const DocumentExpired(this.document);
+class DocumentExpired extends TimelineCause {
+  const DocumentExpired(this.document): super._();
   
 
  final  TravelDocument document;
@@ -264,8 +264,8 @@ $TravelDocumentCopyWith<$Res> get document {
 /// @nodoc
 
 
-class DocumentTooShort implements TimelineCause {
-  const DocumentTooShort(this.document);
+class DocumentTooShort extends TimelineCause {
+  const DocumentTooShort(this.document): super._();
   
 
  final  EntryDocument document;
@@ -332,8 +332,8 @@ as EntryDocument,
 /// @nodoc
 
 
-class DocumentTooOld implements TimelineCause {
-  const DocumentTooOld(this.document);
+class DocumentTooOld extends TimelineCause {
+  const DocumentTooOld(this.document): super._();
   
 
  final  EntryDocument document;
@@ -400,8 +400,8 @@ as EntryDocument,
 /// @nodoc
 
 
-class RulesChanged implements TimelineCause {
-  const RulesChanged(this.passport);
+class RulesChanged extends TimelineCause {
+  const RulesChanged(this.passport): super._();
   
 
  final  Passport passport;

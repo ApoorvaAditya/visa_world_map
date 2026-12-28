@@ -87,22 +87,26 @@ class DrawerHeading extends StatelessWidget {
   final Widget? picture;
 
   @override
-  Widget build(BuildContext context) => Row(
-    spacing: 12,
-    children: [
-      ?picture,
-      Expanded(
-        child: Semantics(
-          header: true,
-          child: Text(
-            title,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: context.textTheme.headlineSmall,
+  Widget build(BuildContext context) => Padding(
+    // In line with the text below, not with the edge of the cards.
+    padding: EdgeInsetsDirectional.only(start: context.spacing.sm),
+    child: Row(
+      spacing: 12,
+      children: [
+        ?picture,
+        Expanded(
+          child: Semantics(
+            header: true,
+            child: Text(
+              title,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: context.textTheme.headlineSmall,
+            ),
           ),
         ),
-      ),
-    ],
+      ],
+    ),
   );
 }
 

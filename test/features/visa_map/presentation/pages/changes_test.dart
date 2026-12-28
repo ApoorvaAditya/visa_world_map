@@ -8,6 +8,7 @@ import 'package:visa_world_map/features/visa_map/presentation/l10n/visa_map_pres
 import 'package:visa_world_map/features/visa_map/presentation/pages/day_page.dart';
 import 'package:visa_world_map/features/visa_map/presentation/pages/visa_page.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/map_banner.dart';
+import 'package:visa_world_map/features/visa_map/presentation/widgets/place_changes.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/world_map.dart';
 import 'package:visa_world_map/theme/map_colors.dart';
 
@@ -102,6 +103,39 @@ void main() {
         on(DayPage, find.textContaining('visa is no longer valid')).evaluate(),
         hasLength(greaterThan(2)),
       );
+    });
+
+    testWidgets('blames the visa for a perk that asks for more time', (
+      tester,
+    ) async {
+      // Bermuda asks for 45 days, and Malaysia changes its rules, on one day.
+      await open(
+        tester,
+        [india, visa],
+        '/timeline/2027-01-01',
+        today: DateTime(2026, 12, 27),
+      );
+      Future<void> expectReason(String place, String reason) async {
+        final name = on(DayPage, find.text(place));
+        await tester.scrollUntilVisible(
+          name,
+          100,
+          scrollable: on(DayPage, find.byType(Scrollable)).first,
+        );
+        expect(
+          find.descendant(
+            of: find.ancestor(of: name, matching: find.byType(PlaceChangeRow)),
+            matching: find.text(reason),
+          ),
+          findsOneWidget,
+        );
+      }
+
+      await expectReason(
+        'Bermuda',
+        'Your United States visa has too little time left for some countries',
+      );
+      await expectReason('Malaysia', 'New rules for your India passport');
     });
 
     testWidgets('can have nothing to list', (tester) async {

@@ -11,6 +11,8 @@ part 'timeline_entry.freezed.dart';
 /// Why access changes on a day.
 @freezed
 sealed class TimelineCause with _$TimelineCause {
+  const new _();
+
   /// The day before was the last day of [document].
   const factory expired(TravelDocument document) = DocumentExpired;
 
@@ -23,6 +25,14 @@ sealed class TimelineCause with _$TimelineCause {
 
   /// Countries change their rules for holders of [passport].
   const factory newRules(Passport passport) = RulesChanged;
+
+  /// What it is about.
+  TravelDocument get _document => switch (this) {
+    DocumentExpired(:final document) => document,
+    DocumentTooShort(:final document) => document,
+    DocumentTooOld(:final document) => document,
+    RulesChanged(:final passport) => passport,
+  };
 }
 
 /// What a change means to a traveller.
@@ -130,16 +140,12 @@ sealed class TimelineEntry with _$TimelineEntry {
       ],
       None() => const <TravelDocument>[],
     };
-    return reasons
-        .where(
-          (reason) => needed.contains(switch (reason) {
-            DocumentExpired(:final document) => document,
-            DocumentTooShort(:final document) => document,
-            DocumentTooOld(:final document) => document,
-            RulesChanged(:final passport) => passport,
-          }),
-        )
-        .firstOption;
+    // The visa or permit comes first: a perk also needs a passport, whose
+    // rules may change for other places on the same day.
+    return [
+      for (final document in needed)
+        ...reasons.where((reason) => reason._document == document),
+    ].firstOption;
   }
 
   /// The places with a different answer, by what it means for them. Nothing
