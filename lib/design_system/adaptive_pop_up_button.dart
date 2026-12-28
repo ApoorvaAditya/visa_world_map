@@ -1,5 +1,3 @@
-import 'package:cupertino_native_better/cupertino_native_better.dart'
-    show CNPopUpButton, CNPopUpButtonItem;
 import 'package:cupertino_ui/cupertino_ui.dart'
     show CupertinoButton, CupertinoMenuAnchor, CupertinoMenuItem;
 import 'package:material_ui/material_ui.dart';
@@ -12,8 +10,11 @@ import 'package:visa_world_map/theme/theme_context.dart';
 typedef PopUpOption<T> = ({T value, String label, Locale? locale});
 
 /// Shows what is chosen, and opens a menu to choose something else: Apple's
-/// pop-up button on Apple platforms, a drawn one on web, a Material menu
-/// elsewhere.
+/// pop-up button on Apple platforms and web, a Material menu elsewhere.
+///
+/// Apple's is drawn by Flutter, also on iOS. The menu of UIKit's own button
+/// (`CNPopUpButton`) stays open when the page around it is tapped, and even
+/// over the next page: every time on iOS 26.
 ///
 /// For more choices than fit next to each other; for a few, use an
 /// `AdaptiveSegmentedControl`.
@@ -49,26 +50,18 @@ class AdaptivePopUpButton<T> extends StatelessWidget {
   Widget build(BuildContext context) {
     final color = context.colorScheme.onSurfaceVariant;
     return switch (UiStyle.of(context)) {
-      UiStyle.apple => CNPopUpButton<T>(
-        autoHideOnModal: false,
-        tint: color,
-        semanticLabel: semanticLabel,
-        value: selected,
-        items: [
-          for (final (:value, :label, locale: _) in options)
-            CNPopUpButtonItem(value: value, label: label),
-        ],
-        onChanged: onChanged,
-      ),
-      UiStyle.appleDrawn => CupertinoMenuAnchor(
+      UiStyle.apple || UiStyle.appleDrawn => CupertinoMenuAnchor(
         menuChildren: [
           for (final (:value, :label, :locale) in options)
             Semantics(
               selected: value == selected,
               child: CupertinoMenuItem(
-                leading: value == selected
-                    ? Icon(AppIcons.check.of(context), size: 18)
-                    : null,
+                decoration: _surface(context),
+                // The others stay in line with the one that is chosen.
+                leading: Opacity(
+                  opacity: value == selected ? 1 : 0,
+                  child: Icon(AppIcons.check.of(context), size: 18),
+                ),
                 onPressed: () => onChanged(value),
                 child: Text(label, locale: locale),
               ),
@@ -106,6 +99,21 @@ class AdaptivePopUpButton<T> extends StatelessWidget {
         ),
       ),
     };
+  }
+
+  /// Hides the page behind the menu, whose own surface lets it shine through
+  /// the names.
+  WidgetStateProperty<BoxDecoration> _surface(BuildContext context) {
+    final scheme = context.colorScheme;
+    return WidgetStateProperty.resolveWith(
+      (states) => BoxDecoration(
+        backgroundBlendMode: BlendMode.srcOver,
+        color: Color.alphaBlend(
+          scheme.onSurface.withValues(alpha: states.isEmpty ? 0 : 0.1),
+          scheme.surfaceContainerHighest,
+        ),
+      ),
+    );
   }
 
   Widget _chosen(BuildContext context, Color color) => Row(

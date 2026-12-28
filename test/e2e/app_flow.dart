@@ -1,5 +1,5 @@
 import 'package:cupertino_native_better/cupertino_native_better.dart'
-    show CNButton, CNPopUpButton, CNTabBar;
+    show CNButton, CNTabBar;
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoDialogAction;
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -139,18 +139,12 @@ extension on WidgetTester {
     }
   }
 
-  /// Chooses [locale] in the settings. The menu is a native `CNPopUpButton` on
-  /// Apple platforms.
+  /// Chooses [locale] in the settings.
   Future<void> chooseLanguage(LocalePreference locale) async {
     final menu = find.byType(AdaptivePopUpButton<LocalePreference>);
     await ensureVisible(menu);
     await pumpAndSettle();
     final button = widget<AdaptivePopUpButton<LocalePreference>>(menu);
-    if (widgetList(find.byType(CNPopUpButton<LocalePreference>)).isNotEmpty) {
-      button.onChanged(locale);
-      await pump();
-      return;
-    }
     await tap(menu);
     await pumpAndSettle();
     final option = button.options.firstWhere((o) => o.value == locale);

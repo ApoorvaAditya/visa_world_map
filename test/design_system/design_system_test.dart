@@ -1,5 +1,5 @@
 import 'package:cupertino_native_better/cupertino_native_better.dart'
-    show CNButton, CNButtonStyle, CNPopUpButton, CNSegmentedControl;
+    show CNButton, CNButtonStyle, CNSegmentedControl;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:visa_world_map/design_system/adaptive_buttons.dart';
@@ -246,7 +246,7 @@ void main() {
           onChanged: onChanged,
         );
 
-    for (final style in [UiStyle.appleDrawn, UiStyle.material]) {
+    for (final style in UiStyle.values) {
       testWidgets('${style.name}: shows the choice and opens a menu', (
         tester,
       ) async {
@@ -281,21 +281,6 @@ void main() {
         semantics.dispose();
       });
     }
-
-    testWidgets('iOS: a native button with labels and selection', (
-      tester,
-    ) async {
-      _Choice? picked;
-      await pumpOn(tester, TargetPlatform.iOS, control((c) => picked = c));
-      final native = tester.widget<CNPopUpButton<_Choice>>(
-        find.byType(CNPopUpButton<_Choice>),
-      );
-      expect(native.value, _Choice.b);
-      expect(native.items, hasLength(3));
-      expect(native.semanticLabel, 'Choice');
-      native.onChanged?.call(_Choice.c);
-      expect(picked, _Choice.c);
-    });
   });
 
   test('the segmented control height depends on native vs fallback', () {
