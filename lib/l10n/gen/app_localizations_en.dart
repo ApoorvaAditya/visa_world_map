@@ -617,7 +617,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get timelineEmpty =>
-      'Nothing changes from here. Add expiry dates to your documents to see what you will lose, and when.';
+      'Nothing changes from here. Add a valid passport to see what you will gain or lose, and when.';
 
   @override
   String timelineIn(int count) {

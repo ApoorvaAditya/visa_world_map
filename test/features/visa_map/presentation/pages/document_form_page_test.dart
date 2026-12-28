@@ -67,8 +67,11 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  Future<void> pickIssued(WidgetTester tester) async {
-    await tap(tester, 'Add issue date');
+  Future<void> pickIssued(
+    WidgetTester tester, {
+    String from = 'Add issue date',
+  }) async {
+    await tap(tester, from);
     await tester.tap(find.text('1'));
     await tap(tester, 'OK');
   }
@@ -90,10 +93,8 @@ void main() {
     final saved = savedBy(app);
     expect(saved, isA<Passport>());
     expect(saved.issuer, placeOf('IND'));
-    expect(
-      saved.validity,
-      validityOf(issued: '2027-01-01', expiry: '2027-01-28'),
-    );
+    expect(saved.issued, dateOf('2027-01-01'));
+    expect(saved.expiry, Some(dateOf('2027-01-28')));
     expect(app.router.state.uri.path, '/');
   });
 
@@ -159,7 +160,7 @@ void main() {
       isA<PermanentResidence>().having(
         (permit) => permit.issued,
         'issued',
-        Some(dateOf('2027-01-01')),
+        dateOf('2027-01-01'),
       ),
     );
   });
@@ -225,20 +226,21 @@ void main() {
   testWidgets('an expired document was issued before it expired', (
     tester,
   ) async {
-    final visa = visaOf('USA', expiry: '2020-05-20');
+    final visa = visaOf('USA', issued: '2020-05-01', expiry: '2020-05-20');
     final app = await open(
       tester,
       '/documents/edit/${visa.id.value}',
       documents: [visa],
     );
-    await tap(tester, 'Add issue date');
+    await tap(tester, 'May 1, 2020');
+    // The 25th is after it expired, so it cannot be chosen.
     await tester.tap(find.text('25'));
+    await tester.tap(find.text('10'));
     await tap(tester, 'OK');
-    expect(find.text('May 20, 2020'), findsNWidgets(2));
     await tap(tester, 'Save');
     expect(
       savedBy(app),
-      visaOf('USA', issued: '2020-05-20', expiry: '2020-05-20'),
+      visaOf('USA', issued: '2020-05-10', expiry: '2020-05-20'),
     );
   });
 
@@ -252,7 +254,11 @@ void main() {
       documents: [permit],
     );
     await tap(tester, 'Permanent');
-    await pickIssued(tester);
+    await tap(tester, 'Jan 1, 2000');
+    await tester.tap(find.byIcon(Icons.edit_outlined));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), '01/01/2027');
+    await tap(tester, 'OK');
     await tap(tester, 'Temporary');
     expect(find.text('Add expiry date'), findsOneWidget);
   });
@@ -290,7 +296,7 @@ void main() {
   }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
   testWidgets('changes a document and keeps its identity', (tester) async {
-    final visa = visaOf('USA', expiry: '2027-02-14');
+    final visa = visaOf('USA', issued: '2027-01-02', expiry: '2027-02-14');
     final app = await open(
       tester,
       '/documents/edit/${visa.id.value}',
@@ -298,10 +304,7 @@ void main() {
     );
     expect(find.text('Edit document'), findsWidgets);
     expect(find.text('United States'), findsOneWidget);
-    // It is from a time when no date was needed.
-    await tap(tester, 'Save');
-    expect(find.text('This field is required'), findsOneWidget);
-    await pickIssued(tester);
+    await pickIssued(tester, from: 'Jan 2, 2027');
     await tap(tester, 'Save');
     expect(
       savedBy(app),

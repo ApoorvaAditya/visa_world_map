@@ -55,26 +55,36 @@ sealed class TravelDocument with _$TravelDocument {
     required UniqueId id,
     required PlaceCode issuer,
 
-    /// The day it was issued, when known.
-    required Option<CalendarDate> issued,
+    /// The day it was issued.
+    required CalendarDate issued,
   }) = PermanentResidence;
 
-  /// From when until when it is valid.
-  Validity get validity => switch (this) {
+  /// The day it was issued.
+  CalendarDate get issued => switch (this) {
     Passport(:final validity) ||
     Visa(:final validity) ||
-    ResidencePermit(:final validity) => validity,
-    PermanentResidence(:final issued) => Validity.since(issued),
+    ResidencePermit(:final validity) => validity.issued,
+    PermanentResidence(:final issued) => issued,
   };
 
-  /// The day it was issued, when known.
-  Option<CalendarDate> get issued => validity.issued;
+  /// Last day it is valid. `None` for [PermanentResidence], which does not end.
+  Option<CalendarDate> get expiry => switch (this) {
+    Passport(:final validity) ||
+    Visa(:final validity) ||
+    ResidencePermit(:final validity) => Some(validity.expiry),
+    PermanentResidence() => const None(),
+  };
 
-  /// Last day it is valid, when known.
-  Option<CalendarDate> get expiry => validity.expiry;
+  /// Whether it has been issued by [date].
+  bool hasBegunOn(CalendarDate date) => !issued.isAfter(date);
 
   /// Whether it counts on [date].
-  bool isValidOn(CalendarDate date) => validity.includes(date);
+  bool isValidOn(CalendarDate date) => switch (this) {
+    Passport(:final validity) ||
+    Visa(:final validity) ||
+    ResidencePermit(:final validity) => validity.includes(date),
+    PermanentResidence() => hasBegunOn(date),
+  };
 }
 
 /// A [Visa], a [ResidencePermit] or [PermanentResidence]: what lets you into a
@@ -84,7 +94,7 @@ sealed class EntryDocument implements TravelDocument;
 /// How a list of documents is shown.
 extension DocumentOrder on Iterable<TravelDocument> {
   /// Passports first, then the other documents. In both groups those that last
-  /// longest come first, and those without a known last day at the end.
+  /// longest come first, and those that do not end at the end.
   List<TravelDocument> get inOrder => toList().sortBy(
     Order.from<TravelDocument>((a, b) {
       final byKind = _rank(a) - _rank(b);

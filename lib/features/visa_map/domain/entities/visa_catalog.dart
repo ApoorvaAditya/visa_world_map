@@ -94,7 +94,7 @@ sealed class RequiredValidity with _$RequiredValidity {
   const factory expiredWithin(CalendarPeriod period) = ExpiredWithin;
 
   /// Whether a document that is valid until [expiry] is good enough on [date].
-  /// One without a known last day always is.
+  /// One that does not end always is.
   bool isMetBy(Option<CalendarDate> expiry, CalendarDate date) => expiry.match(
     () => true,
     (last) => switch (this) {
@@ -325,6 +325,6 @@ abstract class VisaCatalog with _$VisaCatalog {
   /// Whether [document] unlocks [perk] on [date].
   bool unlocks(EntryDocument document, Perk perk, CalendarDate date) =>
       accepts(perk, document) &&
-      document.validity.hasBegunOn(date) &&
+      document.hasBegunOn(date) &&
       perk.validity.isMetBy(document.expiry, date);
 }

@@ -1,7 +1,6 @@
 import 'package:app_core/app_core.dart';
 import 'package:app_core/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fpdart/fpdart.dart';
 import 'package:visa_world_map/features/places/domain/value_objects/place_code.dart';
 import 'package:visa_world_map/features/travel_documents/domain/entities/travel_document.dart';
 import 'package:visa_world_map/features/travel_documents/domain/value_objects/calendar_date.dart';
@@ -30,11 +29,11 @@ final _idGenerator = SequentialIdGenerator();
 /// The same id every time for the same [name].
 UniqueId idOf(String name) => _ids.putIfAbsent(name, _idGenerator.next);
 
-/// From [issued] until [expiry] (`yyyy-mm-dd`); fails the test if that is no
-/// time at all.
+/// From [issued] until [expiry] (`yyyy-mm-dd`), or long before and after any
+/// day in the tests; fails the test if that is no time at all.
 Validity validityOf({String? issued, String? expiry}) => Validity.create(
-  issued: Option.fromNullable(issued).map(dateOf),
-  expiry: Option.fromNullable(expiry).map(dateOf),
+  issued: dateOf(issued ?? '2000-01-01'),
+  expiry: dateOf(expiry ?? '2099-12-31'),
 ).getOrElse((f) => fail('$f'));
 
 /// A passport of [issuer], valid from [issued] until [expiry]
@@ -74,5 +73,5 @@ EntryDocument permanentPermitOf(String issuer, {String? issued}) =>
     PermanentResidence(
       id: idOf('permanent permit $issuer'),
       issuer: placeOf(issuer),
-      issued: Option.fromNullable(issued).map(dateOf),
+      issued: dateOf(issued ?? '2000-01-01'),
     );

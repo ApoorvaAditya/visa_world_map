@@ -815,9 +815,9 @@
   "@documentsErrorCorrupted": {
     "description": "Shown when stored documents are invalid."
   },
-  "timelineEmpty": "Nothing changes from here. Add expiry dates to your documents to see what you will lose, and when.",
+  "timelineEmpty": "Nothing changes from here. Add a valid passport to see what you will gain or lose, and when.",
   "@timelineEmpty": {
-    "description": "Shown when there are no future changes."
+    "description": "Shown when there are no future changes, which means that there is no valid passport."
   },
   "timelineIn": "{count, plural, =1{Tomorrow} other{In {count} days}}",
   "@timelineIn": {

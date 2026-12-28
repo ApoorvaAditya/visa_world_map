@@ -1025,10 +1025,10 @@ abstract class AppLocalizations {
   /// **'Your saved documents couldn\'t be read. Please add them again.'**
   String get documentsErrorCorrupted;
 
-  /// Shown when there are no future changes.
+  /// Shown when there are no future changes, which means that there is no valid passport.
   ///
   /// In en, this message translates to:
-  /// **'Nothing changes from here. Add expiry dates to your documents to see what you will lose, and when.'**
+  /// **'Nothing changes from here. Add a valid passport to see what you will gain or lose, and when.'**
   String get timelineEmpty;
 
   /// How far away a change is.

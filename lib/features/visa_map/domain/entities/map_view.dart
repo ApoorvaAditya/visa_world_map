@@ -120,8 +120,7 @@ abstract class MapView with _$MapView {
       ? const None()
       : [
               for (final passport in documents.whereType<Passport>())
-                if (passport.expiry case Some(value: final lastDay))
-                  (passport: passport, lastDay: lastDay),
+                (passport: passport, lastDay: passport.validity.expiry),
             ]
             .sortWith(
               (ended) => ended.lastDay,

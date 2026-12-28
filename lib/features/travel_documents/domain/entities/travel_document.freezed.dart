@@ -163,7 +163,7 @@ return permanentResidence(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( UniqueId id,  PlaceCode issuer,  Validity validity)?  passport,TResult Function( UniqueId id,  PlaceCode issuer,  Validity validity,  VisaEntries entries)?  visa,TResult Function( UniqueId id,  PlaceCode issuer,  Validity validity)?  residencePermit,TResult Function( UniqueId id,  PlaceCode issuer,  Option<CalendarDate> issued)?  permanentResidence,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( UniqueId id,  PlaceCode issuer,  Validity validity)?  passport,TResult Function( UniqueId id,  PlaceCode issuer,  Validity validity,  VisaEntries entries)?  visa,TResult Function( UniqueId id,  PlaceCode issuer,  Validity validity)?  residencePermit,TResult Function( UniqueId id,  PlaceCode issuer,  CalendarDate issued)?  permanentResidence,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case Passport() when passport != null:
 return passport(_that.id,_that.issuer,_that.validity);case Visa() when visa != null:
@@ -187,7 +187,7 @@ return permanentResidence(_that.id,_that.issuer,_that.issued);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( UniqueId id,  PlaceCode issuer,  Validity validity)  passport,required TResult Function( UniqueId id,  PlaceCode issuer,  Validity validity,  VisaEntries entries)  visa,required TResult Function( UniqueId id,  PlaceCode issuer,  Validity validity)  residencePermit,required TResult Function( UniqueId id,  PlaceCode issuer,  Option<CalendarDate> issued)  permanentResidence,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( UniqueId id,  PlaceCode issuer,  Validity validity)  passport,required TResult Function( UniqueId id,  PlaceCode issuer,  Validity validity,  VisaEntries entries)  visa,required TResult Function( UniqueId id,  PlaceCode issuer,  Validity validity)  residencePermit,required TResult Function( UniqueId id,  PlaceCode issuer,  CalendarDate issued)  permanentResidence,}) {final _that = this;
 switch (_that) {
 case Passport():
 return passport(_that.id,_that.issuer,_that.validity);case Visa():
@@ -207,7 +207,7 @@ return permanentResidence(_that.id,_that.issuer,_that.issued);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( UniqueId id,  PlaceCode issuer,  Validity validity)?  passport,TResult? Function( UniqueId id,  PlaceCode issuer,  Validity validity,  VisaEntries entries)?  visa,TResult? Function( UniqueId id,  PlaceCode issuer,  Validity validity)?  residencePermit,TResult? Function( UniqueId id,  PlaceCode issuer,  Option<CalendarDate> issued)?  permanentResidence,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( UniqueId id,  PlaceCode issuer,  Validity validity)?  passport,TResult? Function( UniqueId id,  PlaceCode issuer,  Validity validity,  VisaEntries entries)?  visa,TResult? Function( UniqueId id,  PlaceCode issuer,  Validity validity)?  residencePermit,TResult? Function( UniqueId id,  PlaceCode issuer,  CalendarDate issued)?  permanentResidence,}) {final _that = this;
 switch (_that) {
 case Passport() when passport != null:
 return passport(_that.id,_that.issuer,_that.validity);case Visa() when visa != null:
@@ -448,8 +448,8 @@ class PermanentResidence extends TravelDocument implements EntryDocument {
 
 @override final  UniqueId id;
 @override final  PlaceCode issuer;
-/// The day it was issued, when known.
- final  Option<CalendarDate> issued;
+/// The day it was issued.
+ final  CalendarDate issued;
 
 /// Create a copy of TravelDocument
 /// with the given fields replaced by the non-null parameter values.
@@ -483,7 +483,7 @@ abstract mixin class $PermanentResidenceCopyWith<$Res> implements $TravelDocumen
   factory $PermanentResidenceCopyWith(PermanentResidence value, $Res Function(PermanentResidence) _then) = _$PermanentResidenceCopyWithImpl;
 @override @useResult
 $Res call({
- UniqueId id, PlaceCode issuer, Option<CalendarDate> issued
+ UniqueId id, PlaceCode issuer, CalendarDate issued
 });
 
 
@@ -505,7 +505,7 @@ class _$PermanentResidenceCopyWithImpl<$Res>
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as UniqueId,issuer: null == issuer ? _self.issuer : issuer // ignore: cast_nullable_to_non_nullable
 as PlaceCode,issued: null == issued ? _self.issued : issued // ignore: cast_nullable_to_non_nullable
-as Option<CalendarDate>,
+as CalendarDate,
   ));
 }
 

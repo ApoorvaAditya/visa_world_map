@@ -271,6 +271,10 @@ Option<VisaIdea> _ideaFor(
   );
 }
 
+/// How many days a visa that you do not have would last: more than any rule
+/// asks for.
+const int _longEnough = 3650;
+
 /// What a visa of [issuer] would change when [member] issues it.
 Option<VisaIdea> _ideaFrom(MapView view, Issuer issuer, PlaceCode member) =>
     Option.Do(($) {
@@ -280,6 +284,12 @@ Option<VisaIdea> _ideaFrom(MapView view, Issuer issuer, PlaceCode member) =>
         ),
       );
       final passport = $(view.passports.firstOption);
+      final validity = $(
+        Validity.create(
+          issued: view.today,
+          expiry: view.today.addDays(_longEnough),
+        ).toOption(),
+      );
       Map<PlaceCode, PlaceAccess> accessWith(VisaEntries entries) =>
           accessOn(view.today, [
             ...view.documents,
@@ -287,7 +297,7 @@ Option<VisaIdea> _ideaFrom(MapView view, Issuer issuer, PlaceCode member) =>
               // It is never stored or shown, so it needs no id of its own.
               id: passport.id,
               issuer: member,
-              validity: Validity.unknown,
+              validity: validity,
               entries: entries,
             ),
           ], view.catalog);

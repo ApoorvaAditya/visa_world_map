@@ -75,8 +75,7 @@ class _Content extends HookWidget {
       ),
       lines: [
         [document.kind(l10n), ?document.detail(l10n)].join(', '),
-        if (document.issued case Some(value: final date))
-          l10n.issuedOn(date.label(l10n)),
+        l10n.issuedOn(document.issued.label(l10n)),
         if (document.expiry case Some(value: final date))
           if (date.isBefore(view.today))
             l10n.expiredOn(date.label(l10n))

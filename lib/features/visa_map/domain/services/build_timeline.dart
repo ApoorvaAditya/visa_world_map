@@ -31,13 +31,11 @@ Timeline buildTimeline(
 
   void addFor(EntryDocument document, CalendarDate date, TimelineCause cause) {
     // A short visa can have too little time left from the start.
-    if (document.validity.hasBegunOn(date)) add(date, cause);
+    if (document.hasBegunOn(date)) add(date, cause);
   }
 
   for (final document in documents) {
-    if (document.issued case Some(value: final issued)) {
-      add(issued, TimelineCause.issued(document));
-    }
+    add(document.issued, TimelineCause.issued(document));
     if (document.expiry case Some(value: final expiry)) {
       add(expiry.addDays(1), TimelineCause.expired(document));
     }

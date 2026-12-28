@@ -224,6 +224,7 @@ void main() {
       expect(find.byType(DocumentCard), findsNWidgets(6));
       for (final text in [
         'Passport',
+        'Valid until Dec 31, 2099',
         'Passport, No visa rules yet',
         'Visa, Multiple entries',
         'Visa, Single entry',
@@ -236,9 +237,8 @@ void main() {
       ]) {
         expect(find.text(text), findsOneWidget, reason: text);
       }
-      // Only permanent residence needs no date.
+      // Only permanent residence does not end.
       expect(find.text('No expiry date'), findsOneWidget);
-      expect(find.text('Add expiry date'), findsOneWidget);
     });
 
     testWidgets('count months and years when there are many', (tester) async {
@@ -258,12 +258,12 @@ void main() {
 
     testWidgets('come with passports first, then the longest', (tester) async {
       await open(tester, [
-        visaOf('GBR'),
+        permanentPermitOf('GBR'),
         visaOf('USA', expiry: '2027-02-14'),
         permitOf('DEU', expiry: '2026-11-30'),
-        passportOf('BRA'),
+        passportOf('BRA', expiry: '2028-01-01'),
         permitOf('CAN', expiry: '2030-01-01'),
-        visaOf('JPN'),
+        permanentPermitOf('JPN'),
         passportOf('IND', expiry: '2031-12-27'),
       ], tab: 'Documents');
       final names = [
@@ -275,12 +275,13 @@ void main() {
       expect(names, ['IND', 'BRA', 'CAN', 'USA', 'DEU', 'GBR', 'JPN']);
     });
 
-    testWidgets('show what is left once both days are known', (tester) async {
+    testWidgets('show what is left', (tester) async {
       await open(tester, [
         passportOf('IND', issued: '2026-01-01', expiry: '2028-01-01'),
         visaOf('USA', issued: '2026-01-01', expiry: '2027-04-01'),
         visaOf('GBR', issued: '2026-01-01', expiry: '2027-01-20'),
-        visaOf('JPN', expiry: '2027-01-20'),
+        // It does not run out.
+        permanentPermitOf('JPN'),
       ], tab: 'Documents');
       final bars = tester.widgetList<LinearProgressIndicator>(
         find.byType(LinearProgressIndicator),
@@ -310,7 +311,8 @@ void main() {
 
   group('timeline', () {
     testWidgets('can be empty', (tester) async {
-      await open(tester, [india], tab: 'Timeline');
+      // A visa counts for nothing without a passport.
+      await open(tester, [visaOf('USA')], tab: 'Timeline');
       expect(find.textContaining('Nothing changes from here'), findsOneWidget);
     });
 

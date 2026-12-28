@@ -126,7 +126,7 @@ class _Form extends HookWidget {
       ),
     );
     final issuer = useState<PlaceCode?>(old?.issuer);
-    final issued = useState(old?.issued ?? const None());
+    final issued = useState(Option.fromNullable(old?.issued));
     final expiry = useState(old?.expiry ?? const None());
     final entries = useState(switch (old) {
       Visa(:final entries) => entries,
@@ -153,10 +153,7 @@ class _Form extends HookWidget {
       final first = $(issued.value);
       Validity validity() => $(
         expiry.value.flatMap(
-          (last) => Validity.create(
-            issued: Some(first),
-            expiry: Some(last),
-          ).toOption(),
+          (last) => Validity.create(issued: first, expiry: last).toOption(),
         ),
       );
       return switch (kind.value) {
@@ -180,7 +177,7 @@ class _Form extends HookWidget {
           _PermitDuration.permanent => TravelDocument.permanentResidence(
             id: id,
             issuer: from,
-            issued: Some(first),
+            issued: first,
           ),
         },
       };

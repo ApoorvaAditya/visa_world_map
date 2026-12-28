@@ -277,7 +277,7 @@ extension AccessWayPresentation on AccessWay {
   };
 
   /// How long the document that gives it to you lasts, seen from [date].
-  /// `null` when it is not about one, or its last day is not known.
+  /// `null` when it is not about one, or that one does not end.
   String? validity(AppLocalizations l10n, PlaceNames names, CalendarDate date) {
     final document = switch (this) {
       HomeWay() || RuleWay() => null,

@@ -6,7 +6,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:visa_world_map/di/injection.dart';
 import 'package:visa_world_map/features/places/presentation/widgets/place_flag.dart';
 import 'package:visa_world_map/features/travel_documents/domain/entities/travel_document.dart';
-import 'package:visa_world_map/features/travel_documents/domain/value_objects/validity.dart';
 import 'package:visa_world_map/features/visa_map/domain/entities/visa_map_data.dart';
 import 'package:visa_world_map/features/visa_map/presentation/pages/country_panel.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/visa_comparison.dart';
@@ -241,24 +240,24 @@ void main() {
       }
     }
 
-    for (final endlessFirst in [false, true]) {
-      testWidgets('for a visa without a known end '
-          '(listed first: $endlessFirst)', (tester) async {
+    for (final renewedFirst in [false, true]) {
+      testWidgets('for a visa that has been renewed '
+          '(listed first: $renewedFirst)', (tester) async {
         final visas = [
           visaOf('USA', expiry: '2027-06-30'),
           Visa(
             id: idOf('renewed visa'),
             issuer: placeOf('USA'),
-            validity: Validity.unknown,
+            validity: validityOf(expiry: '2035-01-01'),
             entries: VisaEntries.multiple,
           ),
         ];
         await open(tester, 'MEX', [
           india,
-          ...endlessFirst ? visas.reversed : visas,
+          ...renewedFirst ? visas.reversed : visas,
         ]);
         expect(find.text('No visa needed'), findsOneWidget);
-        expect(find.textContaining('valid until'), findsNothing);
+        expect(find.textContaining('Jun 30, 2027'), findsNothing);
       });
     }
 
@@ -335,7 +334,7 @@ void main() {
       visaOf('USA'),
       permitOf('USA', expiry: '2027-03-14'),
     ]);
-    expect(find.text('What will change'), findsNothing);
+    expect(find.textContaining('Mar 15, 2027'), findsNothing);
   });
 
   testWidgets('says how long a document must still last', (tester) async {

@@ -1,7 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:visa_world_map/features/travel_documents/domain/entities/travel_document.dart';
-import 'package:visa_world_map/features/travel_documents/domain/value_objects/validity.dart';
 import 'package:visa_world_map/features/visa_map/domain/entities/map_view.dart';
 import 'package:visa_world_map/features/visa_map/domain/entities/timeline_entry.dart';
 import 'package:visa_world_map/features/visa_map/domain/entities/visa_map_data.dart';
@@ -56,7 +55,7 @@ void main() {
     final renewed = Visa(
       id: idOf('renewed'),
       issuer: placeOf('USA'),
-      validity: Validity.unknown,
+      validity: validityOf(),
       entries: VisaEntries.multiple,
     );
     expect(changesBy(visa, among: [india, visa, renewed]), isEmpty);

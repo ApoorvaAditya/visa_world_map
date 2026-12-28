@@ -1,6 +1,5 @@
 import 'dart:math' show max;
 
-import 'package:fpdart/fpdart.dart' hide State;
 import 'package:material_ui/material_ui.dart';
 import 'package:visa_world_map/design_system/glass.dart';
 import 'package:visa_world_map/design_system/ticket_border.dart';
@@ -175,18 +174,18 @@ class _TimeLeft extends StatelessWidget {
     final style = context.textTheme.bodyMedium?.copyWith(
       fontFeatures: const [FontFeature.tabularFigures()],
     );
-    switch (document.expiry) {
-      case None():
+    switch (document) {
+      case PermanentResidence():
         return Align(
           alignment: AlignmentDirectional.centerStart,
-          child: Text(switch (document) {
-            PermanentResidence() => l10n.noExpiry,
-            Passport() || Visa() || ResidencePermit() => l10n.addExpiry,
-          }, style: style),
+          child: Text(l10n.noExpiry, style: style),
         );
-      case Some(value: final expiry):
-        final date = expiry.label(l10n);
-        final timeLeft = today.timeUntil(expiry);
+      case Passport(:final validity) ||
+          Visa(:final validity) ||
+          ResidencePermit(:final validity):
+        final date = validity.expiry.label(l10n);
+        final timeLeft = today.timeUntil(validity.expiry);
+        final share = validity.shareLeftOn(today);
         if (expired) {
           return Align(
             alignment: AlignmentDirectional.centerStart,
@@ -227,24 +226,21 @@ class _TimeLeft extends StatelessWidget {
                   left,
                 ],
               ),
-            if (document.validity.shareLeftOn(today) case Some(
-              value: final share,
-            ))
-              ExcludeSemantics(
-                child: LinearProgressIndicator(
-                  // The last days stay visible, not a dot.
-                  value: max(share, 0.03),
-                  borderRadius: BorderRadius.circular(2),
-                  backgroundColor: context.colorScheme.onSurface.withValues(
-                    alpha: 0.15,
-                  ),
-                  color: switch (share) {
-                    <= 0.10 => MapColors.almostExpired,
-                    < 0.25 => MapColors.expiring,
-                    _ => context.colorScheme.primary,
-                  },
+            ExcludeSemantics(
+              child: LinearProgressIndicator(
+                // The last days stay visible, not a dot.
+                value: max(share, 0.03),
+                borderRadius: BorderRadius.circular(2),
+                backgroundColor: context.colorScheme.onSurface.withValues(
+                  alpha: 0.15,
                 ),
+                color: switch (share) {
+                  <= 0.10 => MapColors.almostExpired,
+                  < 0.25 => MapColors.expiring,
+                  _ => context.colorScheme.primary,
+                },
               ),
+            ),
           ],
         );
     }

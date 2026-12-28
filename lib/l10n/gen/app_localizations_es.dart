@@ -628,7 +628,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get timelineEmpty =>
-      'Nada cambia a partir de ahora. Añade fechas de caducidad a tus documentos para ver qué perderás y cuándo.';
+      'Nada cambia a partir de ahora. Añade un pasaporte válido para ver qué ganarás o perderás y cuándo.';
 
   @override
   String timelineIn(int count) {
