@@ -1,4 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:visa_world_map/features/settings/domain/value_objects/haptics_preference.dart';
 import 'package:visa_world_map/features/settings/domain/value_objects/locale_preference.dart';
 import 'package:visa_world_map/features/settings/domain/value_objects/map_palette.dart';
 
@@ -11,12 +12,14 @@ abstract class AppSettings with _$AppSettings {
   const factory({
     required LocalePreference locale,
     required MapPalette palette,
+    required HapticsPreference haptics,
   }) = _AppSettings;
 
   /// Settings before the user changed anything: the system's
-  /// language, and colours from green to red.
+  /// language, colours from green to red, and no vibration.
   static const AppSettings defaults = AppSettings(
     locale: LocalePreference.system(),
     palette: MapPalette.greenToRed,
+    haptics: HapticsPreference.off,
   );
 }

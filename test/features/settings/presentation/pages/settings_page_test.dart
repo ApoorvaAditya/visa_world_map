@@ -8,6 +8,7 @@ import 'package:visa_world_map/design_system/adaptive_pop_up_button.dart';
 import 'package:visa_world_map/design_system/grouped_list.dart';
 import 'package:visa_world_map/features/settings/domain/entities/app_settings.dart';
 import 'package:visa_world_map/features/settings/domain/failures/settings_failure.dart';
+import 'package:visa_world_map/features/settings/domain/value_objects/haptics_preference.dart';
 import 'package:visa_world_map/features/settings/domain/value_objects/locale_preference.dart';
 import 'package:visa_world_map/features/settings/domain/value_objects/map_palette.dart';
 import 'package:visa_world_map/features/settings/presentation/bloc/settings_bloc.dart';
@@ -150,6 +151,36 @@ void main() {
     ).called(1);
     verify(() => bloc.add(SettingsEvent.localeChanged(languageOf('es'))))
         .called(1);
+  });
+
+  testWidgets('vibration is off, and can follow the phone', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await pump(tester, const SettingsState.ready(AppSettings.defaults));
+
+    expect(find.bySemanticsLabel('Vibration, Off'), findsOneWidget);
+    await tester.ensureVisible(find.text('Off'));
+    await tester.tap(find.text('Off'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('System Default').last);
+    await tester.pumpAndSettle();
+    verify(
+      () => bloc.add(
+        const SettingsEvent.hapticsChanged(HapticsPreference.system),
+      ),
+    ).called(1);
+    semantics.dispose();
+  });
+
+  testWidgets('a Mac has no setting for vibration', (tester) async {
+    await pump(
+      tester,
+      const SettingsState.ready(AppSettings.defaults),
+      theme: AppTheme.standard().copyWith(platform: TargetPlatform.macOS),
+    );
+    // Apple's buttons take a moment to appear.
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('Language'), findsOneWidget);
+    expect(find.text('Vibration'), findsNothing);
   });
 
   testWidgets('reports a failure in a snack bar', (tester) async {
