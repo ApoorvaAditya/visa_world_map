@@ -57,7 +57,9 @@ jobs:
         run: |
           dart run build_runner build --workspace
           flutter gen-l10n
-          git diff --exit-code -- '*.g.dart' '*.freezed.dart' '*.config.dart' lib/l10n/gen
+          # Some generators leave their output unformatted.
+          dart format lib packages
+          git diff --exit-code -- '*.g.dart' '*.freezed.dart' '*.config.dart' '*.module.dart' lib/l10n/gen
 
       - name: Formatting
         run: dart format --output=none --set-exit-if-changed lib test integration_test packages tool
