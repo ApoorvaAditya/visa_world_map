@@ -185,6 +185,24 @@ void main() {
       expect(picked, _Choice.c);
     });
 
+    testWidgets('web: a drawn control in the style of Apple', (tester) async {
+      _Choice? picked;
+      final semantics = tester.ensureSemantics();
+      await tester.pumpApp(
+        Center(
+          child: UiStyleOverride(
+            style: UiStyle.appleDrawn,
+            child: control((c) => picked = c),
+          ),
+        ),
+      );
+      expect(find.bySemanticsLabel('Choice'), findsOneWidget);
+      await tester.tap(find.text('C'));
+      await tester.pumpAndSettle();
+      expect(picked, _Choice.c);
+      semantics.dispose();
+    });
+
     testWidgets('iOS: native control with labels and selection', (
       tester,
     ) async {

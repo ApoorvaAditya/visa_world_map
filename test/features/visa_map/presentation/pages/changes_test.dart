@@ -190,6 +190,12 @@ void main() {
       );
     });
 
+    testWidgets('may only make places easier', (tester) async {
+      await open(tester, [india], '/plan/ISR');
+      expect(on(VisaPage, find.text('2 countries get easier')), findsOneWidget);
+      expect(on(VisaPage, find.textContaining('more places')), findsNothing);
+    });
+
     for (final address in ['/plan/IND', '/plan/nowhere', '/plan/gcc']) {
       testWidgets('$address opens nothing', (tester) async {
         await open(tester, [india], address);

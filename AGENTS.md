@@ -77,7 +77,7 @@ lib/
 │   ├── reporting/             # Sentry / no-op CrashReporter
 │   └── storage/               # Hive KeyValueStorage, flutter_secure_storage
 ├── l10n/                      # arb/ (source), gen/ (generated), helpers
-├── design_system/             # Adaptive* widgets: Liquid Glass on Apple, Material elsewhere
+├── design_system/             # Adaptive* widgets and drawers: Apple's look on Apple and web, Material on Android
 ├── theme/                     # AppTheme, AppSpacing, BuildContext extensions
 └── features/<feature>/
     ├── domain/{entities,value_objects,failures,repositories}/
@@ -451,14 +451,15 @@ fvm dart run build_runner watch --workspace
 iOS and macOS must use Apple's real controls (Liquid Glass on iOS 26+ and
 macOS 26+, system controls before that). Flutter draws its own pixels, so
 this only happens through native views: `cupertino_native_better` renders
-them. Material widgets are used everywhere else, and always on web (native
-views cannot embed in a browser).
+them. The web gets the same look drawn by Flutter (native views cannot embed
+in a browser); Android gets Material (ADR 0021).
 
 - Screens never import `cupertino_native_better`. They use the adaptive
   widgets in `lib/design_system/`: `AdaptiveIconButton`, `AdaptiveButton`
   (emphasis: `subtle` / `standard` / `prominent` / `destructive`) and
   `AdaptiveSegmentedControl<T extends Enum>`. Don't use raw
-  `IconButton`/`FilledButton`/`SegmentedButton` in feature code.
+  `IconButton`/`FilledButton`/`SegmentedButton` in feature code. `pickDate` and
+  `confirmDeletion` ask for a date and a confirmation in the platform's way.
 - What floats over the map comes from `lib/design_system/glass.dart`, the only
   file that may import `liquid_glass_widgets`. The drawer (`GlassSheet`) and
   `SolidPanel` are opaque. The bar (`GlassTabs`) and round buttons
@@ -468,9 +469,13 @@ views cannot embed in a browser).
   Apple platforms, `WebGlobe` with the page in `assets/globe/` elsewhere
   (ADR 0018). Buttons that lie on the drawer are plain
   `FilledButton`/`TextButton`: a native view would show its edge there.
-- Full pages (settings, document form) are a `GroupedPage` of
-  `GroupedSection`s, like Apple's settings (`grouped_list.dart`).
-- `UiStyle` (`material` | `apple`) is the single decision point; adaptive
+- Every page is a drawer over the map (ADR 0021). Routes return a
+  `DrawerPage`; without a route of its own, use `showDrawer`. `DrawerTitleBar`
+  is the title in the middle with the cross, `DrawerHeading` the large title.
+  What the map shows follows from the address (`MapScene`).
+- Settings and forms are a `GroupedPage` of `GroupedSection`s, like Apple's
+  settings (`grouped_list.dart`).
+- `UiStyle` (`material` | `apple` | `appleDrawn`) is the single decision point; adaptive
   widgets `switch` over it exhaustively, so a new style cannot be half
   implemented.
 - Unrepresentable by construction: icon buttons require a label (tooltip +
@@ -492,7 +497,8 @@ views cannot embed in a browser).
   synthetic taps or semantics finder: call the `CNButton` /
   `CNSegmentedControl` / `CNTabBar` callbacks directly (see `pressButton` and
   `openTab` in `test/e2e/app_flow.dart`).
-- The app bar is still Flutter-drawn.
+- Close the drawer with a new native view on it in the simulator before
+  relying on it: UIKit's inline calendar hung the app that way.
 
 ### 13. Accessibility is a first-class requirement
 

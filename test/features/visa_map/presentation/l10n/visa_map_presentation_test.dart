@@ -32,6 +32,7 @@ void main() {
         allDifferent(AccessStatus.values.map((v) => v.label(l10n)));
         allDifferent(VisaType.values.map((v) => v.label(l10n)));
         allDifferent(Zone.values.map((v) => v.label(l10n)));
+        allDifferent(ChangeKind.values.map((v) => v.counted(l10n, 3)));
       });
 
       test('every document, failure and cause has its own words', () {

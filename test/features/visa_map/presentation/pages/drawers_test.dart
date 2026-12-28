@@ -1,3 +1,5 @@
+import 'package:cupertino_ui/cupertino_ui.dart'
+    show CupertinoIcons, CupertinoSearchTextField;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart' hide State;
@@ -50,6 +52,30 @@ void main() {
     await tester.dragFrom(Offset(195, topOf(tester, page) + 8), Offset(0, dy));
     await tester.pumpAndSettle();
   }
+
+  testWidgets("an iPhone searches in a field like Apple's", (tester) async {
+    final app = await open(tester);
+    await push(tester, app, '/search');
+    await tester.enterText(find.byType(CupertinoSearchTextField), 'mexi');
+    await tester.pumpAndSettle();
+    Finder found(String place) => find.descendant(
+      of: find.byType(SearchPage),
+      matching: find.text(place),
+    );
+    expect(found('Mexico'), findsOneWidget);
+    expect(found('Albania'), findsNothing);
+    await tester.tap(find.byIcon(CupertinoIcons.xmark_circle_fill));
+    await tester.pumpAndSettle();
+    expect(found('Albania'), findsOneWidget);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+
+  testWidgets('a drawer dims what it covers by itself', (tester) async {
+    final app = await open(tester);
+    await push(tester, app, '/search');
+    final route = ModalRoute.of(tester.element(find.byType(SearchPage)));
+    expect(route?.barrierColor, isNull);
+    expect(route?.barrierLabel, isNull);
+  });
 
   testWidgets('a country comes up over the lists, which stay as they were', (
     tester,
