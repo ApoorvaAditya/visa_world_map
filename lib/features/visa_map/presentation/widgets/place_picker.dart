@@ -1,5 +1,8 @@
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:visa_world_map/design_system/drawer_scaffold.dart';
+import 'package:visa_world_map/design_system/show_drawer.dart';
+import 'package:visa_world_map/features/places/domain/entities/place.dart';
 import 'package:visa_world_map/features/places/domain/value_objects/place_code.dart';
 import 'package:visa_world_map/features/places/presentation/l10n/place_names.dart';
 import 'package:visa_world_map/features/places/presentation/widgets/place_flag.dart';
@@ -25,18 +28,9 @@ Future<PlaceCode?> pickPlace(
   BuildContext context, {
   required VisaCatalog catalog,
   required PickerPurpose purpose,
-}) => showModalBottomSheet<PlaceCode>(
-  context: context,
-  // Over the whole screen, also when asked from the drawer on the map.
-  useRootNavigator: true,
-  isScrollControlled: true,
-  useSafeArea: true,
-  showDragHandle: true,
-  // Leaves some of the page visible, to tap on for closing.
-  builder: (_) => FractionallySizedBox(
-    heightFactor: 0.92,
-    child: _PlacePicker(catalog: catalog, purpose: purpose),
-  ),
+}) => showDrawer(
+  context,
+  child: _PlacePicker(catalog: catalog, purpose: purpose),
 );
 
 class _PlacePicker extends HookWidget {
@@ -62,40 +56,108 @@ class _PlacePicker extends HookWidget {
       ],
       [catalog, purpose, query.value, names, l10n],
     );
-    return Padding(
-      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-      child: Column(
-        children: [
-          Padding(
-            padding: EdgeInsets.symmetric(horizontal: context.spacing.md),
-            child: PlaceSearchField(
-              autofocus: true,
-              onChanged: (text) => query.value = text,
-            ),
+    return Column(
+      children: [
+        DrawerBar(
+          child: PlaceSearchField(
+            autofocus: true,
+            onChanged: (text) => query.value = text,
           ),
-          SizedBox(height: context.spacing.sm),
-          Expanded(
-            child: found.isEmpty
-                ? Center(child: Text(l10n.searchEmpty))
-                : ListView.builder(
-                    itemCount: found.length,
-                    itemBuilder: (context, index) {
-                      final place = found[index];
-                      return ListTile(
-                        leading: PlaceFlag(place),
-                        title: Text(names.nameOf(place.code)),
-                        subtitle:
-                            purpose == PickerPurpose.passport &&
-                                !catalog.passports.containsKey(place.code)
-                            ? Text(l10n.passportNoData)
-                            : null,
-                        onTap: () => Navigator.pop(context, place.code),
-                      );
-                    },
+        ),
+        Expanded(
+          child: CustomScrollView(
+            // Another word is another list, from its start.
+            key: ValueKey(query.value),
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+            slivers: [
+              if (found.isEmpty)
+                SliverPadding(
+                  padding: EdgeInsets.all(context.spacing.lg),
+                  sliver: SliverToBoxAdapter(
+                    child: Text(l10n.searchEmpty, textAlign: TextAlign.center),
                   ),
+                )
+              else
+                SliverList.separated(
+                  itemCount: found.length,
+                  separatorBuilder: (context, _) => Divider(
+                    height: 1,
+                    thickness: 0.5,
+                    indent: context.spacing.lg + 52,
+                    endIndent: context.spacing.lg,
+                  ),
+                  itemBuilder: (context, index) {
+                    final place = found[index];
+                    return _PlaceRow(
+                      place: place,
+                      hasNoRules:
+                          purpose == PickerPurpose.passport &&
+                          !catalog.passports.containsKey(place.code),
+                    );
+                  },
+                ),
+              SliverSafeArea(
+                top: false,
+                sliver: SliverToBoxAdapter(
+                  child: SizedBox(
+                    height: MediaQuery.viewInsetsOf(context).bottom,
+                  ),
+                ),
+              ),
+            ],
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
+}
+
+class _PlaceRow extends StatelessWidget {
+  const new({required this.place, required this.hasNoRules});
+
+  final Place place;
+
+  /// Whether a passport of the place would leave the map empty.
+  final bool hasNoRules;
+
+  @override
+  Widget build(BuildContext context) => MergeSemantics(
+    child: InkWell(
+      onTap: () => Navigator.pop(context, place.code),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 52),
+        child: Padding(
+          padding: EdgeInsets.symmetric(
+            horizontal: context.spacing.lg,
+            vertical: 10,
+          ),
+          child: Row(
+            children: [
+              PlaceFlag(place),
+              SizedBox(width: context.spacing.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: 2,
+                  children: [
+                    Text(
+                      context.placeNames.nameOf(place.code),
+                      style: context.textTheme.bodyLarge,
+                    ),
+                    if (hasNoRules)
+                      Text(
+                        context.l10n.passportNoData,
+                        style: context.textTheme.bodySmall?.copyWith(
+                          color: context.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
 }

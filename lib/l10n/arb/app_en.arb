@@ -800,6 +800,14 @@
   "@fieldPermit": {
     "description": "Label of a form field."
   },
+  "expiryPickerTitle": "Expiry date",
+  "@expiryPickerTitle": {
+    "description": "Title of the calendar for the expiry date of a document."
+  },
+  "doneButton": "Done",
+  "@doneButton": {
+    "description": "Button that takes over the day chosen in a calendar."
+  },
   "saveButton": "Save",
   "@saveButton": {
     "description": "Button that saves a form."

@@ -986,6 +986,18 @@ abstract class AppLocalizations {
   /// **'Residence'**
   String get fieldPermit;
 
+  /// Title of the calendar for the expiry date of a document.
+  ///
+  /// In en, this message translates to:
+  /// **'Expiry date'**
+  String get expiryPickerTitle;
+
+  /// Button that takes over the day chosen in a calendar.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get doneButton;
+
   /// Button that saves a form.
   ///
   /// In en, this message translates to:

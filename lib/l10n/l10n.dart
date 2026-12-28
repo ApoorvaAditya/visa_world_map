@@ -3,6 +3,7 @@ import 'package:cupertino_ui/cupertino_ui.dart'
 import 'package:flutter/widgets.dart';
 import 'package:flutter_localizations/flutter_localizations.dart'
     show GlobalWidgetsLocalizations;
+import 'package:flutter_localizations/flutter_localizations.dart' as legacy;
 import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
 import 'package:visa_world_map/features/places/presentation/l10n/place_names.dart';
 import 'package:visa_world_map/l10n/gen/app_localizations.dart';
@@ -20,6 +21,10 @@ const List<LocalizationsDelegate<Object>> appLocalizationsDelegates = [
   PlaceNames.delegate,
   GlobalMaterialLocalizations.delegate,
   GlobalCupertinoLocalizations.delegate,
+  // cupertino_native_better draws its bar with the Cupertino library inside
+  // Flutter on systems before iOS 26.
+  // ignore: deprecated_member_use
+  legacy.GlobalCupertinoLocalizations.delegate,
   GlobalWidgetsLocalizations.delegate,
 ];
 

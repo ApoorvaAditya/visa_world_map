@@ -496,6 +496,12 @@ class PseudoAppLocalizations extends AppLocalizationsEn {
   String get fieldPermit => pseudoLocalize(super.fieldPermit);
 
   @override
+  String get expiryPickerTitle => pseudoLocalize(super.expiryPickerTitle);
+
+  @override
+  String get doneButton => pseudoLocalize(super.doneButton);
+
+  @override
   String get saveButton => pseudoLocalize(super.saveButton);
 
   @override

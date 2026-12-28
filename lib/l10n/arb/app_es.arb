@@ -148,6 +148,8 @@
   "fieldExpiryClear": "Quitar la fecha de caducidad",
   "fieldEntries": "Entradas",
   "fieldPermit": "Residencia",
+  "expiryPickerTitle": "Fecha de caducidad",
+  "doneButton": "Listo",
   "saveButton": "Guardar",
   "deleteButton": "Eliminar",
   "deleteTitle": "¿Eliminar este documento?",

@@ -6,6 +6,8 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:visa_world_map/design_system/adaptive_buttons.dart';
+import 'package:visa_world_map/design_system/adaptive_confirmation.dart';
+import 'package:visa_world_map/design_system/adaptive_date_picker.dart';
 import 'package:visa_world_map/design_system/adaptive_segmented_control.dart';
 import 'package:visa_world_map/design_system/app_icon.dart';
 import 'package:visa_world_map/design_system/grouped_list.dart';
@@ -157,7 +159,13 @@ class _Form extends HookWidget {
 
     Future<void> delete(UniqueId id) async {
       final bloc = context.read<TravelDocumentsBloc>();
-      final confirmed = await _confirmDelete(context);
+      final confirmed = await confirmDeletion(
+        context,
+        title: l10n.deleteTitle,
+        message: l10n.deleteMessage,
+        confirmLabel: l10n.deleteButton,
+        cancelLabel: l10n.cancelButton,
+      );
       if (confirmed && context.mounted) {
         bloc.add(TravelDocumentsEvent.deleted(id));
         context.pop();
@@ -232,8 +240,16 @@ class _Form extends HookWidget {
             _ExpiryRow(
               expiry: expiry.value,
               today: view.today,
-              onChanged: (value) => expiry.value = value,
+              onChanged: (value) => expiry.value = Some(value),
             ),
+            // A row of its own: screen readers take a button inside another
+            // row for a part of it.
+            if (expiry.value.isSome())
+              GroupedRow(
+                leading: Icon(AppIcons.close.of(context)),
+                title: Text(l10n.fieldExpiryClear),
+                onTap: () => expiry.value = const None(),
+              ),
           ],
         ),
         AdaptiveButton(
@@ -253,26 +269,6 @@ class _Form extends HookWidget {
   }
 }
 
-Future<bool> _confirmDelete(BuildContext context) async =>
-    await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog.adaptive(
-        title: Text(context.l10n.deleteTitle),
-        content: Text(context.l10n.deleteMessage),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: Text(context.l10n.cancelButton),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: Text(context.l10n.deleteButton),
-          ),
-        ],
-      ),
-    ) ??
-    false;
-
 /// A control under its name, placed like a [GroupedSection].
 class _Labelled extends StatelessWidget {
   const new({required this.label, required this.child});
@@ -289,10 +285,13 @@ class _Labelled extends StatelessWidget {
       children: [
         Padding(
           padding: EdgeInsets.symmetric(horizontal: context.spacing.md),
-          child: Text(
-            label,
-            style: context.textTheme.titleSmall?.copyWith(
-              color: context.colorScheme.onSurfaceVariant,
+          child: Semantics(
+            header: true,
+            child: Text(
+              label,
+              style: context.textTheme.titleSmall?.copyWith(
+                color: context.colorScheme.onSurfaceVariant,
+              ),
             ),
           ),
         ),
@@ -337,7 +336,7 @@ class _ExpiryRow extends StatelessWidget {
 
   final Option<CalendarDate> expiry;
   final CalendarDate today;
-  final ValueChanged<Option<CalendarDate>> onChanged;
+  final ValueChanged<CalendarDate> onChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -347,22 +346,17 @@ class _ExpiryRow extends StatelessWidget {
       title: Text(
         expiry.match(() => l10n.fieldExpiryHint, (date) => date.label(l10n)),
       ),
-      trailing: expiry.isNone()
-          ? null
-          : IconButton(
-              tooltip: l10n.fieldExpiryClear,
-              icon: Icon(AppIcons.close.of(context)),
-              onPressed: () => onChanged(const None()),
-            ),
+      trailing: Icon(AppIcons.choose.of(context)),
       onTap: () async {
-        final picked = await showDatePicker(
-          context: context,
+        final picked = await pickDate(
+          context,
+          title: l10n.expiryPickerTitle,
           initialDate: expiry.getOrElse(() => today).local,
           firstDate: DateTime(today.local.year - 20),
           lastDate: DateTime(today.local.year + 50, 12, 31),
         );
         if (picked != null && context.mounted) {
-          onChanged(Some(CalendarDate.of(picked)));
+          onChanged(CalendarDate.of(picked));
         }
       },
     );
