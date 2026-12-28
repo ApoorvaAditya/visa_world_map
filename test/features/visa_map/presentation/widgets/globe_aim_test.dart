@@ -33,4 +33,9 @@ void main() {
     final malta = GlobeAim.place(outline.positions[placeOf('MLT')]!);
     expect(malta.span, const Some<double>(8));
   });
+
+  test('a place has the middle of its land in front, not its label', () {
+    final russia = GlobeAim.place(outline.positions[placeOf('RUS')]!);
+    expect(russia.center.lng, closeTo(104, 2));
+  });
 }

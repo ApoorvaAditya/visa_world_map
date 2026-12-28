@@ -153,6 +153,7 @@ void main() {
 
     test('permanent residence does not end', () {
       final permit = permanentPermitOf('CAN', issued: '2020-01-01');
+      expect(permit.issued, dateOf('2020-01-01'));
       expect(permit.expiry, const None());
       expect(permit.isValidOn(dateOf('2019-12-31')), isFalse);
       expect(permit.isValidOn(dateOf('2999-01-01')), isTrue);
@@ -166,13 +167,10 @@ void main() {
         visaOf('GBR', expiry: '2030-01-01'),
         passportOf('IND'),
       ];
-      expect(documents.inOrder.map((document) => document.issuer.value), [
-        'IND',
-        'GBR',
-        'USA',
-        'CAN',
-        'USA',
-      ]);
+      Iterable<String> issuers(Iterable<TravelDocument> documents) =>
+          documents.inOrder.map((document) => document.issuer.value);
+      expect(issuers(documents), ['IND', 'GBR', 'USA', 'CAN', 'USA']);
+      expect(issuers(documents.reversed), ['IND', 'GBR', 'USA', 'USA', 'CAN']);
     });
 
     test('counts from the day it was issued', () {
