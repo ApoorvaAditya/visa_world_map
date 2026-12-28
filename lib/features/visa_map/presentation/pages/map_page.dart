@@ -115,11 +115,8 @@ class _MapWithControls extends HookWidget {
     final isAside = drawersStandAside(context);
     final size = MediaQuery.sizeOf(context);
     final palette = context.mapColors;
-    // Apple's map stops everything for a moment when many countries change
-    // colour, so that waits until the drawer has come to rest.
-    final colored = useDebounced(scene, DrawerRoute.duration) ?? scene;
     final lit = useMemoized(() {
-      final access = switch (colored) {
+      final access = switch (scene) {
         // The filter belongs to the list of today.
         SceneToday() || SceneCountry() => {
           for (final MapEntry(key: code, value: access) in view.access.entries)
@@ -144,7 +141,7 @@ class _MapWithControls extends HookWidget {
         for (final MapEntry(key: code, value: access) in access.entries)
           code: ?access.status.colorIn(palette),
       };
-    }, [colored, view, palette]);
+    }, [scene, view, palette]);
     final turnTo = useMemoized(
       () => switch (scene) {
         SceneWithVisa(issuer: IssuerCountry(:final code)) => {code},
