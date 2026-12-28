@@ -1165,7 +1165,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get wayHome => 'You are a passport holder';
+  String get wayHome => 'Passport holder';
 
   @override
   String timelineOpened(int count) {

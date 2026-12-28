@@ -1421,7 +1421,7 @@
       }
     }
   },
-  "wayHome": "You are a passport holder",
+  "wayHome": "Passport holder",
   "@wayHome": {
     "description": "On the page of the user's own country: how they get in."
   },

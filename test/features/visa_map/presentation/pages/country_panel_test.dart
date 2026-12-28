@@ -398,7 +398,7 @@ void main() {
   });
 
   for (final (code, text) in [
-    ('IND', 'You are a passport holder'),
+    ('IND', 'Passport holder'),
     ('USA', 'Covered'),
     ('UMI', 'No data'),
   ]) {
@@ -413,6 +413,14 @@ void main() {
       );
     });
   }
+
+  testWidgets('your own country does not name the passport again', (
+    tester,
+  ) async {
+    await open(tester, 'IND', [india]);
+    expect(find.text('Passport holder'), findsOneWidget);
+    expect(find.textContaining('With your'), findsNothing);
+  });
 
   testWidgets('asks for a passport first', (tester) async {
     final app = await open(tester, 'MEX', []);

@@ -1174,7 +1174,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get wayHome => 'Tienes pasaporte de este país';
+  String get wayHome => 'Titular de pasaporte';
 
   @override
   String timelineOpened(int count) {

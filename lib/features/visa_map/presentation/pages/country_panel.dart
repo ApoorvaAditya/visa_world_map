@@ -312,9 +312,13 @@ class _Way extends StatelessWidget {
     final l10n = context.l10n;
     final required = way.requiredValidity(l10n);
     final validity = way.validity(l10n, context.placeNames, date);
-    final stay = switch (way) {
-      HomeWay() => null,
-      CoveredWay() || RuleWay() || PerkWay() => way.stay.toNullable(),
+    final (stay, source) = switch (way) {
+      // Its label already says that it is the passport.
+      HomeWay() => (null, null),
+      CoveredWay() || RuleWay() || PerkWay() => (
+        way.stay.toNullable(),
+        way.source(l10n, context.placeNames),
+      ),
     };
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -329,7 +333,7 @@ class _Way extends StatelessWidget {
         ),
         if (stay != null)
           Text(stay.label(l10n), style: context.textTheme.bodyLarge),
-        if (showsSource) FactDetail(way.source(l10n, context.placeNames)),
+        if (source != null && showsSource) FactDetail(source),
         if (validity != null) FactDetail(validity),
         if (required != null) FactDetail(required),
         if (way.condition case Some(value: final condition))

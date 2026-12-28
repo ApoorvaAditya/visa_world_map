@@ -1544,7 +1544,7 @@ abstract class AppLocalizations {
   /// On the page of the user's own country: how they get in.
   ///
   /// In en, this message translates to:
-  /// **'You are a passport holder'**
+  /// **'Passport holder'**
   String get wayHome;
 
   /// What a first passport brings, on a day to come.
