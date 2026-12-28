@@ -10,6 +10,22 @@ curl -L -o /tmp/units.geojson https://raw.githubusercontent.com/nvkelso/natural-
 python3 tool/data/build_map.py /tmp/units.geojson assets/map/world.json
 ```
 
+## Flags without an emoji
+
+`assets/flags/<code>.png`, 240 pixels wide, drawn from these pictures on
+Wikimedia Commons, all in the public domain:
+
+| Code | File on Commons |
+|---|---|
+| `XAB` | `Flag_of_the_Republic_of_Abkhazia.svg` |
+| `XNC` | `Flag_of_the_Turkish_Republic_of_Northern_Cyprus.svg` |
+| `XSL` | `Flag_of_Somaliland.svg` |
+| `XSO` | `Flag_of_South_Ossetia.svg` |
+| `XTR` | `Flag_of_Transnistria_(state).svg` |
+
+For another one, add the picture and set `flag` to the same code in
+`countries.json`.
+
 ## Visa rules for a passport
 
 ```bash

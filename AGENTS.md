@@ -615,8 +615,8 @@ in a browser); Android gets Material (ADR 0021).
   `flutter_test_config.dart` of the app and of each package with widget
   tests): an undisposed controller or focus node fails the test. The only
   ignored classes are three `ValueNotifier` types owned by
-  `cupertino_native_better` and one placeholder `Image` owned by
-  `liquid_glass_widgets`.
+  `cupertino_native_better`, one placeholder `Image` owned by
+  `liquid_glass_widgets`, and what Flutter's image cache holds.
 - **Goldens** include 2× text and right-to-left scenarios. Look at the PNGs
   after regenerating them.
 - **Pseudo-localization** (`test/l10n/pseudo_localization_test.dart`) renders

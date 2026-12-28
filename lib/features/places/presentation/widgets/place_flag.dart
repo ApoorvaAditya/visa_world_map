@@ -30,6 +30,9 @@ class Flag extends StatelessWidget {
   /// Height in logical pixels. It does not grow with the text size.
   final double size;
 
+  /// Where the picture of the flag with this [code] is.
+  static String pictureOf(String code) => 'assets/flags/$code.png';
+
   /// How wide a flag of this [size] is.
   static double widthOf(double size) => size * 1.3;
 
@@ -39,10 +42,17 @@ class Flag extends StatelessWidget {
       width: widthOf(size),
       child: Center(
         child: switch (flag) {
-          Some(value: final flag) => Text(
-            flag.emoji,
-            textScaler: TextScaler.noScaling,
-            style: TextStyle(fontSize: size, height: 1),
+          Some(value: final flag) => flag.show(
+            emoji: (text) => Text(
+              text,
+              textScaler: TextScaler.noScaling,
+              style: TextStyle(fontSize: size, height: 1),
+            ),
+            // As wide as the emoji next to it.
+            picture: (code) => ClipRRect(
+              borderRadius: BorderRadius.circular(size * 0.07),
+              child: Image.asset(pictureOf(code), width: size * 0.9),
+            ),
           ),
           None() => Icon(AppIcons.globe.of(context), size: size * 0.8),
         },

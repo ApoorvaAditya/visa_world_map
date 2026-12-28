@@ -25,12 +25,17 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) {
   // creating `ValueNotifier`s by hand in the app.
   // `liquid_glass_widgets` keeps one 1x1 placeholder `Image` in a static
   // field for as long as the app runs. The app itself creates no `Image`s.
+  // Flutter's own cache keeps the pictures of flags (`Image.asset`) after a
+  // test, on purpose: they are shared by the whole app.
   LeakTesting.settings = LeakTesting.settings.withIgnored(
     notDisposed: const {
       'ValueNotifier<int>': null,
       'ValueNotifier<bool>': null,
       'ValueNotifier<Rect?>': null,
       'Image': null,
+      'ImageStreamCompleterHandle': null,
+      '_CachedImage': null,
+      'ImageInfo': null,
     },
   );
   return AlchemistConfig.runWithConfig(

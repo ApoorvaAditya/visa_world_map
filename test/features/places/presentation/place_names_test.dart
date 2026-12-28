@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fpdart/fpdart.dart' hide State;
 import 'package:material_ui/material_ui.dart';
 import 'package:visa_world_map/features/places/domain/entities/place.dart';
 import 'package:visa_world_map/features/places/presentation/l10n/place_names.dart';
@@ -126,16 +127,41 @@ void main() {
     expect(name, 'Alemania');
   });
 
-  testWidgets('a place without a flag gets a plain one', (tester) async {
+  testWidgets('a flag is an emoji, a picture, or a globe', (tester) async {
     await tester.pumpWidget(
       Directionality(
         textDirection: TextDirection.ltr,
         child: Column(
-          children: [PlaceFlag(place('IND')), PlaceFlag(place('XAB'))],
+          children: [
+            PlaceFlag(place('IND')),
+            PlaceFlag(place('XAB')),
+            const Flag(None()),
+          ],
         ),
       ),
     );
     expect(find.text('🇮🇳'), findsOneWidget);
+    expect(
+      find.image(const AssetImage('assets/flags/XAB.png')),
+      findsOneWidget,
+    );
     expect(find.byIcon(Icons.public), findsOneWidget);
+  });
+
+  test('every place has a flag, and every picture is there', () {
+    final pictures = <String>{};
+    for (final place in catalog.places.values) {
+      expect(place.flag.isSome(), isTrue, reason: '${place.code}');
+      place.flag.map(
+        (flag) => flag.show(
+          emoji: (_) {},
+          picture: (code) => pictures.add(Flag.pictureOf(code)),
+        ),
+      );
+    }
+    expect(
+      Directory('assets/flags').listSync().map((file) => file.path).toSet(),
+      pictures,
+    );
   });
 }
