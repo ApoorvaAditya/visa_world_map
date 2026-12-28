@@ -192,6 +192,8 @@ void main() {
       final isMac = defaultTargetPlatform == TargetPlatform.macOS;
       expect(map(tester).layoutMargins, isMac ? isNull : covered);
       expect(tester.getTopLeft(find.byType(MKMapView)).dx, isMac ? 432 : 0);
+      // The buttons wait for a moment before they show their native view.
+      await tester.pump(const Duration(seconds: 1));
     },
     variant: const TargetPlatformVariant({
       TargetPlatform.iOS,

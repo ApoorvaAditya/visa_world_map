@@ -1,3 +1,5 @@
+import 'package:cupertino_native_better/cupertino_native_better.dart'
+    show PlatformVersion;
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -35,6 +37,16 @@ enum UiStyle {
       context.dependOnInheritedWidgetOfExactType<UiStyleOverride>()?.style ??
       forPlatform(Theme.of(context).platform);
 }
+
+/// Whether the system has a tab bar that floats: iOS 26 and later, and macOS.
+/// The package would squeeze the flat bar of an older iPhone into its place.
+bool get hasNativeTabBar =>
+    debugHasNativeTabBar ?? PlatformVersion.shouldUseNativeControls;
+
+/// Replaces [hasNativeTabBar] in tests, which would otherwise depend on the
+/// computer they run on.
+@visibleForTesting
+bool? debugHasNativeTabBar;
 
 /// Gives everything below it another style, such as the one of the web in a
 /// test.

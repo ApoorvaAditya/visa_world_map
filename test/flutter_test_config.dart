@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:alchemist/alchemist.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:leak_tracker_flutter_testing/leak_tracker_flutter_testing.dart';
+import 'package:visa_world_map/design_system/ui_style.dart';
 
 import 'helpers/fake_globe.dart';
 
@@ -45,9 +46,15 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) {
     // theme from `goldenScreen` (test/helpers/golden.dart) instead.
     config: const AlchemistConfig(
       platformGoldensConfig: PlatformGoldensConfig(enabled: false),
+      // Edges between two pixels are blended a little differently on Linux,
+      // where CI runs, than on a Mac.
+      ciGoldensConfig: CiGoldensConfig(diffThreshold: 0.005),
     ),
     run: () async {
       setUp(FakeGlobe.install);
+      // The same bar on every computer: CI runs on Linux, which has no Apple
+      // controls. Tests of the native bar ask for it.
+      setUp(() => debugHasNativeTabBar = false);
       await testMain();
     },
   );
