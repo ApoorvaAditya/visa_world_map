@@ -13,6 +13,20 @@ import '../helpers/pump_app.dart';
 enum _Choice { a, b, c }
 
 void main() {
+  testWidgets('another style reaches what is already there', (tester) async {
+    final seen = <UiStyle>[];
+    final child = Builder(
+      builder: (context) {
+        seen.add(UiStyle.of(context));
+        return const SizedBox.shrink();
+      },
+    );
+    for (final style in [UiStyle.apple, UiStyle.apple, UiStyle.material]) {
+      await tester.pumpWidget(UiStyleOverride(style: style, child: child));
+    }
+    expect(seen, [UiStyle.apple, UiStyle.material]);
+  });
+
   group('UiStyle.forPlatform', () {
     test('Apple platforms use native controls, everything else Material', () {
       for (final platform in TargetPlatform.values) {

@@ -233,7 +233,9 @@ class _TimeLeft extends StatelessWidget {
                 child: LinearProgressIndicator(
                   value: share,
                   borderRadius: BorderRadius.circular(2),
-                  backgroundColor: context.colorScheme.outlineVariant,
+                  backgroundColor: context.colorScheme.onSurface.withValues(
+                    alpha: 0.15,
+                  ),
                   color: switch (share) {
                     <= 0.10 => context.colorScheme.error,
                     < 0.25 => MapColors.expiring,

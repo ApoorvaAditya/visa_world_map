@@ -217,9 +217,9 @@ void main() {
   });
 
   for (final (name, colors, dark) in [
-    ('green to blue', MapColors.greenToBlue, {AccessStatus.embassy}),
+    ('green to blue', MapColors.greenToBlue, {AccessStatus.restricted}),
     ('green to red', MapColors.greenToRed, <AccessStatus>{}),
-    ('colour-blind', MapColors.colorBlind, {AccessStatus.embassy}),
+    ('colour-blind', MapColors.colorBlind, {AccessStatus.restricted}),
   ]) {
     test('$name: every status has its own colour, or stays dark', () {
       const all = AccessStatus.values;

@@ -30,10 +30,13 @@ class Flag extends StatelessWidget {
   /// Height in logical pixels. It does not grow with the text size.
   final double size;
 
+  /// How wide a flag of this [size] is.
+  static double widthOf(double size) => size * 1.3;
+
   @override
   Widget build(BuildContext context) => ExcludeSemantics(
     child: SizedBox(
-      width: size * 1.3,
+      width: widthOf(size),
       child: Center(
         child: switch (flag) {
           Some(value: final flag) => Text(

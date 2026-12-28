@@ -40,9 +40,15 @@ void main() {
     String? tab,
     DateTime? today,
     Locale locale = const Locale('en'),
+    bool reduceMotion = false,
   }) async {
     final app = MapApp(right(data), documents: documents, today: today);
-    await app.pump(tester, size: size, locale: locale);
+    await app.pump(
+      tester,
+      size: size,
+      locale: locale,
+      reduceMotion: reduceMotion,
+    );
     if (tab != null) {
       await tester.tap(tabNamed(tab));
       await tester.pumpAndSettle();
@@ -378,15 +384,12 @@ void main() {
     for (final reduceMotion in [false, true]) {
       testWidgets('has the past above today '
           '(reduced motion: $reduceMotion)', (tester) async {
-        tester.platformDispatcher.accessibilityFeaturesTestValue =
-            FakeAccessibilityFeatures(disableAnimations: reduceMotion);
-        addTearDown(
-          tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+        final app = await open(
+          tester,
+          [india, visaOf('USA', issued: '2024-05-01', expiry: '2026-04-30')],
+          tab: 'Timeline',
+          reduceMotion: reduceMotion,
         );
-        final app = await open(tester, [
-          india,
-          visaOf('USA', issued: '2024-05-01', expiry: '2026-04-30'),
-        ], tab: 'Timeline');
         final today = find.text('Today, Jan 2, 2027');
         final start = tester.getTopLeft(today).dy;
         expect(find.text('May 1, 2026').hitTestable(), findsNothing);

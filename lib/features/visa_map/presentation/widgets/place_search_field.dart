@@ -2,7 +2,6 @@ import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoSearchTextField;
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:visa_world_map/design_system/app_icon.dart';
-import 'package:visa_world_map/design_system/drawer_scaffold.dart';
 import 'package:visa_world_map/design_system/ui_style.dart';
 import 'package:visa_world_map/features/places/domain/entities/place.dart';
 import 'package:visa_world_map/features/places/presentation/l10n/place_names.dart';
@@ -41,7 +40,11 @@ class PlaceSearchField extends HookWidget {
         decoration: BoxDecoration(
           color: scheme.surfaceContainerHigh,
           borderRadius: BorderRadius.circular(_height / 2),
-          border: Border.fromBorderSide(glassEdge(context)),
+          // The thin bright edge of glass.
+          border: Border.all(
+            color: scheme.onSurface.withValues(alpha: 0.14),
+            width: 0.5,
+          ),
         ),
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 11),
         prefixInsets: const EdgeInsetsDirectional.only(start: 14),

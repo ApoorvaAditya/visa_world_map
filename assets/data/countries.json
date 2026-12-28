@@ -258,7 +258,7 @@
     {"code": "WLF", "flag": "WF", "names": ["Wallis and Futuna"]},
     {"code": "WSM", "flag": "WS", "names": ["Samoa"], "issuesDocuments": true},
     {"code": "XAB", "names": ["Abkhazia"]},
-    {"code": "XAD", "names": ["Akrotiri and Dhekelia"]},
+    {"code": "XAD", "flag": "GB", "names": ["Akrotiri and Dhekelia"]},
     {"code": "XNC", "names": ["Northern Cyprus"]},
     {"code": "XSL", "names": ["Somaliland"]},
     {"code": "XSO", "names": ["South Ossetia"]},

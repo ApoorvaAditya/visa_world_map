@@ -106,9 +106,12 @@ class _Language extends StatelessWidget {
               children: [
                 // The button says it too.
                 ExcludeSemantics(
-                  child: Text(
-                    l10n.settingsLanguageSection,
-                    style: context.textTheme.bodyLarge,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    child: Text(
+                      l10n.settingsLanguageSection,
+                      style: context.textTheme.bodyLarge,
+                    ),
                   ),
                 ),
                 AdaptivePopUpButton<LocalePreference>(

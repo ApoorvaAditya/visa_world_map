@@ -16,8 +16,8 @@ import '../../../../helpers/map_app.dart';
 import '../../../../helpers/visa_data.dart';
 
 final List<TravelDocument> _documents = [
-  passportOf('IND', expiry: '2033-05-01'),
-  visaOf('USA', expiry: '2027-02-14'),
+  passportOf('IND', issued: '2023-05-02', expiry: '2033-05-01'),
+  visaOf('USA', issued: '2017-02-15', expiry: '2027-02-14'),
   permitOf('DEU', expiry: '2026-11-30'),
 ];
 
@@ -31,7 +31,7 @@ Future<void> main() async {
   for (final (name, panel) in [
     ('countries', list(CountriesTab(view: view))),
     ('documents', list(DocumentsTab(view: view))),
-    ('timeline', list(TimelineTab(view: view))),
+    ('timeline', TimelineTab(view: view)),
     ('plan', list(PlanTab(view: view))),
     ('country', CountryPanel(code: Some(placeOf('MEX')))),
     // Compares visas.

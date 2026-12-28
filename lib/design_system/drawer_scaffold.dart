@@ -94,16 +94,6 @@ class DrawerHeading extends StatelessWidget {
   );
 }
 
-/// The thin bright edge of glass, for round controls that lie on a drawer. Real
-/// glass has nothing to show there: the drawer is opaque.
-BorderSide glassEdge(BuildContext context) => switch (UiStyle.of(context)) {
-  UiStyle.apple || UiStyle.appleDrawn => BorderSide(
-    color: context.colorScheme.onSurface.withValues(alpha: 0.14),
-    width: 0.5,
-  ),
-  UiStyle.material => BorderSide.none,
-};
-
 /// The cross that closes the drawer it lies on.
 class DrawerCloseButton extends StatelessWidget {
   /// Creates the button.

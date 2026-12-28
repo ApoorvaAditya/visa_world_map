@@ -2,6 +2,7 @@ import 'package:fpdart/fpdart.dart' hide State;
 import 'package:material_ui/material_ui.dart';
 import 'package:visa_world_map/features/places/domain/value_objects/place_code.dart';
 import 'package:visa_world_map/features/places/presentation/l10n/place_names.dart';
+import 'package:visa_world_map/features/places/presentation/widgets/place_flag.dart';
 import 'package:visa_world_map/features/visa_map/domain/entities/place_access.dart';
 import 'package:visa_world_map/features/visa_map/domain/entities/visa_catalog.dart';
 import 'package:visa_world_map/features/visa_map/domain/services/visa_advice.dart';
@@ -151,7 +152,9 @@ class _Choice extends StatelessWidget {
           ),
           // Everything about this visa lies under its name, not its flag.
           Padding(
-            padding: const EdgeInsetsDirectional.only(start: _flag + 12),
+            padding: EdgeInsetsDirectional.only(
+              start: Flag.widthOf(_flag) + 12,
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: context.spacing.xs,

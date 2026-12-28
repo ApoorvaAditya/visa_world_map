@@ -472,7 +472,8 @@ in a browser); Android gets Material (ADR 0021).
   `FilledButton`/`TextButton`: a native view would show its edge there.
 - Every page is a drawer over the map (ADR 0021). Routes return a
   `DrawerPage`; without a route of its own, use `showDrawer`. `DrawerTitleBar`
-  is the title in the middle with the cross, `DrawerHeading` the large title.
+  is the large title of a page with the cross, `DrawerHeading` the name of one
+  thing with its picture.
   What the map shows follows from the address (`MapScene`).
 - Settings and forms are a `GroupedPage` of `GroupedSection`s, like Apple's
   settings (`grouped_list.dart`).
