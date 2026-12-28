@@ -775,6 +775,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Nothing changes: your other documents make up for it.';
 
   @override
+  String get timelineNoPassport =>
+      'You need a valid passport from this day. Renew it before you travel.';
+
+  @override
   String timelineChange(String before, String after) {
     return '$before, then $after';
   }

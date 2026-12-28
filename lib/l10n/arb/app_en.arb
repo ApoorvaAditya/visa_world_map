@@ -948,6 +948,10 @@
   "@timelineNoChange": {
     "description": "Shown for an expiry that has no effect."
   },
+  "timelineNoPassport": "You need a valid passport from this day. Renew it before you travel.",
+  "@timelineNoPassport": {
+    "description": "Shown for the day on which the last passport is no longer valid."
+  },
   "timelineChange": "{before}, then {after}",
   "@timelineChange": {
     "description": "What a country goes from and to. Both are statuses or lengths of stay.",

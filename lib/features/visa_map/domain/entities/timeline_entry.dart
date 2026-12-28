@@ -80,10 +80,23 @@ sealed class TimelineEntry with _$TimelineEntry {
     required NonEmptyList<DocumentExpired> expired,
   }) = NothingChanged;
 
+  /// Your last valid passport expires. No visa or permit counts without one,
+  /// so nothing can be said about any place from then on.
+  const factory noPassport({
+    /// First day without a passport.
+    required CalendarDate date,
+
+    /// The passports whose last day was the day before.
+    required NonEmptyList<Passport> expired,
+  }) = PassportsEnded;
+
   /// Why the day is listed.
   List<TimelineCause> get reasons => switch (this) {
     AccessChanged(:final causes) => causes.items,
     NothingChanged(:final expired) => expired.items,
+    PassportsEnded(:final expired) => [
+      for (final passport in expired.items) TimelineCause.expired(passport),
+    ],
   };
 
   /// Which of the [reasons] explains [change], when one of them does: the one
@@ -115,6 +128,6 @@ sealed class TimelineEntry with _$TimelineEntry {
   /// Places with a different answer, if any.
   List<PlaceChange> get placeChanges => switch (this) {
     AccessChanged(:final changes) => changes.items,
-    NothingChanged() => const [],
+    NothingChanged() || PassportsEnded() => const [],
   };
 }

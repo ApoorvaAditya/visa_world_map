@@ -366,6 +366,29 @@ void main() {
       expect(find.textContaining('make up for it'), findsWidgets);
     });
 
+    testWidgets('ends with the last passport', (tester) async {
+      await open(tester, [
+        passportOf('IND', expiry: '2031-12-10'),
+        visaOf('USA', expiry: '2035-01-01'),
+      ], tab: 'Timeline');
+      expect(find.text('5'), findsOneWidget);
+      expect(find.text('years'), findsOneWidget);
+      expect(labelled('In 4 years and 11 months'), findsOneWidget);
+      expect(
+        find.text('Your India passport is no longer valid'),
+        findsOneWidget,
+      );
+      expect(
+        find.textContaining('You need a valid passport from this day'),
+        findsOneWidget,
+      );
+      // It is not about any place, or about other documents.
+      expect(find.textContaining('get harder'), findsNothing);
+      expect(find.textContaining('make up for it'), findsNothing);
+      expect(find.textContaining('Add a passport'), findsNothing);
+      expect(find.textContaining('See map on'), findsNothing);
+    });
+
     testWidgets('names a shorter stay', (tester) async {
       // With a British visa Indians may stay in some places for longer.
       await open(tester, [

@@ -333,6 +333,16 @@ extension TimelineCausePresentation on TimelineCause {
   };
 }
 
+/// How a day that matters reads.
+extension TimelineEntryPresentation on TimelineEntry {
+  /// What to say instead of a list of places. `null` when there is a list.
+  String? note(AppLocalizations l10n) => switch (this) {
+    AccessChanged() => null,
+    NothingChanged() => l10n.timelineNoChange,
+    PassportsEnded() => l10n.timelineNoPassport,
+  };
+}
+
 /// What to tell the user when documents cannot be stored.
 extension TravelDocumentsFailureMessage on TravelDocumentsFailure {
   /// A message.

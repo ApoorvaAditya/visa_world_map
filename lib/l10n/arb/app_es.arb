@@ -170,6 +170,7 @@
   "timelineShorter": "{count, plural, =1{1 país te deja quedarte menos tiempo} other{{count} países te dejan quedarte menos tiempo}}",
   "timelineSameStatus": "{count, plural, =1{1 país permite otra estancia} other{{count} países permiten otra estancia}}",
   "timelineNoChange": "Nada cambia: tus otros documentos lo compensan.",
+  "timelineNoPassport": "Desde este día necesitas un pasaporte válido. Renuévalo antes de viajar.",
   "timelineChange": "{before}, luego {after}",
   "showAll": "Mostrar los {count}",
   "showLess": "Mostrar menos",

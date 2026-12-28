@@ -615,12 +615,13 @@ extension TimelineEntryPatterns on TimelineEntry {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( AccessChanged value)?  changed,TResult Function( NothingChanged value)?  noEffect,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( AccessChanged value)?  changed,TResult Function( NothingChanged value)?  noEffect,TResult Function( PassportsEnded value)?  noPassport,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case AccessChanged() when changed != null:
 return changed(_that);case NothingChanged() when noEffect != null:
-return noEffect(_that);case _:
+return noEffect(_that);case PassportsEnded() when noPassport != null:
+return noPassport(_that);case _:
   return orElse();
 
 }
@@ -638,12 +639,13 @@ return noEffect(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( AccessChanged value)  changed,required TResult Function( NothingChanged value)  noEffect,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( AccessChanged value)  changed,required TResult Function( NothingChanged value)  noEffect,required TResult Function( PassportsEnded value)  noPassport,}){
 final _that = this;
 switch (_that) {
 case AccessChanged():
 return changed(_that);case NothingChanged():
-return noEffect(_that);}
+return noEffect(_that);case PassportsEnded():
+return noPassport(_that);}
 }
 /// A variant of `map` that fallback to returning `null`.
 ///
@@ -657,12 +659,13 @@ return noEffect(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( AccessChanged value)?  changed,TResult? Function( NothingChanged value)?  noEffect,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( AccessChanged value)?  changed,TResult? Function( NothingChanged value)?  noEffect,TResult? Function( PassportsEnded value)?  noPassport,}){
 final _that = this;
 switch (_that) {
 case AccessChanged() when changed != null:
 return changed(_that);case NothingChanged() when noEffect != null:
-return noEffect(_that);case _:
+return noEffect(_that);case PassportsEnded() when noPassport != null:
+return noPassport(_that);case _:
   return null;
 
 }
@@ -679,11 +682,12 @@ return noEffect(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( CalendarDate date,  NonEmptyList<TimelineCause> causes,  NonEmptyList<PlaceChange> changes)?  changed,TResult Function( CalendarDate date,  NonEmptyList<DocumentExpired> expired)?  noEffect,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( CalendarDate date,  NonEmptyList<TimelineCause> causes,  NonEmptyList<PlaceChange> changes)?  changed,TResult Function( CalendarDate date,  NonEmptyList<DocumentExpired> expired)?  noEffect,TResult Function( CalendarDate date,  NonEmptyList<Passport> expired)?  noPassport,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case AccessChanged() when changed != null:
 return changed(_that.date,_that.causes,_that.changes);case NothingChanged() when noEffect != null:
-return noEffect(_that.date,_that.expired);case _:
+return noEffect(_that.date,_that.expired);case PassportsEnded() when noPassport != null:
+return noPassport(_that.date,_that.expired);case _:
   return orElse();
 
 }
@@ -701,11 +705,12 @@ return noEffect(_that.date,_that.expired);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( CalendarDate date,  NonEmptyList<TimelineCause> causes,  NonEmptyList<PlaceChange> changes)  changed,required TResult Function( CalendarDate date,  NonEmptyList<DocumentExpired> expired)  noEffect,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( CalendarDate date,  NonEmptyList<TimelineCause> causes,  NonEmptyList<PlaceChange> changes)  changed,required TResult Function( CalendarDate date,  NonEmptyList<DocumentExpired> expired)  noEffect,required TResult Function( CalendarDate date,  NonEmptyList<Passport> expired)  noPassport,}) {final _that = this;
 switch (_that) {
 case AccessChanged():
 return changed(_that.date,_that.causes,_that.changes);case NothingChanged():
-return noEffect(_that.date,_that.expired);}
+return noEffect(_that.date,_that.expired);case PassportsEnded():
+return noPassport(_that.date,_that.expired);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -719,11 +724,12 @@ return noEffect(_that.date,_that.expired);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( CalendarDate date,  NonEmptyList<TimelineCause> causes,  NonEmptyList<PlaceChange> changes)?  changed,TResult? Function( CalendarDate date,  NonEmptyList<DocumentExpired> expired)?  noEffect,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( CalendarDate date,  NonEmptyList<TimelineCause> causes,  NonEmptyList<PlaceChange> changes)?  changed,TResult? Function( CalendarDate date,  NonEmptyList<DocumentExpired> expired)?  noEffect,TResult? Function( CalendarDate date,  NonEmptyList<Passport> expired)?  noPassport,}) {final _that = this;
 switch (_that) {
 case AccessChanged() when changed != null:
 return changed(_that.date,_that.causes,_that.changes);case NothingChanged() when noEffect != null:
-return noEffect(_that.date,_that.expired);case _:
+return noEffect(_that.date,_that.expired);case PassportsEnded() when noPassport != null:
+return noPassport(_that.date,_that.expired);case _:
   return null;
 
 }
@@ -870,6 +876,78 @@ class _$NothingChangedCopyWithImpl<$Res>
 date: null == date ? _self.date : date // ignore: cast_nullable_to_non_nullable
 as CalendarDate,expired: null == expired ? _self.expired : expired // ignore: cast_nullable_to_non_nullable
 as NonEmptyList<DocumentExpired>,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
+class PassportsEnded extends TimelineEntry {
+  const PassportsEnded({required this.date, required this.expired}): super._();
+  
+
+/// First day without a passport.
+@override final  CalendarDate date;
+/// The passports whose last day was the day before.
+ final  NonEmptyList<Passport> expired;
+
+/// Create a copy of TimelineEntry
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$PassportsEndedCopyWith<PassportsEnded> get copyWith => _$PassportsEndedCopyWithImpl<PassportsEnded>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is PassportsEnded&&(identical(other.date, date) || other.date == date)&&(identical(other.expired, expired) || other.expired == expired));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,date,expired);
+}
+
+@override
+String toString() {
+    return 'TimelineEntry.noPassport(date: $date, expired: $expired)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $PassportsEndedCopyWith<$Res> implements $TimelineEntryCopyWith<$Res> {
+  factory $PassportsEndedCopyWith(PassportsEnded value, $Res Function(PassportsEnded) _then) = _$PassportsEndedCopyWithImpl;
+@override @useResult
+$Res call({
+ CalendarDate date, NonEmptyList<Passport> expired
+});
+
+
+
+
+}
+/// @nodoc
+class _$PassportsEndedCopyWithImpl<$Res>
+    implements $PassportsEndedCopyWith<$Res> {
+  _$PassportsEndedCopyWithImpl(this._self, this._then);
+
+  final PassportsEnded _self;
+  final $Res Function(PassportsEnded) _then;
+
+/// Create a copy of TimelineEntry
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? date = null,Object? expired = null,}) {
+  return _then(PassportsEnded(
+date: null == date ? _self.date : date // ignore: cast_nullable_to_non_nullable
+as CalendarDate,expired: null == expired ? _self.expired : expired // ignore: cast_nullable_to_non_nullable
+as NonEmptyList<Passport>,
   ));
 }
 

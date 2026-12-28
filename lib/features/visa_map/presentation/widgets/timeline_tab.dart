@@ -119,7 +119,7 @@ class _Entry extends HookWidget {
                   if (easier > 0) l10n.timelineEasier(easier),
                   if (shorter > 0) l10n.timelineShorter(shorter),
                   if (other > 0) l10n.timelineSameStatus(other),
-                  if (entry.placeChanges.isEmpty) l10n.timelineNoChange,
+                  ?entry.note(l10n),
                 ])
                   Text(line, style: context.textTheme.titleSmall),
                 if (entry.placeChanges.isNotEmpty)

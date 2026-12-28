@@ -780,6 +780,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Nada cambia: tus otros documentos lo compensan.';
 
   @override
+  String get timelineNoPassport =>
+      'Desde este día necesitas un pasaporte válido. Renuévalo antes de viajar.';
+
+  @override
   String timelineChange(String before, String after) {
     return '$before, luego $after';
   }

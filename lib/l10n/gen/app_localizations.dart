@@ -1118,6 +1118,12 @@ abstract class AppLocalizations {
   /// **'Nothing changes: your other documents make up for it.'**
   String get timelineNoChange;
 
+  /// Shown for the day on which the last passport is no longer valid.
+  ///
+  /// In en, this message translates to:
+  /// **'You need a valid passport from this day. Renew it before you travel.'**
+  String get timelineNoPassport;
+
   /// What a country goes from and to. Both are statuses or lengths of stay.
   ///
   /// In en, this message translates to:
