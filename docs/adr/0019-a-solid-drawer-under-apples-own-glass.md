@@ -19,4 +19,5 @@ People can ask iOS and macOS for less transparency. Flutter does not tell an app
 
 - Flutter's tests cannot tap or picture the native views. Widget tests call their callbacks, and goldens show the lookalike.
 - To check by hand: Settings, Accessibility, Display & Text Size, Reduce Transparency. The bar turns solid.
+- Glass grows under a finger, and `cupertino_native_better` cuts its buttons to their size at rest. `Unclipped` paints them in full. For the same reason nothing in a drawer may cover the edge of a button. Hold a button for a second to check.
 - `GlassModalSheet` puts its lower end below the screen when it is fully open. `GlassSheet` makes up for that, so that the bar stays in sight. Check this when upgrading.

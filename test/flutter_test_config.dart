@@ -35,6 +35,7 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) {
       'Image': null,
       'ImageStreamCompleterHandle': null,
       '_CachedImage': null,
+      '_LiveImage': null,
       'ImageInfo': null,
     },
   );

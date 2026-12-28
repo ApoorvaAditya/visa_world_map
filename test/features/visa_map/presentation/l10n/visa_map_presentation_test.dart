@@ -1,6 +1,7 @@
 import 'package:app_core/app_core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart' hide State;
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:visa_world_map/features/places/presentation/l10n/place_names.dart';
 import 'package:visa_world_map/features/travel_documents/domain/failures/travel_documents_failure.dart';
@@ -210,6 +211,43 @@ void main() {
     expect(
       effect(week, entering(VisaType.visaRequired)),
       'From May 1 you need a visa from an embassy',
+    );
+  });
+
+  test('a change without a known reason is named after what comes', () async {
+    await initializeDateFormatting('en');
+    PlaceAccess entering(VisaType type) => PlaceAccess.of(
+      NonEmptyList.of(
+        AccessWay.rule(
+          passport: passportOf('IND'),
+          option: EntryOption(
+            type: type,
+            stay: const None(),
+            condition: const None(),
+          ),
+        ),
+      ),
+    );
+    final entry =
+        PlaceChange.between(
+          placeOf('MEX'),
+          before: entering(VisaType.visaFree),
+          after: entering(VisaType.visaRequired),
+        ).match(
+          () => fail('nothing changes'),
+          (change) => TimelineEntry.changed(
+            date: dateOf('2027-05-01'),
+            // It has nothing to do with Mexico.
+            causes: NonEmptyList.of(TimelineCause.expired(visaOf('USA'))),
+            changes: NonEmptyList.of(change),
+          ),
+        );
+    expect(
+      entry
+          .linesFor(placeOf('MEX'), l10n, PlaceNames(const Locale('en')))
+          .single
+          .reason,
+      AccessStatus.embassy.label(l10n),
     );
   });
 

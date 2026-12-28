@@ -9,6 +9,7 @@ The app should say which visa to get next: the one that opens the most places, o
 ## Decision
 
 - `visaIdeas` adds one made-up visa to the user's documents, asks `accessOn` (ADR 17) again, and compares. No second set of rules, and the count is exactly what the map would gain.
+- The plan (`visasToPlan`) leaves out visas that only open the places they are for.
 - A place is new when it takes an embassy visit today and would not with the visa. Places that only get easier are counted apart.
 - It counts on multiple-entry visas that are valid for long enough, and says what is left with a single entry. Only visas are suggested, no residence permits.
 - Only visas that open more than their own country are listed. The Schengen area is one entry, counted for its best member; the others are named when theirs open less.
