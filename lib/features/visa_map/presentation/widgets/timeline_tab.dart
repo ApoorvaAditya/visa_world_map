@@ -1,5 +1,3 @@
-import 'dart:math';
-
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:fpdart/fpdart.dart' hide State;
 import 'package:material_ui/material_ui.dart';
@@ -33,11 +31,7 @@ class TimelineTab extends HookWidget {
       upcoming: view.timeline.upcoming,
     );
     void showPast() {
-      final position = scroll.position;
-      final target = max(
-        position.minScrollExtent,
-        position.pixels - position.viewportDimension * 0.7,
-      );
+      final target = scroll.position.minScrollExtent;
       if (MediaQuery.disableAnimationsOf(context)) {
         scroll.jumpTo(target);
       } else {
@@ -58,14 +52,19 @@ class TimelineTab extends HookWidget {
         // What stands before this sliver grows upwards from it.
         center: today,
         slivers: [
-          SliverList.builder(
-            itemCount: past.length,
-            // The first one is right above today.
-            itemBuilder: (context, index) => _Entry(
-              entry: past[past.length - 1 - index],
-              today: view.today,
-              peak: view.timeline.peak,
-              startsLine: index == past.length - 1,
+          // Not a lazy list, which would only guess where the first day is.
+          SliverToBoxAdapter(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final (index, entry) in past.indexed)
+                  _Entry(
+                    entry: entry,
+                    today: view.today,
+                    peak: view.timeline.peak,
+                    startsLine: index == 0,
+                  ),
+              ],
             ),
           ),
           SliverToBoxAdapter(

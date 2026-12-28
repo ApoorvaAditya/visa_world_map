@@ -381,6 +381,25 @@ void main() {
       expect(find.textContaining('stay less long'), findsWidgets);
     });
 
+    testWidgets('goes back to the very first day at once', (tester) async {
+      await open(tester, [
+        passportOf('IND', issued: '2010-03-01', expiry: '2035-01-01'),
+        for (final (issuer, year) in [
+          ...[('USA', 2012), ('GBR', 2014), ('CAN', 2016)],
+          ...[('FRA', 2018), ('AUS', 2020), ('JPN', 2022)],
+        ])
+          visaOf(issuer, issued: '$year-05-01', expiry: '${year + 1}-04-30'),
+      ], tab: 'Timeline');
+      final first = find.text('Mar 1, 2010');
+      expect(first.hitTestable(), findsNothing);
+
+      await tester.tap(find.textContaining('earlier events'));
+      await tester.pumpAndSettle();
+      expect(first.hitTestable(), findsOneWidget);
+      final top = tester.getTopLeft(find.byType(TimelineTab)).dy;
+      expect(tester.getTopLeft(first).dy - top, lessThan(40));
+    });
+
     for (final reduceMotion in [false, true]) {
       testWidgets('has the past above today '
           '(reduced motion: $reduceMotion)', (tester) async {
@@ -398,17 +417,6 @@ void main() {
         await tester.pumpAndSettle();
         expect(tester.getTopLeft(today).dy, greaterThan(start));
 
-        await tester.scrollUntilVisible(
-          find.text('May 1, 2024'),
-          -100,
-          scrollable: find
-              .descendant(
-                of: find.byType(TimelineTab),
-                matching: find.byType(Scrollable),
-              )
-              .first,
-        );
-        await tester.pumpAndSettle();
         expect(find.text('2 years and 8 months ago'), findsOneWidget);
         expect(find.text('Your United States visa was issued'), findsOneWidget);
         await tester.tap(find.text('May 1, 2024'));
