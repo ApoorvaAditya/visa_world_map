@@ -111,10 +111,22 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
       - run: flutter pub get
+      # Gradle may take 8 GB (android/gradle.properties). Together with the
+      # emulator that is more than the machine has, and it froze. So most of the
+      # building is done before the emulator starts, and with less memory.
+      - name: Build before the emulator starts
+        run: |
+          mkdir -p ~/.gradle
+          echo 'org.gradle.jvmargs=-Xmx3G -XX:MaxMetaspaceSize=1G' >> ~/.gradle/gradle.properties
+          flutter build apk --debug --flavor development --dart-define-from-file=config/development.json --target integration_test/app_test.dart
+          android/gradlew --project-dir android --stop
+          free -h
       - uses: reactivecircus/android-emulator-runner@v2
+        timeout-minutes: 25
         with:
           api-level: 34
           arch: x86_64
+          ram-size: 2048M
           script: flutter test integration_test --flavor development --dart-define-from-file=config/development.json
 
   # Release builds for every platform, only on main to save CI minutes.
