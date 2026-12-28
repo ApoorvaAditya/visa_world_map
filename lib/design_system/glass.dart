@@ -545,32 +545,41 @@ class GlassTabs<T extends Enum> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = context.colorScheme;
-    // What scrolls below fades out, so it does not compete with the labels.
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          stops: const [0, 0.55],
-          colors: [
-            scheme.surfaceContainerLow.withValues(alpha: 0),
-            scheme.surfaceContainerLow,
-          ],
+    return Stack(
+      children: [
+        // What scrolls below fades out, so it does not compete with the
+        // labels. It can still be tapped.
+        Positioned.fill(
+          child: IgnorePointer(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  stops: const [0, 0.55],
+                  colors: [
+                    scheme.surfaceContainerLow.withValues(alpha: 0),
+                    scheme.surfaceContainerLow,
+                  ],
+                ),
+              ),
+            ),
+          ),
         ),
-      ),
-      child: switch (UiStyle.of(context)) {
-        UiStyle.apple => Padding(
-          // The native bar brings its own space.
-          padding: const EdgeInsets.symmetric(vertical: 8),
-          child: _native(context, scheme),
-        ),
-        UiStyle.appleDrawn ||
-        UiStyle.material => MediaQuery.withClampedTextScaling(
-          // As in Apple's tab bars, the bar does not grow with the text.
-          maxScaleFactor: 1.2,
-          child: _drawn(context, scheme),
-        ),
-      },
+        switch (UiStyle.of(context)) {
+          UiStyle.apple => Padding(
+            // The native bar brings its own space.
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            child: _native(context, scheme),
+          ),
+          UiStyle.appleDrawn ||
+          UiStyle.material => MediaQuery.withClampedTextScaling(
+            // As in Apple's tab bars, the bar does not grow with the text.
+            maxScaleFactor: 1.2,
+            child: _drawn(context, scheme),
+          ),
+        },
+      ],
     );
   }
 
@@ -608,34 +617,40 @@ class GlassTabs<T extends Enum> extends StatelessWidget {
     }
     // The package's own button next to the tabs is an oval. This one is as
     // high as the bar.
-    return SizedBox(
-      height: _nativeHeight,
-      child: Stack(
-        children: [
-          Positioned(
-            left: _margin - _nativeInset,
-            right: _margin + _nativeBar + _gap - _nativeInset,
-            top: 0,
-            bottom: 0,
-            child: bar(withAction: false),
-          ),
-          Positioned(
-            right: _margin,
-            bottom: _nativeInset,
-            width: _nativeBar,
-            height: _nativeBar,
-            child: CNButton.icon(
-              autoHideOnModal: false,
-              icon: CNSymbol(action.sfSymbol, size: 17),
-              semanticLabel: actionLabel,
-              onPressed: onAction,
-              config: const CNButtonConfig(
-                width: _nativeBar,
-                minHeight: _nativeBar,
+    const free = _nativeHeight - _nativeBar - _nativeInset;
+    return Padding(
+      padding: const EdgeInsets.only(top: free),
+      child: SizedBox(
+        height: _nativeHeight - free,
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            Positioned(
+              left: _margin - _nativeInset,
+              right: _margin + _nativeBar + _gap - _nativeInset,
+              // Sticks out, so that touches above the glass go to the list.
+              top: -free,
+              bottom: 0,
+              child: bar(withAction: false),
+            ),
+            Positioned(
+              right: _margin,
+              bottom: _nativeInset,
+              width: _nativeBar,
+              height: _nativeBar,
+              child: CNButton.icon(
+                autoHideOnModal: false,
+                icon: CNSymbol(action.sfSymbol, size: 17),
+                semanticLabel: actionLabel,
+                onPressed: onAction,
+                config: const CNButtonConfig(
+                  width: _nativeBar,
+                  minHeight: _nativeBar,
+                ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

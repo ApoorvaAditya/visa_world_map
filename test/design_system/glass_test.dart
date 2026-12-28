@@ -184,25 +184,35 @@ void main() {
   group('tabs', () {
     _Tab? chosen;
     var searches = 0;
+    var tapsBehind = 0;
 
     Future<void> pumpTabs(WidgetTester tester) async {
       chosen = null;
       searches = 0;
+      tapsBehind = 0;
       await tester.pumpApp(
         GlassScope(
           child: Scaffold(
-            body: Align(
+            body: Stack(
               alignment: Alignment.bottomCenter,
-              child: GlassTabs<_Tab>(
-                values: _Tab.values,
-                selected: _Tab.first,
-                labelOf: (tab) => tab.name,
-                iconOf: (tab) => AppIcons.globe,
-                onChanged: (tab) => chosen = tab,
-                action: AppIcons.search,
-                actionLabel: 'Search',
-                onAction: () => searches++,
-              ),
+              children: [
+                Positioned.fill(
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () => tapsBehind++,
+                  ),
+                ),
+                GlassTabs<_Tab>(
+                  values: _Tab.values,
+                  selected: _Tab.first,
+                  labelOf: (tab) => tab.name,
+                  iconOf: (tab) => AppIcons.globe,
+                  onChanged: (tab) => chosen = tab,
+                  action: AppIcons.search,
+                  actionLabel: 'Search',
+                  onAction: () => searches++,
+                ),
+              ],
             ),
           ),
         ),
@@ -220,6 +230,28 @@ void main() {
       await tester.pumpAndSettle();
       expect(searches, 1);
     });
+
+    testWidgets(
+      'let the list be tapped where it fades out',
+      (tester) async {
+        await pumpTabs(tester);
+        final area = tester.getRect(
+          find.byWidgetPredicate((widget) => widget is GlassTabs),
+        );
+        await tester.tapAt(area.topCenter + const Offset(0, 4));
+        if (defaultTargetPlatform == TargetPlatform.iOS) {
+          // Just above the glass, where the native bar has nothing to show.
+          await tester.tapAt(area.bottomLeft + const Offset(100, -95));
+          expect(tapsBehind, 2);
+        } else {
+          expect(tapsBehind, 1);
+        }
+      },
+      variant: const TargetPlatformVariant({
+        TargetPlatform.iOS,
+        TargetPlatform.android,
+      }),
+    );
 
     const platform = TargetPlatformVariant({
       TargetPlatform.iOS,
