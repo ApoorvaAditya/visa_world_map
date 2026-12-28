@@ -154,6 +154,23 @@ abstract class VisaComparison with _$VisaComparison {
     required VisaVerdict verdict,
   }) = _VisaComparison;
 
+  /// Every visa that would do, the one to get first. The others keep their
+  /// order, after the visa of the place itself.
+  List<VisaIdea> get options => switch (verdict) {
+    OwnVisaOnline() || OwnVisa() => [?own.toNullable(), ...others],
+    OtherVisa(:final idea) => [
+      idea,
+      ?own.toNullable(),
+      ...others.where((other) => other != idea),
+    ],
+  };
+
+  /// Whether it says more than how you get into [place] today. That already
+  /// names the visa of the place itself, so alone it has to open other places.
+  bool get isWorthSaying =>
+      others.isNotEmpty ||
+      own.match(() => false, (own) => own.newBesides(place) > 0);
+
   /// `None` when you need no visa for [place], or no visa is known to help.
   static Option<VisaComparison> between(MapView view, PlaceCode place) {
     final status = view.access[place]?.status ?? AccessStatus.noData;

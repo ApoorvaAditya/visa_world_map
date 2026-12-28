@@ -439,7 +439,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get otherWaysTitle => 'Other ways in';
 
   @override
-  String get notesTitle => 'Notes from Wikipedia, in English';
+  String get notesTitle => 'Notes';
+
+  @override
+  String get notesTitleEnglish => 'Notes, in English';
 
   @override
   String get changesTitle => 'What will change';
@@ -447,6 +450,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String changeItem(String date, String status) {
     return 'From $date: $status';
+  }
+
+  @override
+  String changeNoPassport(String date, String document) {
+    return 'From $date: your $document is no longer valid';
   }
 
   @override
@@ -937,38 +945,35 @@ class AppLocalizationsEn extends AppLocalizations {
   String get compareTitle => 'Which visa to get';
 
   @override
-  String get compareOwnOnline =>
-      'Get its own visa. You can apply online, without an embassy visit.';
+  String get compareOwnTitle => 'Its own visa';
 
   @override
-  String get compareOwn =>
-      'Get its own visa. No other visa lets you in and opens more.';
-
-  @override
-  String compareOther(String visa, int count) {
+  String compareOwnOnly(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other:
-          'Best choice: $visa. It lets you in here and opens $count other new places.',
-      one:
-          'Best choice: $visa. It lets you in here and opens 1 other new place.',
-      zero: 'Best choice: $visa. It lets you in here.',
+      other: 'Its own visa opens $count other new places',
+      one: 'Its own visa opens 1 other new place',
     );
     return '$_temp0';
   }
 
   @override
-  String get compareOwnTitle => 'Its own visa';
+  String get compareBest => 'Best choice';
 
   @override
-  String compareBesides(int count) {
+  String compareEntry(String entry) {
+    return '$entry, with:';
+  }
+
+  @override
+  String compareBesides(String application, int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Opens $count other new places',
-      one: 'Opens 1 other new place',
-      zero: 'Opens no other new place',
+      other: '$application, opens $count other new places',
+      one: '$application, opens 1 other new place',
+      zero: '$application',
     );
     return '$_temp0';
   }
@@ -977,7 +982,4 @@ class AppLocalizationsEn extends AppLocalizations {
   String planExamples(String places) {
     return 'Such as $places';
   }
-
-  @override
-  String get compareConditions => 'Check its conditions below.';
 }

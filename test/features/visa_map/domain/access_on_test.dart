@@ -233,6 +233,23 @@ void main() {
       expect(suggest('PER', [india]).first.tooShort, const None());
     });
 
+    test('has only permits left next to a comparison of new visas', () {
+      List<AcceptedDocument> left(EaseSuggestion suggestion) => suggestion
+          .besidesNewVisas
+          .match(() => const [], (rest) => rest.accepts.items);
+      expect(left(suggest('MEX', [india]).single), [
+        AcceptedDocument.permanentPermit,
+      ]);
+      expect(left(suggest('IRL', [india]).single), isEmpty);
+
+      // One of yours that ends too soon is not a new visa.
+      final peru = suggest('PER', [
+        india,
+        visaOf('USA', expiry: '2027-02-14'),
+      ]).first;
+      expect(peru.besidesNewVisas, Some(peru));
+    });
+
     test('says that a Schengen visa covers France', () {
       final france = suggest('FRA', [india]).single;
       expect(france.status, AccessStatus.covered);

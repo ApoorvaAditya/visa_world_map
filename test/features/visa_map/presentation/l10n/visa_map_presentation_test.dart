@@ -157,6 +157,36 @@ void main() {
     });
   });
 
+  test('a change only says what is new', () {
+    PlaceAccess entering(VisaType type, [Stay? stay]) => PlaceAccess.of(
+      NonEmptyList.of(
+        AccessWay.rule(
+          passport: passportOf('IND'),
+          option: EntryOption(
+            type: type,
+            stay: Option.fromNullable(stay),
+            condition: const None(),
+          ),
+        ),
+      ),
+    );
+    String news(PlaceAccess before, PlaceAccess after) => PlaceChange.between(
+      placeOf('MEX'),
+      before: before,
+      after: after,
+    ).match(() => fail('nothing changes'), (change) => change.news(l10n));
+    final month = entering(VisaType.visaFree, Stay.upTo(periodOf('P1M')));
+    final week = entering(VisaType.visaFree, Stay.upTo(periodOf('P1W')));
+
+    expect(news(month, week), 'Up to 1 week');
+    expect(news(month, entering(VisaType.visaFree)), 'No visa');
+    expect(
+      news(entering(VisaType.visaRequired), week),
+      'No visa, Up to 1 week',
+    );
+    expect(news(week, entering(VisaType.visaRequired)), 'Embassy');
+  });
+
   test('issuers can be zones', () {
     final names = PlaceNames(const Locale('en'));
     expect(

@@ -438,7 +438,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get otherWaysTitle => 'Otras formas de entrar';
 
   @override
-  String get notesTitle => 'Notas de Wikipedia, en inglés';
+  String get notesTitle => 'Notas';
+
+  @override
+  String get notesTitleEnglish => 'Notas, en inglés';
 
   @override
   String get changesTitle => 'Qué va a cambiar';
@@ -446,6 +449,11 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String changeItem(String date, String status) {
     return 'A partir del $date: $status';
+  }
+
+  @override
+  String changeNoPassport(String date, String document) {
+    return 'A partir del $date: tu $document ya no sirve';
   }
 
   @override
@@ -942,37 +950,35 @@ class AppLocalizationsEs extends AppLocalizations {
   String get compareTitle => 'Qué visado pedir';
 
   @override
-  String get compareOwnOnline =>
-      'Pide su propio visado. Se solicita en línea, sin visitar una embajada.';
+  String get compareOwnTitle => 'Su propio visado';
 
   @override
-  String get compareOwn =>
-      'Pide su propio visado. Ningún otro te deja entrar y abre más.';
-
-  @override
-  String compareOther(String visa, int count) {
+  String compareOwnOnly(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other:
-          'Mejor opción: $visa. Te deja entrar aquí y abre $count lugares nuevos más.',
-      one: 'Mejor opción: $visa. Te deja entrar aquí y abre 1 lugar nuevo más.',
-      zero: 'Mejor opción: $visa. Te deja entrar aquí.',
+      other: 'Su propio visado abre $count lugares nuevos más',
+      one: 'Su propio visado abre 1 lugar nuevo más',
     );
     return '$_temp0';
   }
 
   @override
-  String get compareOwnTitle => 'Su propio visado';
+  String get compareBest => 'Mejor opción';
 
   @override
-  String compareBesides(int count) {
+  String compareEntry(String entry) {
+    return '$entry, con:';
+  }
+
+  @override
+  String compareBesides(String application, int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Abre $count lugares nuevos más',
-      one: 'Abre 1 lugar nuevo más',
-      zero: 'No abre ningún otro lugar nuevo',
+      other: '$application, abre $count lugares nuevos más',
+      one: '$application, abre 1 lugar nuevo más',
+      zero: '$application',
     );
     return '$_temp0';
   }
@@ -981,7 +987,4 @@ class AppLocalizationsEs extends AppLocalizations {
   String planExamples(String places) {
     return 'Por ejemplo, $places';
   }
-
-  @override
-  String get compareConditions => 'Consulta abajo sus condiciones.';
 }

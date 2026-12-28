@@ -776,11 +776,17 @@ abstract class AppLocalizations {
   /// **'Other ways in'**
   String get otherWaysTitle;
 
-  /// Heading above remarks that are not translated.
+  /// Heading above remarks about a country.
   ///
   /// In en, this message translates to:
-  /// **'Notes from Wikipedia, in English'**
+  /// **'Notes'**
   String get notesTitle;
+
+  /// Heading above remarks that are not translated, when the app is not in English.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes, in English'**
+  String get notesTitleEnglish;
 
   /// Heading above future changes for one country.
   ///
@@ -793,6 +799,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'From {date}: {status}'**
   String changeItem(String date, String status);
+
+  /// On the page of a country, for the day on which the last passport is no longer valid. The document comes from the document messages.
+  ///
+  /// In en, this message translates to:
+  /// **'From {date}: your {document} is no longer valid'**
+  String changeNoPassport(String date, String document);
 
   /// Label of the button that goes from one country back to the list.
   ///
@@ -1310,47 +1322,41 @@ abstract class AppLocalizations {
   /// **'Which visa to get'**
   String get compareTitle;
 
-  /// Advice for one country.
-  ///
-  /// In en, this message translates to:
-  /// **'Get its own visa. You can apply online, without an embassy visit.'**
-  String get compareOwnOnline;
-
-  /// Advice for one country.
-  ///
-  /// In en, this message translates to:
-  /// **'Get its own visa. No other visa lets you in and opens more.'**
-  String get compareOwn;
-
-  /// Advice for one country, when the visa of another one is worth more.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =0{Best choice: {visa}. It lets you in here.} =1{Best choice: {visa}. It lets you in here and opens 1 other new place.} other{Best choice: {visa}. It lets you in here and opens {count} other new places.}}'**
-  String compareOther(String visa, int count);
-
   /// The visa of the country the page is about.
   ///
   /// In en, this message translates to:
   /// **'Its own visa'**
   String get compareOwnTitle;
 
-  /// What a visa does besides letting you into the country the page is about.
+  /// The only visa for the country the page is about, when it is good for others too.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =0{Opens no other new place} =1{Opens 1 other new place} other{Opens {count} other new places}}'**
-  String compareBesides(int count);
+  /// **'{count, plural, =1{Its own visa opens 1 other new place} other{Its own visa opens {count} other new places}}'**
+  String compareOwnOnly(int count);
+
+  /// Small mark next to the visa to get, in a list of several.
+  ///
+  /// In en, this message translates to:
+  /// **'Best choice'**
+  String get compareBest;
+
+  /// Above one or more visas of other countries: how each of them lets you into the country the page is about.
+  ///
+  /// In en, this message translates to:
+  /// **'{entry}, with:'**
+  String compareEntry(String entry);
+
+  /// Below a visa: where to apply, and what it does besides letting you into the country the page is about.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{{application}} =1{{application}, opens 1 other new place} other{{application}, opens {count} other new places}}'**
+  String compareBesides(String application, int count);
 
   /// A few of the places that a visa opens. They are a list of names.
   ///
   /// In en, this message translates to:
   /// **'Such as {places}'**
   String planExamples(String places);
-
-  /// Follows the advice to get the visa of another country, when that visa only works under conditions.
-  ///
-  /// In en, this message translates to:
-  /// **'Check its conditions below.'**
-  String get compareConditions;
 }
 
 class _AppLocalizationsDelegate

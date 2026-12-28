@@ -167,6 +167,36 @@ void main() {
       );
     });
 
+    test('the options start with the best one, and name each once', () {
+      List<Issuer> options(String place) => [
+        for (final idea in compare(holding([india]), place).options)
+          idea.issuer,
+      ];
+      // Another one is best; its own comes next.
+      expect(options('MEX').take(3), [
+        schengen,
+        country('MEX'),
+        country('USA'),
+      ]);
+      expect(options('MEX'), hasLength(6));
+      // Its own is best.
+      expect(options('GBR').first, country('GBR'));
+      expect(options('BRA'), [country('BRA')]);
+      // There is none of its own.
+      expect(options('PRI').first, country('USA'));
+      for (final place in ['MEX', 'GBR', 'PRI']) {
+        expect(options(place).toSet(), hasLength(options(place).length));
+      }
+    });
+
+    test('its own visa alone is worth saying when it opens other places', () {
+      final view = holding([india]);
+      expect(compare(view, 'BRA').isWorthSaying, isFalse);
+      expect(compare(view, 'NOR').isWorthSaying, isTrue);
+      expect(compare(view, 'MEX').isWorthSaying, isTrue);
+      expect(compare(view, 'PRI').isWorthSaying, isTrue);
+    });
+
     test('there is nothing to compare without a need for a visa', () {
       Option<VisaComparison> between(MapView view, PlaceCode place) =>
           VisaComparison.between(view, place);

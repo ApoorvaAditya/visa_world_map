@@ -13,6 +13,9 @@ import 'package:visa_world_map/features/visa_map/domain/value_objects/access_sta
 
 part 'map_view.freezed.dart';
 
+/// A passport of yours that has expired, and its last day.
+typedef EndedPassport = ({Passport passport, CalendarDate lastDay});
+
 /// What a loaded map shows: the rules, applied to your documents on a day.
 ///
 /// `copyWith` is disabled: [access] and [timeline] follow from the documents
@@ -120,6 +123,21 @@ abstract class MapView with _$MapView {
 
   /// The passports that count on the day shown.
   List<Passport> get passports => _passportsOn(date, documents);
+
+  /// The passport that expired last, when none counts on the day shown.
+  /// `None` while one counts, and when you have added none.
+  Option<EndedPassport> get endedPassport => passports.isNotEmpty
+      ? const None()
+      : [
+              for (final passport in documents.whereType<Passport>())
+                if (passport.expiry case Some(value: final lastDay))
+                  (passport: passport, lastDay: lastDay),
+            ]
+            .sortWith(
+              (ended) => ended.lastDay,
+              Order.from<CalendarDate>((a, b) => b.compareTo(a)),
+            )
+            .firstOption;
 
   /// Whether the filter lets [place] through.
   bool shows(PlaceCode place) =>

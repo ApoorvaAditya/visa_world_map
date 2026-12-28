@@ -32,17 +32,21 @@ abstract class EaseSuggestion with _$EaseSuggestion {
   }) = _EaseSuggestion;
   const new _();
 
-  /// Whether a new visa is all there is to it: no permit would do, and
-  /// nothing that you already hold.
-  bool get isOnlyAboutNewVisas =>
-      tooShort.isNone() &&
-      accepts.items.every(
-        (document) => switch (document) {
-          AcceptedDocument.singleVisa || AcceptedDocument.multipleVisa => true,
-          AcceptedDocument.temporaryPermit ||
-          AcceptedDocument.permanentPermit => false,
-        },
-      );
+  /// What is left of it next to a comparison of new visas: the permits that
+  /// would do. All of it when a document of yours only ends too soon, and
+  /// `None` when it is about new visas alone.
+  Option<EaseSuggestion> get besidesNewVisas => tooShort.isSome()
+      ? Some(this)
+      : NonEmptyList.fromList([
+          for (final document in accepts.items)
+            if (switch (document) {
+              AcceptedDocument.singleVisa ||
+              AcceptedDocument.multipleVisa => false,
+              AcceptedDocument.temporaryPermit ||
+              AcceptedDocument.permanentPermit => true,
+            })
+              document,
+        ]).map((permits) => copyWith(accepts: permits));
 }
 
 /// What would make [place] easier to enter than [current], easiest first.

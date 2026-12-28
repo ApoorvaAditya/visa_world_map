@@ -10,17 +10,16 @@ import 'package:visa_world_map/features/places/presentation/widgets/place_flag.d
 import 'package:visa_world_map/features/travel_documents/domain/value_objects/calendar_date.dart';
 import 'package:visa_world_map/features/visa_map/domain/entities/map_view.dart';
 import 'package:visa_world_map/features/visa_map/domain/entities/place_access.dart';
-import 'package:visa_world_map/features/visa_map/domain/entities/visa_catalog.dart';
 import 'package:visa_world_map/features/visa_map/domain/services/ease_suggestions.dart';
 import 'package:visa_world_map/features/visa_map/domain/services/visa_advice.dart';
 import 'package:visa_world_map/features/visa_map/domain/value_objects/access_status.dart';
-import 'package:visa_world_map/features/visa_map/domain/value_objects/localized_text.dart';
 import 'package:visa_world_map/features/visa_map/presentation/bloc/visa_map_bloc.dart';
 import 'package:visa_world_map/features/visa_map/presentation/l10n/visa_map_presentation.dart';
 import 'package:visa_world_map/features/visa_map/presentation/pages/home_panel.dart';
 import 'package:visa_world_map/features/visa_map/presentation/routes/map_route.dart';
-import 'package:visa_world_map/features/visa_map/presentation/widgets/open_link.dart';
+import 'package:visa_world_map/features/visa_map/presentation/widgets/fact_card.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/status_mark.dart';
+import 'package:visa_world_map/features/visa_map/presentation/widgets/visa_comparison.dart';
 import 'package:visa_world_map/l10n/l10n.dart';
 import 'package:visa_world_map/theme/theme_context.dart';
 
@@ -111,29 +110,44 @@ class _Details extends HookWidget {
     final l10n = context.l10n;
     final access = view.access[place.code] ?? PlaceAccess.noData;
     final comparison = useMemoized(
-      () => VisaComparison.between(view, place.code),
+      () => VisaComparison.between(
+        view,
+        place.code,
+      ).filter((comparison) => comparison.isWorthSaying),
       // The filter of the map does not matter here.
       [view.catalog, view.documents, view.date, place.code],
     );
-    final suggestions =
-        easeSuggestions(
-              place: place.code,
-              current: access.status,
-              date: view.date,
-              documents: view.documents,
-              catalog: view.catalog,
-            )
-            // The comparison already says so.
-            .where((s) => comparison.isNone() || !s.isOnlyAboutNewVisas)
-            .toList();
+    // Two visas of one country open the same way in: once is enough.
+    final seen = <Object>{};
+    final ways = [
+      for (final way in access.ways)
+        if (seen.add((
+          way.label(l10n),
+          way.stay,
+          way.source(l10n, context.placeNames),
+          way.condition,
+        )))
+          way,
+    ];
+    final suggestions = <EaseSuggestion>{
+      for (final suggestion in easeSuggestions(
+        place: place.code,
+        current: access.status,
+        date: view.date,
+        documents: view.documents,
+        catalog: view.catalog,
+      ))
+        // The comparison already names the visas.
+        ?(comparison.isNone() ? Some(suggestion) : suggestion.besidesNewVisas)
+            .toNullable(),
+    };
     final changes = [
       for (final entry in view.timeline)
-        for (final change in entry.placeChanges)
-          if (change.place == place.code && entry.date.isAfter(view.date))
-            (entry.date, change.after),
+        if (entry.date.isAfter(view.date))
+          ...entry.linesFor(place.code, l10n, context.placeNames),
     ];
     // Notes belong to the passport that gives the best way in.
-    final rules = access.best
+    final notes = access.best
         .flatMap(
           (way) => switch (way) {
             RuleWay(:final passport) || PerkWay(:final passport) =>
@@ -141,65 +155,65 @@ class _Details extends HookWidget {
             HomeWay() || CoveredWay() => const None(),
           },
         )
-        .toNullable();
-    final notes =
-        rules
-            ?.requirementOn(view.date, place.code)
-            .match(() => const <String>[], (r) => r.notes) ??
-        const <String>[];
+        .flatMap((rules) => rules.requirementOn(view.date, place.code))
+        .match(() => const <String>[], (requirement) => requirement.notes);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         SizedBox(height: context.spacing.md),
-        if (access.ways case [final best, ...final others]) ...[
-          _Card(
+        if (ways case [final best, ...final others]) ...[
+          FactCard(
             tint: best.status.colorIn(context.mapColors),
             children: [_Way(way: best, date: view.date, isBest: true)],
           ),
           if (others.isNotEmpty)
-            _Card(
+            FactCard(
               title: l10n.otherWaysTitle,
               children: [
-                for (final way in others) _Way(way: way, date: view.date),
+                for (final way in others)
+                  _Way(
+                    way: way,
+                    date: view.date,
+                    // Once is enough.
+                    showsSource:
+                        way.source(l10n, context.placeNames) !=
+                        best.source(l10n, context.placeNames),
+                  ),
               ],
             ),
-        ] else
-          _Card(
+        ] else if (view.endedPassport case Some(value: final ended))
+          _Ended(ended)
+        else ...[
+          FactCard(
             children: [
               StatusLabel(access.status, style: context.textTheme.titleLarge),
             ],
           ),
-        if (access.status == AccessStatus.notSet)
-          const Center(child: AddPassportButton()),
+          if (access.status == AccessStatus.notSet)
+            const Center(child: AddPassportButton()),
+        ],
         if (changes.isNotEmpty)
-          _Card(
+          FactCard(
             title: l10n.changesTitle,
             children: [
-              for (final (date, after) in changes)
-                StatusLabel(
-                  after.status,
-                  text: l10n.changeItem(
-                    date.label(l10n),
-                    [
-                      after.status.label(l10n),
-                      ?after.stayLabel(l10n),
-                    ].join(', '),
-                  ),
-                ),
+              for (final (:status, :text) in changes)
+                StatusLabel(status, text: text),
             ],
           ),
         if (comparison case Some(value: final comparison))
-          _Comparison(comparison),
+          VisaComparisonCard(comparison),
         if (suggestions.isNotEmpty)
-          _Card(
+          FactCard(
             title: l10n.easierTitle,
             children: [
               for (final suggestion in suggestions) _Suggestion(suggestion),
             ],
           ),
         if (notes.isNotEmpty)
-          _Card(
-            title: l10n.notesTitle,
+          FactCard(
+            title: Localizations.localeOf(context).languageCode == 'en'
+                ? l10n.notesTitle
+                : l10n.notesTitleEnglish,
             children: [
               for (final note in notes)
                 // Read out as what it is, whatever the language of the app.
@@ -210,22 +224,42 @@ class _Details extends HookWidget {
                 ),
             ],
           ),
-        if (rules case PassportRules(:final source))
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: TextButton.icon(
-              icon: Icon(AppIcons.link.of(context)),
-              label: Text(l10n.aboutRulesSource(source.date.label(l10n))),
-              onPressed: () => openLink(context, source.url),
+      ],
+    );
+  }
+}
+
+/// Stands in for the answer when no passport counts any more.
+class _Ended extends StatelessWidget {
+  const new(this.ended);
+
+  final EndedPassport ended;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final passport = ended.passport;
+    return FactCard(
+      children: [
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: context.spacing.xs,
+          children: [
+            StatusLabel(
+              AccessStatus.notSet,
+              text: l10n.causeExpired(
+                passport.inSentence(l10n, context.placeNames),
+              ),
+              style: context.textTheme.titleLarge,
             ),
-          ),
-        Padding(
-          padding: EdgeInsets.symmetric(horizontal: context.spacing.sm),
-          child: Text(
-            l10n.aboutDisclaimer,
-            style: context.textTheme.bodySmall?.copyWith(
-              color: context.colorScheme.onSurfaceVariant,
-            ),
+            FactDetail(l10n.expiredOn(ended.lastDay.label(l10n))),
+          ],
+        ),
+        Center(
+          child: FilledButton(
+            onPressed: () =>
+                EditDocumentRoute(id: passport.id.value).push<void>(context),
+            child: Text(l10n.editDocument),
           ),
         ),
       ],
@@ -233,81 +267,22 @@ class _Details extends HookWidget {
   }
 }
 
-/// A group of facts, with lines between them.
-class _Card extends StatelessWidget {
-  const new({required this.children, this.title, this.tint});
-
-  final List<Widget> children;
-  final String? title;
-
-  /// Colours the card a little, for the answer itself.
-  final Color? tint;
-
-  @override
-  Widget build(BuildContext context) {
-    final onSurface = context.colorScheme.onSurface;
-    return Padding(
-      padding: EdgeInsets.only(bottom: context.spacing.md),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: context.spacing.sm,
-        children: [
-          if (title case final title?)
-            Padding(
-              padding: EdgeInsets.only(
-                left: context.spacing.sm,
-                right: context.spacing.sm,
-                top: context.spacing.sm,
-              ),
-              child: Semantics(
-                header: true,
-                child: Text(title, style: context.textTheme.titleMedium),
-              ),
-            ),
-          DecoratedBox(
-            decoration: ShapeDecoration(
-              shape: RoundedSuperellipseBorder(
-                borderRadius: BorderRadius.circular(22),
-              ),
-              color:
-                  tint?.withValues(alpha: 0.2) ??
-                  onSurface.withValues(alpha: 0.07),
-            ),
-            child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: context.spacing.md),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  for (final (index, child) in children.indexed) ...[
-                    if (index > 0)
-                      Divider(
-                        height: 1,
-                        thickness: 0.5,
-                        color: onSurface.withValues(alpha: 0.15),
-                      ),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 14),
-                      child: child,
-                    ),
-                  ],
-                ],
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 class _Way extends StatelessWidget {
-  const new({required this.way, required this.date, this.isBest = false});
+  const new({
+    required this.way,
+    required this.date,
+    this.isBest = false,
+    this.showsSource = true,
+  });
 
   final AccessWay way;
 
   /// The day shown.
   final CalendarDate date;
   final bool isBest;
+
+  /// Whether to say which documents it takes.
+  final bool showsSource;
 
   @override
   Widget build(BuildContext context) {
@@ -334,94 +309,11 @@ class _Way extends StatelessWidget {
         ),
         if (stay != null)
           Text(stay.label(l10n), style: context.textTheme.bodyLarge),
-        _Small(way.source(l10n, context.placeNames)),
-        if (validity != null) _Small(validity),
-        if (required != null) _Small(required),
+        if (showsSource) FactDetail(way.source(l10n, context.placeNames)),
+        if (validity != null) FactDetail(validity),
+        if (required != null) FactDetail(required),
         if (way.condition case Some(value: final condition))
-          _Condition(condition),
-      ],
-    );
-  }
-}
-
-/// Which visa to get for this country: its own, or one that opens others on
-/// the way.
-class _Comparison extends StatelessWidget {
-  const new(this.comparison);
-
-  final VisaComparison comparison;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final names = context.placeNames;
-    return _Card(
-      title: l10n.compareTitle,
-      children: [
-        Text(switch (comparison.verdict) {
-          OwnVisaOnline() => l10n.compareOwnOnline,
-          OwnVisa() => l10n.compareOwn,
-          OtherVisa(:final idea) => [
-            l10n.compareOther(
-              idea.issuer.visaLabel(l10n, names),
-              idea.newBesides(comparison.place),
-            ),
-            if (idea
-                .changeOf(comparison.place)
-                .match(() => false, (change) => change.after.hasCondition))
-              l10n.compareConditions,
-          ].join(' '),
-        }, style: context.textTheme.titleMedium),
-        if (comparison.own case Some(value: final own))
-          _Choice(
-            idea: own,
-            place: comparison.place,
-            title: l10n.compareOwnTitle,
-          ),
-        for (final idea in comparison.others)
-          _Choice(
-            idea: idea,
-            place: comparison.place,
-            title: idea.issuer.visaLabel(l10n, names),
-          ),
-      ],
-    );
-  }
-}
-
-/// A visa that gets you into [place], and what else it does.
-class _Choice extends StatelessWidget {
-  const new({required this.idea, required this.place, required this.title});
-
-  final VisaIdea idea;
-  final PlaceCode place;
-  final String title;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final way = idea.changeOf(place).flatMap((change) => change.after.best);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: context.spacing.xs,
-      children: [
-        Text(title, style: context.textTheme.titleMedium),
-        // Its own visa is for here, so only another one has to say how.
-        if (way case Some(value: final PerkWay way)) ...[
-          StatusLabel(
-            way.status,
-            text: [
-              way.label(l10n),
-              ?way.stay.toNullable()?.label(l10n),
-            ].join(', '),
-          ),
-          if (way.perk.validity.label(l10n) case final String validity)
-            _Small(validity),
-          if (way.condition case Some(value: final condition))
-            _Condition(condition),
-        ],
-        _Small(idea.application.label(l10n)),
-        _Small(l10n.compareBesides(idea.newBesides(place))),
+          FactCondition(condition),
       ],
     );
   }
@@ -458,7 +350,7 @@ class _Suggestion extends StatelessWidget {
           ),
         ),
         if (suggestion.validity.label(l10n) case final String validity)
-          _Small(validity),
+          FactDetail(validity),
         if (suggestion.tooShort case Some(
           value: (:final document, :final lastDay),
         ))
@@ -469,32 +361,8 @@ class _Suggestion extends StatelessWidget {
             ),
           ),
         if (suggestion.condition case Some(value: final condition))
-          _Condition(condition),
+          FactCondition(condition),
       ],
     );
   }
-}
-
-class _Condition extends StatelessWidget {
-  const new(this.text);
-
-  final LocalizedText text;
-
-  @override
-  Widget build(BuildContext context) =>
-      _Small(text.inLanguage(Localizations.localeOf(context).languageCode));
-}
-
-class _Small extends StatelessWidget {
-  const new(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Text(
-    text,
-    style: context.textTheme.bodyMedium?.copyWith(
-      color: context.colorScheme.onSurfaceVariant,
-    ),
-  );
 }

@@ -2,6 +2,7 @@ import 'package:app_core/app_core.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:visa_world_map/design_system/app_icon.dart';
+import 'package:visa_world_map/features/places/domain/value_objects/place_code.dart';
 import 'package:visa_world_map/features/places/presentation/l10n/place_names.dart';
 import 'package:visa_world_map/features/travel_documents/domain/entities/travel_document.dart';
 import 'package:visa_world_map/features/travel_documents/domain/failures/travel_documents_failure.dart';
@@ -252,6 +253,12 @@ extension VisaApplicationPresentation on VisaApplication {
     VisaApplication.online => l10n.applyOnline,
     VisaApplication.embassy => l10n.applyEmbassy,
   };
+
+  /// One or two words, the same as in the legend of the map.
+  String shortLabel(AppLocalizations l10n) => switch (this) {
+    VisaApplication.online => l10n.statusOnline,
+    VisaApplication.embassy => l10n.statusEmbassy,
+  };
 }
 
 /// How the validity that a rule asks for reads.
@@ -341,6 +348,46 @@ extension TimelineEntryPresentation on TimelineEntry {
     NothingChanged() => l10n.timelineNoChange,
     PassportsEnded() => l10n.timelineNoPassport,
   };
+
+  /// What it means for [place], a line each, with the status from then on.
+  List<({AccessStatus status, String text})> linesFor(
+    PlaceCode place,
+    AppLocalizations l10n,
+    PlaceNames names,
+  ) => switch (this) {
+    AccessChanged(:final changes) => [
+      for (final change in changes.items)
+        if (change.place == place)
+          (
+            status: change.after.status,
+            text: l10n.changeItem(date.label(l10n), change.news(l10n)),
+          ),
+    ],
+    NothingChanged() => const [],
+    PassportsEnded(:final expired) => [
+      for (final passport in expired.items)
+        (
+          status: AccessStatus.notSet,
+          text: l10n.changeNoPassport(
+            date.label(l10n),
+            passport.inSentence(l10n, names),
+          ),
+        ),
+    ],
+  };
+}
+
+/// How a change for one place reads.
+extension PlaceChangePresentation on PlaceChange {
+  /// Only what is new: the stay alone when you enter in the same way.
+  String news(AppLocalizations l10n) {
+    final stay = after.stayLabel(l10n);
+    return [
+      if (before.status != after.status || stay == null)
+        after.status.label(l10n),
+      ?stay,
+    ].join(', ');
+  }
 }
 
 /// What to tell the user when documents cannot be stored.
