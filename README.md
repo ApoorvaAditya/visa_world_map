@@ -93,6 +93,7 @@ feature flags are deliberately not bundled: you choose them per app.
 [`docs/architecture.md`](docs/architecture.md) has the diagrams (layers, error
 flow, packages, startup, requests, sessions) and
 [`docs/adr/`](docs/adr/README.md) records why each choice was made.
+[`docs/ideas.md`](docs/ideas.md) lists what could come later.
 
 ## Optional git hook
 
