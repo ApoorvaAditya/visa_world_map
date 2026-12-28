@@ -63,6 +63,7 @@ flowchart TB
   App --> Core
   App --> Responsive[app_responsive]
   App --> Url[app_url]
+  App --> Globe[world_globe<br/>Apple's globe, iOS and macOS]
   Url --> Core
     Push[app_push] --> Core
     PushFcm[app_push_fcm] --> Push

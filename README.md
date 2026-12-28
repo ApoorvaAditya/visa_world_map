@@ -82,7 +82,8 @@ into. Each has its own README with native setup.
 | [`app_url`](packages/app_url) | Open web links, email composer and dialer safely |
 | [`app_responsive`](packages/app_responsive) | Window size classes, fold-aware two-pane, adaptive navigation |
 
-`packages/app_core` is the shared kernel (not optional). To opt in: add the
+[`packages/world_globe`](packages/world_globe) is Apple's globe with coloured
+land, and `packages/app_core` is the shared kernel (neither is optional). To opt in: add the
 path dependency to `pubspec.yaml`, list the package's module in
 `lib/di/injection.dart`, and regenerate. Vendor backends for analytics and
 feature flags are deliberately not bundled: you choose them per app.

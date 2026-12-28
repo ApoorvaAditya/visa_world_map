@@ -1,46 +1,63 @@
+import 'dart:async';
+
 import 'package:cupertino_native_better/cupertino_native_better.dart'
     show CNButton;
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart' hide State;
-import 'package:mapkit_flutter/mapkit_flutter.dart';
-import 'package:mapkit_flutter/src/messages.g.dart';
-import 'package:mapkit_flutter/src/mk_map_view.dart'
-    show MKMapViewControllerOverride;
-import 'package:mapkit_flutter/src/mk_map_view_controller.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:visa_world_map/design_system/glass.dart';
 import 'package:visa_world_map/features/places/domain/value_objects/place_code.dart';
 import 'package:visa_world_map/features/visa_map/domain/entities/world_outline.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/world_map.dart';
 import 'package:visa_world_map/theme/map_colors.dart';
+import 'package:world_globe/world_globe.dart';
 
 import '../../../../helpers/fixtures.dart';
 import '../../../../helpers/pump_app.dart';
 import '../../../../helpers/visa_data.dart';
 
-/// Keeps what MapKit was told.
-class _Host implements MapKitHostApi {
-  final List<(PlatformMapCamera, bool)> cameras = [];
-
-  @override
-  Future<void> setCamera(PlatformMapCamera camera, bool animated) async =>
-      cameras.add((camera, animated));
-
-  @override
-  Future<void> noSuchMethod(Invocation invocation) async {}
-}
-
 void main() {
   late WorldOutline outline;
   setUpAll(() async => outline = (await shippedData()).outline);
 
-  late _Host host;
   late List<PlaceCode> taps;
+
+  /// What MapKit's side was told after it was made.
+  late List<MethodCall> told;
   setUp(() {
-    host = _Host();
     taps = [];
+    told = [];
+    final messenger =
+        TestWidgetsFlutterBinding.ensureInitialized().defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(SystemChannels.platform_views, (
+      call,
+    ) async {
+      if (call.arguments case {'id': final int id, 'viewType': 'world_globe'}
+          when call.method == 'create') {
+        messenger.setMockMethodCallHandler(
+          MethodChannel('world_globe/$id'),
+          (call) async => told.add(call),
+        );
+        return null;
+      }
+      // The buttons stay without their native view: they do not dispose what
+      // they make for it.
+      if (call.method == 'create') await Completer<void>().future;
+      return null;
+    });
+    addTearDown(
+      () => messenger.setMockMethodCallHandler(
+        SystemChannels.platform_views,
+        null,
+      ),
+    );
   });
+
+  Iterable<Object?> to(String method) => told
+      .where((call) => call.method == method)
+      .map((call) => call.arguments as Object?);
 
   Future<void> pump(
     WidgetTester tester, {
@@ -54,23 +71,19 @@ void main() {
       MediaQuery(
         data: MediaQueryData(disableAnimations: reduceMotion),
         child: GlassScope(
-          child: MKMapViewControllerOverride(
-            create: (sink) =>
-                MKMapViewControllerImpl(viewId: 1, sink: sink, hostApi: host),
-            child: WorldMap(
-              outline: outline,
-              lit:
-                  lit ??
-                  {
-                    placeOf('IND'): MapColors.home,
-                    placeOf('MDV'): MapColors.greenToRed.noVisa,
-                  },
-              selected: selected,
-              start: Some(placeOf('IND')),
-              turnTo: const {},
-              covered: covered,
-              onSelected: taps.add,
-            ),
+          child: WorldMap(
+            outline: outline,
+            lit:
+                lit ??
+                {
+                  placeOf('IND'): MapColors.home,
+                  placeOf('MDV'): MapColors.greenToRed.noVisa,
+                },
+            selected: selected,
+            start: Some(placeOf('IND')),
+            turnTo: const {},
+            covered: covered,
+            onSelected: taps.add,
           ),
         ),
       ),
@@ -78,109 +91,121 @@ void main() {
     if (settle) await tester.pumpAndSettle();
   }
 
-  MKMapView map(WidgetTester tester) => tester.widget(find.byType(MKMapView));
+  WorldGlobe globe(WidgetTester tester) =>
+      tester.widget(find.byType(WorldGlobe));
 
-  MKPolygon shapeOf(WidgetTester tester, String code) {
-    final index = outline.shapes.indexWhere(
-      (s) => s.place == Some(placeOf(code)),
-    );
-    return map(tester).polygons.firstWhere((p) => p.id.value == '$index-0');
-  }
+  GlobeLook shapeOf(WidgetTester tester, String code) =>
+      globe(tester).looks[outline.shapes.indexWhere(
+        (shape) => shape.place == Some(placeOf(code)),
+      )];
 
-  MKPolygon mainlandOf(WidgetTester tester, String code) {
-    final index = outline.shapes.indexWhere(
-      (s) => s.place == Some(placeOf(code)),
-    );
-    return map(tester).polygons
-        .where((p) => p.id.value.startsWith('$index-'))
-        .reduce((a, b) => a.coordinates.length > b.coordinates.length ? a : b);
+  GlobeLook dotOf(WidgetTester tester, String code) {
+    final dots = [
+      for (final MapEntry(key: place, value: position)
+          in outline.positions.entries)
+        if (position.isDot) place,
+    ];
+    return globe(tester)
+        .looks[outline.shapes.length + dots.indexOf(placeOf(code))];
   }
 
   final iOS = TargetPlatformVariant.only(TargetPlatform.iOS);
 
   testWidgets('colours places and leaves the others dark', (tester) async {
     await pump(tester);
+    expect(globe(tester).looks, hasLength(globe(tester).land.length));
     expect(
-      shapeOf(tester, 'IND').fillColor,
+      shapeOf(tester, 'IND').fill,
       MapColors.home.withValues(alpha: MapColors.litOpacity),
     );
-    expect(shapeOf(tester, 'CHN').fillColor, MapColors.unlit);
-    final maldives = map(tester).circles.firstWhere((c) => c.id.value == 'MDV');
-    expect(maldives.fillColor, MapColors.greenToRed.noVisa);
+    expect(shapeOf(tester, 'CHN').fill, MapColors.unlit);
+    expect(dotOf(tester, 'MDV').fill, MapColors.greenToRed.noVisa);
   }, variant: iOS);
 
-  testWidgets('changes many colours in steps, and the newest wins', (
+  testWidgets('hands over the land with its holes', (tester) async {
+    await pump(tester);
+    final polygons = outline.shapes.expand((shape) => shape.polygons);
+    final southAfrica = outline.shapes.firstWhere(
+      (shape) => shape.place == Some(placeOf('ZAF')),
+    );
+    // Lesotho.
+    expect(southAfrica.polygons.expand((land) => land.holes), isNotEmpty);
+    expect(globe(tester).land.message['polygons'], [
+      for (final polygon in polygons) 1 + polygon.holes.length,
+    ]);
+  }, variant: iOS);
+
+  testWidgets('changes all colours at once, and the newest wins', (
     tester,
   ) async {
     Map<PlaceCode, Color> all(Color color) => {
       for (final code in outline.positions.keys) code: color,
     };
-    Iterable<MKPolygon> coloured(Color color) => map(tester).polygons.where(
-      (p) => p.fillColor == color.withValues(alpha: MapColors.litOpacity),
-    );
     final first = MapColors.greenToRed.noVisa;
     final second = MapColors.greenToRed.online;
+    Iterable<int> coloured(Object? message, Color color) => switch (message) {
+      {'fills': final Int32List fills} => fills.where(
+        (fill) =>
+            fill ==
+            color
+                .withValues(alpha: MapColors.litOpacity)
+                .toARGB32()
+                .toSigned(32),
+      ),
+      _ => fail('no colours: $message'),
+    };
     await pump(tester);
-    final before = coloured(first).length;
 
+    told.clear();
     await pump(tester, lit: all(first), settle: false);
-    expect(coloured(first), hasLength(before));
-    await tester.pump();
-    expect(coloured(first), hasLength(before + 40));
-    // What the eye sees first.
-    for (final big in ['CHN', 'BRA', 'AUS']) {
-      expect(
-        mainlandOf(tester, big).fillColor,
-        first.withValues(alpha: MapColors.litOpacity),
-      );
-    }
+    expect(coloured(to('paint').single, first).length, greaterThan(200));
 
     await pump(tester, lit: all(second), settle: false);
-    await tester.pump();
-    expect(coloured(second), hasLength(40));
-    await tester.pumpAndSettle();
-    expect(coloured(first), isEmpty);
-    expect(coloured(second).length, greaterThan(1000));
+    expect(to('paint'), hasLength(2));
+    expect(coloured(to('paint').last, first), isEmpty);
+    expect(coloured(to('paint').last, second).length, greaterThan(200));
   }, variant: iOS);
 
   testWidgets('outlines the selected place and turns to it', (tester) async {
     await pump(tester);
-    expect(
-      map(tester).initialCamera.centerCoordinate.longitude,
-      closeTo(80, 5),
-    );
+    expect(globe(tester).start.center.lng, closeTo(80, 5));
 
     await pump(tester, selected: Some(placeOf('CHN')));
-    expect(shapeOf(tester, 'CHN').strokeColor, MapColors.selectedBorder);
-    final (camera, animated) = host.cameras.single;
-    expect(camera.centerCoordinate.longitude, closeTo(104, 5));
-    expect(animated, isTrue);
+    final china = shapeOf(tester, 'CHN');
+    expect(china.border, MapColors.selectedBorder);
+    expect(china.isOnTop, isTrue);
+    expect(globe(tester).looks.where((look) => look.isOnTop), [china]);
+    expect(
+      to('move').single,
+      allOf(
+        containsPair('lng', closeTo(104, 5)),
+        containsPair('span', greaterThan(30)),
+        containsPair('animated', true),
+      ),
+    );
 
     // Closing it leaves the globe where it is.
     await pump(tester);
-    expect(host.cameras, hasLength(1));
+    expect(to('move'), hasLength(1));
 
     await pump(tester, selected: Some(placeOf('MDV')), reduceMotion: true);
-    expect(host.cameras.last.$2, isFalse);
-    final maldives = map(tester).circles.firstWhere((c) => c.id.value == 'MDV');
-    expect(maldives.strokeColor, MapColors.selectedBorder);
+    expect(to('move').last, containsPair('animated', false));
+    expect(dotOf(tester, 'MDV').border, MapColors.selectedBorder);
   }, variant: iOS);
 
-  testWidgets('a tap finds the place, small ones by zoom', (tester) async {
+  testWidgets('shows the coast of Antarctica, not the pole', (tester) async {
     await pump(tester);
-    void tapAt(double latitude, double longitude) => map(tester).onTap!(
-      CLLocationCoordinate2D(latitude: latitude, longitude: longitude),
-    );
-    tapAt(22, 78);
+    await pump(tester, selected: Some(placeOf('ATA')));
+    expect(to('move').single, containsPair('lat', -67));
+  }, variant: iOS);
+
+  testWidgets('a tap finds the place, small ones by reach', (tester) async {
+    await pump(tester);
+    final onTap = globe(tester).onTap;
+    onTap((lat: 22, lng: 78), 3);
     // From far away a finger covers the Maldives and some sea.
-    tapAt(3.9, 74.5);
-    map(tester).onCameraMove!(
-      MKMapCamera(
-        centerCoordinate: CLLocationCoordinate2D(latitude: 3, longitude: 73),
-        distance: 1200000,
-      ),
-    );
-    tapAt(3.9, 74.5);
+    onTap((lat: 3.9, lng: 74.5), 3);
+    onTap((lat: 3.9, lng: 74.5), 0.1);
     expect(taps, [placeOf('IND'), placeOf('MDV')]);
   }, variant: iOS);
 
@@ -190,8 +215,8 @@ void main() {
       const covered = EdgeInsets.only(left: 432);
       await pump(tester, covered: covered);
       final isMac = defaultTargetPlatform == TargetPlatform.macOS;
-      expect(map(tester).layoutMargins, isMac ? isNull : covered);
-      expect(tester.getTopLeft(find.byType(MKMapView)).dx, isMac ? 432 : 0);
+      expect(globe(tester).covered, isMac ? EdgeInsets.zero : covered);
+      expect(tester.getTopLeft(find.byType(WorldGlobe)).dx, isMac ? 432 : 0);
     },
     variant: const TargetPlatformVariant({
       TargetPlatform.iOS,
@@ -199,9 +224,8 @@ void main() {
     }),
   );
 
-  testWidgets('zooms with buttons, within limits', (tester) async {
+  testWidgets('zooms with buttons', (tester) async {
     await pump(tester, covered: const EdgeInsets.only(left: 432));
-    final far = map(tester).initialCamera.distance;
     // Native buttons, which synthetic taps do not reach.
     void zoom(String label) => tester
         .widgetList<CNButton>(find.byType(CNButton))
@@ -209,10 +233,8 @@ void main() {
         .onPressed
         ?.call();
     zoom('Zoom out');
-    await tester.pumpAndSettle();
-    expect(host.cameras.single.$1.distance, far);
+    expect(to('zoom').single, {'times': 0.5, 'animated': true});
     zoom('Zoom in');
-    await tester.pumpAndSettle();
-    expect(host.cameras.last.$1.distance, far / 2);
+    expect(to('zoom').last, {'times': 2, 'animated': true});
   }, variant: iOS);
 }

@@ -19,7 +19,8 @@ The repo is a **pub workspace**: the app at the root plus packages in
 ```
 ├── lib/                       # the app (see below)
 ├── packages/
-│   └── app_core/              # shared kernel: pure Dart interfaces & types
+│   ├── app_core/              # shared kernel: pure Dart interfaces & types
+│   └── world_globe/           # Apple's globe with coloured land (Swift, ADR 0023)
 ├── config/<env>.json          # build-time config per environment
 ├── flavorizr.yaml             # native flavors (Android, iOS, macOS)
 ├── integration_test/          # device entry point of the end-to-end flow
@@ -45,6 +46,10 @@ app-registered settings interface; each package's README says which), then run
 build_runner. Packages bundle no vendor backend for analytics or flags: the
 app supplies an adapter behind the interface. Each package has its own README
 and is held to 100% coverage by `tool/check_packages.dart`.
+
+`world_globe` is a Flutter plugin, not a micro-package. Only `apple_globe.dart`
+imports it. After changing how its Swift code paints, run
+`packages/world_globe/tool/check_painting.sh` (needs a Mac).
 
 ### `packages/app_core` (pure Dart, no Flutter)
 
@@ -469,7 +474,7 @@ in a browser); Android gets Material (ADR 0021).
   follow Reduce Transparency by themselves; Android and web get a lookalike
   (ADR 0019). The globe is `WorldMap`: `AppleGlobe` on
   Apple platforms, `WebGlobe` with the page in `assets/globe/` elsewhere
-  (ADR 0018). Buttons that lie on the drawer are plain
+  (ADR 0018, 0023). Buttons that lie on the drawer are plain
   `FilledButton`/`TextButton`: a native view would show its edge there.
 - Every page is a drawer over the map (ADR 0021). Routes return a
   `DrawerPage`; without a route of its own, use `showDrawer`. `DrawerTitleBar`
