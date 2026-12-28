@@ -54,7 +54,7 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) {
       setUp(FakeGlobe.install);
       // The same bar on every computer: CI runs on Linux, which has no Apple
       // controls. Tests of the native bar ask for it.
-      setUp(() => debugHasNativeTabBar = false);
+      setUp(() => debugHasNativeControls = false);
       await testMain();
     },
   );

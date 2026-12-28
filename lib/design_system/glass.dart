@@ -830,7 +830,7 @@ class GlassTabs<T extends Enum> extends StatelessWidget {
           ),
         ),
         switch (UiStyle.of(context)) {
-          UiStyle.apple when hasNativeTabBar => Padding(
+          UiStyle.apple when hasNativeControls => Padding(
             // The native bar brings its own space.
             padding: const EdgeInsets.symmetric(vertical: 8),
             child: _native(context, scheme),

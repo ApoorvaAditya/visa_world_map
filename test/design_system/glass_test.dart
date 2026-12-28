@@ -504,7 +504,7 @@ void main() {
     testWidgets(
       'let the list be tapped where it fades out',
       (tester) async {
-        debugHasNativeTabBar = true;
+        debugHasNativeControls = true;
         await pumpTabs(tester);
         final area = tester.getRect(
           find.byWidgetPredicate((widget) => widget is GlassTabs),
@@ -529,7 +529,7 @@ void main() {
       TargetPlatform.macOS,
     });
     testWidgets("are Apple's own bar on its platforms", (tester) async {
-      debugHasNativeTabBar = true;
+      debugHasNativeControls = true;
       await pumpTabs(tester);
       final bar = tester.widget<CNTabBar>(find.byType(CNTabBar));
       final isPhone = defaultTargetPlatform == TargetPlatform.iOS;
@@ -553,7 +553,7 @@ void main() {
     }, variant: platform);
 
     testWidgets('are drawn on an iPhone from before iOS 26', (tester) async {
-      debugHasNativeTabBar = null;
+      debugHasNativeControls = null;
       // Nothing native: the search is a button drawn by Flutter, too.
       PlatformVersion.debugForceFallbacks = true;
       addTearDown(PlatformVersion.reset);

@@ -38,15 +38,16 @@ enum UiStyle {
       forPlatform(Theme.of(context).platform);
 }
 
-/// Whether the system has a tab bar that floats: iOS 26 and later, and macOS.
-/// The package would squeeze the flat bar of an older iPhone into its place.
-bool get hasNativeTabBar =>
-    debugHasNativeTabBar ?? PlatformVersion.shouldUseNativeControls;
+/// Whether Apple's own controls are used: on iOS 26 and later, and on macOS.
+/// Otherwise the package draws flat ones, which need another size, and its tab
+/// bar does not fit where the floating one goes.
+bool get hasNativeControls =>
+    debugHasNativeControls ?? PlatformVersion.shouldUseNativeControls;
 
-/// Replaces [hasNativeTabBar] in tests, which would otherwise depend on the
+/// Replaces [hasNativeControls] in tests, which would otherwise depend on the
 /// computer they run on.
 @visibleForTesting
-bool? debugHasNativeTabBar;
+bool? debugHasNativeControls;
 
 /// Gives everything below it another style, such as the one of the web in a
 /// test.
