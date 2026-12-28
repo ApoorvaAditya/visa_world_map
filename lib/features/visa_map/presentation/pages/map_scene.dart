@@ -1,5 +1,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:visa_world_map/features/places/domain/value_objects/place_code.dart';
+import 'package:visa_world_map/features/travel_documents/domain/value_objects/calendar_date.dart';
+import 'package:visa_world_map/features/visa_map/domain/entities/visa_catalog.dart';
 
 part 'map_scene.freezed.dart';
 
@@ -11,4 +13,10 @@ sealed class MapScene with _$MapScene {
 
   /// The same, with the country [code] in the middle.
   const factory country(PlaceCode code) = SceneCountry;
+
+  /// Every country as it will be on [date], when documents have expired.
+  const factory later(CalendarDate date) = SceneLater;
+
+  /// Every country as it would be with the visa of [issuer].
+  const factory withVisa(Issuer issuer) = SceneWithVisa;
 }

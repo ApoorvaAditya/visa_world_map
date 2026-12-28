@@ -56,12 +56,14 @@ extension MapScenePatterns on MapScene {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( SceneToday value)?  today,TResult Function( SceneCountry value)?  country,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( SceneToday value)?  today,TResult Function( SceneCountry value)?  country,TResult Function( SceneLater value)?  later,TResult Function( SceneWithVisa value)?  withVisa,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case SceneToday() when today != null:
 return today(_that);case SceneCountry() when country != null:
-return country(_that);case _:
+return country(_that);case SceneLater() when later != null:
+return later(_that);case SceneWithVisa() when withVisa != null:
+return withVisa(_that);case _:
   return orElse();
 
 }
@@ -79,12 +81,14 @@ return country(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( SceneToday value)  today,required TResult Function( SceneCountry value)  country,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( SceneToday value)  today,required TResult Function( SceneCountry value)  country,required TResult Function( SceneLater value)  later,required TResult Function( SceneWithVisa value)  withVisa,}){
 final _that = this;
 switch (_that) {
 case SceneToday():
 return today(_that);case SceneCountry():
-return country(_that);}
+return country(_that);case SceneLater():
+return later(_that);case SceneWithVisa():
+return withVisa(_that);}
 }
 /// A variant of `map` that fallback to returning `null`.
 ///
@@ -98,12 +102,14 @@ return country(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( SceneToday value)?  today,TResult? Function( SceneCountry value)?  country,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( SceneToday value)?  today,TResult? Function( SceneCountry value)?  country,TResult? Function( SceneLater value)?  later,TResult? Function( SceneWithVisa value)?  withVisa,}){
 final _that = this;
 switch (_that) {
 case SceneToday() when today != null:
 return today(_that);case SceneCountry() when country != null:
-return country(_that);case _:
+return country(_that);case SceneLater() when later != null:
+return later(_that);case SceneWithVisa() when withVisa != null:
+return withVisa(_that);case _:
   return null;
 
 }
@@ -120,11 +126,13 @@ return country(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  today,TResult Function( PlaceCode code)?  country,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  today,TResult Function( PlaceCode code)?  country,TResult Function( CalendarDate date)?  later,TResult Function( Issuer issuer)?  withVisa,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case SceneToday() when today != null:
 return today();case SceneCountry() when country != null:
-return country(_that.code);case _:
+return country(_that.code);case SceneLater() when later != null:
+return later(_that.date);case SceneWithVisa() when withVisa != null:
+return withVisa(_that.issuer);case _:
   return orElse();
 
 }
@@ -142,11 +150,13 @@ return country(_that.code);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  today,required TResult Function( PlaceCode code)  country,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  today,required TResult Function( PlaceCode code)  country,required TResult Function( CalendarDate date)  later,required TResult Function( Issuer issuer)  withVisa,}) {final _that = this;
 switch (_that) {
 case SceneToday():
 return today();case SceneCountry():
-return country(_that.code);}
+return country(_that.code);case SceneLater():
+return later(_that.date);case SceneWithVisa():
+return withVisa(_that.issuer);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -160,11 +170,13 @@ return country(_that.code);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  today,TResult? Function( PlaceCode code)?  country,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  today,TResult? Function( PlaceCode code)?  country,TResult? Function( CalendarDate date)?  later,TResult? Function( Issuer issuer)?  withVisa,}) {final _that = this;
 switch (_that) {
 case SceneToday() when today != null:
 return today();case SceneCountry() when country != null:
-return country(_that.code);case _:
+return country(_that.code);case SceneLater() when later != null:
+return later(_that.date);case SceneWithVisa() when withVisa != null:
+return withVisa(_that.issuer);case _:
   return null;
 
 }
@@ -270,6 +282,151 @@ as PlaceCode,
 }
 
 
+}
+
+/// @nodoc
+
+
+class SceneLater implements MapScene {
+  const SceneLater(this.date);
+  
+
+ final  CalendarDate date;
+
+/// Create a copy of MapScene
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$SceneLaterCopyWith<SceneLater> get copyWith => _$SceneLaterCopyWithImpl<SceneLater>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is SceneLater&&(identical(other.date, date) || other.date == date));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,date);
+}
+
+@override
+String toString() {
+    return 'MapScene.later(date: $date)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $SceneLaterCopyWith<$Res> implements $MapSceneCopyWith<$Res> {
+  factory $SceneLaterCopyWith(SceneLater value, $Res Function(SceneLater) _then) = _$SceneLaterCopyWithImpl;
+@useResult
+$Res call({
+ CalendarDate date
+});
+
+
+
+
+}
+/// @nodoc
+class _$SceneLaterCopyWithImpl<$Res>
+    implements $SceneLaterCopyWith<$Res> {
+  _$SceneLaterCopyWithImpl(this._self, this._then);
+
+  final SceneLater _self;
+  final $Res Function(SceneLater) _then;
+
+/// Create a copy of MapScene
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? date = null,}) {
+  return _then(SceneLater(
+null == date ? _self.date : date // ignore: cast_nullable_to_non_nullable
+as CalendarDate,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
+class SceneWithVisa implements MapScene {
+  const SceneWithVisa(this.issuer);
+  
+
+ final  Issuer issuer;
+
+/// Create a copy of MapScene
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$SceneWithVisaCopyWith<SceneWithVisa> get copyWith => _$SceneWithVisaCopyWithImpl<SceneWithVisa>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is SceneWithVisa&&(identical(other.issuer, issuer) || other.issuer == issuer));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,issuer);
+}
+
+@override
+String toString() {
+    return 'MapScene.withVisa(issuer: $issuer)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $SceneWithVisaCopyWith<$Res> implements $MapSceneCopyWith<$Res> {
+  factory $SceneWithVisaCopyWith(SceneWithVisa value, $Res Function(SceneWithVisa) _then) = _$SceneWithVisaCopyWithImpl;
+@useResult
+$Res call({
+ Issuer issuer
+});
+
+
+$IssuerCopyWith<$Res> get issuer;
+
+}
+/// @nodoc
+class _$SceneWithVisaCopyWithImpl<$Res>
+    implements $SceneWithVisaCopyWith<$Res> {
+  _$SceneWithVisaCopyWithImpl(this._self, this._then);
+
+  final SceneWithVisa _self;
+  final $Res Function(SceneWithVisa) _then;
+
+/// Create a copy of MapScene
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? issuer = null,}) {
+  return _then(SceneWithVisa(
+null == issuer ? _self.issuer : issuer // ignore: cast_nullable_to_non_nullable
+as Issuer,
+  ));
+}
+
+/// Create a copy of MapScene
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$IssuerCopyWith<$Res> get issuer {
+  
+  return $IssuerCopyWith<$Res>(_self.issuer, (value) {
+    return _then(_self.copyWith(issuer: value));
+  });
+}
 }
 
 // dart format on

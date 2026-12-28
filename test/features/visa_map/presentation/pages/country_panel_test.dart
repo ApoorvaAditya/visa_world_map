@@ -1,14 +1,13 @@
 import 'package:app_core/app_core.dart';
 import 'package:app_core/testing.dart';
-import 'package:app_url/app_url.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart' hide State;
 import 'package:material_ui/material_ui.dart';
-import 'package:mocktail/mocktail.dart';
 import 'package:visa_world_map/di/injection.dart';
 import 'package:visa_world_map/features/travel_documents/domain/entities/travel_document.dart';
 import 'package:visa_world_map/features/visa_map/domain/entities/visa_map_data.dart';
 import 'package:visa_world_map/features/visa_map/presentation/pages/country_panel.dart';
+import 'package:visa_world_map/features/visa_map/presentation/widgets/visa_comparison.dart';
 
 import '../../../../helpers/fixtures.dart';
 import '../../../../helpers/map_app.dart';
@@ -16,10 +15,7 @@ import '../../../../helpers/visa_data.dart';
 
 void main() {
   late VisaMapData data;
-  setUpAll(() async {
-    data = await shippedData();
-    registerFallbackValue(httpUrlOf('https://example.com'));
-  });
+  setUpAll(() async => data = await shippedData());
 
   setUp(() => getIt.registerSingleton<IdGenerator>(SequentialIdGenerator()));
   tearDown(getIt.reset);
@@ -61,44 +57,97 @@ void main() {
     }
   });
 
-  testWidgets('shows what would make it easier', (tester) async {
-    await open(tester, 'MEX', [india]);
-    expect(find.text('Easier with'), findsOneWidget);
-    expect(find.textContaining('With a visa or '), findsWidgets);
-    expect(find.text('Other ways in'), findsNothing);
-  });
-
   group('compares visas', () {
-    testWidgets('and recommends another one that opens more', (tester) async {
+    /// Every text below the heading of the comparison, in order.
+    List<String> comparison(WidgetTester tester) => [
+      for (final text in tester.widgetList<Text>(
+        find.descendant(
+          of: find.byType(VisaComparisonCard),
+          matching: find.byType(Text),
+        ),
+      ))
+        ?text.data,
+    ];
+
+    testWidgets('with the best first, and what they share once', (
+      tester,
+    ) async {
       await open(tester, 'MEX', [india]);
-      for (final text in [
+      expect(comparison(tester), [
+        'Which visa to get',
+        'No visa needed, with:',
+        'For tourism, transit or business.',
+        'Schengen area visa',
+        'Best choice',
+        'Embassy, opens 59 other new places',
+        'United States visa',
+        'Embassy, opens 30 other new places',
+        'United Kingdom visa',
+        'Online, opens 19 other new places',
+        'Canada visa',
+        'Embassy, opens 19 other new places',
+        'Japan visa',
+        'Online, opens 4 other new places',
+        'Its own visa',
+        'Embassy',
+      ]);
+    });
+
+    testWidgets('in Spanish', (tester) async {
+      await open(tester, 'IRL', [india], locale: const Locale('es'));
+      final texts = comparison(tester);
+      expect(texts.first, 'Qué visado pedir');
+      expect(texts[1], 'No necesitas visado, Hasta 90 días, con:');
+      expect(texts.skip(3), [
+        'Visado de Reino Unido',
+        'Mejor opción',
+        'En línea, abre 19 lugares nuevos más',
+        'Su propio visado',
+        'Embajada, abre 12 lugares nuevos más',
+      ]);
+    });
+
+    testWidgets('with its own first when that is online', (tester) async {
+      await open(tester, 'GBR', [india]);
+      expect(comparison(tester).take(4), [
         'Which visa to get',
         'Its own visa',
-        'Opens no other new place',
+        'Best choice',
+        'Online, opens 20 other new places',
+      ]);
+    });
+
+    testWidgets('without a mark when there is one', (tester) async {
+      await open(tester, 'PRI', [india]);
+      expect(comparison(tester), [
+        'Which visa to get',
         'United States visa',
-      ]) {
-        expect(find.text(text), findsOneWidget, reason: text);
-      }
-      expect(
-        find.text(
-          'Best choice: Schengen area visa. It lets you in here and opens 59 '
-          'other new places. Check its conditions below.',
-        ),
-        findsOneWidget,
-      );
+        'Embassy, opens 30 other new places',
+      ]);
     });
 
-    testWidgets('and recommends its own when no other helps', (tester) async {
+    testWidgets('in one line when only its own is known', (tester) async {
+      await open(tester, 'NOR', [india]);
+      expect(comparison(tester), [
+        'Which visa to get',
+        'Its own visa opens 55 other new places',
+      ]);
+    });
+
+    testWidgets('but not when that adds nothing', (tester) async {
       await open(tester, 'BRA', [india]);
-      expect(find.textContaining('Get its own visa. No other'), findsOneWidget);
+      expect(find.text('Visa from an embassy'), findsOneWidget);
+      expect(find.byType(VisaComparisonCard), findsNothing);
     });
 
-    testWidgets('and recommends its own when that is online', (tester) async {
-      await open(tester, 'GBR', [india]);
+    testWidgets('and leaves only permits for what else helps', (tester) async {
+      await open(tester, 'MEX', [india]);
+      expect(find.text('Easier with'), findsOneWidget);
       expect(
-        find.textContaining('Get its own visa. You can apply online'),
+        find.textContaining('With permanent residence from: '),
         findsOneWidget,
       );
+      expect(find.textContaining('With a visa'), findsNothing);
     });
 
     testWidgets('and does not say it all twice', (tester) async {
@@ -111,6 +160,146 @@ void main() {
       await open(tester, 'NPL', [india]);
       expect(find.text('Which visa to get'), findsNothing);
     });
+
+    for (final textScale in [1.0, 2.0]) {
+      testWidgets('accessibly, with text at $textScale', (tester) async {
+        final semantics = tester.ensureSemantics();
+        final app = MapApp(right(data), documents: [india]);
+        await app.pump(tester, location: '/country/MEX', textScale: textScale);
+        await tester.pumpAndSettle();
+        await expectLater(tester, meetsGuideline(textContrastGuideline));
+        await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+        semantics.dispose();
+      });
+    }
+  });
+
+  group('does not repeat the answer', () {
+    for (final (code, old, renewed, shown, hidden) in [
+      ('MEX', '2027-06-30', '2030-01-01', 'Jan 1, 2030', 'Jun 30, 2027'),
+      // Accepts expired visas too.
+      ('TWN', '2026-06-30', '2030-01-01', 'Jan 1, 2030', 'Jun 30, 2026'),
+    ]) {
+      for (final renewedFirst in [false, true]) {
+        testWidgets('for a renewed visa, but names the longer one '
+            '($code, renewed first: $renewedFirst)', (tester) async {
+          final visas = [
+            visaOf('USA', expiry: old),
+            Visa(
+              id: idOf('renewed visa'),
+              issuer: placeOf('USA'),
+              expiry: Some(dateOf(renewed)),
+              entries: VisaEntries.multiple,
+            ),
+          ];
+          await open(tester, code, [
+            india,
+            ...renewedFirst ? visas.reversed : visas,
+          ]);
+          expect(
+            find.text('Your United States visa is valid until $shown.'),
+            findsOneWidget,
+          );
+          expect(find.textContaining(hidden), findsNothing);
+        });
+      }
+    }
+
+    for (final endlessFirst in [false, true]) {
+      testWidgets('for a visa without a known end '
+          '(listed first: $endlessFirst)', (tester) async {
+        final visas = [
+          visaOf('USA', expiry: '2027-06-30'),
+          Visa(
+            id: idOf('renewed visa'),
+            issuer: placeOf('USA'),
+            expiry: const None(),
+            entries: VisaEntries.multiple,
+          ),
+        ];
+        await open(tester, 'MEX', [
+          india,
+          ...endlessFirst ? visas.reversed : visas,
+        ]);
+        expect(find.text('No visa needed'), findsOneWidget);
+        expect(find.textContaining('valid until'), findsNothing);
+      });
+    }
+
+    testWidgets('for a second passport of the same country', (tester) async {
+      await open(tester, 'NPL', [
+        india,
+        Passport(
+          id: idOf('renewed passport'),
+          issuer: placeOf('IND'),
+          expiry: Some(dateOf('2035-01-01')),
+        ),
+      ]);
+      expect(find.text('With your India passport'), findsOneWidget);
+      expect(find.text('Other ways in'), findsNothing);
+    });
+
+    testWidgets('nor the only passport it needs', (tester) async {
+      final view = readyMap(data, [india]);
+      final several = view.access.entries.firstWhere(
+        (entry) => entry.value.ways.length > 1,
+      );
+      await open(tester, several.key.value, [india]);
+      expect(find.text('Other ways in'), findsOneWidget);
+      expect(find.text('With your India passport'), findsOneWidget);
+    });
+  });
+
+  group('without a valid passport', () {
+    testWidgets('says from when, and why', (tester) async {
+      await open(tester, 'MEX', [passportOf('IND', expiry: '2031-12-27')]);
+      expect(
+        find.text('From Dec 28, 2031: your India passport is no longer valid'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('Add a passport'), findsNothing);
+    });
+
+    testWidgets('says so in Spanish', (tester) async {
+      await open(tester, 'MEX', [
+        passportOf('IND', expiry: '2031-12-27'),
+      ], locale: const Locale('es'));
+      expect(
+        find.text(
+          'A partir del 28 dic 2031: tu pasaporte de India ya no sirve',
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('leads to the one that expired last', (tester) async {
+      final last = passportOf('BRA', expiry: '2026-12-27');
+      final app = await open(tester, 'MEX', [
+        passportOf('IND', expiry: '2020-01-01'),
+        last,
+        passportOf('NPL', expiry: '2019-01-01'),
+      ]);
+      Finder shown(String text) => find.descendant(
+        of: find.byType(CountryPanel),
+        matching: find.text(text),
+      );
+      expect(shown('Your Brazil passport is no longer valid'), findsOneWidget);
+      expect(find.text('Expired on Dec 27, 2026'), findsOneWidget);
+      expect(find.text('Add a passport to see'), findsNothing);
+      expect(find.text('Add your passport'), findsNothing);
+      await tester.tap(shown('Edit document'));
+      await tester.pumpAndSettle();
+      expect(app.router.state.uri.path, '/documents/edit/${last.id.value}');
+    });
+  });
+
+  testWidgets('says nothing about days that change nothing', (tester) async {
+    await open(tester, 'MEX', [
+      india,
+      visaOf('USA'),
+      permitOf('USA', expiry: '2027-03-14'),
+    ]);
+    expect(find.text('What will change'), findsNothing);
   });
 
   testWidgets('says how long a document must still last', (tester) async {
@@ -157,6 +346,7 @@ void main() {
         .widgetList<Text>(find.byType(Text))
         .where((text) => text.locale == const Locale('en'));
     expect(notes, isNotEmpty);
+    expect(find.text('Notas, en inglés'), findsOneWidget);
   });
 
   testWidgets('also shows the condition and validity of a perk in use', (
@@ -174,7 +364,13 @@ void main() {
   ]) {
     testWidgets('$code: $text', (tester) async {
       await open(tester, code, [india, visaOf('USA')]);
-      expect(find.text(text), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(CountryPanel),
+          matching: find.text(text),
+        ),
+        findsOneWidget,
+      );
     });
   }
 
@@ -203,23 +399,13 @@ void main() {
     });
   }
 
-  testWidgets('links to the source', (tester) async {
-    final app = await open(tester, 'MEX', [india]);
-    final link = find.textContaining('CC BY-SA');
-    when(() => app.links.openWebLink(any()))
-        .thenAnswer((_) async => right(unit));
-    await tester.tap(link);
-    await tester.pumpAndSettle();
-    final url = verify(() => app.links.openWebLink(captureAny()))
-        .captured
-        .single;
-    expect('$url', contains('wikipedia.org'));
-    expect(find.byType(SnackBar), findsNothing);
-
-    when(() => app.links.openWebLink(any()))
-        .thenAnswer((_) async => left(const LaunchFailure.cannotOpen()));
-    await tester.tap(link);
-    await tester.pumpAndSettle();
-    expect(find.text("The link couldn't be opened."), findsOneWidget);
+  testWidgets('leaves the source and the small print to the settings', (
+    tester,
+  ) async {
+    await open(tester, 'MEX', [india]);
+    expect(find.text('Notes'), findsOneWidget);
+    expect(find.textContaining('Wikipedia'), findsNothing);
+    expect(find.textContaining('CC BY-SA'), findsNothing);
+    expect(find.textContaining('embassy before you travel'), findsNothing);
   });
 }

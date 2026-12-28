@@ -86,9 +86,9 @@ abstract final class AppIcons {
 
   /// The documents of the user.
   static const AppIcon documents = AppIcon._(
-    material: Icons.wallet,
-    cupertino: Icons.wallet,
-    sfSymbol: 'wallet.pass.fill',
+    material: Icons.book,
+    cupertino: Icons.book,
+    sfSymbol: 'text.book.closed.fill',
   );
 
   /// What changes over time.
@@ -145,6 +145,13 @@ abstract final class AppIcons {
     material: Icons.open_in_new,
     cupertino: CupertinoIcons.arrow_up_right_square,
     sfSymbol: 'arrow.up.right.square',
+  );
+
+  /// Leads to another page.
+  static const AppIcon forward = AppIcon._(
+    material: Icons.chevron_right,
+    cupertino: CupertinoIcons.chevron_forward,
+    sfSymbol: 'chevron.right',
   );
 
   /// Choose from a list.

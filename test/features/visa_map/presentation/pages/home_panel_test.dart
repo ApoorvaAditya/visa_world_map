@@ -15,7 +15,6 @@ import 'package:visa_world_map/features/visa_map/presentation/bloc/visa_map_bloc
 import 'package:visa_world_map/features/visa_map/presentation/pages/search_page.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/access_bar.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/documents_tab.dart';
-import 'package:visa_world_map/features/visa_map/presentation/widgets/preview_banner.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/timeline_tab.dart';
 
 import '../../../../helpers/fixtures.dart';
@@ -73,7 +72,17 @@ void main() {
       app.map.add(VisaMapEvent.documentsChanged([india]));
       await tester.pumpAndSettle();
       expect(find.text('${viewOf(app).reachable}'), findsOneWidget);
-      expect(find.text('places without an embassy visit'), findsOneWidget);
+      expect(find.text('of ${viewOf(app).total} places'), findsOneWidget);
+      expect(find.text('without an embassy visit'), findsOneWidget);
+    });
+
+    testWidgets('says when the last passport has expired', (tester) async {
+      await open(tester, [passportOf('IND', expiry: '2027-01-01')]);
+      expect(
+        find.text('Your India passport is no longer valid'),
+        findsOneWidget,
+      );
+      expect(find.text('Edit document'), findsOneWidget);
     });
 
     testWidgets('says when there are no rules for a passport', (tester) async {
@@ -145,7 +154,7 @@ void main() {
 
       final restricted = find.descendant(
         of: find.byType(AccessBar),
-        matching: find.text('$count Restricted', findRichText: true),
+        matching: find.text('Restricted'),
       );
       await show(tester, restricted);
       await tester.tap(restricted);
@@ -224,6 +233,21 @@ void main() {
       expect(find.text('Add expiry date'), findsOneWidget);
     });
 
+    testWidgets('count months and years when there are many', (tester) async {
+      await open(tester, [
+        passportOf('IND', expiry: '2031-12-10'),
+        visaOf('USA', expiry: '2028-03-05'),
+        visaOf('GBR', expiry: '2030-01-02'),
+      ], tab: 'Documents');
+      expect(find.text('4 yr 11 mo left'), findsOneWidget);
+      expect(find.text('14 months left'), findsOneWidget);
+      expect(find.text('3 years left'), findsOneWidget);
+      expect(
+        find.bySemanticsLabel(RegExp('4 years and 11 months left')),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('open for changes; new ones start as a visa', (tester) async {
       final visa = visaOf('USA');
       final app = await open(tester, [india, visa], tab: 'Documents');
@@ -245,9 +269,7 @@ void main() {
       expect(find.textContaining('Nothing changes from here'), findsOneWidget);
     });
 
-    testWidgets('lists what changes, and shows the map of that day', (
-      tester,
-    ) async {
+    testWidgets('counts what changes, and opens the day', (tester) async {
       final app = await open(tester, [
         india,
         visaOf('USA', expiry: '2027-02-14'),
@@ -258,81 +280,20 @@ void main() {
         find.text('Your United States visa is no longer valid'),
         findsOneWidget,
       );
+      expect(find.textContaining('countries get harder'), findsOneWidget);
+      // The countries are on the page of the day.
       expect(find.text('Mexico'), findsNothing);
 
-      final showAll = find.textContaining('Show all').last;
-      await show(tester, showAll);
-      await tester.tap(showAll);
+      await tester.tap(find.text('Feb 15, 2027'));
       await tester.pumpAndSettle();
-      expect(find.text('Mexico'), findsOneWidget);
-      expect(labelled('No visa, then Embassy'), findsWidgets);
-      await show(tester, find.text('Show less'));
-      await tester.tap(find.text('Show less'));
-      await tester.pumpAndSettle();
-      expect(find.text('Mexico'), findsNothing);
-
-      final showMap = find.text('See map on Feb 15, 2027');
-      await show(tester, showMap);
-      await tester.tap(showMap);
-      await tester.pumpAndSettle();
-      expect(viewOf(app).date, dateOf('2027-02-15'));
-      expect(find.text('Map as of Feb 15, 2027'), findsOneWidget);
-
-      await tester.tap(
-        find.descendant(
-          of: find.byType(PreviewBanner),
-          matching: find.text('Back to today'),
-        ),
-      );
-      await tester.pumpAndSettle();
-      expect(find.byType(PreviewBanner), findsNothing);
-      expect(viewOf(app).date, dateOf('2027-01-02'));
+      expect(app.router.state.uri.path, '/timeline/2027-02-15');
     });
 
-    testWidgets('its entry also goes back to today, and rows open', (
-      tester,
-    ) async {
-      final app = await open(
-        tester,
-        [india],
-        tab: 'Timeline',
-        today: DateTime(2026, 12, 31),
-      );
-      expect(labelled('Tomorrow'), findsOneWidget);
-      expect(find.text('New rules for your India passport'), findsOneWidget);
-      expect(find.text('1 country gets harder'), findsOneWidget);
-
-      await tester.tap(find.text('See map on Jan 1, 2027'));
-      await tester.pumpAndSettle();
-      expect(viewOf(app).preview, Some(dateOf('2027-01-01')));
-      await tester.tap(find.text('Back to today').last);
-      await tester.pumpAndSettle();
-      expect(viewOf(app).preview, const None());
-
-      await tester.tap(find.text('Malaysia'));
-      await tester.pumpAndSettle();
-      expect(app.router.state.uri.path, '/country/MYS');
-    });
-
-    testWidgets('gives each country its reason when there are several', (
-      tester,
-    ) async {
+    testWidgets('of an expired passport asks for a new one', (tester) async {
       await open(tester, [
-        india,
-        visaOf('USA', expiry: '2027-02-14'),
-        visaOf('GBR', expiry: '2027-02-14'),
+        passportOf('IND', expiry: '2027-01-01'),
       ], tab: 'Timeline');
-      expect(
-        find
-                .text('Your United States visa is no longer valid')
-                .evaluate()
-                .length +
-            find
-                .text('Your United Kingdom visa is no longer valid')
-                .evaluate()
-                .length,
-        greaterThan(2),
-      );
+      expect(find.textContaining('You need a valid passport'), findsOneWidget);
     });
 
     testWidgets('says when another document makes up for it', (tester) async {
@@ -342,6 +303,29 @@ void main() {
         visaOf('USA'),
       ], tab: 'Timeline');
       expect(find.textContaining('make up for it'), findsWidgets);
+    });
+
+    testWidgets('ends with the last passport', (tester) async {
+      await open(tester, [
+        passportOf('IND', expiry: '2031-12-10'),
+        visaOf('USA', expiry: '2035-01-01'),
+      ], tab: 'Timeline');
+      expect(find.text('5'), findsOneWidget);
+      expect(find.text('years'), findsOneWidget);
+      expect(labelled('In 4 years and 11 months'), findsOneWidget);
+      expect(
+        find.text('Your India passport is no longer valid'),
+        findsOneWidget,
+      );
+      expect(
+        find.textContaining('You need a valid passport from this day'),
+        findsOneWidget,
+      );
+      // It is not about any place, or about other documents.
+      expect(find.textContaining('get harder'), findsNothing);
+      expect(find.textContaining('make up for it'), findsNothing);
+      expect(find.textContaining('Add a passport'), findsNothing);
+      expect(find.textContaining('See map on'), findsNothing);
     });
 
     testWidgets('names a shorter stay', (tester) async {
@@ -379,36 +363,20 @@ void main() {
       expect(labelled('60 new places'), findsOneWidget);
       expect(find.text('You apply online'), findsWidgets);
       expect(find.textContaining('Such as Andorra, '), findsOneWidget);
-
-      // The small print, on request.
-      await tester.tap(find.text('Show all 70'));
-      await tester.pumpAndSettle();
-      expect(find.text('10 more places get easier'), findsOneWidget);
-      expect(
-        find.text('Only 47 new places with a single-entry visa'),
-        findsOneWidget,
-      );
-      expect(
-        find.text(
-          'Fewer if it comes from Iceland, Liechtenstein, Norway or '
-          'Switzerland',
-        ),
-        findsOneWidget,
-      );
+      expect(find.text('Germany'), findsNothing);
     });
 
-    testWidgets('lists the places, which open', (tester) async {
+    testWidgets('opens the page of a visa', (tester) async {
       final app = await open(tester, [india], tab: 'Plan');
-      expect(find.text('Germany'), findsNothing);
-
-      final all = find.textContaining('Show all').first;
-      await tester.tap(all);
+      await tester.tap(find.text('Schengen area visa'));
       await tester.pumpAndSettle();
-      await show(tester, find.text('Germany'));
-      await tester.tap(find.text('Germany'));
-      await tester.pumpAndSettle();
+      expect(app.router.state.uri.path, '/plan/schengen');
 
-      expect(app.router.state.uri.path, '/country/DEU');
+      app.router.pop();
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('United States visa'));
+      await tester.pumpAndSettle();
+      expect(app.router.state.uri.path, '/plan/USA');
     });
 
     testWidgets('takes a country you want to go to', (tester) async {
@@ -451,6 +419,15 @@ void main() {
       await open(tester, [], tab: 'Plan');
       expect(find.textContaining('Add your passport to see'), findsOneWidget);
       expect(find.text('Add your passport'), findsOneWidget);
+    });
+
+    testWidgets('needs a passport that is still valid', (tester) async {
+      final passport = passportOf('IND', expiry: '2027-01-01');
+      final app = await open(tester, [passport], tab: 'Plan');
+      expect(find.textContaining('You need a valid passport'), findsOneWidget);
+      await tester.tap(find.text('Edit document'));
+      await tester.pumpAndSettle();
+      expect(app.router.state.uri.path, '/documents/edit/${passport.id.value}');
     });
 
     testWidgets('needs rules for the passport', (tester) async {

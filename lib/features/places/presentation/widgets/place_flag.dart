@@ -2,6 +2,7 @@ import 'package:fpdart/fpdart.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:visa_world_map/design_system/app_icon.dart';
 import 'package:visa_world_map/features/places/domain/entities/place.dart';
+import 'package:visa_world_map/features/places/domain/value_objects/flag_code.dart';
 
 /// The flag of a place, for decoration: the name always stands next to it.
 class PlaceFlag extends StatelessWidget {
@@ -15,11 +16,26 @@ class PlaceFlag extends StatelessWidget {
   final double size;
 
   @override
+  Widget build(BuildContext context) => Flag(place.flag, size: size);
+}
+
+/// A flag, for decoration. A globe stands in for one that does not exist.
+class Flag extends StatelessWidget {
+  /// Creates the flag.
+  const new(this.flag, {this.size = 28, super.key});
+
+  /// Which flag.
+  final Option<FlagCode> flag;
+
+  /// Height in logical pixels. It does not grow with the text size.
+  final double size;
+
+  @override
   Widget build(BuildContext context) => ExcludeSemantics(
     child: SizedBox(
       width: size * 1.3,
       child: Center(
-        child: switch (place.flag) {
+        child: switch (flag) {
           Some(value: final flag) => Text(
             flag.emoji,
             textScaler: TextScaler.noScaling,

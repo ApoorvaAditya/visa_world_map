@@ -1,6 +1,7 @@
 import 'package:app_core/app_core.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:visa_world_map/features/places/domain/value_objects/place_code.dart';
 import 'package:visa_world_map/features/places/presentation/l10n/place_names.dart';
 import 'package:visa_world_map/features/travel_documents/domain/entities/travel_document.dart';
 import 'package:visa_world_map/features/travel_documents/domain/failures/travel_documents_failure.dart';
@@ -91,6 +92,57 @@ extension CalendarDatePresentation on CalendarDate {
       DateFormat.yMMMd(l10n.localeName).format(local);
 }
 
+/// A large number, what it counts, and both in one exact phrase for screen
+/// readers.
+typedef Countdown = ({int number, String unit, String label});
+
+/// How the time until a day reads.
+extension TimeLeftPresentation on TimeLeft {
+  /// Until a document expires, short enough to stand next to the date: such
+  /// as "4 yr 11 mo left".
+  String left(AppLocalizations l10n) => match(
+    days: l10n.daysLeft,
+    months: l10n.monthsLeft,
+    years: (years, months) => months == 0
+        ? l10n.yearsLeft(years)
+        : l10n.yearsMonthsLeft(years, months),
+  );
+
+  /// The same as [left] in full words, for screen readers.
+  String leftInWords(AppLocalizations l10n) => match(
+    days: l10n.daysLeft,
+    months: l10n.monthsLeft,
+    years: (years, months) => months == 0
+        ? l10n.yearsLeft(years)
+        : l10n.yearsMonthsLeftLabel(years, months),
+  );
+
+  /// Until something changes. Years are rounded to the nearest; only the
+  /// label is exact.
+  Countdown countdown(AppLocalizations l10n) => match(
+    days: (count) => (
+      number: count,
+      unit: l10n.timelineDays(count),
+      label: l10n.timelineIn(count),
+    ),
+    months: (count) => (
+      number: count,
+      unit: l10n.timelineMonths(count),
+      label: l10n.timelineInMonths(count),
+    ),
+    years: (years, months) {
+      final nearest = months < 6 ? years : years + 1;
+      return (
+        number: nearest,
+        unit: l10n.timelineYears(nearest),
+        label: months == 0
+            ? l10n.timelineInYears(years)
+            : l10n.timelineInYearsMonths(years, months),
+      );
+    },
+  );
+}
+
 /// How a document looks and reads.
 extension TravelDocumentPresentation on TravelDocument {
   /// What it is.
@@ -179,10 +231,27 @@ extension IssuerPresentation on Issuer {
     IssuerZone(:final zone) => zone.label(l10n),
   };
 
+  /// Says that the map is the one with a visa from it.
+  String mapLabel(AppLocalizations l10n, PlaceNames names) => switch (this) {
+    IssuerCountry(:final code) => l10n.mapWithVisaCountry(names.nameOf(code)),
+    IssuerZone(:final zone) => l10n.mapWithVisaZone(zone.label(l10n)),
+  };
+
   /// A visa from it.
   String visaLabel(AppLocalizations l10n, PlaceNames names) => switch (this) {
     IssuerCountry(:final code) => l10n.planVisaCountry(names.nameOf(code)),
     IssuerZone(:final zone) => l10n.planVisaZone(zone.label(l10n)),
+  };
+}
+
+/// How a kind of change reads.
+extension ChangeKindPresentation on ChangeKind {
+  /// [count] places change like this.
+  String counted(AppLocalizations l10n, int count) => switch (this) {
+    ChangeKind.harder => l10n.timelineHarder(count),
+    ChangeKind.shorter => l10n.timelineShorter(count),
+    ChangeKind.easier => l10n.timelineEasier(count),
+    ChangeKind.otherStay => l10n.timelineSameStatus(count),
   };
 }
 
@@ -192,6 +261,12 @@ extension VisaApplicationPresentation on VisaApplication {
   String label(AppLocalizations l10n) => switch (this) {
     VisaApplication.online => l10n.applyOnline,
     VisaApplication.embassy => l10n.applyEmbassy,
+  };
+
+  /// One or two words, the same as in the legend of the map.
+  String shortLabel(AppLocalizations l10n) => switch (this) {
+    VisaApplication.online => l10n.statusOnline,
+    VisaApplication.embassy => l10n.statusEmbassy,
   };
 }
 
@@ -272,6 +347,56 @@ extension TimelineCausePresentation on TimelineCause {
       passport.inSentence(l10n, names),
     ),
   };
+}
+
+/// How a day that matters reads.
+extension TimelineEntryPresentation on TimelineEntry {
+  /// What to say instead of a list of places. `null` when there is a list.
+  String? note(AppLocalizations l10n) => switch (this) {
+    AccessChanged() => null,
+    NothingChanged() => l10n.timelineNoChange,
+    PassportsEnded() => l10n.timelineNoPassport,
+  };
+
+  /// What it means for [place], a line each, with the status from then on.
+  List<({AccessStatus status, String text})> linesFor(
+    PlaceCode place,
+    AppLocalizations l10n,
+    PlaceNames names,
+  ) => switch (this) {
+    AccessChanged(:final changes) => [
+      for (final change in changes.items)
+        if (change.place == place)
+          (
+            status: change.after.status,
+            text: l10n.changeItem(date.label(l10n), change.news(l10n)),
+          ),
+    ],
+    NothingChanged() => const [],
+    PassportsEnded(:final expired) => [
+      for (final passport in expired.items)
+        (
+          status: AccessStatus.notSet,
+          text: l10n.changeNoPassport(
+            date.label(l10n),
+            passport.inSentence(l10n, names),
+          ),
+        ),
+    ],
+  };
+}
+
+/// How a change for one place reads.
+extension PlaceChangePresentation on PlaceChange {
+  /// Only what is new: the stay alone when you enter in the same way.
+  String news(AppLocalizations l10n) {
+    final stay = after.stayLabel(l10n);
+    return [
+      if (before.status != after.status || stay == null)
+        after.status.label(l10n),
+      ?stay,
+    ].join(', ');
+  }
 }
 
 /// What to tell the user when documents cannot be stored.

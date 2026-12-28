@@ -3,7 +3,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:visa_world_map/features/places/domain/entities/place.dart';
 import 'package:visa_world_map/features/places/presentation/l10n/place_names.dart';
 import 'package:visa_world_map/features/places/presentation/widgets/place_flag.dart';
+import 'package:visa_world_map/features/travel_documents/domain/value_objects/calendar_date.dart';
 import 'package:visa_world_map/features/visa_map/domain/entities/timeline_entry.dart';
+import 'package:visa_world_map/features/visa_map/domain/entities/visa_catalog.dart';
 import 'package:visa_world_map/features/visa_map/presentation/l10n/visa_map_presentation.dart';
 import 'package:visa_world_map/features/visa_map/presentation/routes/map_route.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/status_mark.dart';
@@ -59,31 +61,20 @@ class LeadingNumber extends StatelessWidget {
   );
 }
 
-/// Shows the rest of a list, and hides it again.
-class ShowAllButton extends StatelessWidget {
-  /// Creates the button.
-  const new({required this.count, required this.showAll, super.key});
+/// How long it is until something happens, as a [LeadingNumber] in the unit
+/// that suits it.
+class LeadingTime extends StatelessWidget {
+  /// Creates the number.
+  const new(this.time, {super.key});
 
-  /// How many there are in all.
-  final int count;
-
-  /// Whether all of them are shown.
-  final ValueNotifier<bool> showAll;
+  /// The time until then.
+  final TimeLeft time;
 
   @override
-  Widget build(BuildContext context) => Align(
-    alignment: AlignmentDirectional.centerStart,
-    child: TextButton(
-      // In line with the text above it.
-      style: TextButton.styleFrom(
-        padding: const EdgeInsetsDirectional.only(end: 12),
-      ),
-      onPressed: () => showAll.value = !showAll.value,
-      child: Text(
-        showAll.value ? context.l10n.showLess : context.l10n.showAll(count),
-      ),
-    ),
-  );
+  Widget build(BuildContext context) {
+    final (:number, :unit, :label) = time.countdown(context.l10n);
+    return LeadingNumber(number, caption: unit, semanticLabel: label);
+  }
 }
 
 /// Puts changes in the order of the names in the user's language.
@@ -92,6 +83,73 @@ extension SortedChanges on PlaceNames {
   List<PlaceChange> sortedChanges(Iterable<PlaceChange> changes) {
     final byPlace = {for (final change in changes) change.place: change};
     return [for (final code in sorted(byPlace.keys)) ?byPlace[code]];
+  }
+}
+
+/// Places that change in the same way, with a heading. A sliver.
+class PlaceChangesSection extends StatelessWidget {
+  /// Creates the section.
+  const new({
+    required this.title,
+    required this.changes,
+    required this.catalog,
+    this.reasonOf,
+    super.key,
+  });
+
+  /// What they have in common.
+  final String title;
+
+  /// The places, in any order.
+  final List<PlaceChange> changes;
+
+  /// Knows the places.
+  final VisaCatalog catalog;
+
+  /// Finds the reason of a change, when that is worth saying.
+  final Option<TimelineCause> Function(PlaceChange change)? reasonOf;
+
+  @override
+  Widget build(BuildContext context) {
+    final sorted = context.placeNames.sortedChanges(changes);
+    return SliverMainAxisGroup(
+      slivers: [
+        SliverPadding(
+          padding: EdgeInsets.fromLTRB(
+            context.spacing.lg,
+            context.spacing.md,
+            context.spacing.lg,
+            context.spacing.xs,
+          ),
+          sliver: SliverToBoxAdapter(
+            child: Semantics(
+              header: true,
+              child: Text(title, style: context.textTheme.titleMedium),
+            ),
+          ),
+        ),
+        SliverList.separated(
+          itemCount: sorted.length,
+          separatorBuilder: (context, _) => Divider(
+            height: 1,
+            thickness: 0.5,
+            indent: context.spacing.lg + 52,
+            endIndent: context.spacing.lg,
+          ),
+          itemBuilder: (context, index) {
+            final change = sorted[index];
+            return switch (catalog.places[change.place]) {
+              null => const SizedBox.shrink(),
+              final place => PlaceChangeRow(
+                place: place,
+                change: change,
+                reason: reasonOf?.call(change) ?? const None(),
+              ),
+            };
+          },
+        ),
+      ],
+    );
   }
 }
 
@@ -118,12 +176,16 @@ class PlaceChangeRow extends StatelessWidget {
   Widget build(BuildContext context) => MergeSemantics(
     child: InkWell(
       onTap: () => CountryRoute(code: place.code.value).push<void>(context),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 52),
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 64),
+        padding: EdgeInsets.symmetric(
+          horizontal: context.spacing.lg,
+          vertical: 10,
+        ),
         child: Row(
           spacing: context.spacing.md,
           children: [
-            PlaceFlag(place, size: 22),
+            PlaceFlag(place),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

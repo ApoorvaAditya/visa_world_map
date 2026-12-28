@@ -8,9 +8,9 @@ import 'package:visa_world_map/features/travel_documents/domain/value_objects/ca
 import 'package:visa_world_map/features/visa_map/domain/entities/map_view.dart';
 import 'package:visa_world_map/features/visa_map/domain/entities/visa_catalog.dart';
 import 'package:visa_world_map/features/visa_map/presentation/l10n/visa_map_presentation.dart';
-import 'package:visa_world_map/features/visa_map/presentation/pages/home_panel.dart';
 import 'package:visa_world_map/features/visa_map/presentation/routes/map_route.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/document_icon.dart';
+import 'package:visa_world_map/features/visa_map/presentation/widgets/passport_button.dart';
 import 'package:visa_world_map/l10n/l10n.dart';
 import 'package:visa_world_map/theme/map_colors.dart';
 import 'package:visa_world_map/theme/theme_context.dart';
@@ -45,7 +45,7 @@ class DocumentsTab extends StatelessWidget {
                 today: view.today,
               ),
             ),
-          if (!hasPassport) const Center(child: AddPassportButton()),
+          if (!hasPassport) PassportButton(view: view),
         ],
       ),
     );
@@ -186,6 +186,7 @@ class _TimeLeft extends StatelessWidget {
       case Some(value: final expiry):
         final date = expiry.label(l10n);
         final days = today.daysUntil(expiry);
+        final timeLeft = today.timeUntil(expiry);
         if (expired) {
           return Align(
             alignment: AlignmentDirectional.centerStart,
@@ -205,7 +206,8 @@ class _TimeLeft extends StatelessWidget {
           overflow: TextOverflow.ellipsis,
         );
         final left = Text(
-          l10n.daysLeft(days),
+          timeLeft.left(l10n),
+          semanticsLabel: timeLeft.leftInWords(l10n),
           style: style?.copyWith(fontWeight: FontWeight.w600),
           maxLines: 1,
         );

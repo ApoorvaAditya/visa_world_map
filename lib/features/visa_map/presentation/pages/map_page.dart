@@ -9,14 +9,16 @@ import 'package:visa_world_map/design_system/app_icon.dart';
 import 'package:visa_world_map/design_system/drawer_route.dart';
 import 'package:visa_world_map/design_system/glass.dart';
 import 'package:visa_world_map/features/places/domain/value_objects/place_code.dart';
+import 'package:visa_world_map/features/places/presentation/l10n/place_names.dart';
 import 'package:visa_world_map/features/travel_documents/domain/entities/travel_document.dart';
 import 'package:visa_world_map/features/travel_documents/presentation/bloc/travel_documents_bloc.dart';
 import 'package:visa_world_map/features/visa_map/domain/entities/map_view.dart';
+import 'package:visa_world_map/features/visa_map/domain/services/visa_advice.dart';
 import 'package:visa_world_map/features/visa_map/presentation/bloc/visa_map_bloc.dart';
 import 'package:visa_world_map/features/visa_map/presentation/l10n/visa_map_presentation.dart';
 import 'package:visa_world_map/features/visa_map/presentation/pages/map_scene.dart';
 import 'package:visa_world_map/features/visa_map/presentation/routes/map_route.dart';
-import 'package:visa_world_map/features/visa_map/presentation/widgets/preview_banner.dart';
+import 'package:visa_world_map/features/visa_map/presentation/widgets/map_banner.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/world_map.dart';
 import 'package:visa_world_map/l10n/l10n.dart';
 import 'package:visa_world_map/theme/map_colors.dart';
@@ -112,13 +114,34 @@ class _MapWithControls extends HookWidget {
     final isAside = drawersStandAside(context);
     final size = MediaQuery.sizeOf(context);
     final palette = context.mapColors;
-    final lit = useMemoized(
-      () => {
-        for (final MapEntry(key: code, value: access) in view.access.entries)
-          if (view.shows(code)) code: ?access.status.colorIn(palette),
-      },
-      [view.access, view.filter, palette],
-    );
+    final lit = useMemoized(() {
+      final access = switch (scene) {
+        // The filter belongs to the list of today.
+        SceneToday() || SceneCountry() => {
+          for (final MapEntry(key: code, value: access) in view.access.entries)
+            if (view.shows(code)) code: access,
+        },
+        SceneLater(:final date) => view.accessLater(date),
+        SceneWithVisa(:final issuer) => visaIdeaOf(view, issuer).match(
+          () => view.access,
+          (idea) => view.accessAfter(idea.changes.items),
+        ),
+      };
+      return {
+        for (final MapEntry(key: code, value: access) in access.entries)
+          code: ?access.status.colorIn(palette),
+      };
+    }, [scene, view, palette]);
+    final banner = switch (scene) {
+      SceneToday() || SceneCountry() => null,
+      SceneLater(:final date) => context.l10n.previewBanner(
+        date.label(context.l10n),
+      ),
+      SceneWithVisa(:final issuer) => issuer.mapLabel(
+        context.l10n,
+        context.placeNames,
+      ),
+    };
     return Stack(
       children: [
         Positioned.fill(
@@ -127,7 +150,7 @@ class _MapWithControls extends HookWidget {
             lit: lit,
             selected: switch (scene) {
               SceneCountry(:final code) => Some(code),
-              SceneToday() => const None(),
+              SceneToday() || SceneLater() || SceneWithVisa() => const None(),
             },
             start: view.documents.whereType<Passport>().firstOption.map(
               (passport) => passport.issuer,
@@ -177,10 +200,9 @@ class _MapWithControls extends HookWidget {
               spacing: context.spacing.sm,
               children: [
                 Expanded(
-                  child: view.preview.match(
-                    () => const SizedBox.shrink(),
-                    (date) => PreviewBanner(date: date),
-                  ),
+                  child: banner == null
+                      ? const SizedBox.shrink()
+                      : MapBanner(banner),
                 ),
                 GlassIconButton(
                   icon: AppIcons.settings,

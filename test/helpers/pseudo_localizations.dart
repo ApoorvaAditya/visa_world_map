@@ -387,6 +387,9 @@ class PseudoAppLocalizations extends AppLocalizationsEn {
   String get notesTitle => pseudoLocalize(super.notesTitle);
 
   @override
+  String get notesTitleEnglish => pseudoLocalize(super.notesTitleEnglish);
+
+  @override
   String get changesTitle => pseudoLocalize(super.changesTitle);
 
   @override
@@ -395,6 +398,10 @@ class PseudoAppLocalizations extends AppLocalizationsEn {
 
   @override
   String get closeButtonLabel => pseudoLocalize(super.closeButtonLabel);
+
+  @override
+  String changeNoPassport(String date, String document) =>
+      pseudoLocalize(super.changeNoPassport(date, document));
 
   @override
   String get unknownPlace => pseudoLocalize(super.unknownPlace);
@@ -446,6 +453,20 @@ class PseudoAppLocalizations extends AppLocalizationsEn {
 
   @override
   String daysLeft(int count) => pseudoLocalize(super.daysLeft(count));
+
+  @override
+  String monthsLeft(int count) => pseudoLocalize(super.monthsLeft(count));
+
+  @override
+  String yearsLeft(int count) => pseudoLocalize(super.yearsLeft(count));
+
+  @override
+  String yearsMonthsLeft(int years, int months) =>
+      pseudoLocalize(super.yearsMonthsLeft(years, months));
+
+  @override
+  String yearsMonthsLeftLabel(int years, int months) =>
+      pseudoLocalize(super.yearsMonthsLeftLabel(years, months));
 
   @override
   String get passportNoData => pseudoLocalize(super.passportNoData);
@@ -510,7 +531,26 @@ class PseudoAppLocalizations extends AppLocalizationsEn {
   String timelineIn(int count) => pseudoLocalize(super.timelineIn(count));
 
   @override
+  String timelineInMonths(int count) =>
+      pseudoLocalize(super.timelineInMonths(count));
+
+  @override
+  String timelineInYears(int count) =>
+      pseudoLocalize(super.timelineInYears(count));
+
+  @override
+  String timelineInYearsMonths(int years, int months) =>
+      pseudoLocalize(super.timelineInYearsMonths(years, months));
+
+  @override
   String timelineDays(int count) => pseudoLocalize(super.timelineDays(count));
+
+  @override
+  String timelineMonths(int count) =>
+      pseudoLocalize(super.timelineMonths(count));
+
+  @override
+  String timelineYears(int count) => pseudoLocalize(super.timelineYears(count));
 
   @override
   String causeExpired(String document) =>
@@ -544,24 +584,29 @@ class PseudoAppLocalizations extends AppLocalizationsEn {
   String get timelineNoChange => pseudoLocalize(super.timelineNoChange);
 
   @override
+  String get timelineNoPassport => pseudoLocalize(super.timelineNoPassport);
+
+  @override
   String timelineChange(String before, String after) =>
       pseudoLocalize(super.timelineChange(before, after));
 
   @override
-  String showAll(int count) => pseudoLocalize(super.showAll(count));
+  String get dayWithoutChanges => pseudoLocalize(super.dayWithoutChanges);
 
   @override
-  String get showLess => pseudoLocalize(super.showLess);
+  String get visaWithoutChanges => pseudoLocalize(super.visaWithoutChanges);
 
   @override
-  String showMapAfter(String date) => pseudoLocalize(super.showMapAfter(date));
+  String mapWithVisaCountry(String country) =>
+      pseudoLocalize(super.mapWithVisaCountry(country));
+
+  @override
+  String mapWithVisaZone(String zone) =>
+      pseudoLocalize(super.mapWithVisaZone(zone));
 
   @override
   String previewBanner(String date) =>
       pseudoLocalize(super.previewBanner(date));
-
-  @override
-  String get backToToday => pseudoLocalize(super.backToToday);
 
   @override
   String get aboutSection => pseudoLocalize(super.aboutSection);
@@ -646,26 +691,24 @@ class PseudoAppLocalizations extends AppLocalizationsEn {
   String get compareTitle => pseudoLocalize(super.compareTitle);
 
   @override
-  String get compareOwnOnline => pseudoLocalize(super.compareOwnOnline);
-
-  @override
-  String get compareOwn => pseudoLocalize(super.compareOwn);
-
-  @override
-  String compareOther(String visa, int count) =>
-      pseudoLocalize(super.compareOther(visa, count));
-
-  @override
   String get compareOwnTitle => pseudoLocalize(super.compareOwnTitle);
 
   @override
-  String compareBesides(int count) =>
-      pseudoLocalize(super.compareBesides(count));
+  String compareOwnOnly(int count) =>
+      pseudoLocalize(super.compareOwnOnly(count));
+
+  @override
+  String get compareBest => pseudoLocalize(super.compareBest);
+
+  @override
+  String compareEntry(String entry) =>
+      pseudoLocalize(super.compareEntry(entry));
+
+  @override
+  String compareBesides(String application, int count) =>
+      pseudoLocalize(super.compareBesides(application, count));
 
   @override
   String planExamples(String places) =>
       pseudoLocalize(super.planExamples(places));
-
-  @override
-  String get compareConditions => pseudoLocalize(super.compareConditions);
 }

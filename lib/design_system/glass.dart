@@ -61,6 +61,13 @@ class SheetHeightRequest extends Notification {
   final SheetHeight height;
 }
 
+/// Pulls the drawer around [context] down to half, so that the globe can be
+/// seen. A page that opens over it right after starts there too.
+void uncoverGlobe(BuildContext context) {
+  const SheetHeightRequest(SheetHeight.half).dispatch(context);
+  DrawerHeights.maybeOf(context)?.value = SheetHeight.half;
+}
+
 /// What a page of the app lies on: a sheet at the bottom of narrow windows, a
 /// panel at the side of wide ones.
 class AppDrawer extends StatelessWidget {

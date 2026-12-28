@@ -4,12 +4,16 @@ import 'package:go_router/go_router.dart';
 import 'package:visa_world_map/design_system/drawer_route.dart';
 import 'package:visa_world_map/features/places/domain/value_objects/place_code.dart';
 import 'package:visa_world_map/features/settings/presentation/pages/settings_page.dart';
+import 'package:visa_world_map/features/travel_documents/domain/value_objects/calendar_date.dart';
+import 'package:visa_world_map/features/visa_map/domain/entities/visa_catalog.dart';
 import 'package:visa_world_map/features/visa_map/presentation/pages/country_panel.dart';
+import 'package:visa_world_map/features/visa_map/presentation/pages/day_page.dart';
 import 'package:visa_world_map/features/visa_map/presentation/pages/document_form_page.dart';
 import 'package:visa_world_map/features/visa_map/presentation/pages/home_panel.dart';
 import 'package:visa_world_map/features/visa_map/presentation/pages/map_page.dart';
 import 'package:visa_world_map/features/visa_map/presentation/pages/map_scene.dart';
 import 'package:visa_world_map/features/visa_map/presentation/pages/search_page.dart';
+import 'package:visa_world_map/features/visa_map/presentation/pages/visa_page.dart';
 
 part 'map_route.g.dart';
 
@@ -24,6 +28,8 @@ part 'map_route.g.dart';
       path: '/',
       routes: [
         TypedGoRoute<CountryRoute>(path: 'country/:code'),
+        TypedGoRoute<DayRoute>(path: 'timeline/:date'),
+        TypedGoRoute<VisaRoute>(path: 'plan/:issuer'),
         TypedGoRoute<SearchRoute>(path: 'search'),
         TypedGoRoute<NewDocumentRoute>(path: 'documents/new'),
         TypedGoRoute<EditDocumentRoute>(path: 'documents/edit/:id'),
@@ -48,12 +54,26 @@ Option<MapScene> _sceneAt(Uri address) => switch (address.pathSegments) {
   ['country', final code] => Some(
     _placeIn(code).match(MapScene.today, MapScene.country),
   ),
+  ['timeline', final date] => Some(
+    CalendarDate.parse(date)
+        .match((_) => const MapScene.today(), MapScene.later),
+  ),
+  ['plan', final issuer] => Some(
+    _issuerIn(issuer).match(MapScene.today, MapScene.withVisa),
+  ),
   _ => const None(),
 };
 
 /// The place that an address names, in any case of letters.
 Option<PlaceCode> _placeIn(String code) =>
     PlaceCode.create(code.toUpperCase()).toOption();
+
+/// The country or zone that an address names.
+Option<Issuer> _issuerIn(String name) => Zone.values
+    .where((zone) => zone.name == name)
+    .firstOption
+    .map<Issuer>(Issuer.zone)
+    .alt(() => _placeIn(name).map(Issuer.country));
 
 Page<void> _drawer(GoRouterState state, DrawerKind kind, Widget child) =>
     DrawerPage(key: state.pageKey, kind: kind, child: child);
@@ -83,6 +103,47 @@ class CountryRoute extends GoRouteData with $CountryRoute {
     // Another country starts at its top.
     CountryPanel(key: ValueKey(code), code: _placeIn(code)),
   );
+}
+
+/// `/timeline/2027-02-15`: what changes on a day, with the map of that day.
+class DayRoute extends GoRouteData with $DayRoute {
+  /// Creates the route to [date], written as in the address.
+  const new({required this.date});
+
+  /// Creates the route to [date].
+  factory of(CalendarDate date) => DayRoute(date: date.iso);
+
+  /// The day, such as `2027-02-15`.
+  final String date;
+
+  @override
+  Page<void> buildPage(BuildContext context, GoRouterState state) => _drawer(
+    state,
+    DrawerKind.map,
+    DayPage(CalendarDate.parse(date).toOption()),
+  );
+}
+
+/// `/plan/USA` or `/plan/schengen`: what a visa opens, with the map as it would
+/// be.
+class VisaRoute extends GoRouteData with $VisaRoute {
+  /// Creates the route to the visa of [issuer], written as in the address.
+  const new({required this.issuer});
+
+  /// Creates the route to the visa of [issuer].
+  factory of(Issuer issuer) => VisaRoute(
+    issuer: switch (issuer) {
+      IssuerCountry(:final code) => code.value,
+      IssuerZone(:final zone) => zone.name,
+    },
+  );
+
+  /// Three-letter code of a country, or the name of a zone.
+  final String issuer;
+
+  @override
+  Page<void> buildPage(BuildContext context, GoRouterState state) =>
+      _drawer(state, DrawerKind.map, VisaPage(_issuerIn(issuer)));
 }
 
 /// `/search`: finds a country.

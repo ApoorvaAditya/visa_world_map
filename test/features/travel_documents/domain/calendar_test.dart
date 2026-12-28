@@ -84,6 +84,61 @@ void main() {
     });
   });
 
+  group('TimeLeft', () {
+    String between(String from, String to) =>
+        dateOf(from)
+            .timeUntil(dateOf(to))
+            .match(
+              days: (count) => '$count d',
+              months: (count) => '$count m',
+              years: (years, months) => '$years y $months m',
+            );
+
+    for (final (from, to, expected) in [
+      ('2027-01-02', '2027-01-02', '0 d'),
+      ('2027-01-02', '2027-01-01', '0 d'),
+      ('2027-01-02', '2027-01-03', '1 d'),
+      // 59 days, although they are two calendar months.
+      ('2027-01-01', '2027-03-01', '59 d'),
+      ('2028-01-01', '2028-03-01', '2 m'),
+      ('2027-07-01', '2027-08-30', '1 m'),
+      ('2027-07-01', '2027-08-31', '1 m'),
+      ('2027-07-01', '2027-09-01', '2 m'),
+      // Not a whole month yet.
+      ('2027-01-15', '2028-03-14', '13 m'),
+      ('2027-01-15', '2028-03-15', '14 m'),
+      ('2027-01-15', '2029-01-14', '23 m'),
+      ('2027-01-15', '2029-01-15', '2 y 0 m'),
+      ('2027-01-15', '2029-02-15', '2 y 1 m'),
+      ('2027-01-28', '2031-12-28', '4 y 11 m'),
+      // The end of a short month is as far as a month goes.
+      ('2027-08-31', '2027-11-30', '3 m'),
+      ('2027-12-31', '2028-02-29', '2 m'),
+      ('2027-12-31', '2028-02-28', '59 d'),
+      // From and to a leap day.
+      ('2028-02-29', '2030-02-28', '2 y 0 m'),
+      ('2028-02-29', '2030-02-27', '23 m'),
+      ('2028-02-29', '2032-02-29', '4 y 0 m'),
+      ('2028-02-29', '2032-02-28', '3 y 11 m'),
+    ]) {
+      test('$from to $to is $expected', () {
+        expect(between(from, to), expected);
+      });
+    }
+
+    test('is never more than there is, nor a month less', () {
+      final start = dateOf('2027-12-31');
+      for (var days = 1; days <= 4000; days += 13) {
+        final end = start.addDays(days);
+        final months = start.timeUntil(end).wholeMonths;
+        if (months > 0) {
+          expect(start.add(periodOf('P${months}M')).isAfter(end), isFalse);
+        }
+        expect(start.add(periodOf('P${months + 1}M')).isAfter(end), isTrue);
+      }
+    });
+  });
+
   group('TravelDocument', () {
     test('its last day still counts', () {
       final visa = visaOf('USA', expiry: '2027-03-14');

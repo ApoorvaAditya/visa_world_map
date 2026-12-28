@@ -1,6 +1,8 @@
+import 'package:app_core/app_core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart' hide State;
 import 'package:visa_world_map/features/travel_documents/domain/entities/travel_document.dart';
+import 'package:visa_world_map/features/visa_map/domain/entities/place_access.dart';
 import 'package:visa_world_map/features/visa_map/domain/entities/timeline_entry.dart';
 import 'package:visa_world_map/features/visa_map/domain/entities/visa_catalog.dart';
 import 'package:visa_world_map/features/visa_map/domain/services/build_timeline.dart';
@@ -91,12 +93,58 @@ void main() {
     expect(dominica.before.status, dominica.after.status);
   });
 
-  test('an expiring passport ends its perks the same day', () {
+  group('without a passport', () {
     final passport = passportOf('IND', expiry: '2027-03-14');
-    final entry = timeline([passport, visaOf('USA')]).single;
-    expect(entry.date, dateOf('2027-03-15'));
-    expect(entry.placeChanges.map((c) => c.after.status).toSet(), {
-      AccessStatus.notSet,
+
+    test('nothing can be said about any place', () {
+      final entry = timeline([passport, visaOf('USA')]).single;
+      expect(
+        entry,
+        TimelineEntry.noPassport(
+          date: dateOf('2027-03-15'),
+          expired: NonEmptyList.of(passport),
+        ),
+      );
+      expect(entry.reasons, [TimelineCause.expired(passport)]);
+      expect(entry.placeChanges, isEmpty);
+    });
+
+    test('later days do not matter, and never make up for it', () {
+      final visa = visaOf('USA', expiry: '2027-06-30');
+      final entries = timeline([passport, visa]);
+      expect(entries.last, isA<PassportsEnded>());
+      expect(entries.whereType<PassportsEnded>(), hasLength(1));
+      expect(timeline([visa]), isEmpty);
+      expect(
+        timeline([passportOf('IND', expiry: '2026-12-31'), visa]),
+        isEmpty,
+      );
+    });
+
+    test('is only so once the last one expires', () {
+      final brazil = passportOf('BRA', expiry: '2028-03-14');
+      final [first, last] = timeline([passport, brazil]);
+      expect(first, isA<AccessChanged>());
+      expect(
+        last,
+        TimelineEntry.noPassport(
+          date: dateOf('2028-03-15'),
+          expired: NonEmptyList.of(brazil),
+        ),
+      );
+    });
+
+    test('names every passport that ends that day, and no visa', () {
+      final brazil = passportOf('BRA', expiry: '2027-03-14');
+      final entry = timeline([
+        passport,
+        visaOf('USA', expiry: '2027-03-14'),
+        brazil,
+      ]).last;
+      expect(entry.reasons, [
+        TimelineCause.expired(passport),
+        TimelineCause.expired(brazil),
+      ]);
     });
   });
 
@@ -124,10 +172,16 @@ void main() {
     expect(why(visas, 'USA'), Some(TimelineCause.expired(us)));
 
     final passport = passportOf('IND', expiry: '2027-03-14');
-    final last = timeline([passport]).single;
+    final last = timeline([passport, passportOf('BRA')]).single;
     expect(why(last, 'IND'), Some(TimelineCause.expired(passport)));
-    // Nothing was known about it before either.
-    expect(why(last, 'UMI'), const None());
+    expect(why(last, 'NPL'), Some(TimelineCause.expired(passport)));
+    // Nothing was known about it before, so no document explains it.
+    final unknown = PlaceChange.between(
+      placeOf('UMI'),
+      before: PlaceAccess.noData,
+      after: PlaceAccess.of(NonEmptyList.of(AccessWay.home(india))),
+    ).getOrElse(() => fail('nothing changes'));
+    expect(last.reasonFor(unknown), const None());
 
     final panama = timeline([india, visaOf('USA', expiry: '2028-06-30')]).first;
     expect(

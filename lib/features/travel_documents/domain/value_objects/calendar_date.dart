@@ -71,6 +71,20 @@ abstract class CalendarDate
   int daysUntil(CalendarDate other) =>
       other.utcMidnight.difference(utcMidnight).inDays;
 
+  /// How long it is from this day to [other], the way people say it. Nothing
+  /// is left when [other] is earlier.
+  TimeLeft timeUntil(CalendarDate other) {
+    if (!other.isAfter(this)) return const TimeLeft._internal(0, 0);
+    final months =
+        (other.utcMidnight.year - utcMidnight.year) * 12 +
+        other.utcMidnight.month -
+        utcMidnight.month;
+    return TimeLeft._internal(
+      daysUntil(other),
+      _addMonths(months).isAfter(other) ? months - 1 : months,
+    );
+  }
+
   /// Whether this day comes before [other].
   bool isBefore(CalendarDate other) => compareTo(other) < 0;
 
@@ -79,4 +93,32 @@ abstract class CalendarDate
 
   @override
   int compareTo(CalendarDate other) => utcMidnight.compareTo(other.utcMidnight);
+}
+
+/// The time from one day to a later one, in the unit that suits its length:
+/// days, then months, then years. See [CalendarDate.timeUntil].
+///
+/// `copyWith` is disabled: the days and the months describe the same time.
+@Freezed(copyWith: false)
+abstract class TimeLeft with _$TimeLeft {
+  const new _();
+
+  const factory _internal(int totalDays, int wholeMonths) = _TimeLeft;
+
+  static const int _daysShown = 60;
+  static const int _monthsShown = 24;
+
+  /// Calls the function for the unit to use.
+  ///
+  /// Under 60 days that is [days], under 24 months [months], rounded down, and
+  /// otherwise [years] with the whole months on top of them (0 to 11).
+  T match<T>({
+    required T Function(int count) days,
+    required T Function(int count) months,
+    required T Function(int years, int months) years,
+  }) => totalDays < _daysShown
+      ? days(totalDays)
+      : wholeMonths < _monthsShown
+      ? months(wholeMonths)
+      : years(wholeMonths ~/ 12, wholeMonths % 12);
 }

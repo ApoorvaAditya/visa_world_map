@@ -2,17 +2,20 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:fpdart/fpdart.dart' hide State;
 import 'package:material_ui/material_ui.dart';
 import 'package:visa_world_map/design_system/app_icon.dart';
-import 'package:visa_world_map/features/places/domain/entities/place.dart';
+import 'package:visa_world_map/design_system/glass.dart';
 import 'package:visa_world_map/features/places/presentation/l10n/place_names.dart';
 import 'package:visa_world_map/features/visa_map/domain/entities/map_view.dart';
 import 'package:visa_world_map/features/visa_map/domain/entities/visa_catalog.dart';
 import 'package:visa_world_map/features/visa_map/domain/services/visa_advice.dart';
 import 'package:visa_world_map/features/visa_map/domain/value_objects/access_status.dart';
 import 'package:visa_world_map/features/visa_map/presentation/l10n/visa_map_presentation.dart';
-import 'package:visa_world_map/features/visa_map/presentation/pages/home_panel.dart';
 import 'package:visa_world_map/features/visa_map/presentation/routes/map_route.dart';
+import 'package:visa_world_map/features/visa_map/presentation/widgets/fact_card.dart';
+import 'package:visa_world_map/features/visa_map/presentation/widgets/issuer_flag.dart';
+import 'package:visa_world_map/features/visa_map/presentation/widgets/passport_button.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/place_changes.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/place_picker.dart';
+import 'package:visa_world_map/features/visa_map/presentation/widgets/summary_row.dart';
 import 'package:visa_world_map/l10n/l10n.dart';
 import 'package:visa_world_map/theme/theme_context.dart';
 
@@ -31,49 +34,56 @@ class PlanTab extends HookWidget {
     final ideas = useMemoized(
       () => visaIdeas(view),
       // The filter of the map does not matter here.
-      [view.catalog, view.documents, view.date],
+      [view.catalog, view.documents, view.today],
     );
     final hasRules = view.passports.any(
       (passport) => view.catalog.passports.containsKey(passport.issuer),
     );
-    return SliverPadding(
+    Widget inset(Widget child) => Padding(
       padding: EdgeInsets.symmetric(horizontal: context.spacing.lg),
-      sliver: SliverList.list(
-        children: [
-          if (view.passports.isEmpty) ...[
-            Text(l10n.planNoPassport),
-            SizedBox(height: context.spacing.md),
-            const Center(child: AddPassportButton()),
-          ] else if (!hasRules)
-            Text(l10n.headlineNoRules)
-          else ...[
-            _GoalButton(view.catalog),
-            if (ideas.isEmpty)
-              Padding(
-                padding: EdgeInsets.all(context.spacing.md),
-                child: Text(l10n.planEmpty, textAlign: TextAlign.center),
-              ),
-            for (final (index, idea) in ideas.indexed) ...[
-              if (index > 0) const Divider(height: 0.5, thickness: 0.5),
-              _Idea(
-                // Keeps an open list open.
-                key: ValueKey(idea.issuer),
-                idea: idea,
-                catalog: view.catalog,
-              ),
-            ],
-            Padding(
-              padding: EdgeInsets.symmetric(vertical: context.spacing.md),
-              child: Text(
-                l10n.planAssumption,
-                style: context.textTheme.bodySmall?.copyWith(
-                  color: context.colorScheme.onSurfaceVariant,
-                ),
+      child: child,
+    );
+    return SliverList.list(
+      children: [
+        if (view.passports.isEmpty) ...[
+          inset(
+            Text(
+              view.endedPassport.match(
+                () => l10n.planNoPassport,
+                (_) => l10n.timelineNoPassport,
               ),
             ),
+          ),
+          SizedBox(height: context.spacing.md),
+          PassportButton(view: view),
+        ] else if (!hasRules)
+          inset(Text(l10n.headlineNoRules))
+        else ...[
+          inset(_GoalButton(view.catalog)),
+          SizedBox(height: context.spacing.sm),
+          if (ideas.isEmpty)
+            Padding(
+              padding: EdgeInsets.all(context.spacing.md),
+              child: Text(l10n.planEmpty, textAlign: TextAlign.center),
+            ),
+          for (final (index, idea) in ideas.indexed) ...[
+            if (index > 0) inset(const Divider(height: 0.5, thickness: 0.5)),
+            _Idea(idea: idea, catalog: view.catalog),
           ],
+          Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: context.spacing.lg,
+              vertical: context.spacing.md,
+            ),
+            child: Text(
+              l10n.planAssumption,
+              style: context.textTheme.bodySmall?.copyWith(
+                color: context.colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ),
         ],
-      ),
+      ],
     );
   }
 }
@@ -106,8 +116,8 @@ class _GoalButton extends StatelessWidget {
   );
 }
 
-class _Idea extends HookWidget {
-  const new({required this.idea, required this.catalog, super.key});
+class _Idea extends StatelessWidget {
+  const new({required this.idea, required this.catalog});
 
   static const int _examples = 3;
 
@@ -118,96 +128,42 @@ class _Idea extends HookWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final names = context.placeNames;
-    final large = context.hasLargeText;
     final count = idea.newPlaces.length;
-    final showAll = useState(false);
-    // New places first. What the visa is for goes without saying.
-    final (issued, others) = idea.changes.items.partition(
+    // What the visa is for goes without saying.
+    final others = idea.changes.items.where(
       (change) => change.after.status != AccessStatus.covered,
     );
-    final (easier, opened) = others.partition(idea.newPlaces.contains);
-    final changes = [
-      ...names.sortedChanges(opened),
-      ...names.sortedChanges(easier),
-      ...names.sortedChanges(issued),
-    ];
+    final opened = others.where(idea.newPlaces.contains);
     // Countries are better known than islands that belong to one.
     final (territories, countries) = names
-        .sortedChanges(opened.isEmpty ? easier : opened)
+        .sortedChanges(opened.isEmpty ? others : opened)
         .partition(
           (change) => catalog.places[change.place]?.issuesDocuments ?? false,
         );
-    Widget line(String text) => Text(
-      text,
-      style: context.textTheme.bodyMedium?.copyWith(
-        color: context.colorScheme.onSurfaceVariant,
-      ),
-    );
-    return Padding(
-      padding: EdgeInsets.symmetric(vertical: context.spacing.md),
-      child: Flex(
-        direction: large ? Axis.vertical : Axis.horizontal,
-        crossAxisAlignment: large
-            ? CrossAxisAlignment.stretch
-            : CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        spacing: context.spacing.md,
-        children: [
-          LeadingNumber(
-            count,
-            caption: l10n.planNewCaption(count),
-            semanticLabel: l10n.planNew(count),
+    return SummaryRow(
+      leading: IssuerFlag(idea.issuer, catalog: catalog, size: 32),
+      title: idea.issuer.visaLabel(l10n, names),
+      lines: [
+        FactDetail(idea.application.label(l10n)),
+        FactDetail(
+          l10n.planExamples(
+            [
+              for (final change
+                  in countries.followedBy(territories).take(_examples))
+                names.nameOf(change.place),
+            ].join(', '),
           ),
-          Flexible(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: context.spacing.xs,
-              children: [
-                Semantics(
-                  header: true,
-                  child: Text(
-                    idea.issuer.visaLabel(l10n, names),
-                    style: context.textTheme.headlineSmall,
-                  ),
-                ),
-                line(idea.application.label(l10n)),
-                if (showAll.value) ...[
-                  if (idea.easierPlaces > 0)
-                    line(l10n.planEasier(idea.easierPlaces)),
-                  if (idea.newWithCondition > 0)
-                    line(l10n.planConditions(idea.newWithCondition)),
-                  if (idea.newWithSingleEntry < count)
-                    line(l10n.planSingleEntry(idea.newWithSingleEntry)),
-                  if (idea.lessFrom.isNotEmpty)
-                    line(
-                      l10n.planLessFrom(
-                        joinOr(l10n, [
-                          for (final code in names.sorted(idea.lessFrom))
-                            names.nameOf(code),
-                        ]),
-                      ),
-                    ),
-                  for (final change in changes)
-                    if (catalog.places[change.place] case final Place place)
-                      PlaceChangeRow(place: place, change: change),
-                ] else
-                  line(
-                    l10n.planExamples(
-                      [
-                        for (final change
-                            in countries
-                                .followedBy(territories)
-                                .take(_examples))
-                          names.nameOf(change.place),
-                      ].join(', '),
-                    ),
-                  ),
-                ShowAllButton(count: changes.length, showAll: showAll),
-              ],
-            ),
-          ),
-        ],
+        ),
+      ],
+      trailing: LeadingNumber(
+        count,
+        caption: l10n.planNewCaption(count),
+        semanticLabel: l10n.planNew(count),
       ),
+      onTap: () {
+        uncoverGlobe(context);
+        VisaRoute.of(idea.issuer).push<void>(context).ignore();
+      },
     );
   }
 }

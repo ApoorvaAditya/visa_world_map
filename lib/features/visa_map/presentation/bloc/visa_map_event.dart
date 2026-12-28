@@ -10,9 +10,6 @@ sealed class VisaMapEvent with _$VisaMapEvent {
   const factory documentsChanged(List<TravelDocument> documents) =
       VisaMapDocumentsChanged;
 
-  /// Show the map as of [date]; `None` goes back to today.
-  const factory previewed(Option<CalendarDate> date) = VisaMapPreviewed;
-
   /// Add [status] to the filter, or take it out.
   const factory filterToggled(AccessStatus status) = VisaMapFilterToggled;
 

@@ -74,6 +74,38 @@ class DrawerBar extends StatelessWidget {
   );
 }
 
+/// The name of a page about one thing, such as a country, with a picture of it.
+/// Goes into a [DrawerBar].
+class DrawerHeading extends StatelessWidget {
+  /// Creates the name.
+  const new(this.title, {this.picture, super.key});
+
+  /// Name of the page.
+  final String title;
+
+  /// Stands before the name.
+  final Widget? picture;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    spacing: 12,
+    children: [
+      ?picture,
+      Expanded(
+        child: Semantics(
+          header: true,
+          child: Text(
+            title,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: context.textTheme.headlineSmall,
+          ),
+        ),
+      ),
+    ],
+  );
+}
+
 /// The thin bright edge of glass, for round controls that lie on a drawer. Real
 /// glass has nothing to show there: the drawer is opaque.
 BorderSide glassEdge(BuildContext context) => switch (UiStyle.of(context)) {

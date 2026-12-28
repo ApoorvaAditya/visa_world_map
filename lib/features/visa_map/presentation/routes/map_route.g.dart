@@ -22,6 +22,16 @@ RouteBase get $mapShellRoute => ShellRouteData.$route(
           factory: $CountryRoute._fromState,
         ),
         GoRouteData.$route(
+          path: 'timeline/:date',
+          hasOverriddenOnExit: false,
+          factory: $DayRoute._fromState,
+        ),
+        GoRouteData.$route(
+          path: 'plan/:issuer',
+          hasOverriddenOnExit: false,
+          factory: $VisaRoute._fromState,
+        ),
+        GoRouteData.$route(
           path: 'search',
           hasOverriddenOnExit: false,
           factory: $SearchRoute._fromState,
@@ -79,6 +89,54 @@ mixin $CountryRoute on GoRouteData {
   @override
   String get location =>
       GoRouteData.$location('/country/${Uri.encodeComponent(_self.code)}');
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+mixin $DayRoute on GoRouteData {
+  static DayRoute _fromState(GoRouterState state) =>
+      DayRoute(date: state.pathParameters['date']!);
+
+  DayRoute get _self => this as DayRoute;
+
+  @override
+  String get location =>
+      GoRouteData.$location('/timeline/${Uri.encodeComponent(_self.date)}');
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+mixin $VisaRoute on GoRouteData {
+  static VisaRoute _fromState(GoRouterState state) =>
+      VisaRoute(issuer: state.pathParameters['issuer']!);
+
+  VisaRoute get _self => this as VisaRoute;
+
+  @override
+  String get location =>
+      GoRouteData.$location('/plan/${Uri.encodeComponent(_self.issuer)}');
 
   @override
   void go(BuildContext context) => context.go(location);

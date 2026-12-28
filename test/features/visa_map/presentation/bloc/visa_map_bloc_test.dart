@@ -53,7 +53,7 @@ void main() {
     final state = await ready([const VisaMapEvent.started()]);
     expect(state.documents, [india]);
     expect(statusOf(state, 'IND'), AccessStatus.home);
-    expect(state.date, dateOf('2026-12-27'));
+    expect(state.today, dateOf('2026-12-27'));
   });
 
   test('a failed load keeps the documents and can be tried again', () async {
@@ -69,7 +69,6 @@ void main() {
     // Nothing to show or filter yet.
     expect(
       await after([
-        VisaMapEvent.previewed(Some(dateOf('2027-02-01'))),
         const VisaMapEvent.filterToggled(AccessStatus.online),
         const VisaMapEvent.resumed(),
       ]),
@@ -83,36 +82,31 @@ void main() {
   test(
     'new documents change the map, not what the user is looking at',
     () async {
-      final date = dateOf('2027-02-01');
       final state = await ready([
         const VisaMapEvent.started(),
         VisaMapEvent.documentsChanged([india]),
-        VisaMapEvent.previewed(Some(date)),
         const VisaMapEvent.filterToggled(AccessStatus.noVisa),
         VisaMapEvent.documentsChanged([india, visaOf('USA')]),
       ]);
       expect(statusOf(state, 'MEX'), AccessStatus.noVisa);
-      expect(state.preview, Some(date));
       expect(state.filter, {AccessStatus.noVisa});
     },
   );
 
-  test('previewing shows another day and goes back', () async {
-    final before = await ready([
+  test('knows the map of another day, and with other answers', () async {
+    final view = await ready([
       const VisaMapEvent.started(),
       VisaMapEvent.documentsChanged([india]),
     ]);
-    expect(statusOf(before, 'MYS'), AccessStatus.noVisa);
+    final malaysia = placeOf('MYS');
+    expect(view.access[malaysia]?.status, AccessStatus.noVisa);
 
-    final later = await ready([
-      VisaMapEvent.previewed(Some(dateOf('2027-01-01'))),
-    ]);
-    expect(later.date, dateOf('2027-01-01'));
-    expect(statusOf(later, 'MYS'), AccessStatus.embassy);
-    expect(later.reachable, before.reachable - 1);
+    final later = view.accessLater(dateOf('2027-01-01'));
+    expect(later[malaysia]?.status, AccessStatus.embassy);
 
-    final back = await ready([const VisaMapEvent.previewed(None())]);
-    expect(back, before);
+    final changes = view.timeline.expand((entry) => entry.placeChanges);
+    expect(view.accessAfter(changes)[malaysia]?.status, AccessStatus.embassy);
+    expect(view.accessAfter(const []), view.access);
   });
 
   test('a filter needs a passport that counts', () async {
@@ -125,14 +119,12 @@ void main() {
     expect(filtered.filter, {AccessStatus.noVisa});
 
     // Otherwise the list would be empty, with nothing to clear the filter.
-    final expired = await ready([
-      VisaMapEvent.previewed(Some(dateOf('2027-02-02'))),
-    ]);
+    clock.advance(const Duration(days: 60));
+    final expired = await ready([const VisaMapEvent.resumed()]);
     expect(expired.filter, isEmpty);
     expect(expired.shows(placeOf('THA')), isTrue);
 
     final none = await ready([
-      const VisaMapEvent.previewed(None()),
       const VisaMapEvent.filterToggled(AccessStatus.noVisa),
       const VisaMapEvent.documentsChanged([]),
     ]);
@@ -149,14 +141,6 @@ void main() {
       VisaMapEvent.documentsChanged([india]),
     ]);
     expect((await ready([const VisaMapEvent.started()])).documents, [india]);
-  });
-
-  test('today and earlier days are not a preview', () async {
-    final state = await ready([
-      const VisaMapEvent.started(),
-      VisaMapEvent.previewed(Some(dateOf('2026-12-27'))),
-    ]);
-    expect(state.preview, const None());
   });
 
   test('filters add up and can be taken out', () async {
@@ -187,7 +171,6 @@ void main() {
     final before = await ready([
       const VisaMapEvent.started(),
       VisaMapEvent.documentsChanged([india]),
-      VisaMapEvent.previewed(Some(dateOf('2027-01-01'))),
     ]);
     expect(await ready([const VisaMapEvent.resumed()]), same(before));
     expect(before.timeline, isNotEmpty);
@@ -195,7 +178,6 @@ void main() {
     clock.advance(const Duration(days: 10));
     final after = await ready([const VisaMapEvent.resumed()]);
     expect(after.today, dateOf('2027-01-06'));
-    expect(after.preview, const None());
     expect(after.timeline, isEmpty);
   });
 

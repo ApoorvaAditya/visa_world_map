@@ -25,6 +25,21 @@ sealed class TimelineCause with _$TimelineCause {
   const factory newRules(Passport passport) = RulesChanged;
 }
 
+/// What a change means to a traveller.
+enum ChangeKind {
+  /// It takes more to get in.
+  harder,
+
+  /// It takes the same to get in, but you may not stay as long.
+  shorter,
+
+  /// It takes less to get in.
+  easier,
+
+  /// Only the time you may stay is another one.
+  otherStay,
+}
+
 /// A place whose access changes.
 ///
 /// `copyWith` is disabled: it would let callers make both sides the same.
@@ -47,15 +62,17 @@ abstract class PlaceChange with _$PlaceChange {
       ? const None()
       : Some(PlaceChange._internal(place, before, after));
 
-  /// Whether you may enter in the same way, but not stay as long.
-  bool get hasShorterStay =>
-      before.status == after.status &&
-      switch ((before.stay, after.stay)) {
-        (Some(value: final old), Some(value: final now)) => old.isLongerThan(
-          now,
-        ),
-        _ => false,
-      };
+  /// What it means.
+  ChangeKind get kind {
+    if (before.status.isEasierThan(after.status)) return ChangeKind.harder;
+    if (after.status.isEasierThan(before.status)) return ChangeKind.easier;
+    return switch ((before.stay, after.stay)) {
+      (Some(value: final old), Some(value: final now))
+          when old.isLongerThan(now) =>
+        ChangeKind.shorter,
+      _ => ChangeKind.otherStay,
+    };
+  }
 }
 
 /// A day that matters for your documents.
@@ -80,10 +97,23 @@ sealed class TimelineEntry with _$TimelineEntry {
     required NonEmptyList<DocumentExpired> expired,
   }) = NothingChanged;
 
+  /// Your last valid passport expires. No visa or permit counts without one,
+  /// so nothing can be said about any place from then on.
+  const factory noPassport({
+    /// First day without a passport.
+    required CalendarDate date,
+
+    /// The passports whose last day was the day before.
+    required NonEmptyList<Passport> expired,
+  }) = PassportsEnded;
+
   /// Why the day is listed.
   List<TimelineCause> get reasons => switch (this) {
     AccessChanged(:final causes) => causes.items,
     NothingChanged(:final expired) => expired.items,
+    PassportsEnded(:final expired) => [
+      for (final passport in expired.items) TimelineCause.expired(passport),
+    ],
   };
 
   /// Which of the [reasons] explains [change], when one of them does: the one
@@ -112,9 +142,20 @@ sealed class TimelineEntry with _$TimelineEntry {
         .firstOption;
   }
 
+  /// The places with a different answer, by what it means for them. Nothing
+  /// is empty.
+  Map<ChangeKind, List<PlaceChange>> get changesByKind {
+    final byKind = <ChangeKind, List<PlaceChange>>{};
+    for (final kind in ChangeKind.values) {
+      final changes = placeChanges.where((c) => c.kind == kind).toList();
+      if (changes.isNotEmpty) byKind[kind] = changes;
+    }
+    return byKind;
+  }
+
   /// Places with a different answer, if any.
   List<PlaceChange> get placeChanges => switch (this) {
     AccessChanged(:final changes) => changes.items,
-    NothingChanged() => const [],
+    NothingChanged() || PassportsEnded() => const [],
   };
 }

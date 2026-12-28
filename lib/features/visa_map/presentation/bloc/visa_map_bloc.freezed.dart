@@ -56,13 +56,12 @@ extension VisaMapEventPatterns on VisaMapEvent {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( VisaMapStarted value)?  started,TResult Function( VisaMapDocumentsChanged value)?  documentsChanged,TResult Function( VisaMapPreviewed value)?  previewed,TResult Function( VisaMapFilterToggled value)?  filterToggled,TResult Function( VisaMapResumed value)?  resumed,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( VisaMapStarted value)?  started,TResult Function( VisaMapDocumentsChanged value)?  documentsChanged,TResult Function( VisaMapFilterToggled value)?  filterToggled,TResult Function( VisaMapResumed value)?  resumed,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case VisaMapStarted() when started != null:
 return started(_that);case VisaMapDocumentsChanged() when documentsChanged != null:
-return documentsChanged(_that);case VisaMapPreviewed() when previewed != null:
-return previewed(_that);case VisaMapFilterToggled() when filterToggled != null:
+return documentsChanged(_that);case VisaMapFilterToggled() when filterToggled != null:
 return filterToggled(_that);case VisaMapResumed() when resumed != null:
 return resumed(_that);case _:
   return orElse();
@@ -82,13 +81,12 @@ return resumed(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( VisaMapStarted value)  started,required TResult Function( VisaMapDocumentsChanged value)  documentsChanged,required TResult Function( VisaMapPreviewed value)  previewed,required TResult Function( VisaMapFilterToggled value)  filterToggled,required TResult Function( VisaMapResumed value)  resumed,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( VisaMapStarted value)  started,required TResult Function( VisaMapDocumentsChanged value)  documentsChanged,required TResult Function( VisaMapFilterToggled value)  filterToggled,required TResult Function( VisaMapResumed value)  resumed,}){
 final _that = this;
 switch (_that) {
 case VisaMapStarted():
 return started(_that);case VisaMapDocumentsChanged():
-return documentsChanged(_that);case VisaMapPreviewed():
-return previewed(_that);case VisaMapFilterToggled():
+return documentsChanged(_that);case VisaMapFilterToggled():
 return filterToggled(_that);case VisaMapResumed():
 return resumed(_that);}
 }
@@ -104,13 +102,12 @@ return resumed(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( VisaMapStarted value)?  started,TResult? Function( VisaMapDocumentsChanged value)?  documentsChanged,TResult? Function( VisaMapPreviewed value)?  previewed,TResult? Function( VisaMapFilterToggled value)?  filterToggled,TResult? Function( VisaMapResumed value)?  resumed,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( VisaMapStarted value)?  started,TResult? Function( VisaMapDocumentsChanged value)?  documentsChanged,TResult? Function( VisaMapFilterToggled value)?  filterToggled,TResult? Function( VisaMapResumed value)?  resumed,}){
 final _that = this;
 switch (_that) {
 case VisaMapStarted() when started != null:
 return started(_that);case VisaMapDocumentsChanged() when documentsChanged != null:
-return documentsChanged(_that);case VisaMapPreviewed() when previewed != null:
-return previewed(_that);case VisaMapFilterToggled() when filterToggled != null:
+return documentsChanged(_that);case VisaMapFilterToggled() when filterToggled != null:
 return filterToggled(_that);case VisaMapResumed() when resumed != null:
 return resumed(_that);case _:
   return null;
@@ -129,12 +126,11 @@ return resumed(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  started,TResult Function( List<TravelDocument> documents)?  documentsChanged,TResult Function( Option<CalendarDate> date)?  previewed,TResult Function( AccessStatus status)?  filterToggled,TResult Function()?  resumed,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  started,TResult Function( List<TravelDocument> documents)?  documentsChanged,TResult Function( AccessStatus status)?  filterToggled,TResult Function()?  resumed,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case VisaMapStarted() when started != null:
 return started();case VisaMapDocumentsChanged() when documentsChanged != null:
-return documentsChanged(_that.documents);case VisaMapPreviewed() when previewed != null:
-return previewed(_that.date);case VisaMapFilterToggled() when filterToggled != null:
+return documentsChanged(_that.documents);case VisaMapFilterToggled() when filterToggled != null:
 return filterToggled(_that.status);case VisaMapResumed() when resumed != null:
 return resumed();case _:
   return orElse();
@@ -154,12 +150,11 @@ return resumed();case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  started,required TResult Function( List<TravelDocument> documents)  documentsChanged,required TResult Function( Option<CalendarDate> date)  previewed,required TResult Function( AccessStatus status)  filterToggled,required TResult Function()  resumed,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  started,required TResult Function( List<TravelDocument> documents)  documentsChanged,required TResult Function( AccessStatus status)  filterToggled,required TResult Function()  resumed,}) {final _that = this;
 switch (_that) {
 case VisaMapStarted():
 return started();case VisaMapDocumentsChanged():
-return documentsChanged(_that.documents);case VisaMapPreviewed():
-return previewed(_that.date);case VisaMapFilterToggled():
+return documentsChanged(_that.documents);case VisaMapFilterToggled():
 return filterToggled(_that.status);case VisaMapResumed():
 return resumed();}
 }
@@ -175,12 +170,11 @@ return resumed();}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  started,TResult? Function( List<TravelDocument> documents)?  documentsChanged,TResult? Function( Option<CalendarDate> date)?  previewed,TResult? Function( AccessStatus status)?  filterToggled,TResult? Function()?  resumed,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  started,TResult? Function( List<TravelDocument> documents)?  documentsChanged,TResult? Function( AccessStatus status)?  filterToggled,TResult? Function()?  resumed,}) {final _that = this;
 switch (_that) {
 case VisaMapStarted() when started != null:
 return started();case VisaMapDocumentsChanged() when documentsChanged != null:
-return documentsChanged(_that.documents);case VisaMapPreviewed() when previewed != null:
-return previewed(_that.date);case VisaMapFilterToggled() when filterToggled != null:
+return documentsChanged(_that.documents);case VisaMapFilterToggled() when filterToggled != null:
 return filterToggled(_that.status);case VisaMapResumed() when resumed != null:
 return resumed();case _:
   return null;
@@ -290,74 +284,6 @@ class _$VisaMapDocumentsChangedCopyWithImpl<$Res>
   return _then(VisaMapDocumentsChanged(
 null == documents ? _self._documents : documents // ignore: cast_nullable_to_non_nullable
 as List<TravelDocument>,
-  ));
-}
-
-
-}
-
-/// @nodoc
-
-
-class VisaMapPreviewed implements VisaMapEvent {
-  const VisaMapPreviewed(this.date);
-  
-
- final  Option<CalendarDate> date;
-
-/// Create a copy of VisaMapEvent
-/// with the given fields replaced by the non-null parameter values.
-@JsonKey(includeFromJson: false, includeToJson: false)
-@pragma('vm:prefer-inline')
-$VisaMapPreviewedCopyWith<VisaMapPreviewed> get copyWith => _$VisaMapPreviewedCopyWithImpl<VisaMapPreviewed>(this, _$identity);
-
-
-
-@override
-bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is VisaMapPreviewed&&(identical(other.date, date) || other.date == date));
-}
-
-
-@override
-int get hashCode {
-    return Object.hash(runtimeType,date);
-}
-
-@override
-String toString() {
-    return 'VisaMapEvent.previewed(date: $date)';
-}
-
-
-}
-
-/// @nodoc
-abstract mixin class $VisaMapPreviewedCopyWith<$Res> implements $VisaMapEventCopyWith<$Res> {
-  factory $VisaMapPreviewedCopyWith(VisaMapPreviewed value, $Res Function(VisaMapPreviewed) _then) = _$VisaMapPreviewedCopyWithImpl;
-@useResult
-$Res call({
- Option<CalendarDate> date
-});
-
-
-
-
-}
-/// @nodoc
-class _$VisaMapPreviewedCopyWithImpl<$Res>
-    implements $VisaMapPreviewedCopyWith<$Res> {
-  _$VisaMapPreviewedCopyWithImpl(this._self, this._then);
-
-  final VisaMapPreviewed _self;
-  final $Res Function(VisaMapPreviewed) _then;
-
-/// Create a copy of VisaMapEvent
-/// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? date = null,}) {
-  return _then(VisaMapPreviewed(
-null == date ? _self.date : date // ignore: cast_nullable_to_non_nullable
-as Option<CalendarDate>,
   ));
 }
 

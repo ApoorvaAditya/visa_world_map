@@ -4,6 +4,7 @@ import 'package:fpdart/fpdart.dart' hide State;
 import 'package:material_ui/material_ui.dart';
 import 'package:visa_world_map/features/places/presentation/l10n/place_names.dart';
 import 'package:visa_world_map/features/travel_documents/domain/failures/travel_documents_failure.dart';
+import 'package:visa_world_map/features/travel_documents/domain/value_objects/calendar_date.dart';
 import 'package:visa_world_map/features/visa_map/domain/entities/place_access.dart';
 import 'package:visa_world_map/features/visa_map/domain/entities/timeline_entry.dart';
 import 'package:visa_world_map/features/visa_map/domain/entities/visa_catalog.dart';
@@ -79,6 +80,111 @@ void main() {
     expect(periodOf('P6M').label(l10n), '6 months');
     expect(periodOf('P1Y').label(l10n), '1 year');
     expect(const Stay.unlimited().label(l10n), 'No time limit');
+  });
+
+  group('the time left', () {
+    final es = lookupAppLocalizations(const Locale('es'));
+    TimeLeft until(String date) => dateOf('2027-01-15').timeUntil(dateOf(date));
+
+    for (final (date, english, spoken, spanish, spanishSpoken) in [
+      ('2027-01-15', 'Last day', null, 'Último día', null),
+      ('2027-01-16', '1 day left', null, 'Queda 1 día', null),
+      ('2027-03-05', '49 days left', null, 'Quedan 49 días', null),
+      ('2028-03-20', '14 months left', null, 'Quedan 14 meses', null),
+      ('2031-01-15', '4 years left', null, 'Quedan 4 años', null),
+      (
+        '2031-02-15',
+        '4 yr 1 mo left',
+        '4 years and 1 month left',
+        '4 años y 1 mes',
+        'Quedan 4 años y 1 mes',
+      ),
+      (
+        '2031-12-20',
+        '4 yr 11 mo left',
+        '4 years and 11 months left',
+        '4 años y 11 meses',
+        'Quedan 4 años y 11 meses',
+      ),
+    ]) {
+      test('of a document until $date', () {
+        expect(until(date).left(l10n), english);
+        expect(until(date).leftInWords(l10n), spoken ?? english);
+        expect(until(date).left(es), spanish);
+        expect(until(date).leftInWords(es), spanishSpoken ?? spanish);
+      });
+    }
+
+    for (final (date, number, unit, label, spanishUnit, spanishLabel) in [
+      ('2027-01-16', 1, 'day', 'Tomorrow', 'día', 'Mañana'),
+      ('2027-03-05', 49, 'days', 'In 49 days', 'días', 'En 49 días'),
+      ('2028-03-20', 14, 'months', 'In 14 months', 'meses', 'En 14 meses'),
+      ('2029-01-15', 2, 'years', 'In 2 years', 'años', 'En 2 años'),
+      (
+        '2029-06-15',
+        2,
+        'years',
+        'In 2 years and 5 months',
+        'años',
+        'En 2 años y 5 meses',
+      ),
+    ]) {
+      test('until a change on $date', () {
+        expect(until(date).countdown(l10n), (
+          number: number,
+          unit: unit,
+          label: label,
+        ));
+        expect(until(date).countdown(es), (
+          number: number,
+          unit: spanishUnit,
+          label: spanishLabel,
+        ));
+      });
+    }
+
+    test('rounds years, but says them exactly', () {
+      expect(until('2029-07-15').countdown(l10n), (
+        number: 3,
+        unit: 'years',
+        label: 'In 2 years and 6 months',
+      ));
+      expect(until('2031-12-20').countdown(l10n), (
+        number: 5,
+        unit: 'years',
+        label: 'In 4 years and 11 months',
+      ));
+    });
+  });
+
+  test('a change only says what is new', () {
+    PlaceAccess entering(VisaType type, [Stay? stay]) => PlaceAccess.of(
+      NonEmptyList.of(
+        AccessWay.rule(
+          passport: passportOf('IND'),
+          option: EntryOption(
+            type: type,
+            stay: Option.fromNullable(stay),
+            condition: const None(),
+          ),
+        ),
+      ),
+    );
+    String news(PlaceAccess before, PlaceAccess after) => PlaceChange.between(
+      placeOf('MEX'),
+      before: before,
+      after: after,
+    ).match(() => fail('nothing changes'), (change) => change.news(l10n));
+    final month = entering(VisaType.visaFree, Stay.upTo(periodOf('P1M')));
+    final week = entering(VisaType.visaFree, Stay.upTo(periodOf('P1W')));
+
+    expect(news(month, week), 'Up to 1 week');
+    expect(news(month, entering(VisaType.visaFree)), 'No visa');
+    expect(
+      news(entering(VisaType.visaRequired), week),
+      'No visa, Up to 1 week',
+    );
+    expect(news(week, entering(VisaType.visaRequired)), 'Embassy');
   });
 
   test('issuers can be zones', () {

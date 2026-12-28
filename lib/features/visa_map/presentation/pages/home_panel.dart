@@ -3,8 +3,10 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:visa_world_map/design_system/app_icon.dart';
 import 'package:visa_world_map/design_system/glass.dart';
+import 'package:visa_world_map/features/places/presentation/l10n/place_names.dart';
 import 'package:visa_world_map/features/visa_map/domain/entities/map_view.dart';
 import 'package:visa_world_map/features/visa_map/presentation/bloc/visa_map_bloc.dart';
+import 'package:visa_world_map/features/visa_map/presentation/l10n/visa_map_presentation.dart';
 import 'package:visa_world_map/features/visa_map/presentation/routes/map_route.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/countries_tab.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/documents_notice.dart';
@@ -150,7 +152,14 @@ class _Headline extends StatelessWidget {
       return Semantics(
         header: true,
         child: Text(
-          passports.isEmpty ? l10n.headlineWelcome : l10n.headlineNoRules,
+          passports.isEmpty
+              ? view.endedPassport.match(
+                  () => l10n.headlineWelcome,
+                  (ended) => l10n.causeExpired(
+                    ended.passport.inSentence(l10n, context.placeNames),
+                  ),
+                )
+              : l10n.headlineNoRules,
           style: context.textTheme.headlineMedium,
         ),
       );
@@ -197,20 +206,4 @@ class _Headline extends StatelessWidget {
       ),
     );
   }
-}
-
-/// Opens the form for the first passport.
-///
-/// Not an `AdaptiveButton`: a native view cannot sit on the glass sheet
-/// without a visible edge.
-class AddPassportButton extends StatelessWidget {
-  /// Creates the button.
-  const new({super.key});
-
-  @override
-  Widget build(BuildContext context) => FilledButton(
-    onPressed: () =>
-        const NewDocumentRoute(kind: DocumentKind.passport).push<void>(context),
-    child: Text(context.l10n.addPassportButton),
-  );
 }

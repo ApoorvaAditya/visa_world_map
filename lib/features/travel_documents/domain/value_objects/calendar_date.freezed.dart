@@ -79,4 +79,72 @@ String toString() {
 
 
 
+/// @nodoc
+mixin _$TimeLeft {
+
+ int get totalDays; int get wholeMonths;
+
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as TimeLeft;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is TimeLeft&&(identical(other.totalDays, _this.totalDays) || other.totalDays == _this.totalDays)&&(identical(other.wholeMonths, _this.wholeMonths) || other.wholeMonths == _this.wholeMonths));
+}
+
+
+@override
+int get hashCode {
+  final _this = this as TimeLeft;
+  return Object.hash(runtimeType,_this.totalDays,_this.wholeMonths);
+}
+
+@override
+String toString() {
+  final _this = this as TimeLeft;
+  return 'TimeLeft(totalDays: ${_this.totalDays}, wholeMonths: ${_this.wholeMonths})';
+}
+
+
+}
+
+
+
+
+
+/// @nodoc
+
+
+class _TimeLeft extends TimeLeft {
+  const _TimeLeft(this.totalDays, this.wholeMonths): super._();
+  
+
+@override final  int totalDays;
+@override final  int wholeMonths;
+
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _TimeLeft&&(identical(other.totalDays, totalDays) || other.totalDays == totalDays)&&(identical(other.wholeMonths, wholeMonths) || other.wholeMonths == wholeMonths));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,totalDays,wholeMonths);
+}
+
+@override
+String toString() {
+    return 'TimeLeft._internal(totalDays: $totalDays, wholeMonths: $wholeMonths)';
+}
+
+
+}
+
+
+
+
 // dart format on

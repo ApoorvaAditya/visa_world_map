@@ -13,6 +13,9 @@ import 'package:visa_world_map/features/visa_map/domain/value_objects/access_sta
 
 part 'map_view.freezed.dart';
 
+/// A passport of yours that has expired, and its last day.
+typedef EndedPassport = ({Passport passport, CalendarDate lastDay});
+
 /// What a loaded map shows: the rules, applied to your documents on a day.
 ///
 /// `copyWith` is disabled: [access] and [timeline] follow from the documents
@@ -26,10 +29,7 @@ abstract class MapView with _$MapView {
     required List<TravelDocument> documents,
     required CalendarDate today,
 
-    /// A later day to show instead of today.
-    required Option<CalendarDate> preview,
-
-    /// Per place, on the day shown.
+    /// Per place, today.
     required Map<PlaceCode, PlaceAccess> access,
 
     /// What will change after today.
@@ -39,28 +39,24 @@ abstract class MapView with _$MapView {
     required Set<AccessStatus> filter,
   }) = _MapView;
 
-  /// The map with [documents] on [today], or on [preview] when that is later.
+  /// The map with [documents] on [today].
   ///
-  /// Without a valid passport on the day shown there are no answers to filter,
-  /// so [filter] is dropped.
+  /// Without a valid passport there are no answers to filter, so [filter] is
+  /// dropped.
   // ignore: prefer_constructors_over_static_methods (a public constructor with arguments would look like it takes any combination; this one derives what follows from the rest)
   static MapView of({
     required VisaMapData data,
     required List<TravelDocument> documents,
     required CalendarDate today,
-    Option<CalendarDate> preview = const None(),
     Set<AccessStatus> filter = const {},
   }) {
-    final later = preview.filter((day) => day.isAfter(today));
-    final date = later.getOrElse(() => today);
     return MapView._internal(
       data: data,
       documents: documents,
       today: today,
-      preview: later,
-      access: accessOn(date, documents, data.catalog),
+      access: accessOn(today, documents, data.catalog),
       timeline: buildTimeline(today, documents, data.catalog),
-      filter: _passportsOn(date, documents).isEmpty ? const {} : filter,
+      filter: _passportsOn(today, documents).isEmpty ? const {} : filter,
     );
   }
 
@@ -77,7 +73,6 @@ abstract class MapView with _$MapView {
     data: data,
     documents: documents,
     today: today,
-    preview: preview,
     filter: filter,
   );
 
@@ -88,38 +83,49 @@ abstract class MapView with _$MapView {
           data: data,
           documents: documents,
           today: today,
-          preview: preview,
           filter: filter,
         );
 
-  /// The same map as of [date]; `None` goes back to today.
-  MapView previewing(Option<CalendarDate> date) => MapView.of(
-    data: data,
-    documents: documents,
-    today: today,
-    preview: date,
-    filter: filter,
-  );
+  /// What [access] will be on [date], with the documents of today.
+  Map<PlaceCode, PlaceAccess> accessLater(CalendarDate date) =>
+      accessOn(date, documents, data.catalog);
+
+  /// What [access] becomes with [changes].
+  Map<PlaceCode, PlaceAccess> accessAfter(Iterable<PlaceChange> changes) => {
+    ...access,
+    for (final change in changes) change.place: change.after,
+  };
 
   /// The same map with [status] added to the filter, or taken out.
   MapView toggling(AccessStatus status) => MapView.of(
     data: data,
     documents: documents,
     today: today,
-    preview: preview,
     filter: filter.contains(status)
         ? filter.difference({status})
         : {...filter, status},
   );
 
-  /// The day shown.
-  CalendarDate get date => preview.getOrElse(() => today);
-
   /// Everything known about places and rules.
   VisaCatalog get catalog => data.catalog;
 
-  /// The passports that count on the day shown.
-  List<Passport> get passports => _passportsOn(date, documents);
+  /// The passports that count today.
+  List<Passport> get passports => _passportsOn(today, documents);
+
+  /// The passport that expired last, when none counts on the day shown.
+  /// `None` while one counts, and when you have added none.
+  Option<EndedPassport> get endedPassport => passports.isNotEmpty
+      ? const None()
+      : [
+              for (final passport in documents.whereType<Passport>())
+                if (passport.expiry case Some(value: final lastDay))
+                  (passport: passport, lastDay: lastDay),
+            ]
+            .sortWith(
+              (ended) => ended.lastDay,
+              Order.from<CalendarDate>((a, b) => b.compareTo(a)),
+            )
+            .firstOption;
 
   /// Whether the filter lets [place] through.
   bool shows(PlaceCode place) =>
@@ -130,10 +136,11 @@ abstract class MapView with _$MapView {
   int countOf(AccessStatus status) =>
       access.values.where((answer) => answer.status == status).length;
 
-  /// How many places there are, home not counted.
-  int get total => access.values
-      .where((answer) => answer.status != AccessStatus.home)
-      .length;
+  /// How many places the rules have an answer for, home not counted.
+  int get total => [
+    AccessStatus.covered,
+    ...AccessStatus.groups,
+  ].fold(0, (sum, status) => sum + countOf(status));
 
   /// Places you can enter without an embassy visit, home not counted.
   int get reachable =>

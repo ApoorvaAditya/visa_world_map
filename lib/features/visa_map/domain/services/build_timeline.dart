@@ -13,6 +13,8 @@ import 'package:visa_world_map/features/visa_map/domain/services/access_on.dart'
 /// That is the day after a document expires, but also the day a visa has less
 /// time left than a country asks for, and the day a country changes its
 /// rules. Each entry lists only places that no other document makes up for.
+/// Nothing comes after the day your last passport expires, because nothing
+/// counts without one.
 List<TimelineEntry> buildTimeline(
   CalendarDate today,
   List<TravelDocument> documents,
@@ -75,6 +77,18 @@ TimelineEntry? _entryOn(
   List<TravelDocument> documents,
   VisaCatalog catalog,
 ) {
+  if (!documents.whereType<Passport>().any((p) => p.isValidOn(date))) {
+    final expired = [
+      for (final cause in causes)
+        if (cause case DocumentExpired(document: final Passport passport))
+          passport,
+    ];
+    return NonEmptyList.fromList(expired)
+        .map(
+          (expired) => TimelineEntry.noPassport(date: date, expired: expired),
+        )
+        .toNullable();
+  }
   final before = accessOn(date.addDays(-1), documents, catalog);
   final after = accessOn(date, documents, catalog);
   final changes = [

@@ -782,11 +782,17 @@ abstract class AppLocalizations {
   /// **'Other ways in'**
   String get otherWaysTitle;
 
-  /// Heading above remarks that are not translated.
+  /// Heading above remarks about a country.
   ///
   /// In en, this message translates to:
-  /// **'Notes from Wikipedia, in English'**
+  /// **'Notes'**
   String get notesTitle;
+
+  /// Heading above remarks that are not translated, when the app is not in English.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes, in English'**
+  String get notesTitleEnglish;
 
   /// Heading above future changes for one country.
   ///
@@ -805,6 +811,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Close'**
   String get closeButtonLabel;
+
+  /// On the page of a country, for the day on which the last passport is no longer valid. The document comes from the document messages.
+  ///
+  /// In en, this message translates to:
+  /// **'From {date}: your {document} is no longer valid'**
+  String changeNoPassport(String date, String document);
 
   /// Shown for a link to a country that does not exist.
   ///
@@ -895,6 +907,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =0{Last day} =1{1 day left} other{{count} days left}}'**
   String daysLeft(int count);
+
+  /// Time left on a document, when that is between 60 days and two years.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 month left} other{{count} months left}}'**
+  String monthsLeft(int count);
+
+  /// Time left on a document, when that is a whole number of years.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 year left} other{{count} years left}}'**
+  String yearsLeft(int count);
+
+  /// Time left on a document, when that is two years or more. Short: it stands on one line with the expiry date.
+  ///
+  /// In en, this message translates to:
+  /// **'{years} yr {months} mo left'**
+  String yearsMonthsLeft(int years, int months);
+
+  /// What screen readers say for yearsMonthsLeft, in full words.
+  ///
+  /// In en, this message translates to:
+  /// **'{years, plural, =1{1 year} other{{years} years}} and {months, plural, =1{1 month} other{{months} months}} left'**
+  String yearsMonthsLeftLabel(int years, int months);
 
   /// Mark on a passport whose rules the app does not have.
   ///
@@ -1016,11 +1052,41 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{Tomorrow} other{In {count} days}}'**
   String timelineIn(int count);
 
+  /// How far away a change is, when that is between 60 days and two years.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{In 1 month} other{In {count} months}}'**
+  String timelineInMonths(int count);
+
+  /// How far away a change is, when that is a whole number of years.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{In 1 year} other{In {count} years}}'**
+  String timelineInYears(int count);
+
+  /// How far away a change is, when that is two years or more.
+  ///
+  /// In en, this message translates to:
+  /// **'In {years, plural, =1{1 year} other{{years} years}} and {months, plural, =1{1 month} other{{months} months}}'**
+  String timelineInYearsMonths(int years, int months);
+
   /// Unit below the number of days until a change.
   ///
   /// In en, this message translates to:
   /// **'{count, plural, =1{day} other{days}}'**
   String timelineDays(int count);
+
+  /// Unit below the number of months until a change.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{month} other{months}}'**
+  String timelineMonths(int count);
+
+  /// Unit below the number of years until a change, rounded to the nearest.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{year} other{years}}'**
+  String timelineYears(int count);
 
   /// Why access changes on a day. The document comes from the document messages.
   ///
@@ -1070,41 +1136,47 @@ abstract class AppLocalizations {
   /// **'Nothing changes: your other documents make up for it.'**
   String get timelineNoChange;
 
+  /// Shown for the day on which the last passport is no longer valid.
+  ///
+  /// In en, this message translates to:
+  /// **'You need a valid passport from this day. Renew it before you travel.'**
+  String get timelineNoPassport;
+
   /// What a country goes from and to. Both are statuses or lengths of stay.
   ///
   /// In en, this message translates to:
   /// **'{before}, then {after}'**
   String timelineChange(String before, String after);
 
-  /// Button that shows the whole list.
+  /// On the page of one day, when the user's documents do not change anything on it.
   ///
   /// In en, this message translates to:
-  /// **'Show all {count}'**
-  String showAll(int count);
+  /// **'Nothing changes on this day.'**
+  String get dayWithoutChanges;
 
-  /// Button that shortens the list.
+  /// On the page of one visa, when it makes no place easier to enter.
   ///
   /// In en, this message translates to:
-  /// **'Show less'**
-  String get showLess;
+  /// **'This visa opens nothing new for you.'**
+  String get visaWithoutChanges;
 
-  /// Button that previews the map on a future day.
+  /// Over the globe while it shows how it would look if the user had a visa of this country.
   ///
   /// In en, this message translates to:
-  /// **'See map on {date}'**
-  String showMapAfter(String date);
+  /// **'Map with {country} visa'**
+  String mapWithVisaCountry(String country);
+
+  /// Like mapWithVisaCountry, for a visa that several countries share.
+  ///
+  /// In en, this message translates to:
+  /// **'Map with {zone} visa'**
+  String mapWithVisaZone(String zone);
 
   /// Banner while the map shows a future day.
   ///
   /// In en, this message translates to:
   /// **'Map as of {date}'**
   String previewBanner(String date);
-
-  /// Button that ends the preview.
-  ///
-  /// In en, this message translates to:
-  /// **'Back to today'**
-  String get backToToday;
 
   /// Heading in settings.
   ///
@@ -1256,47 +1328,41 @@ abstract class AppLocalizations {
   /// **'Which visa to get'**
   String get compareTitle;
 
-  /// Advice for one country.
-  ///
-  /// In en, this message translates to:
-  /// **'Get its own visa. You can apply online, without an embassy visit.'**
-  String get compareOwnOnline;
-
-  /// Advice for one country.
-  ///
-  /// In en, this message translates to:
-  /// **'Get its own visa. No other visa lets you in and opens more.'**
-  String get compareOwn;
-
-  /// Advice for one country, when the visa of another one is worth more.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =0{Best choice: {visa}. It lets you in here.} =1{Best choice: {visa}. It lets you in here and opens 1 other new place.} other{Best choice: {visa}. It lets you in here and opens {count} other new places.}}'**
-  String compareOther(String visa, int count);
-
   /// The visa of the country the page is about.
   ///
   /// In en, this message translates to:
   /// **'Its own visa'**
   String get compareOwnTitle;
 
-  /// What a visa does besides letting you into the country the page is about.
+  /// The only visa for the country the page is about, when it is good for others too.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =0{Opens no other new place} =1{Opens 1 other new place} other{Opens {count} other new places}}'**
-  String compareBesides(int count);
+  /// **'{count, plural, =1{Its own visa opens 1 other new place} other{Its own visa opens {count} other new places}}'**
+  String compareOwnOnly(int count);
+
+  /// Small mark next to the visa to get, in a list of several.
+  ///
+  /// In en, this message translates to:
+  /// **'Best choice'**
+  String get compareBest;
+
+  /// Above one or more visas of other countries: how each of them lets you into the country the page is about.
+  ///
+  /// In en, this message translates to:
+  /// **'{entry}, with:'**
+  String compareEntry(String entry);
+
+  /// Below a visa: where to apply, and what it does besides letting you into the country the page is about.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{{application}} =1{{application}, opens 1 other new place} other{{application}, opens {count} other new places}}'**
+  String compareBesides(String application, int count);
 
   /// A few of the places that a visa opens. They are a list of names.
   ///
   /// In en, this message translates to:
   /// **'Such as {places}'**
   String planExamples(String places);
-
-  /// Follows the advice to get the visa of another country, when that visa only works under conditions.
-  ///
-  /// In en, this message translates to:
-  /// **'Check its conditions below.'**
-  String get compareConditions;
 }
 
 class _AppLocalizationsDelegate

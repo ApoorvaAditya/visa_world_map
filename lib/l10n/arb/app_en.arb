@@ -557,9 +557,13 @@
   "@otherWaysTitle": {
     "description": "Heading above further options for a country."
   },
-  "notesTitle": "Notes from Wikipedia, in English",
+  "notesTitle": "Notes",
   "@notesTitle": {
-    "description": "Heading above remarks that are not translated."
+    "description": "Heading above remarks about a country."
+  },
+  "notesTitleEnglish": "Notes, in English",
+  "@notesTitleEnglish": {
+    "description": "Heading above remarks that are not translated, when the app is not in English."
   },
   "changesTitle": "What will change",
   "@changesTitle": {
@@ -580,6 +584,20 @@
   "closeButtonLabel": "Close",
   "@closeButtonLabel": {
     "description": "Tooltip and screen reader label of the cross that closes a page"
+  },
+  "changeNoPassport": "From {date}: your {document} is no longer valid",
+  "@changeNoPassport": {
+    "description": "On the page of a country, for the day on which the last passport is no longer valid. The document comes from the document messages.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "Dec 28, 2031"
+      },
+      "document": {
+        "type": "String",
+        "example": "India passport"
+      }
+    }
   },
   "unknownPlace": "This country is not on the map.",
   "@unknownPlace": {
@@ -704,6 +722,48 @@
       }
     }
   },
+  "monthsLeft": "{count, plural, =1{1 month left} other{{count} months left}}",
+  "@monthsLeft": {
+    "description": "Time left on a document, when that is between 60 days and two years.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "yearsLeft": "{count, plural, =1{1 year left} other{{count} years left}}",
+  "@yearsLeft": {
+    "description": "Time left on a document, when that is a whole number of years.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "yearsMonthsLeft": "{years} yr {months} mo left",
+  "@yearsMonthsLeft": {
+    "description": "Time left on a document, when that is two years or more. Short: it stands on one line with the expiry date.",
+    "placeholders": {
+      "years": {
+        "type": "int"
+      },
+      "months": {
+        "type": "int"
+      }
+    }
+  },
+  "yearsMonthsLeftLabel": "{years, plural, =1{1 year} other{{years} years}} and {months, plural, =1{1 month} other{{months} months}} left",
+  "@yearsMonthsLeftLabel": {
+    "description": "What screen readers say for yearsMonthsLeft, in full words.",
+    "placeholders": {
+      "years": {
+        "type": "int"
+      },
+      "months": {
+        "type": "int"
+      }
+    }
+  },
   "passportNoData": "No visa rules yet",
   "@passportNoData": {
     "description": "Mark on a passport whose rules the app does not have."
@@ -789,9 +849,57 @@
       }
     }
   },
+  "timelineInMonths": "{count, plural, =1{In 1 month} other{In {count} months}}",
+  "@timelineInMonths": {
+    "description": "How far away a change is, when that is between 60 days and two years.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "timelineInYears": "{count, plural, =1{In 1 year} other{In {count} years}}",
+  "@timelineInYears": {
+    "description": "How far away a change is, when that is a whole number of years.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "timelineInYearsMonths": "In {years, plural, =1{1 year} other{{years} years}} and {months, plural, =1{1 month} other{{months} months}}",
+  "@timelineInYearsMonths": {
+    "description": "How far away a change is, when that is two years or more.",
+    "placeholders": {
+      "years": {
+        "type": "int"
+      },
+      "months": {
+        "type": "int"
+      }
+    }
+  },
   "timelineDays": "{count, plural, =1{day} other{days}}",
   "@timelineDays": {
     "description": "Unit below the number of days until a change.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "timelineMonths": "{count, plural, =1{month} other{months}}",
+  "@timelineMonths": {
+    "description": "Unit below the number of months until a change.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "timelineYears": "{count, plural, =1{year} other{years}}",
+  "@timelineYears": {
+    "description": "Unit below the number of years until a change, rounded to the nearest.",
     "placeholders": {
       "count": {
         "type": "int"
@@ -865,6 +973,10 @@
   "@timelineNoChange": {
     "description": "Shown for an expiry that has no effect."
   },
+  "timelineNoPassport": "You need a valid passport from this day. Renew it before you travel.",
+  "@timelineNoPassport": {
+    "description": "Shown for the day on which the last passport is no longer valid."
+  },
   "timelineChange": "{before}, then {after}",
   "@timelineChange": {
     "description": "What a country goes from and to. Both are statuses or lengths of stay.",
@@ -877,25 +989,31 @@
       }
     }
   },
-  "showAll": "Show all {count}",
-  "@showAll": {
-    "description": "Button that shows the whole list.",
+  "dayWithoutChanges": "Nothing changes on this day.",
+  "@dayWithoutChanges": {
+    "description": "On the page of one day, when the user's documents do not change anything on it."
+  },
+  "visaWithoutChanges": "This visa opens nothing new for you.",
+  "@visaWithoutChanges": {
+    "description": "On the page of one visa, when it makes no place easier to enter."
+  },
+  "mapWithVisaCountry": "Map with {country} visa",
+  "@mapWithVisaCountry": {
+    "description": "Over the globe while it shows how it would look if the user had a visa of this country.",
     "placeholders": {
-      "count": {
-        "type": "int"
+      "country": {
+        "type": "String",
+        "example": "Canada"
       }
     }
   },
-  "showLess": "Show less",
-  "@showLess": {
-    "description": "Button that shortens the list."
-  },
-  "showMapAfter": "See map on {date}",
-  "@showMapAfter": {
-    "description": "Button that previews the map on a future day.",
+  "mapWithVisaZone": "Map with {zone} visa",
+  "@mapWithVisaZone": {
+    "description": "Like mapWithVisaCountry, for a visa that several countries share.",
     "placeholders": {
-      "date": {
-        "type": "String"
+      "zone": {
+        "type": "String",
+        "example": "Schengen area"
       }
     }
   },
@@ -907,10 +1025,6 @@
         "type": "String"
       }
     }
-  },
-  "backToToday": "Back to today",
-  "@backToToday": {
-    "description": "Button that ends the preview."
   },
   "aboutSection": "About the data",
   "@aboutSection": {
@@ -1062,34 +1176,41 @@
   "@compareTitle": {
     "description": "Heading above visas that would let you into a country."
   },
-  "compareOwnOnline": "Get its own visa. You can apply online, without an embassy visit.",
-  "@compareOwnOnline": {
-    "description": "Advice for one country."
+  "compareOwnTitle": "Its own visa",
+  "@compareOwnTitle": {
+    "description": "The visa of the country the page is about."
   },
-  "compareOwn": "Get its own visa. No other visa lets you in and opens more.",
-  "@compareOwn": {
-    "description": "Advice for one country."
-  },
-  "compareOther": "{count, plural, =0{Best choice: {visa}. It lets you in here.} =1{Best choice: {visa}. It lets you in here and opens 1 other new place.} other{Best choice: {visa}. It lets you in here and opens {count} other new places.}}",
-  "@compareOther": {
-    "description": "Advice for one country, when the visa of another one is worth more.",
+  "compareOwnOnly": "{count, plural, =1{Its own visa opens 1 other new place} other{Its own visa opens {count} other new places}}",
+  "@compareOwnOnly": {
+    "description": "The only visa for the country the page is about, when it is good for others too.",
     "placeholders": {
-      "visa": {
-        "type": "String"
-      },
       "count": {
         "type": "int"
       }
     }
   },
-  "compareOwnTitle": "Its own visa",
-  "@compareOwnTitle": {
-    "description": "The visa of the country the page is about."
+  "compareBest": "Best choice",
+  "@compareBest": {
+    "description": "Small mark next to the visa to get, in a list of several."
   },
-  "compareBesides": "{count, plural, =0{Opens no other new place} =1{Opens 1 other new place} other{Opens {count} other new places}}",
-  "@compareBesides": {
-    "description": "What a visa does besides letting you into the country the page is about.",
+  "compareEntry": "{entry}, with:",
+  "@compareEntry": {
+    "description": "Above one or more visas of other countries: how each of them lets you into the country the page is about.",
     "placeholders": {
+      "entry": {
+        "type": "String",
+        "example": "No visa needed, Up to 180 days"
+      }
+    }
+  },
+  "compareBesides": "{count, plural, =0{{application}} =1{{application}, opens 1 other new place} other{{application}, opens {count} other new places}}",
+  "@compareBesides": {
+    "description": "Below a visa: where to apply, and what it does besides letting you into the country the page is about.",
+    "placeholders": {
+      "application": {
+        "type": "String",
+        "example": "Embassy"
+      },
       "count": {
         "type": "int"
       }
@@ -1103,9 +1224,5 @@
         "type": "String"
       }
     }
-  },
-  "compareConditions": "Check its conditions below.",
-  "@compareConditions": {
-    "description": "Follows the advice to get the visa of another country, when that visa only works under conditions."
   }
 }

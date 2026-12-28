@@ -429,7 +429,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get otherWaysTitle => 'Otras formas de entrar';
 
   @override
-  String get notesTitle => 'Notas de Wikipedia, en inglés';
+  String get notesTitle => 'Notas';
+
+  @override
+  String get notesTitleEnglish => 'Notas, en inglés';
 
   @override
   String get changesTitle => 'Qué va a cambiar';
@@ -441,6 +444,11 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get closeButtonLabel => 'Cerrar';
+
+  @override
+  String changeNoPassport(String date, String document) {
+    return 'A partir del $date: tu $document ya no sirve';
+  }
 
   @override
   String get unknownPlace => 'Este país no está en el mapa.';
@@ -487,7 +495,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String validUntil(String date) {
-    return 'Válido hasta el $date';
+    return 'Caduca el $date';
   }
 
   @override
@@ -511,6 +519,56 @@ class AppLocalizationsEs extends AppLocalizations {
       zero: 'Último día',
     );
     return '$_temp0';
+  }
+
+  @override
+  String monthsLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Quedan $count meses',
+      one: 'Queda 1 mes',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String yearsLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Quedan $count años',
+      one: 'Queda 1 año',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String yearsMonthsLeft(int years, int months) {
+    String _temp0 = intl.Intl.pluralLogic(
+      months,
+      locale: localeName,
+      other: '$months meses',
+      one: '1 mes',
+    );
+    return '$years años y $_temp0';
+  }
+
+  @override
+  String yearsMonthsLeftLabel(int years, int months) {
+    String _temp0 = intl.Intl.pluralLogic(
+      years,
+      locale: localeName,
+      other: 'Quedan $years años',
+      one: 'Queda 1 año',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      months,
+      locale: localeName,
+      other: '$months meses',
+      one: '1 mes',
+    );
+    return '$_temp0 y $_temp1';
   }
 
   @override
@@ -586,12 +644,73 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String timelineInMonths(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'En $count meses',
+      one: 'En 1 mes',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String timelineInYears(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'En $count años',
+      one: 'En 1 año',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String timelineInYearsMonths(int years, int months) {
+    String _temp0 = intl.Intl.pluralLogic(
+      years,
+      locale: localeName,
+      other: '$years años',
+      one: '1 año',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      months,
+      locale: localeName,
+      other: '$months meses',
+      one: '1 mes',
+    );
+    return 'En $_temp0 y $_temp1';
+  }
+
+  @override
   String timelineDays(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other: 'días',
       one: 'día',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String timelineMonths(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'meses',
+      one: 'mes',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String timelineYears(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'años',
+      one: 'año',
     );
     return '$_temp0';
   }
@@ -660,30 +779,34 @@ class AppLocalizationsEs extends AppLocalizations {
       'Nada cambia: tus otros documentos lo compensan.';
 
   @override
+  String get timelineNoPassport =>
+      'Desde este día necesitas un pasaporte válido. Renuévalo antes de viajar.';
+
+  @override
   String timelineChange(String before, String after) {
     return '$before, luego $after';
   }
 
   @override
-  String showAll(int count) {
-    return 'Mostrar los $count';
+  String get dayWithoutChanges => 'Este día no cambia nada.';
+
+  @override
+  String get visaWithoutChanges => 'Este visado no te abre nada nuevo.';
+
+  @override
+  String mapWithVisaCountry(String country) {
+    return 'Mapa con visado de $country';
   }
 
   @override
-  String get showLess => 'Mostrar menos';
-
-  @override
-  String showMapAfter(String date) {
-    return 'Ver mapa el $date';
+  String mapWithVisaZone(String zone) {
+    return 'Mapa con visado del $zone';
   }
 
   @override
   String previewBanner(String date) {
     return 'Mapa del $date';
   }
-
-  @override
-  String get backToToday => 'Volver a hoy';
 
   @override
   String get aboutSection => 'Sobre los datos';
@@ -818,37 +941,35 @@ class AppLocalizationsEs extends AppLocalizations {
   String get compareTitle => 'Qué visado pedir';
 
   @override
-  String get compareOwnOnline =>
-      'Pide su propio visado. Se solicita en línea, sin visitar una embajada.';
+  String get compareOwnTitle => 'Su propio visado';
 
   @override
-  String get compareOwn =>
-      'Pide su propio visado. Ningún otro te deja entrar y abre más.';
-
-  @override
-  String compareOther(String visa, int count) {
+  String compareOwnOnly(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other:
-          'Mejor opción: $visa. Te deja entrar aquí y abre $count lugares nuevos más.',
-      one: 'Mejor opción: $visa. Te deja entrar aquí y abre 1 lugar nuevo más.',
-      zero: 'Mejor opción: $visa. Te deja entrar aquí.',
+      other: 'Su propio visado abre $count lugares nuevos más',
+      one: 'Su propio visado abre 1 lugar nuevo más',
     );
     return '$_temp0';
   }
 
   @override
-  String get compareOwnTitle => 'Su propio visado';
+  String get compareBest => 'Mejor opción';
 
   @override
-  String compareBesides(int count) {
+  String compareEntry(String entry) {
+    return '$entry, con:';
+  }
+
+  @override
+  String compareBesides(String application, int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Abre $count lugares nuevos más',
-      one: 'Abre 1 lugar nuevo más',
-      zero: 'No abre ningún otro lugar nuevo',
+      other: '$application, abre $count lugares nuevos más',
+      one: '$application, abre 1 lugar nuevo más',
+      zero: '$application',
     );
     return '$_temp0';
   }
@@ -857,7 +978,4 @@ class AppLocalizationsEs extends AppLocalizations {
   String planExamples(String places) {
     return 'Por ejemplo, $places';
   }
-
-  @override
-  String get compareConditions => 'Consulta abajo sus condiciones.';
 }

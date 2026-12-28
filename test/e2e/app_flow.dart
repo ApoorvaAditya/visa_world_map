@@ -55,7 +55,7 @@ void defineAppFlowTest({VoidCallback? beforeStart}) {
     await tester.pumpAndSettle();
     await tester.pressButton('Save');
     await tester.pumpUntilFound(
-      find.textContaining('places without an embassy visit'),
+      find.textContaining('without an embassy visit'),
     );
     await tester.pumpAndSettle();
 

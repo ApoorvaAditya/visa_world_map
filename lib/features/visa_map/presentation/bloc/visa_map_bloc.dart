@@ -1,7 +1,6 @@
 import 'package:app_core/app_core.dart';
 import 'package:bloc_concurrency/bloc_concurrency.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:fpdart/fpdart.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:injectable/injectable.dart';
 import 'package:visa_world_map/features/travel_documents/domain/entities/travel_document.dart';
@@ -55,8 +54,6 @@ class VisaMapBloc extends Bloc<VisaMapEvent, VisaMapState> {
             view.withDocuments(documents),
           ),
         });
-      case VisaMapPreviewed(:final date):
-        _change(emit, (view) => view.previewing(date));
       case VisaMapFilterToggled(:final status):
         _change(emit, (view) => view.toggling(status));
       case VisaMapResumed():

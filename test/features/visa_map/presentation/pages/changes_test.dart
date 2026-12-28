@@ -1,0 +1,194 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:fpdart/fpdart.dart' hide State;
+import 'package:material_ui/material_ui.dart';
+import 'package:visa_world_map/features/travel_documents/domain/entities/travel_document.dart';
+import 'package:visa_world_map/features/visa_map/domain/entities/visa_map_data.dart';
+import 'package:visa_world_map/features/visa_map/domain/value_objects/access_status.dart';
+import 'package:visa_world_map/features/visa_map/presentation/l10n/visa_map_presentation.dart';
+import 'package:visa_world_map/features/visa_map/presentation/pages/day_page.dart';
+import 'package:visa_world_map/features/visa_map/presentation/pages/visa_page.dart';
+import 'package:visa_world_map/features/visa_map/presentation/widgets/map_banner.dart';
+import 'package:visa_world_map/features/visa_map/presentation/widgets/world_map.dart';
+import 'package:visa_world_map/theme/map_colors.dart';
+
+import '../../../../helpers/fixtures.dart';
+import '../../../../helpers/map_app.dart';
+import '../../../../helpers/visa_data.dart';
+
+void main() {
+  late VisaMapData data;
+  final india = passportOf('IND');
+
+  setUpAll(() async => data = await shippedData());
+
+  Future<MapApp> open(
+    WidgetTester tester,
+    List<TravelDocument> documents,
+    String location, {
+    DateTime? today,
+    double textScale = 1,
+    Locale locale = const Locale('en'),
+  }) async {
+    final app = MapApp(right(data), documents: documents, today: today);
+    await app.pump(
+      tester,
+      location: location,
+      textScale: textScale,
+      locale: locale,
+    );
+    await tester.pumpAndSettle();
+    return app;
+  }
+
+  Color? colorOf(WidgetTester tester, String code) =>
+      tester.widget<WorldMap>(find.byType(WorldMap)).lit[placeOf(code)];
+
+  Color? colorFor(WidgetTester tester, AccessStatus status) => status.colorIn(
+    Theme.of(tester.element(find.byType(WorldMap))).extension<MapColors>() ??
+        fail('no colors'),
+  );
+
+  Finder on(Type page, Finder matching) =>
+      find.descendant(of: find.byType(page), matching: matching);
+
+  group('a day', () {
+    final visa = visaOf('USA', expiry: '2027-02-14');
+
+    testWidgets('has its own map, until it is closed', (tester) async {
+      final app = await open(tester, [india, visa], '/timeline/2027-02-15');
+      expect(find.text('Map as of Feb 15, 2027'), findsOneWidget);
+      expect(colorOf(tester, 'MEX'), colorFor(tester, AccessStatus.embassy));
+
+      // A country is about today again, and closes to the day.
+      await tester.scrollUntilVisible(
+        on(DayPage, find.text('Mexico')),
+        200,
+        scrollable: on(DayPage, find.byType(Scrollable)).first,
+      );
+      await tester.tap(on(DayPage, find.text('Mexico')));
+      await tester.pumpAndSettle();
+      expect(app.router.state.uri.path, '/country/MEX');
+      expect(find.byType(MapBanner), findsNothing);
+      expect(colorOf(tester, 'MEX'), colorFor(tester, AccessStatus.noVisa));
+      app.router.pop();
+      await tester.pumpAndSettle();
+      expect(find.byType(MapBanner), findsOneWidget);
+
+      await tester.tap(find.byTooltip('Close').last);
+      await tester.pumpAndSettle();
+      expect(app.router.state.uri.path, '/');
+      expect(find.byType(MapBanner), findsNothing);
+      expect(colorOf(tester, 'MEX'), colorFor(tester, AccessStatus.noVisa));
+    });
+
+    testWidgets('groups the places', (tester) async {
+      await open(tester, [india, visa], '/timeline/2027-02-15');
+      expect(on(DayPage, find.text('In 44 days')), findsOneWidget);
+      expect(
+        on(DayPage, find.textContaining('countries get harder')),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('gives each place its reason when there are several', (
+      tester,
+    ) async {
+      await open(tester, [
+        india,
+        visa,
+        visaOf('GBR', expiry: '2027-02-14'),
+      ], '/timeline/2027-02-15');
+      expect(
+        on(DayPage, find.textContaining('visa is no longer valid')).evaluate(),
+        hasLength(greaterThan(2)),
+      );
+    });
+
+    testWidgets('can have nothing to list', (tester) async {
+      await open(tester, [
+        passportOf('IND', expiry: '2027-02-14'),
+      ], '/timeline/2027-02-15');
+      expect(
+        on(DayPage, find.textContaining('You need a valid passport')),
+        findsOneWidget,
+      );
+      expect(colorOf(tester, 'MEX'), isNull);
+    });
+
+    for (final address in ['/timeline/2027-02-16', '/timeline/soon']) {
+      testWidgets('$address changes nothing', (tester) async {
+        await open(tester, [india, visa], address);
+        expect(find.text('Nothing changes on this day.'), findsOneWidget);
+      });
+    }
+  });
+
+  group('a visa', () {
+    testWidgets('has a map as if you had it', (tester) async {
+      final app = await open(tester, [india], '/plan/USA');
+      expect(find.text('Map with United States visa'), findsOneWidget);
+      expect(colorOf(tester, 'MEX'), colorFor(tester, AccessStatus.noVisa));
+      app.router.pop();
+      await tester.pumpAndSettle();
+      expect(colorOf(tester, 'MEX'), colorFor(tester, AccessStatus.embassy));
+    });
+
+    testWidgets('of a zone tells the small print', (tester) async {
+      await open(tester, [india], '/plan/schengen');
+      expect(find.text('Map with Schengen area visa'), findsOneWidget);
+      expect(on(VisaPage, find.text('Schengen area visa')), findsOneWidget);
+      expect(on(VisaPage, find.text('60 new places')), findsOneWidget);
+      expect(
+        find.text('Only 47 new places with a single-entry visa'),
+        findsOneWidget,
+      );
+      expect(
+        find.text(
+          'Fewer if it comes from Iceland, Liechtenstein, Norway or '
+          'Switzerland',
+        ),
+        findsOneWidget,
+      );
+      await tester.scrollUntilVisible(
+        on(VisaPage, find.text('10 more places get easier')),
+        400,
+        scrollable: on(VisaPage, find.byType(Scrollable)).first,
+      );
+    });
+
+    for (final address in ['/plan/IND', '/plan/nowhere', '/plan/gcc']) {
+      testWidgets('$address opens nothing', (tester) async {
+        await open(tester, [india], address);
+        expect(
+          find.text('This visa opens nothing new for you.'),
+          findsOneWidget,
+        );
+      });
+    }
+  });
+
+  for (final address in ['/timeline/2027-02-15', '/plan/schengen']) {
+    testWidgets('$address meets accessibility guidelines', (tester) async {
+      final semantics = tester.ensureSemantics();
+      final documents = [india, visaOf('USA', expiry: '2027-02-14')];
+      await open(tester, documents, address);
+      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(textContrastGuideline));
+      semantics.dispose();
+    });
+
+    testWidgets('$address fits large text, in Spanish', (tester) async {
+      final documents = [india, visaOf('USA', expiry: '2027-02-14')];
+      await open(
+        tester,
+        documents,
+        address,
+        textScale: 2,
+        locale: const Locale('es'),
+      );
+      expect(tester.takeException(), isNull);
+      expect(find.textContaining('Mapa'), findsOneWidget);
+    });
+  }
+}
