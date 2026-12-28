@@ -598,6 +598,7 @@ class GlassTabs<T extends Enum> extends StatelessWidget {
       // A bar that goes away under other drawers plays its entrance again
       // when it comes back.
       autoHideOnModal: false,
+      autoHideOnPageTransition: false,
       tint: scheme.onSurface,
       currentIndex: values.indexOf(selected),
       onTap: (index) => onChanged(values[index]),

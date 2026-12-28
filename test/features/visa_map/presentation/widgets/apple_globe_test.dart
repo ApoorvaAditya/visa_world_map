@@ -63,6 +63,7 @@ void main() {
               },
               selected: selected,
               start: Some(placeOf('IND')),
+              turnTo: const {},
               covered: covered,
               onSelected: taps.add,
             ),

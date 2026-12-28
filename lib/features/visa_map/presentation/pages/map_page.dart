@@ -13,6 +13,7 @@ import 'package:visa_world_map/features/places/presentation/l10n/place_names.dar
 import 'package:visa_world_map/features/travel_documents/domain/entities/travel_document.dart';
 import 'package:visa_world_map/features/travel_documents/presentation/bloc/travel_documents_bloc.dart';
 import 'package:visa_world_map/features/visa_map/domain/entities/map_view.dart';
+import 'package:visa_world_map/features/visa_map/domain/entities/visa_catalog.dart';
 import 'package:visa_world_map/features/visa_map/domain/services/visa_advice.dart';
 import 'package:visa_world_map/features/visa_map/presentation/bloc/visa_map_bloc.dart';
 import 'package:visa_world_map/features/visa_map/presentation/l10n/visa_map_presentation.dart';
@@ -114,8 +115,11 @@ class _MapWithControls extends HookWidget {
     final isAside = drawersStandAside(context);
     final size = MediaQuery.sizeOf(context);
     final palette = context.mapColors;
+    // Apple's map stops everything for a moment when many countries change
+    // colour, so that waits until the drawer has come to rest.
+    final colored = useDebounced(scene, DrawerRoute.duration) ?? scene;
     final lit = useMemoized(() {
-      final access = switch (scene) {
+      final access = switch (colored) {
         // The filter belongs to the list of today.
         SceneToday() || SceneCountry() => {
           for (final MapEntry(key: code, value: access) in view.access.entries)
@@ -131,7 +135,17 @@ class _MapWithControls extends HookWidget {
         for (final MapEntry(key: code, value: access) in access.entries)
           code: ?access.status.colorIn(palette),
       };
-    }, [scene, view, palette]);
+    }, [colored, view, palette]);
+    final turnTo = useMemoized(
+      () => switch (scene) {
+        SceneWithVisa(issuer: IssuerCountry(:final code)) => {code},
+        SceneWithVisa(issuer: IssuerZone(:final zone)) => {
+          ...?view.catalog.zones[zone],
+        },
+        SceneToday() || SceneCountry() || SceneLater() => const <PlaceCode>{},
+      },
+      [scene, view.catalog],
+    );
     final banner = switch (scene) {
       SceneToday() || SceneCountry() => null,
       SceneLater(:final date) => context.l10n.previewBanner(
@@ -155,6 +169,7 @@ class _MapWithControls extends HookWidget {
             start: view.documents.whereType<Passport>().firstOption.map(
               (passport) => passport.issuer,
             ),
+            turnTo: turnTo,
             covered: isAside
                 ? const EdgeInsetsDirectional.only(start: AppDrawer.asideWidth)
                       .resolve(Directionality.of(context))

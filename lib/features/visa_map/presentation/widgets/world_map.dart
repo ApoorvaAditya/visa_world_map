@@ -18,6 +18,7 @@ class WorldMap extends HookWidget {
     required this.lit,
     required this.selected,
     required this.start,
+    required this.turnTo,
     required this.covered,
     required this.onSelected,
     super.key,
@@ -35,6 +36,10 @@ class WorldMap extends HookWidget {
   /// What to show first.
   final Option<PlaceCode> start;
 
+  /// Places to turn to without coming closer. A new set is a new wish; an
+  /// empty one leaves the globe where it is.
+  final Set<PlaceCode> turnTo;
+
   /// Edges that something else covers.
   final EdgeInsets covered;
 
@@ -43,12 +48,15 @@ class WorldMap extends HookWidget {
 
   @override
   Widget build(BuildContext context) {
-    final whole = useMemoized(() => GlobeAim.whole(outline, start), [
-      outline,
-      start,
-    ]);
+    final whole = useMemoized(
+      () => GlobeAim.whole(outline, {?start.toNullable()}),
+      [outline, start],
+    );
     final aim = useRef(whole);
     useValueChanged<GlobeAim, void>(whole, (_, _) => aim.value = whole);
+    useMemoized(() {
+      if (turnTo.isNotEmpty) aim.value = GlobeAim.whole(outline, turnTo);
+    }, [outline, turnTo]);
     // Closing a place leaves the globe where it is.
     useMemoized(
       () => selected

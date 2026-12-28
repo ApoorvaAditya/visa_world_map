@@ -11,15 +11,20 @@ void main() {
   setUpAll(() async => outline = (await shippedData()).outline);
 
   test('the whole globe has the place in front, but never a pole', () {
-    final india = GlobeAim.whole(outline, Some(placeOf('IND')));
+    final india = GlobeAim.whole(outline, {placeOf('IND')});
     expect(india.span, const None());
     expect(india.center.lat, closeTo(22, 5));
-    expect(GlobeAim.whole(outline, Some(placeOf('NOR'))).center.lat, 35);
-    expect(GlobeAim.whole(outline, Some(placeOf('ATA'))).center.lat, -35);
+    expect(GlobeAim.whole(outline, {placeOf('NOR')}).center.lat, 35);
+    expect(GlobeAim.whole(outline, {placeOf('ATA')}).center.lat, -35);
+  });
+
+  test('several places have their middle in front', () {
+    final both = GlobeAim.whole(outline, {placeOf('PRT'), placeOf('ITA')});
+    expect(both.center.lng, closeTo(2, 3));
   });
 
   test('without a place it shows Africa and Europe', () {
-    expect(GlobeAim.whole(outline, const None()).center, (lat: 20, lng: 20));
+    expect(GlobeAim.whole(outline, const {}).center, (lat: 20, lng: 20));
   });
 
   test('a place fits, and a tiny one keeps its neighbours', () {

@@ -76,7 +76,8 @@ class DrawerRoute<T> extends PageRoute<T> {
   /// Creates the route.
   new(DrawerPage<T> page) : super(settings: page);
 
-  static const Duration _duration = Duration(milliseconds: 420);
+  /// How long a drawer takes to come or go.
+  static const Duration duration = Duration(milliseconds: 420);
 
   // The curve of Apple's sheets.
   static const Curve _curve = Cubic(0.32, 0.72, 0, 1);
@@ -102,7 +103,7 @@ class DrawerRoute<T> extends PageRoute<T> {
   String? get barrierLabel => null;
 
   @override
-  Duration get transitionDuration => _duration;
+  Duration get transitionDuration => duration;
 
   /// Whether the drawer below has to get out of sight: a lower drawer on top
   /// would leave it visible. A [DrawerKind.page] dims it instead.

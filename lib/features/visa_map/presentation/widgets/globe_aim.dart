@@ -28,21 +28,25 @@ abstract class GlobeAim with _$GlobeAim {
     required Option<double> span,
   }) = _GlobeAim;
 
-  /// The whole globe, with [place] in front.
-  factory whole(WorldOutline outline, Option<PlaceCode> place) =>
-      GlobeAim._internal(
-        center: place
-            .flatMap((code) => Option.fromNullable(outline.positions[code]))
-            .match(
-              () => (lat: 20, lng: 20),
+  /// The whole globe, with the middle of [places] in front. They lie close to
+  /// each other: a country, or those of a zone.
+  factory whole(WorldOutline outline, Set<PlaceCode> places) {
+    final centers = [
+      for (final code in places) ?outline.positions[code]?.center,
+    ];
+    double mean(double Function(GeoPoint center) of) =>
+        centers.map(of).reduce((a, b) => a + b) / centers.length;
+    return GlobeAim._internal(
+      center: centers.isEmpty
+          ? (lat: 20, lng: 20)
+          : (
               // Close to a pole, the globe would show mostly ice.
-              (position) => (
-                lat: position.center.lat.clamp(-_maxTilt, _maxTilt),
-                lng: position.center.lng,
-              ),
+              lat: mean((center) => center.lat).clamp(-_maxTilt, _maxTilt),
+              lng: mean((center) => center.lng),
             ),
-        span: const None(),
-      );
+      span: const None(),
+    );
+  }
 
   /// One place with some of its neighbours.
   factory place(PlacePosition position) {

@@ -12,6 +12,7 @@ import 'package:visa_world_map/features/visa_map/presentation/widgets/place_chan
 import 'package:visa_world_map/features/visa_map/presentation/widgets/world_map.dart';
 import 'package:visa_world_map/theme/map_colors.dart';
 
+import '../../../../helpers/fake_globe.dart';
 import '../../../../helpers/fixtures.dart';
 import '../../../../helpers/map_app.dart';
 import '../../../../helpers/visa_data.dart';
@@ -101,7 +102,7 @@ void main() {
       ], '/timeline/2027-02-15');
       expect(
         on(DayPage, find.textContaining('visa is no longer valid')).evaluate(),
-        hasLength(greaterThan(2)),
+        hasLength(greaterThan(1)),
       );
     });
 
@@ -136,6 +137,11 @@ void main() {
         'Your United States visa has too little time left',
       );
       await expectReason('Malaysia', 'New rules for your India passport');
+      // Not said twice.
+      expect(
+        on(DayPage, find.textContaining('for some countries')),
+        findsNothing,
+      );
     });
 
     testWidgets('can have nothing to list', (tester) async {
@@ -165,6 +171,16 @@ void main() {
       app.router.pop();
       await tester.pumpAndSettle();
       expect(colorOf(tester, 'MEX'), colorFor(tester, AccessStatus.embassy));
+    });
+
+    testWidgets('turns the globe to where it is from', (tester) async {
+      final app = await open(tester, [india], '/');
+      final home = FakeGlobe.current.last('turn');
+      app.router.push<void>('/plan/schengen').ignore();
+      await tester.pumpAndSettle();
+      final europe = FakeGlobe.current.last('turn');
+      expect(europe['lng'], inInclusiveRange(5, 25));
+      expect(europe['lng'], isNot(home['lng']));
     });
 
     testWidgets('of a zone tells the small print', (tester) async {

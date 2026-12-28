@@ -32,13 +32,19 @@ class DayPage extends StatelessWidget {
     final entry = view.timeline
         .where((entry) => Some(entry.date) == date)
         .firstOption;
+    // With one reason it is said at the top, with several next to each place.
+    final hasOneReason = entry.match(
+      () => false,
+      (entry) => entry.reasons.length == 1,
+    );
     return ChangesPage(
       title: date.match(() => l10n.tabTimeline, (date) => date.label(l10n)),
       lines: entry.match(
         () => [l10n.dayWithoutChanges],
         (entry) => [
           view.today.timeUntil(entry.date).countdown(l10n).label,
-          for (final reason in entry.reasons) reason.label(l10n, names),
+          if (hasOneReason)
+            for (final reason in entry.reasons) reason.label(l10n, names),
           ?entry.note(l10n),
         ],
       ),
@@ -51,8 +57,7 @@ class DayPage extends StatelessWidget {
               title: kind.counted(l10n, changes.length),
               changes: changes,
               catalog: view.catalog,
-              // With one reason, it already says so above.
-              reasonOf: entry.reasons.length > 1 ? entry.reasonFor : null,
+              reasonOf: hasOneReason ? null : entry.reasonFor,
             ),
         ],
       ),
