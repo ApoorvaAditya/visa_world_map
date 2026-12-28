@@ -1,10 +1,13 @@
 import 'package:cupertino_native_better/cupertino_native_better.dart'
     show CNButton, CNTabBar;
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:visa_world_map/design_system/app_icon.dart';
+import 'package:visa_world_map/design_system/drawer_route.dart';
 import 'package:visa_world_map/design_system/glass.dart';
+import 'package:visa_world_map/l10n/l10n.dart';
 
 import '../helpers/pump_app.dart';
 
@@ -13,7 +16,6 @@ enum _Tab { first, second }
 void main() {
   Future<void> pumpSheet(
     WidgetTester tester, {
-    Object? showing,
     bool reduceMotion = false,
   }) async {
     await tester.pumpWidget(
@@ -24,11 +26,10 @@ void main() {
         ),
         child: GlassScope(
           child: MaterialApp(
+            localizationsDelegates: appLocalizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
             home: GlassSheet(
-              behind: (height) => Text('map ${height.name}'),
-              handleLabel: 'Panel height',
-              heightLabelOf: (height) => height.name,
-              showing: showing,
+              kind: DrawerKind.map,
               child: Builder(
                 builder: (context) => ListView(
                   children: [
@@ -77,27 +78,27 @@ void main() {
     expect(top(tester), half);
   });
 
-  testWidgets('new content brings a peeking sheet up', (tester) async {
+  testWidgets('text does not wrap differently when the sheet gets wider', (
+    tester,
+  ) async {
     await pumpSheet(tester);
-    final half = top(tester);
-    await tester.tap(find.text('peek'));
+    final half = tester.getSize(find.byType(ListView)).width;
+    await tester.tap(find.text('full'));
     await tester.pumpAndSettle();
-
-    await pumpSheet(tester, showing: 'MEX');
-    expect(top(tester), half);
+    expect(tester.getSize(find.byType(ListView)).width, half);
   });
 
   testWidgets('screen readers can change the height', (tester) async {
     final semantics = tester.ensureSemantics();
     await pumpSheet(tester);
     final half = top(tester);
-    final handle = find.semantics.byLabel('Panel height');
+    final handle = find.semantics.byLabel('Size of the panel');
 
     tester.semantics.increase(handle);
     await tester.pumpAndSettle();
-    expect(handle.evaluate().single.value, 'full');
+    expect(handle.evaluate().single.value, 'Whole screen');
     expect(top(tester), lessThan(half));
-    for (final expected in ['half', 'peek']) {
+    for (final expected in ['Half of the screen', 'Small']) {
       tester.semantics.decrease(handle);
       await tester.pumpAndSettle();
       expect(handle.evaluate().single.value, expected);
@@ -127,8 +128,8 @@ void main() {
     await tester.dragFrom(Offset(400, top(tester) + 5), const Offset(0, -400));
     await tester.pumpAndSettle();
     expect(
-      find.semantics.byLabel('Panel height').evaluate().single.value,
-      'full',
+      find.semantics.byLabel('Size of the panel').evaluate().single.value,
+      'Whole screen',
     );
     semantics.dispose();
   });
@@ -220,22 +221,31 @@ void main() {
       expect(searches, 1);
     });
 
-    testWidgets(
-      "are Apple's own bar on its platforms",
-      (tester) async {
-        await pumpTabs(tester);
-        final bar = tester.widget<CNTabBar>(find.byType(CNTabBar));
-        expect(bar.items.map((item) => item.label), ['first', 'second', null]);
-        expect(bar.currentIndex, 0);
-        bar.onTap(1);
-        expect(chosen, _Tab.second);
+    const platform = TargetPlatformVariant({
+      TargetPlatform.iOS,
+      TargetPlatform.macOS,
+    });
+    testWidgets("are Apple's own bar on its platforms", (tester) async {
+      await pumpTabs(tester);
+      final bar = tester.widget<CNTabBar>(find.byType(CNTabBar));
+      final isPhone = defaultTargetPlatform == TargetPlatform.iOS;
+      expect(bar.items.map((item) => item.label), [
+        'first',
+        'second',
+        // On iPhones it is a button of its own, as round as the bar is high.
+        if (!isPhone) null,
+      ]);
+      expect(bar.currentIndex, 0);
+      bar.onTap(1);
+      expect(chosen, _Tab.second);
+      if (isPhone) {
+        final search = find.byType(CNButton);
+        expect(tester.getSize(search), const Size.square(62));
+        tester.widget<CNButton>(search).onPressed?.call();
+      } else {
         bar.items.last.onPressed?.call();
-        expect(searches, 1);
-      },
-      variant: const TargetPlatformVariant({
-        TargetPlatform.iOS,
-        TargetPlatform.macOS,
-      }),
-    );
+      }
+      expect(searches, 1);
+    }, variant: platform);
   });
 }

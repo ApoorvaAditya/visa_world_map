@@ -52,27 +52,27 @@ class AdaptiveIconButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => switch (UiStyle.of(context)) {
     UiStyle.apple => CNButton.icon(
-      icon: CNSymbol(icon.sfSymbol, size: 20),
+      icon: CNSymbol(icon.sfSymbol, size: 17),
       semanticLabel: label,
       enabled: onPressed != null,
       onPressed: onPressed,
       config: _appleConfig(context, emphasis),
     ),
-    UiStyle.material => switch (emphasis) {
+    UiStyle.appleDrawn || UiStyle.material => switch (emphasis) {
       ButtonEmphasis.subtle => IconButton(
         tooltip: label,
         onPressed: onPressed,
-        icon: Icon(icon.material),
+        icon: Icon(icon.of(context)),
       ),
       ButtonEmphasis.standard => IconButton.filledTonal(
         tooltip: label,
         onPressed: onPressed,
-        icon: Icon(icon.material),
+        icon: Icon(icon.of(context)),
       ),
       ButtonEmphasis.prominent => IconButton.filled(
         tooltip: label,
         onPressed: onPressed,
-        icon: Icon(icon.material),
+        icon: Icon(icon.of(context)),
       ),
       ButtonEmphasis.destructive => IconButton.filledTonal(
         tooltip: label,
@@ -81,7 +81,7 @@ class AdaptiveIconButton extends StatelessWidget {
           backgroundColor: context.colorScheme.surfaceContainerHigh,
           foregroundColor: context.colorScheme.error,
         ),
-        icon: Icon(icon.material),
+        icon: Icon(icon.of(context)),
       ),
     },
   };
@@ -131,7 +131,7 @@ class AdaptiveButton extends StatelessWidget {
           : null,
       config: _appleConfig(context, emphasis),
     ),
-    UiStyle.material => switch (emphasis) {
+    UiStyle.appleDrawn || UiStyle.material => switch (emphasis) {
       ButtonEmphasis.subtle => TextButton(
         onPressed: onPressed,
         child: Text(label),

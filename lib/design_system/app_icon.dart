@@ -27,7 +27,7 @@ final class AppIcon {
 
   /// The glyph for what Flutter draws on this platform.
   IconData of(BuildContext context) => switch (UiStyle.of(context)) {
-    UiStyle.apple => cupertino,
+    UiStyle.apple || UiStyle.appleDrawn => cupertino,
     UiStyle.material => material,
   };
 }

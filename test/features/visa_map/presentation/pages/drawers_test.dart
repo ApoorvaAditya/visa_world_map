@@ -1,0 +1,213 @@
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:fpdart/fpdart.dart' hide State;
+import 'package:material_ui/material_ui.dart';
+import 'package:visa_world_map/design_system/glass.dart';
+import 'package:visa_world_map/features/visa_map/domain/entities/visa_map_data.dart';
+import 'package:visa_world_map/features/visa_map/presentation/pages/country_panel.dart';
+import 'package:visa_world_map/features/visa_map/presentation/pages/home_panel.dart';
+import 'package:visa_world_map/features/visa_map/presentation/pages/search_page.dart';
+import 'package:visa_world_map/features/visa_map/presentation/routes/map_route.dart';
+
+import '../../../../helpers/fake_globe.dart';
+import '../../../../helpers/fixtures.dart';
+import '../../../../helpers/map_app.dart';
+import '../../../../helpers/visa_data.dart';
+
+void main() {
+  late VisaMapData data;
+  setUpAll(() async => data = await shippedData());
+
+  const screen = 844.0;
+  const wide = Size(1280, 800);
+
+  Future<MapApp> open(
+    WidgetTester tester, {
+    String location = '/',
+    Size size = const Size(390, screen),
+    bool reduceMotion = false,
+  }) async {
+    final app = MapApp(right(data), documents: [passportOf('IND')]);
+    await app.pump(
+      tester,
+      location: location,
+      size: size,
+      reduceMotion: reduceMotion,
+    );
+    return app;
+  }
+
+  /// Opens a page as the app does.
+  Future<void> push(WidgetTester tester, MapApp app, String location) async {
+    app.router.push<void>(location).ignore();
+    await tester.pumpAndSettle();
+  }
+
+  double topOf(WidgetTester tester, Type page) =>
+      tester.getTopLeft(find.byType(page)).dy;
+
+  Future<void> drag(WidgetTester tester, Type page, double dy) async {
+    await tester.dragFrom(Offset(195, topOf(tester, page) + 8), Offset(0, dy));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('a country comes up over the lists, which stay as they were', (
+    tester,
+  ) async {
+    final app = await open(tester);
+    await tester.tap(tabNamed('Plan'));
+    await tester.pumpAndSettle();
+    await push(tester, app, '/country/MEX');
+    expect(find.byType(CountryPanel), findsOneWidget);
+    expect(find.byType(HomePanel), findsOneWidget);
+    expect(topOf(tester, HomePanel), greaterThanOrEqualTo(screen));
+
+    await tester.tap(find.byTooltip('Close').last);
+    await tester.pumpAndSettle();
+    expect(find.byType(CountryPanel), findsNothing);
+    expect(topOf(tester, HomePanel), closeTo(screen / 2, 1));
+    expect(find.text('Choose where you want to go'), findsOneWidget);
+  });
+
+  testWidgets('a drawer opens as high as the one below, but not low', (
+    tester,
+  ) async {
+    final app = await open(tester);
+    await drag(tester, HomePanel, 300);
+    expect(topOf(tester, HomePanel), greaterThan(screen * 0.7));
+    await push(tester, app, '/country/MEX');
+    expect(topOf(tester, CountryPanel), closeTo(screen / 2, 1));
+    await tester.tap(find.byTooltip('Close').last);
+    await tester.pumpAndSettle();
+    expect(topOf(tester, HomePanel), greaterThan(screen * 0.7));
+
+    await drag(tester, HomePanel, -700);
+    await push(tester, app, '/country/MEX');
+    expect(topOf(tester, CountryPanel), lessThan(screen * 0.2));
+  });
+
+  testWidgets('a drawer that comes back is no higher than what covered it', (
+    tester,
+  ) async {
+    final app = await open(tester);
+    await push(tester, app, '/country/MEX');
+    await drag(tester, CountryPanel, 300);
+    await tester.tap(find.byTooltip('Close').last);
+    await tester.pumpAndSettle();
+    expect(topOf(tester, HomePanel), greaterThan(screen * 0.7));
+  });
+
+  testWidgets('settings are pulled down to close, once', (tester) async {
+    final app = await open(tester);
+    await push(tester, app, '/country/MEX');
+    await push(tester, app, '/search');
+    expect(topOf(tester, SearchPage), lessThan(screen * 0.2));
+    await drag(tester, SearchPage, 600);
+    expect(find.byType(SearchPage), findsNothing);
+    expect(find.byType(CountryPanel), findsOneWidget);
+    expect(app.router.state.uri.path, '/country/MEX');
+  });
+
+  testWidgets('a tap on the dimmed globe closes a page', (tester) async {
+    final app = await open(tester);
+    await push(tester, app, '/search');
+    await tester.tapAt(const Offset(195, 60));
+    await tester.pumpAndSettle();
+    expect(find.byType(SearchPage), findsNothing);
+    expect(app.router.state.uri.path, '/');
+  });
+
+  testWidgets('a country found by name lies over the search', (tester) async {
+    final app = await open(tester);
+    await push(tester, app, '/search');
+    await tester.enterText(find.byType(TextField), 'mexi');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Mexico'));
+    await tester.pumpAndSettle();
+    expect(app.router.state.uri.path, '/country/MEX');
+    expect(topOf(tester, CountryPanel), closeTo(screen / 2, 1));
+    expect(topOf(tester, SearchPage), greaterThanOrEqualTo(screen));
+    // Nothing keeps touches from the globe any more.
+    FakeGlobe.current.tap(22, 78);
+    await tester.pumpAndSettle();
+    expect(app.router.state.uri.path, '/country/IND');
+
+    await tester.tap(find.byTooltip('Close').last);
+    await tester.pumpAndSettle();
+    expect(topOf(tester, SearchPage), lessThan(screen * 0.2));
+    expect(find.text('mexi'), findsOneWidget);
+  });
+
+  testWidgets('the globe can be touched above a drawer', (tester) async {
+    final app = await open(tester);
+    await push(tester, app, '/country/MEX');
+    final hit = tester.hitTestOnBinding(const Offset(195, 200));
+    expect(
+      hit.path.map((entry) => '${entry.target.runtimeType}').join(' '),
+      isNot(contains('ModalBarrier')),
+    );
+    await tester.tap(find.byIcon(Icons.settings_outlined));
+    await tester.pumpAndSettle();
+    expect(app.router.state.uri.path, '/settings');
+  });
+
+  testWidgets('the sea closes a country, but nothing else', (tester) async {
+    final app = await open(tester);
+    await push(tester, app, '/country/MEX');
+    FakeGlobe.current.tap(14, 88);
+    await tester.pumpAndSettle();
+    expect(app.router.state.uri.path, '/');
+    FakeGlobe.current.tap(14, 88);
+    await tester.pumpAndSettle();
+    expect(app.router.state.uri.path, '/');
+  });
+
+  testWidgets('an address has the lists under it', (tester) async {
+    for (final location in ['/country/MEX', '/search', '/settings']) {
+      final app = await open(tester, location: location);
+      expect(app.router.state.uri.path, location);
+      await tester.tap(find.byTooltip('Close').last);
+      await tester.pumpAndSettle();
+      expect(app.router.state.uri.path, '/', reason: location);
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
+
+  testWidgets('the keyboard and screen readers only reach the top drawer', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    final app = await open(tester);
+    await push(tester, app, '/country/MEX');
+    expect(find.semantics.byLabel('Size of the panel'), findsOne);
+    expect(find.semantics.byLabel(RegExp('Afghanistan')), findsNothing);
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    expect(find.byType(CountryPanel), findsNothing);
+    semantics.dispose();
+  });
+
+  testWidgets('beside the globe, drawers lie on each other', (tester) async {
+    final app = await open(tester, size: wide);
+    await push(tester, app, '/country/MEX');
+    expect(find.byType(GlassSheet), findsNothing);
+    await push(tester, app, '/settings');
+    await tester.tap(find.byTooltip('Close').last);
+    await tester.pumpAndSettle();
+    expect(app.router.state.uri.path, '/country/MEX');
+  });
+
+  testWidgets('nothing slides when motion is reduced', (tester) async {
+    final app = await open(tester, reduceMotion: true);
+    app.router.push<void>('/country/MEX').ignore();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(topOf(tester, CountryPanel), closeTo(screen / 2, 1));
+    await tester.pumpAndSettle();
+  });
+
+  test('routes have the addresses that people may have saved', () {
+    expect(const CountryRoute(code: 'MEX').location, '/country/MEX');
+    expect(const SettingsRoute().location, '/settings');
+  });
+}

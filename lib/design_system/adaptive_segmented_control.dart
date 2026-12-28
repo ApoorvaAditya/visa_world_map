@@ -1,8 +1,11 @@
 import 'package:cupertino_native_better/cupertino_native_better.dart'
     show CNSegmentedControl, PlatformVersion;
+import 'package:cupertino_ui/cupertino_ui.dart'
+    show CupertinoSlidingSegmentedControl;
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:visa_world_map/design_system/ui_style.dart';
+import 'package:visa_world_map/theme/theme_context.dart';
 
 /// Single choice among the values of an enum: a native (Liquid Glass)
 /// segmented control on Apple platforms, a Material `SegmentedButton`
@@ -60,6 +63,30 @@ class AdaptiveSegmentedControl<T extends Enum> extends StatelessWidget {
       selectedIndex: values.indexOf(selected),
       semanticLabel: semanticLabel,
       onValueChanged: (index) => onChanged(values[index]),
+    ),
+    UiStyle.appleDrawn => Semantics(
+      label: semanticLabel,
+      container: true,
+      child: CupertinoSlidingSegmentedControl<T>(
+        groupValue: selected,
+        backgroundColor: context.colorScheme.surfaceContainerHigh,
+        thumbColor: context.colorScheme.surfaceContainerHighest,
+        children: {
+          for (final value in values)
+            value: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              child: Text(
+                labelOf(value),
+                style: context.textTheme.labelLarge?.copyWith(
+                  color: context.colorScheme.onSurface,
+                ),
+              ),
+            ),
+        },
+        onValueChanged: (value) {
+          if (value != null) onChanged(value);
+        },
+      ),
     ),
     UiStyle.material => Semantics(
       label: semanticLabel,

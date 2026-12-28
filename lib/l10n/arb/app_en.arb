@@ -570,9 +570,9 @@
       }
     }
   },
-  "backToList": "All countries",
-  "@backToList": {
-    "description": "Label of the button that goes from one country back to the list."
+  "closeButtonLabel": "Close",
+  "@closeButtonLabel": {
+    "description": "Tooltip and screen reader label of the cross that closes a page"
   },
   "unknownPlace": "This country is not on the map.",
   "@unknownPlace": {

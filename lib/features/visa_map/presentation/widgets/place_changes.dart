@@ -117,7 +117,7 @@ class PlaceChangeRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) => MergeSemantics(
     child: InkWell(
-      onTap: () => CountryRoute(code: place.code.value).go(context),
+      onTap: () => CountryRoute(code: place.code.value).push<void>(context),
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 52),
         child: Row(

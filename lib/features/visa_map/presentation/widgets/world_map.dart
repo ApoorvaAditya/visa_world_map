@@ -69,7 +69,7 @@ class WorldMap extends HookWidget {
           covered: covered,
           onSelected: onSelected,
         ),
-        UiStyle.material => WebGlobe(
+        UiStyle.appleDrawn || UiStyle.material => WebGlobe(
           outline: outline,
           lit: lit,
           selected: selected,

@@ -135,7 +135,7 @@ void main() {
         ),
       );
       await tester.pump();
-      expect(find.byType(MapPage), findsNothing);
+      expect(router.state.uri.path, '/settings');
       expect(find.byType(SettingsPage), findsOneWidget);
     });
   });

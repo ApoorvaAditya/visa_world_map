@@ -8,7 +8,8 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:visa_world_map/design_system/glass.dart';
-import 'package:visa_world_map/features/settings/presentation/routes/settings_route.dart';
+import 'package:visa_world_map/features/settings/domain/entities/app_settings.dart';
+import 'package:visa_world_map/features/settings/presentation/bloc/settings_bloc.dart';
 import 'package:visa_world_map/features/travel_documents/domain/entities/travel_document.dart';
 import 'package:visa_world_map/features/travel_documents/domain/value_objects/calendar_date.dart';
 import 'package:visa_world_map/features/travel_documents/presentation/bloc/travel_documents_bloc.dart';
@@ -30,6 +31,10 @@ class MockTravelDocumentsBloc
 /// Shows a fixed state of the map.
 class MockVisaMapBloc extends MockBloc<VisaMapEvent, VisaMapState>
     implements VisaMapBloc;
+
+/// Shows the settings as they are at first.
+class MockSettingsBloc extends MockBloc<SettingsEvent, SettingsState>
+    implements SettingsBloc;
 
 /// Records which links are opened.
 class MockUrlService extends Mock implements UrlService;
@@ -63,6 +68,11 @@ class MapApp {
       const Stream<TravelDocumentsState>.empty(),
       initialState: TravelDocumentsState.ready(documents),
     );
+    whenListen(
+      settings,
+      const Stream<SettingsState>.empty(),
+      initialState: const SettingsState.ready(AppSettings.defaults),
+    );
   }
 
   /// Lets the stored documents go through [states].
@@ -82,6 +92,9 @@ class MapApp {
 
   /// A mock of the stored documents.
   final documents = MockTravelDocumentsBloc();
+
+  /// A mock of the settings.
+  final settings = MockSettingsBloc();
 
   /// A mock of the browser.
   final links = MockUrlService();
@@ -105,15 +118,7 @@ class MapApp {
       ..physicalSize = size
       ..devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    router = GoRouter(
-      initialLocation: location,
-      routes: [
-        $mapShellRoute,
-        $newDocumentRoute,
-        $editDocumentRoute,
-        $settingsRoute,
-      ],
-    );
+    router = GoRouter(initialLocation: location, routes: [$mapShellRoute]);
     addTearDown(router.dispose);
     addTearDown(map.close);
     await tester.pumpWidget(
@@ -121,6 +126,7 @@ class MapApp {
         providers: [
           BlocProvider<VisaMapBloc>.value(value: map),
           BlocProvider<TravelDocumentsBloc>.value(value: documents),
+          BlocProvider<SettingsBloc>.value(value: settings),
           RepositoryProvider<UrlService>.value(value: links),
         ],
         child: GlassScope(

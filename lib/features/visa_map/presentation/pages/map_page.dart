@@ -1,19 +1,20 @@
-import 'package:app_responsive/app_responsive.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:fpdart/fpdart.dart' hide State;
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:visa_world_map/design_system/adaptive_buttons.dart';
 import 'package:visa_world_map/design_system/app_icon.dart';
+import 'package:visa_world_map/design_system/drawer_route.dart';
 import 'package:visa_world_map/design_system/glass.dart';
 import 'package:visa_world_map/features/places/domain/value_objects/place_code.dart';
-import 'package:visa_world_map/features/settings/presentation/routes/settings_route.dart';
 import 'package:visa_world_map/features/travel_documents/domain/entities/travel_document.dart';
 import 'package:visa_world_map/features/travel_documents/presentation/bloc/travel_documents_bloc.dart';
 import 'package:visa_world_map/features/visa_map/domain/entities/map_view.dart';
 import 'package:visa_world_map/features/visa_map/presentation/bloc/visa_map_bloc.dart';
 import 'package:visa_world_map/features/visa_map/presentation/l10n/visa_map_presentation.dart';
+import 'package:visa_world_map/features/visa_map/presentation/pages/map_scene.dart';
 import 'package:visa_world_map/features/visa_map/presentation/routes/map_route.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/preview_banner.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/world_map.dart';
@@ -21,26 +22,23 @@ import 'package:visa_world_map/l10n/l10n.dart';
 import 'package:visa_world_map/theme/map_colors.dart';
 import 'package:visa_world_map/theme/theme_context.dart';
 
-/// The map on the whole screen, with [panel] floating over it: a sheet on
-/// narrow windows, a side panel on wide ones.
+/// The map on the whole screen, with drawers over it.
 class MapPage extends HookWidget {
   /// Creates the page.
-  const new({required this.selected, required this.panel, super.key});
+  const new({required this.scene, required this.drawers, super.key});
 
-  static const double _panelWidth = 400;
+  /// What the map shows; `None` leaves it as it is.
+  final Option<MapScene> scene;
 
-  /// The country that [panel] is about.
-  final Option<PlaceCode> selected;
-
-  /// What floats over the map.
-  final Widget panel;
+  /// The navigator with the drawers.
+  final Widget drawers;
 
   @override
   Widget build(BuildContext context) {
     final bloc = context.read<VisaMapBloc>();
-    // Turning a phone moves the globe to another layout. It must not start
-    // again there.
-    final mapKey = useMemoized(GlobalKey.new);
+    final shown = useRef<MapScene>(const MapScene.today());
+    shown.value = scene.getOrElse(() => shown.value);
+    final height = useValueNotifier(SheetHeight.half);
     useOnAppLifecycleStateChange((_, state) {
       if (state == AppLifecycleState.resumed) {
         bloc.add(const VisaMapEvent.resumed());
@@ -75,9 +73,22 @@ class MapPage extends HookWidget {
               VisaMapFailed() => _LoadError(
                 onRetry: () => bloc.add(const VisaMapEvent.started()),
               ),
-              VisaMapReady(:final view) => ResponsiveBuilder(
-                builder: (context, window) =>
-                    _layout(context, window, view, mapKey),
+              VisaMapReady(:final view) => Stack(
+                children: [
+                  Positioned.fill(
+                    child: ValueListenableBuilder(
+                      valueListenable: height,
+                      builder: (context, height, _) => _MapWithControls(
+                        view: view,
+                        scene: shown.value,
+                        height: height,
+                      ),
+                    ),
+                  ),
+                  Positioned.fill(
+                    child: DrawerHeights(notifier: height, child: drawers),
+                  ),
+                ],
               ),
             },
           ),
@@ -85,98 +96,21 @@ class MapPage extends HookWidget {
       ),
     );
   }
-
-  Widget _layout(
-    BuildContext context,
-    WindowClass window,
-    MapView view,
-    GlobalKey mapKey,
-  ) {
-    final l10n = context.l10n;
-    final isWide = switch ((window.width, window.height)) {
-      (WindowWidthClass.compact, _) => false,
-      // A phone on its side has no height for a sheet.
-      (WindowWidthClass.medium, WindowHeightClass.compact) => true,
-      (WindowWidthClass.medium, _) => false,
-      (
-        WindowWidthClass.expanded ||
-            WindowWidthClass.large ||
-            WindowWidthClass.extraLarge,
-        _,
-      ) =>
-        true,
-    };
-    Widget map({required EdgeInsets covered, required double controlsStart}) =>
-        _MapWithControls(
-          key: mapKey,
-          view: view,
-          selected: selected,
-          covered: covered,
-          controlsStart: controlsStart,
-        );
-    if (!isWide) {
-      return GlassSheet(
-        handleLabel: l10n.sheetHandleLabel,
-        heightLabelOf: (height) => switch (height) {
-          SheetHeight.peek => l10n.sheetPeek,
-          SheetHeight.half => l10n.sheetHalf,
-          SheetHeight.full => l10n.sheetFull,
-        },
-        showing: selected.toNullable(),
-        behind: (height) => map(
-          covered: EdgeInsets.only(
-            top: MediaQuery.paddingOf(context).top,
-            bottom: switch (height) {
-              SheetHeight.peek => GlassSheet.peekHeight,
-              SheetHeight.half || SheetHeight.full =>
-                MediaQuery.sizeOf(context).height * GlassSheet.halfFraction,
-            },
-          ),
-          controlsStart: 16,
-        ),
-        child: panel,
-      );
-    }
-    return Stack(
-      children: [
-        Positioned.fill(
-          child: map(
-            covered: const EdgeInsetsDirectional.only(start: _panelWidth + 32)
-                .resolve(Directionality.of(context)),
-            controlsStart: _panelWidth + 32,
-          ),
-        ),
-        PositionedDirectional(
-          start: 0,
-          top: 0,
-          bottom: 0,
-          width: _panelWidth + 32,
-          child: SafeArea(
-            minimum: const EdgeInsets.all(16),
-            child: SolidPanel(child: panel),
-          ),
-        ),
-      ],
-    );
-  }
 }
 
 class _MapWithControls extends HookWidget {
-  const new({
-    required this.view,
-    required this.selected,
-    required this.covered,
-    required this.controlsStart,
-    super.key,
-  });
+  const new({required this.view, required this.scene, required this.height});
 
   final MapView view;
-  final Option<PlaceCode> selected;
-  final EdgeInsets covered;
-  final double controlsStart;
+  final MapScene scene;
+
+  /// How high the drawer over the map is.
+  final SheetHeight height;
 
   @override
   Widget build(BuildContext context) {
+    final isAside = drawersStandAside(context);
+    final size = MediaQuery.sizeOf(context);
     final palette = context.mapColors;
     final lit = useMemoized(
       () => {
@@ -191,15 +125,25 @@ class _MapWithControls extends HookWidget {
           child: WorldMap(
             outline: view.data.outline,
             lit: lit,
-            selected: selected,
+            selected: switch (scene) {
+              SceneCountry(:final code) => Some(code),
+              SceneToday() => const None(),
+            },
             start: view.documents.whereType<Passport>().firstOption.map(
               (passport) => passport.issuer,
             ),
-            covered: covered,
-            onSelected: (code) => code.match(
-              () => const MapRoute().go(context),
-              (code) => CountryRoute(code: code.value).go(context),
-            ),
+            covered: isAside
+                ? const EdgeInsetsDirectional.only(start: AppDrawer.asideWidth)
+                      .resolve(Directionality.of(context))
+                : EdgeInsets.only(
+                    top: MediaQuery.paddingOf(context).top,
+                    bottom: switch (height) {
+                      SheetHeight.peek => GlassSheet.peekHeight,
+                      SheetHeight.half ||
+                      SheetHeight.full => size.height * GlassSheet.halfFraction,
+                    },
+                  ),
+            onSelected: (code) => _select(context, code),
           ),
         ),
         // Names on the globe must not run into the clock.
@@ -224,7 +168,7 @@ class _MapWithControls extends HookWidget {
           ),
         ),
         PositionedDirectional(
-          start: controlsStart,
+          start: isAside ? AppDrawer.asideWidth : 16,
           end: 16,
           top: 0,
           child: SafeArea(
@@ -249,6 +193,21 @@ class _MapWithControls extends HookWidget {
         ),
       ],
     );
+  }
+
+  /// Opens the country under a tap in place of the one that is open. The sea
+  /// closes a country, but no other page.
+  void _select(BuildContext context, Option<PlaceCode> tapped) {
+    final country = tapped.map((code) => CountryRoute(code: code.value));
+    switch ((scene, country)) {
+      case (SceneCountry(), Some(value: final country)):
+        country.replace(context);
+      case (_, Some(value: final country)):
+        country.push<void>(context).ignore();
+      case (SceneCountry(), None()):
+        context.pop();
+      case (_, None()):
+    }
   }
 }
 

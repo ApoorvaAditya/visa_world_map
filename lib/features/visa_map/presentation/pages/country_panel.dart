@@ -3,6 +3,7 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:fpdart/fpdart.dart' hide State;
 import 'package:material_ui/material_ui.dart';
 import 'package:visa_world_map/design_system/app_icon.dart';
+import 'package:visa_world_map/design_system/drawer_scaffold.dart';
 import 'package:visa_world_map/features/places/domain/entities/place.dart';
 import 'package:visa_world_map/features/places/domain/value_objects/place_code.dart';
 import 'package:visa_world_map/features/places/presentation/l10n/place_names.dart';
@@ -18,7 +19,6 @@ import 'package:visa_world_map/features/visa_map/domain/value_objects/localized_
 import 'package:visa_world_map/features/visa_map/presentation/bloc/visa_map_bloc.dart';
 import 'package:visa_world_map/features/visa_map/presentation/l10n/visa_map_presentation.dart';
 import 'package:visa_world_map/features/visa_map/presentation/pages/home_panel.dart';
-import 'package:visa_world_map/features/visa_map/presentation/routes/map_route.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/open_link.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/status_mark.dart';
 import 'package:visa_world_map/l10n/l10n.dart';
@@ -44,22 +44,28 @@ class CountryPanel extends StatelessWidget {
     final place = code
         .flatMap((code) => Option.fromNullable(view.catalog.places[code]))
         .toNullable();
-    return ListView(
-      padding: EdgeInsets.only(
-        left: context.spacing.md,
-        right: context.spacing.md,
-        top: context.spacing.lg,
-        bottom: MediaQuery.paddingOf(context).bottom + context.spacing.lg,
-      ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _Title(place: place),
-        if (place == null)
-          Padding(
-            padding: EdgeInsets.all(context.spacing.md),
-            child: Text(context.l10n.unknownPlace),
-          )
-        else
-          _Details(place: place, view: view),
+        DrawerBar(child: _Title(place: place)),
+        Expanded(
+          child: ListView(
+            padding: EdgeInsets.only(
+              left: context.spacing.md,
+              right: context.spacing.md,
+              bottom: MediaQuery.paddingOf(context).bottom + context.spacing.lg,
+            ),
+            children: [
+              if (place == null)
+                Padding(
+                  padding: EdgeInsets.all(context.spacing.md),
+                  child: Text(context.l10n.unknownPlace),
+                )
+              else
+                _Details(place: place, view: view),
+            ],
+          ),
+        ),
       ],
     );
   }
@@ -71,33 +77,26 @@ class _Title extends StatelessWidget {
   final Place? place;
 
   @override
-  Widget build(BuildContext context) => Row(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    spacing: context.spacing.md,
-    children: [
-      if (place case final Place place) ...[
-        PlaceFlag(place, size: 40),
+  Widget build(BuildContext context) => switch (place) {
+    null => const SizedBox.shrink(),
+    final Place place => Row(
+      spacing: 12,
+      children: [
+        PlaceFlag(place, size: 32),
         Expanded(
-          child: Padding(
-            padding: const EdgeInsets.only(top: 6),
-            child: Semantics(
-              header: true,
-              child: Text(
-                context.placeNames.nameOf(place.code),
-                style: context.textTheme.headlineMedium,
-              ),
+          child: Semantics(
+            header: true,
+            child: Text(
+              context.placeNames.nameOf(place.code),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: context.textTheme.headlineSmall,
             ),
           ),
         ),
-      ] else
-        const Spacer(),
-      IconButton.filledTonal(
-        tooltip: context.l10n.backToList,
-        icon: Icon(AppIcons.close.of(context)),
-        onPressed: () => const MapRoute().go(context),
-      ),
-    ],
-  );
+      ],
+    ),
+  };
 }
 
 class _Details extends HookWidget {

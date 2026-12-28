@@ -449,7 +449,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get backToList => 'Todos los países';
+  String get closeButtonLabel => 'Cerrar';
 
   @override
   String get unknownPlace => 'Este país no está en el mapa.';

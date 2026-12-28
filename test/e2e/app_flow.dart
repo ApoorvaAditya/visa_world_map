@@ -40,7 +40,7 @@ void defineAppFlowTest({VoidCallback? beforeStart}) {
     await tester.pumpAndSettle();
     await tester.tap(find.text('English'));
     await tester.pumpAndSettle();
-    await tester.tap(find.byType(BackButton));
+    await tester.tap(find.byTooltip('Close'));
     // Waits for the route transition to finish.
     await tester.pumpAndSettle();
 

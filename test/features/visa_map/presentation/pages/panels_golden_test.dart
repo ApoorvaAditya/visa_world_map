@@ -29,12 +29,7 @@ Future<void> main() async {
   Widget list(Widget sliver) => CustomScrollView(slivers: [sliver]);
 
   for (final (name, panel) in [
-    (
-      'countries',
-      list(
-        CountriesTab(view: view, query: const None(), onQueryChanged: (_) {}),
-      ),
-    ),
+    ('countries', list(CountriesTab(view: view))),
     ('documents', list(DocumentsTab(view: view))),
     ('timeline', list(TimelineTab(view: view))),
     ('plan', list(PlanTab(view: view))),

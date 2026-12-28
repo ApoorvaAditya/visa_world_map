@@ -1,0 +1,202 @@
+import 'package:app_responsive/app_responsive.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:visa_world_map/design_system/glass.dart';
+
+/// What a drawer is for.
+enum DrawerKind {
+  /// It is about what the globe shows, so both stay in use: the drawer rests
+  /// at one of three heights.
+  map,
+
+  /// It covers the globe. Pulling it down closes it.
+  page,
+}
+
+/// Whether drawers stand beside the globe instead of coming up over it: on
+/// wide windows, and on a phone on its side, which has no height for them.
+bool drawersStandAside(BuildContext context) {
+  final window = WindowClass.ofSize(MediaQuery.sizeOf(context));
+  return switch ((window.width, window.height)) {
+    (WindowWidthClass.compact, _) => false,
+    (WindowWidthClass.medium, WindowHeightClass.compact) => true,
+    (WindowWidthClass.medium, _) => false,
+    (
+      WindowWidthClass.expanded ||
+          WindowWidthClass.large ||
+          WindowWidthClass.extraLarge,
+      _,
+    ) =>
+      true,
+  };
+}
+
+/// The height at which the drawer on top rests, for the globe and for the
+/// next drawer. Goes around the navigator that holds the drawers.
+class DrawerHeights extends InheritedNotifier<ValueNotifier<SheetHeight>> {
+  /// Shares [notifier].
+  const new({
+    required ValueNotifier<SheetHeight> super.notifier,
+    required super.child,
+    super.key,
+  });
+
+  /// The shared height, without listening to it. `null` outside.
+  static ValueNotifier<SheetHeight>? maybeOf(BuildContext context) =>
+      context.getInheritedWidgetOfExactType<DrawerHeights>()?.notifier;
+}
+
+/// A page of the app: a drawer that comes up over the one before.
+class DrawerPage<T> extends Page<T> {
+  /// Creates the page.
+  const new({
+    required this.kind,
+    required this.child,
+    super.key,
+    super.name,
+    super.arguments,
+    super.restorationId,
+  });
+
+  /// What it is for.
+  final DrawerKind kind;
+
+  /// What lies on the drawer.
+  final Widget child;
+
+  @override
+  Route<T> createRoute(BuildContext context) => DrawerRoute(this);
+}
+
+/// Brings up a [DrawerPage].
+///
+/// Drawers stay where they are while others cover them, with all they hold.
+/// Nothing lies between a [DrawerKind.map] drawer and the globe, so the globe
+/// can still be touched.
+class DrawerRoute<T> extends PageRoute<T> {
+  /// Creates the route.
+  new(DrawerPage<T> page) : super(settings: page);
+
+  static const Duration _duration = Duration(milliseconds: 420);
+
+  // The curve of Apple's sheets.
+  static const Curve _curve = Cubic(0.32, 0.72, 0, 1);
+
+  DrawerPage<T>? get _page => switch (settings) {
+    final DrawerPage<T> page => page,
+    _ => null,
+  };
+
+  @override
+  bool get opaque => false;
+
+  @override
+  bool get maintainState => true;
+
+  @override
+  bool get barrierDismissible => true;
+
+  @override
+  Color? get barrierColor => null;
+
+  @override
+  String? get barrierLabel => null;
+
+  @override
+  Duration get transitionDuration => _duration;
+
+  /// Whether the drawer below has to get out of sight: a lower drawer on top
+  /// would leave it visible. A [DrawerKind.page] dims it instead.
+  @override
+  bool canTransitionTo(TransitionRoute<dynamic> nextRoute) =>
+      switch (nextRoute) {
+        DrawerRoute(:final _page) => _page?.kind == DrawerKind.map,
+        _ => false,
+      };
+
+  @override
+  Widget buildModalBarrier() => switch (_page?.kind) {
+    DrawerKind.page => _Dim(
+      shown: animation ?? kAlwaysCompleteAnimation,
+      covered: secondaryAnimation ?? kAlwaysDismissedAnimation,
+    ),
+    DrawerKind.map || null => const SizedBox.shrink(),
+  };
+
+  @override
+  Widget buildPage(
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+  ) => switch (_page) {
+    final DrawerPage<T> page => AppDrawer(kind: page.kind, child: page.child),
+    null => const SizedBox.shrink(),
+  };
+
+  @override
+  Widget buildTransitions(
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) {
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    return AnimatedBuilder(
+      animation: Listenable.merge([animation, secondaryAnimation]),
+      builder: (context, child) => FractionalTranslation(
+        translation: Offset(
+          0,
+          (reduceMotion ? 0 : 1 - _eased(animation)) +
+              switch (_page?.kind) {
+                // It may be higher than the one that comes.
+                DrawerKind.page when !reduceMotion => _eased(
+                  secondaryAnimation,
+                ),
+                // Out of sight, but still there: native controls that leave
+                // the tree play their entrance again when they come back.
+                DrawerKind.page ||
+                DrawerKind.map ||
+                null => secondaryAnimation.isCompleted ? 1 : 0,
+              },
+        ),
+        child: child,
+      ),
+      child: reduceMotion
+          ? FadeTransition(opacity: animation, child: child)
+          : child,
+    );
+  }
+
+  /// Starts fast and slows down, in both directions.
+  static double _eased(Animation<double> animation) =>
+      (animation.status == AnimationStatus.reverse ? _curve.flipped : _curve)
+          .transform(animation.value);
+}
+
+/// Darkens the globe behind a [DrawerKind.page] and closes the page when
+/// tapped.
+class _Dim extends StatelessWidget {
+  const new({required this.shown, required this.covered});
+
+  final Animation<double> shown;
+
+  /// How far a [DrawerKind.map] drawer has come up over the page.
+  final Animation<double> covered;
+
+  @override
+  Widget build(BuildContext context) => drawersStandAside(context)
+      ? const SizedBox.shrink()
+      : AnimatedBuilder(
+          animation: covered,
+          builder: (context, barrier) => covered.isCompleted
+              ? const SizedBox.shrink()
+              : Opacity(opacity: 1 - covered.value, child: barrier),
+          child: FadeTransition(
+            opacity: shown,
+            child: ModalBarrier(
+              color: Theme.of(context).colorScheme.scrim.withValues(alpha: 0.5),
+              semanticsLabel: MaterialLocalizations.of(context)
+                  .modalBarrierDismissLabel,
+            ),
+          ),
+        );
+}

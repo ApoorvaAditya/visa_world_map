@@ -1,7 +1,7 @@
 import 'dart:math';
 
 import 'package:cupertino_native_better/cupertino_native_better.dart'
-    show CNSymbol, CNTabBar, CNTabBarItem;
+    show CNButton, CNButtonConfig, CNSymbol, CNTabBar, CNTabBarItem;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -10,7 +10,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:pointer_interceptor/pointer_interceptor.dart';
 import 'package:visa_world_map/design_system/adaptive_buttons.dart';
 import 'package:visa_world_map/design_system/app_icon.dart';
+import 'package:visa_world_map/design_system/drawer_route.dart';
 import 'package:visa_world_map/design_system/ui_style.dart';
+import 'package:visa_world_map/l10n/l10n.dart';
 import 'package:visa_world_map/theme/theme_context.dart';
 
 // The only file that knows `liquid_glass_widgets` (ADR 0016). Glass is for
@@ -49,8 +51,8 @@ enum SheetHeight {
   full,
 }
 
-/// Asks the [GlassSheet] around the sender for another height. Without a
-/// sheet around it, nothing happens.
+/// Asks the [AppDrawer] around the sender for another height. Without a
+/// drawer around it, nothing happens.
 class SheetHeightRequest extends Notification {
   /// Asks for [height].
   const new(this.height);
@@ -59,15 +61,50 @@ class SheetHeightRequest extends Notification {
   final SheetHeight height;
 }
 
-/// A sheet that always covers the bottom of [behind] and can be pulled up.
+/// What a page of the app lies on: a sheet at the bottom of narrow windows, a
+/// panel at the side of wide ones.
+class AppDrawer extends StatelessWidget {
+  /// Creates the drawer.
+  const new({required this.kind, required this.child, super.key});
+
+  /// Width of the panel, with the space around it.
+  static const double asideWidth = 432;
+
+  /// What it is for.
+  final DrawerKind kind;
+
+  /// Content of the drawer.
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final isOnTop = ModalRoute.of(context)?.isCurrent ?? true;
+    if (!drawersStandAside(context)) {
+      return GlassSheet(kind: kind, isOnTop: isOnTop, child: child);
+    }
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: SizedBox(
+        width: asideWidth,
+        child: SafeArea(
+          minimum: const EdgeInsets.all(16),
+          child: SolidPanel(
+            child: _WhenOnTop(isOnTop: isOnTop, child: child),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A sheet that comes up from the bottom of the window. See [DrawerKind] for
+/// how it moves.
 class GlassSheet extends HookWidget {
   /// Creates the sheet.
   const new({
-    required this.behind,
+    required this.kind,
     required this.child,
-    required this.handleLabel,
-    required this.heightLabelOf,
-    this.showing,
+    this.isOnTop = true,
     super.key,
   });
 
@@ -79,104 +116,162 @@ class GlassSheet extends HookWidget {
 
   static const double _fullFraction = 0.86;
 
-  /// What the sheet lies on, for the height the sheet rests at.
-  final Widget Function(SheetHeight height) behind;
+  static const double _margin = 8;
+
+  /// What it is for.
+  final DrawerKind kind;
+
+  /// Whether no other drawer covers it.
+  final bool isOnTop;
 
   /// Content of the sheet.
   final Widget child;
 
-  /// What screen readers call the size of the sheet. They can change it.
-  final String handleLabel;
-
-  /// What screen readers call each height.
-  final String Function(SheetHeight height) heightLabelOf;
-
-  /// What the sheet is about. When it changes, a sheet that only peeks comes
-  /// up so the new content can be seen.
-  final Object? showing;
-
   @override
   Widget build(BuildContext context) {
     final controller = useMemoized(GlassModalSheetController.new);
-    final height = useState(SheetHeight.half);
-    void moveTo(SheetHeight height) => controller.snapToState(switch (height) {
-      SheetHeight.peek => GlassSheetState.peek,
-      SheetHeight.half => GlassSheetState.half,
-      SheetHeight.full => GlassSheetState.full,
-    }, animate: !MediaQuery.disableAnimationsOf(context));
+    final shared = DrawerHeights.maybeOf(context);
+    final start = useMemoized(
+      () => switch ((kind, shared?.value)) {
+        (DrawerKind.page, _) || (_, SheetHeight.full) => SheetHeight.full,
+        // As high as the one below it, but high enough to read.
+        (_, SheetHeight.half || SheetHeight.peek || null) => SheetHeight.half,
+      },
+    );
+    final height = useState(start);
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    void moveTo(SheetHeight height, {bool animate = true}) => controller
+        .snapToState(_stateOf(height), animate: animate && !reduceMotion);
+    final wasCovered = useRef(false);
     useEffect(() {
-      if (showing != null && controller.currentState == GlassSheetState.peek) {
-        moveTo(SheetHeight.half);
+      if (!isOnTop) {
+        wasCovered.value = true;
+        return null;
       }
+      if (kind == DrawerKind.page || shared == null) return null;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!context.mounted) return;
+        // It comes back no higher than the drawer that covered it, or it
+        // would jump up from behind that one.
+        if (wasCovered.value && height.value.index > shared.value.index) {
+          moveTo(shared.value, animate: false);
+        }
+        shared.value = height.value;
+      });
       return null;
-    }, [showing]);
-    return GlassModalSheetScaffold(
-      controller: controller,
-      mode: GlassSheetMode.persistent,
-      detents: const {
-        GlassSheetDetent.small,
-        GlassSheetDetent.medium,
-        GlassSheetDetent.large,
-      },
-      halfSize: halfFraction,
-      // Stays below the settings button.
-      fullSize: _fullFraction,
-      peekSize: peekHeight,
-      // Glass here would also lose touches on iOS: the globe is a native view,
-      // the blur over it is another one, and it goes away when the sheet is
-      // full. A finger that is still down on it is never reported as lifted.
-      surfaceStyle: GlassSurfaceStyle.solid,
-      expandedColor: context.colorScheme.surfaceContainerLow,
-      expandedDarkColor: context.colorScheme.surfaceContainerLow,
-      // Its own handle tells screen readers, in English, that the sheet can
-      // be dismissed. This one cannot.
-      showDragIndicator: false,
-      onStateChanged: (state) => height.value = switch (state) {
-        GlassSheetState.hidden || GlassSheetState.peek => SheetHeight.peek,
-        GlassSheetState.half => SheetHeight.half,
-        GlassSheetState.full => SheetHeight.full,
-      },
-      body: behind(height.value),
-      sheet: NotificationListener<SheetHeightRequest>(
-        onNotification: (request) {
-          moveTo(request.height);
-          return true;
-        },
-        // The package pulls the sheet up whenever something in it gets focus,
-        // and a navigator focuses itself when it opens. With its focus
-        // attached outside the sheet, only [SheetHeightRequest] moves it.
-        child: Focus(
-          parentNode: FocusScope.of(context),
-          canRequestFocus: false,
-          skipTraversal: true,
-          child: _OverGlobe(
-            child: Material(
-              type: MaterialType.transparency,
-              child: Stack(
-                children: [
-                  Positioned.fill(child: _OnScreen(child: child)),
-                  PositionedDirectional(
-                    start: 0,
-                    end: 0,
-                    child: _Handle(
-                      label: handleLabel,
-                      labelOf: heightLabelOf,
-                      height: height.value,
-                      onChanged: moveTo,
+    }, [isOnTop]);
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        GlassModalSheet(
+          controller: controller,
+          initialState: _stateOf(start),
+          mode: switch (kind) {
+            DrawerKind.map => GlassSheetMode.persistent,
+            DrawerKind.page => GlassSheetMode.dismissible,
+          },
+          detents: switch (kind) {
+            DrawerKind.map => const {
+              GlassSheetDetent.small,
+              GlassSheetDetent.medium,
+              GlassSheetDetent.large,
+            },
+            DrawerKind.page => const {GlassSheetDetent.large},
+          },
+          halfSize: halfFraction,
+          // Stays below the settings button.
+          fullSize: _fullFraction,
+          peekSize: peekHeight,
+          // Glass here would also lose touches on iOS: the globe is a native
+          // view, the blur over it is another one, and it goes away when the
+          // sheet is full. A finger that is still down on it is never reported
+          // as lifted.
+          surfaceStyle: GlassSurfaceStyle.solid,
+          expandedColor: context.colorScheme.surfaceContainerLow,
+          expandedDarkColor: context.colorScheme.surfaceContainerLow,
+          // Its own handle speaks English to screen readers.
+          showDragIndicator: false,
+          onStateChanged: (state) {
+            final now = switch (state) {
+              GlassSheetState.hidden => null,
+              GlassSheetState.peek => SheetHeight.peek,
+              GlassSheetState.half => SheetHeight.half,
+              GlassSheetState.full => SheetHeight.full,
+            };
+            if (now == null) {
+              if (isOnTop) Navigator.of(context).pop();
+              return;
+            }
+            height.value = now;
+            if (kind == DrawerKind.map && isOnTop) shared?.value = now;
+          },
+          child: NotificationListener<SheetHeightRequest>(
+            onNotification: (request) {
+              moveTo(request.height);
+              return true;
+            },
+            // The package pulls the sheet up whenever something in it gets
+            // focus. With its focus attached outside the sheet, only
+            // [SheetHeightRequest] moves it.
+            child: Focus(
+              parentNode: FocusScope.of(context),
+              canRequestFocus: false,
+              skipTraversal: true,
+              child: _OverGlobe(
+                child: Material(
+                  type: MaterialType.transparency,
+                  child: _WhenOnTop(
+                    isOnTop: isOnTop,
+                    child: Stack(
+                      children: [
+                        Positioned.fill(child: _OnScreen(child: child)),
+                        PositionedDirectional(
+                          start: 0,
+                          end: 0,
+                          child: switch (kind) {
+                            DrawerKind.map => _Handle(
+                              height: height.value,
+                              onChanged: moveTo,
+                            ),
+                            DrawerKind.page => const _Grabber(),
+                          },
+                        ),
+                      ],
                     ),
                   ),
-                ],
+                ),
               ),
             ),
           ),
         ),
-      ),
+      ],
     );
   }
+
+  static GlassSheetState _stateOf(SheetHeight height) => switch (height) {
+    SheetHeight.peek => GlassSheetState.peek,
+    SheetHeight.half => GlassSheetState.half,
+    SheetHeight.full => GlassSheetState.full,
+  };
+}
+
+/// Takes [child] away from the keyboard and from screen readers while another
+/// drawer covers it.
+class _WhenOnTop extends StatelessWidget {
+  const new({required this.isOnTop, required this.child});
+
+  final bool isOnTop;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => ExcludeFocus(
+    excluding: !isOnTop,
+    child: ExcludeSemantics(excluding: !isOnTop, child: child),
+  );
 }
 
 /// When full, the sheet sinks below the edge of the screen to hide its lower
-/// corners. This keeps [child] above that edge.
+/// corners. This keeps [child] above that edge, and equally wide.
 class _OnScreen extends StatelessWidget {
   const new({required this.child});
 
@@ -188,7 +283,14 @@ class _OnScreen extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) => Padding(
         padding: EdgeInsets.only(bottom: max(0, constraints.maxHeight - full)),
-        child: child,
+        child: Center(
+          child: SizedBox(
+            // The sheet gets wider when it is full. Its text must not wrap
+            // in other places because of that.
+            width: MediaQuery.sizeOf(context).width - 2 * GlassSheet._margin,
+            child: child,
+          ),
+        ),
       ),
     );
   }
@@ -206,30 +308,29 @@ class _OverGlobe extends StatelessWidget {
       kIsWeb ? PointerInterceptor(child: child) : child;
 }
 
-/// Shows that the sheet can be dragged. For screen readers it is a control
-/// with a value that they can raise and lower.
+/// Lets screen readers and the keyboard change the height of the sheet, as a
+/// control with a value that can be raised and lowered.
 class _Handle extends StatelessWidget {
-  const new({
-    required this.label,
-    required this.labelOf,
-    required this.height,
-    required this.onChanged,
-  });
+  const new({required this.height, required this.onChanged});
 
-  final String label;
-  final String Function(SheetHeight height) labelOf;
   final SheetHeight height;
   final ValueChanged<SheetHeight> onChanged;
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    String labelOf(SheetHeight height) => switch (height) {
+      SheetHeight.peek => l10n.sheetPeek,
+      SheetHeight.half => l10n.sheetHalf,
+      SheetHeight.full => l10n.sheetFull,
+    };
     final higher = SheetHeight.values.elementAtOrNull(height.index + 1);
     final lower = height == SheetHeight.peek
         ? null
         : SheetHeight.values[height.index - 1];
     return Semantics(
       container: true,
-      label: label,
+      label: l10n.sheetHandleLabel,
       value: labelOf(height),
       increasedValue: higher == null ? null : labelOf(higher),
       decreasedValue: lower == null ? null : labelOf(lower),
@@ -246,29 +347,40 @@ class _Handle extends StatelessWidget {
         },
         child: Focus(
           child: Builder(
-            builder: (context) => IgnorePointer(
-              // Hides what scrolls below it.
-              child: Container(
-                height: 20,
-                color: context.colorScheme.surfaceContainerLow,
-                child: Center(
-                  child: DecoratedBox(
-                    decoration: ShapeDecoration(
-                      shape: const StadiumBorder(),
-                      color: Focus.of(context).hasPrimaryFocus
-                          ? context.colorScheme.primary
-                          : context.colorScheme.outline,
-                    ),
-                    child: const SizedBox(width: 36, height: 5),
-                  ),
-                ),
-              ),
-            ),
+            builder: (context) =>
+                _Grabber(isFocused: Focus.of(context).hasPrimaryFocus),
           ),
         ),
       ),
     );
   }
+}
+
+/// Shows that the sheet can be dragged.
+class _Grabber extends StatelessWidget {
+  const new({this.isFocused = false});
+
+  final bool isFocused;
+
+  @override
+  Widget build(BuildContext context) => IgnorePointer(
+    // Hides what scrolls below it.
+    child: Container(
+      height: 20,
+      color: context.colorScheme.surfaceContainerLow,
+      child: Center(
+        child: DecoratedBox(
+          decoration: ShapeDecoration(
+            shape: const StadiumBorder(),
+            color: isFocused
+                ? context.colorScheme.primary
+                : context.colorScheme.outline,
+          ),
+          child: const SizedBox(width: 36, height: 5),
+        ),
+      ),
+    ),
+  );
 }
 
 /// An opaque panel with [child] on it, like a [GlassSheet] that does not move.
@@ -321,12 +433,12 @@ class GlassIconButton extends StatelessWidget {
       label: label,
       onPressed: onPressed,
     ),
-    UiStyle.material => Tooltip(
+    UiStyle.appleDrawn || UiStyle.material => Tooltip(
       message: label,
       excludeFromSemantics: true,
       child: _OverGlobe(
         child: GlassButton(
-          icon: Icon(icon.material),
+          icon: Icon(icon.of(context)),
           iconColor: context.colorScheme.onSurface,
           label: label,
           width: 48,
@@ -361,6 +473,15 @@ class GlassTabs<T extends Enum> extends StatelessWidget {
 
   /// In points of a font: the symbols come out a little larger.
   static const double _nativeIconSize = 15;
+
+  /// Height that iOS gives its tab bar, and the glass in it. It leaves
+  /// [_nativeInset] free at the sides and below.
+  static const double _nativeHeight = 97;
+  static const double _nativeBar = 62;
+  static const double _nativeInset = 21;
+
+  static const double _margin = 12;
+  static const double _gap = 8;
 
   /// The choices.
   final List<T> values;
@@ -406,8 +527,9 @@ class GlassTabs<T extends Enum> extends StatelessWidget {
         UiStyle.apple => Padding(
           // The native bar brings its own space.
           padding: const EdgeInsets.symmetric(vertical: 8),
-          child: _native(scheme),
+          child: _native(context, scheme),
         ),
+        UiStyle.appleDrawn ||
         UiStyle.material => MediaQuery.withClampedTextScaling(
           // As in Apple's tab bars, the bar does not grow with the text.
           maxScaleFactor: 1.2,
@@ -417,24 +539,69 @@ class GlassTabs<T extends Enum> extends StatelessWidget {
     );
   }
 
-  Widget _native(ColorScheme scheme) => CNTabBar(
-    items: [
+  /// Apple's own bar, which follows the system's settings for glass.
+  Widget _native(BuildContext context, ColorScheme scheme) {
+    final tabs = [
       for (final value in values)
         CNTabBarItem(
           label: labelOf(value),
           icon: CNSymbol(iconOf(value).sfSymbol, size: _nativeIconSize),
         ),
-      CNTabBarItem(
-        semanticLabel: actionLabel,
-        icon: CNSymbol(action.sfSymbol, size: _nativeIconSize),
-        onPressed: onAction,
+    ];
+    Widget bar({required bool withAction}) => CNTabBar(
+      items: [
+        ...tabs,
+        if (withAction)
+          CNTabBarItem(
+            semanticLabel: actionLabel,
+            icon: CNSymbol(action.sfSymbol, size: _nativeIconSize),
+            onPressed: onAction,
+          ),
+      ],
+      split: withAction,
+      shrinkCentered: false,
+      // A bar that goes away under other drawers plays its entrance again
+      // when it comes back.
+      autoHideOnModal: false,
+      tint: scheme.onSurface,
+      currentIndex: values.indexOf(selected),
+      onTap: (index) => onChanged(values[index]),
+    );
+    if (context.theme.platform == TargetPlatform.macOS) {
+      return bar(withAction: true);
+    }
+    // The package's own button next to the tabs is an oval. This one is as
+    // high as the bar.
+    return SizedBox(
+      height: _nativeHeight,
+      child: Stack(
+        children: [
+          Positioned(
+            left: _margin - _nativeInset,
+            right: _margin + _nativeBar + _gap - _nativeInset,
+            top: 0,
+            bottom: 0,
+            child: bar(withAction: false),
+          ),
+          Positioned(
+            right: _margin,
+            bottom: _nativeInset,
+            width: _nativeBar,
+            height: _nativeBar,
+            child: CNButton.icon(
+              icon: CNSymbol(action.sfSymbol, size: 17),
+              semanticLabel: actionLabel,
+              onPressed: onAction,
+              config: const CNButtonConfig(
+                width: _nativeBar,
+                minHeight: _nativeBar,
+              ),
+            ),
+          ),
+        ],
       ),
-    ],
-    split: true,
-    tint: scheme.onSurface,
-    currentIndex: values.indexOf(selected),
-    onTap: (index) => onChanged(values[index]),
-  );
+    );
+  }
 
   Widget _drawn(BuildContext context, ColorScheme scheme) {
     final style = context.textTheme.labelSmall?.copyWith(
@@ -444,12 +611,15 @@ class GlassTabs<T extends Enum> extends StatelessWidget {
     return GlassTabBar.bottom(
       tabs: [
         for (final value in values)
-          GlassTab(icon: Icon(iconOf(value).material), label: labelOf(value)),
+          GlassTab(
+            icon: Icon(iconOf(value).of(context)),
+            label: labelOf(value),
+          ),
       ],
       selectedIndex: values.indexOf(selected),
       onTabSelected: (index) => onChanged(values[index]),
       extraButton: GlassTabBarExtraButton(
-        icon: Icon(action.material),
+        icon: Icon(action.of(context)),
         label: actionLabel,
         onTap: onAction,
         iconColor: scheme.onSurface,

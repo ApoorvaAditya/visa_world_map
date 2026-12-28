@@ -1,20 +1,34 @@
 import 'package:flutter/widgets.dart';
 import 'package:fpdart/fpdart.dart' hide State;
 import 'package:go_router/go_router.dart';
+import 'package:visa_world_map/design_system/drawer_route.dart';
 import 'package:visa_world_map/features/places/domain/value_objects/place_code.dart';
+import 'package:visa_world_map/features/settings/presentation/pages/settings_page.dart';
 import 'package:visa_world_map/features/visa_map/presentation/pages/country_panel.dart';
 import 'package:visa_world_map/features/visa_map/presentation/pages/document_form_page.dart';
 import 'package:visa_world_map/features/visa_map/presentation/pages/home_panel.dart';
 import 'package:visa_world_map/features/visa_map/presentation/pages/map_page.dart';
+import 'package:visa_world_map/features/visa_map/presentation/pages/map_scene.dart';
+import 'package:visa_world_map/features/visa_map/presentation/pages/search_page.dart';
 
 part 'map_route.g.dart';
 
-/// The map, with one of its panels on top.
+/// The map, with drawers over it.
+///
+/// Every page of the app is a drawer in this one navigator, and all of them
+/// are below `/`, so an address always has the first drawer under it. Open
+/// them with `push`, so that closing one goes back to the one before.
 @TypedShellRoute<MapShellRoute>(
   routes: [
     TypedGoRoute<MapRoute>(
       path: '/',
-      routes: [TypedGoRoute<CountryRoute>(path: 'country/:code')],
+      routes: [
+        TypedGoRoute<CountryRoute>(path: 'country/:code'),
+        TypedGoRoute<SearchRoute>(path: 'search'),
+        TypedGoRoute<NewDocumentRoute>(path: 'documents/new'),
+        TypedGoRoute<EditDocumentRoute>(path: 'documents/edit/:id'),
+        TypedGoRoute<SettingsRoute>(path: 'settings'),
+      ],
     ),
   ],
 )
@@ -24,12 +38,25 @@ class MapShellRoute extends ShellRouteData {
 
   @override
   Widget builder(BuildContext context, GoRouterState state, Widget navigator) =>
-      MapPage(
-        selected: Option.fromNullable(state.pathParameters['code'])
-            .flatMap(_placeIn),
-        panel: navigator,
-      );
+      MapPage(scene: _sceneAt(state.uri), drawers: navigator);
 }
+
+/// What the map shows behind the page at [address]. `None` for pages that
+/// have nothing to do with the map, which leave it as it is.
+Option<MapScene> _sceneAt(Uri address) => switch (address.pathSegments) {
+  [] => const Some(MapScene.today()),
+  ['country', final code] => Some(
+    _placeIn(code).match(MapScene.today, MapScene.country),
+  ),
+  _ => const None(),
+};
+
+/// The place that an address names, in any case of letters.
+Option<PlaceCode> _placeIn(String code) =>
+    PlaceCode.create(code.toUpperCase()).toOption();
+
+Page<void> _drawer(GoRouterState state, DrawerKind kind, Widget child) =>
+    DrawerPage(key: state.pageKey, kind: kind, child: child);
 
 /// `/`: lists of countries, documents and changes.
 class MapRoute extends GoRouteData with $MapRoute {
@@ -38,7 +65,7 @@ class MapRoute extends GoRouteData with $MapRoute {
 
   @override
   Page<void> buildPage(BuildContext context, GoRouterState state) =>
-      _panel(state, const HomePanel());
+      _drawer(state, DrawerKind.map, const HomePanel());
 }
 
 /// `/country/MEX`: one country.
@@ -50,26 +77,33 @@ class CountryRoute extends GoRouteData with $CountryRoute {
   final String code;
 
   @override
-  Page<void> buildPage(BuildContext context, GoRouterState state) =>
-      _panel(state, CountryPanel(code: _placeIn(code)));
+  Page<void> buildPage(BuildContext context, GoRouterState state) => _drawer(
+    state,
+    DrawerKind.map,
+    // Another country starts at its top.
+    CountryPanel(key: ValueKey(code), code: _placeIn(code)),
+  );
 }
 
-/// The place that an address names, in any case of letters.
-Option<PlaceCode> _placeIn(String code) =>
-    PlaceCode.create(code.toUpperCase()).toOption();
+/// `/search`: finds a country.
+class SearchRoute extends GoRouteData with $SearchRoute {
+  /// Creates the route.
+  const new();
 
-/// Panels swap with a short fade: they share one sheet, so sliding would
-/// look as if the sheet itself moved.
-Page<void> _panel(GoRouterState state, Widget child) => CustomTransitionPage(
-  key: state.pageKey,
-  transitionDuration: const Duration(milliseconds: 180),
-  reverseTransitionDuration: const Duration(milliseconds: 180),
-  transitionsBuilder: (_, animation, secondary, child) => FadeTransition(
-    opacity: animation,
-    child: FadeTransition(opacity: ReverseAnimation(secondary), child: child),
-  ),
-  child: child,
-);
+  @override
+  Page<void> buildPage(BuildContext context, GoRouterState state) =>
+      _drawer(state, DrawerKind.page, const SearchPage());
+}
+
+/// `/settings`: colours, language and where the data comes from.
+class SettingsRoute extends GoRouteData with $SettingsRoute {
+  /// Creates the route.
+  const new();
+
+  @override
+  Page<void> buildPage(BuildContext context, GoRouterState state) =>
+      _drawer(state, DrawerKind.page, const SettingsPage());
+}
 
 /// What a new document starts as.
 enum DocumentKind {
@@ -84,7 +118,6 @@ enum DocumentKind {
 }
 
 /// `/documents/new`: form for a new document.
-@TypedGoRoute<NewDocumentRoute>(path: '/documents/new')
 class NewDocumentRoute extends GoRouteData with $NewDocumentRoute {
   /// Creates the route to a form for a document of [kind].
   const new({this.kind = DocumentKind.visa});
@@ -93,12 +126,14 @@ class NewDocumentRoute extends GoRouteData with $NewDocumentRoute {
   final DocumentKind kind;
 
   @override
-  Widget build(BuildContext context, GoRouterState state) =>
-      DocumentFormPage(DocumentFormTarget.newDocument(kind));
+  Page<void> buildPage(BuildContext context, GoRouterState state) => _drawer(
+    state,
+    DrawerKind.page,
+    DocumentFormPage(DocumentFormTarget.newDocument(kind)),
+  );
 }
 
 /// `/documents/edit/<id>`: form for an existing document.
-@TypedGoRoute<EditDocumentRoute>(path: '/documents/edit/:id')
 class EditDocumentRoute extends GoRouteData with $EditDocumentRoute {
   /// Creates the route to the form for the document with [id].
   const new({required this.id});
@@ -107,6 +142,9 @@ class EditDocumentRoute extends GoRouteData with $EditDocumentRoute {
   final String id;
 
   @override
-  Widget build(BuildContext context, GoRouterState state) =>
-      DocumentFormPage(DocumentFormTarget.existing(id));
+  Page<void> buildPage(BuildContext context, GoRouterState state) => _drawer(
+    state,
+    DrawerKind.page,
+    DocumentFormPage(DocumentFormTarget.existing(id)),
+  );
 }

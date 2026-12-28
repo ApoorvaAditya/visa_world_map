@@ -8,6 +8,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:visa_world_map/di/injection.dart';
 import 'package:visa_world_map/features/travel_documents/domain/entities/travel_document.dart';
 import 'package:visa_world_map/features/visa_map/domain/entities/visa_map_data.dart';
+import 'package:visa_world_map/features/visa_map/presentation/pages/country_panel.dart';
 
 import '../../../../helpers/fixtures.dart';
 import '../../../../helpers/map_app.dart';
@@ -180,7 +181,12 @@ void main() {
   testWidgets('asks for a passport first', (tester) async {
     final app = await open(tester, 'MEX', []);
     expect(find.text('Add a passport to see'), findsOneWidget);
-    await tester.tap(find.text('Add your passport'));
+    await tester.tap(
+      find.descendant(
+        of: find.byType(CountryPanel),
+        matching: find.text('Add your passport'),
+      ),
+    );
     await tester.pumpAndSettle();
     expect(app.router.state.uri.path, '/documents/new');
   });
@@ -191,7 +197,7 @@ void main() {
     ) async {
       final app = await open(tester, code, [india]);
       expect(find.text('This country is not on the map.'), findsOneWidget);
-      await tester.tap(find.byTooltip('All countries'));
+      await tester.tap(find.byTooltip('Close'));
       await tester.pumpAndSettle();
       expect(app.router.state.uri.path, '/');
     });

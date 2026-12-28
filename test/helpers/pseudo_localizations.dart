@@ -391,7 +391,7 @@ class PseudoAppLocalizations extends AppLocalizationsEn {
       pseudoLocalize(super.changeItem(date, status));
 
   @override
-  String get backToList => pseudoLocalize(super.backToList);
+  String get closeButtonLabel => pseudoLocalize(super.closeButtonLabel);
 
   @override
   String get unknownPlace => pseudoLocalize(super.unknownPlace);

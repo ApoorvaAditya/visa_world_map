@@ -116,7 +116,7 @@
   "notesTitle": "Notas de Wikipedia, en inglés",
   "changesTitle": "Qué va a cambiar",
   "changeItem": "A partir del {date}: {status}",
-  "backToList": "Todos los países",
+  "closeButtonLabel": "Cerrar",
   "unknownPlace": "Este país no está en el mapa.",
   "documentsEmpty": "Añade tus pasaportes, visados y permisos de residencia. Se quedan en este dispositivo.",
   "addDocument": "Añadir documento",

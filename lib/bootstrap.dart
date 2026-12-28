@@ -7,6 +7,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
 import 'package:flutter_web_plugins/url_strategy.dart';
 import 'package:fpdart/fpdart.dart';
+import 'package:go_router/go_router.dart';
 import 'package:logger/logger.dart';
 import 'package:visa_world_map/app/error_screen.dart';
 import 'package:visa_world_map/app/startup_error_app.dart';
@@ -43,6 +44,8 @@ Future<void> bootstrap(
   // Web: `/settings` instead of `/#/settings`. No-op on other platforms.
   // The web host must rewrite unknown paths to `index.html`.
   usePathUrlStrategy();
+  // Drawers are pushed, and their address should still be in the browser.
+  GoRouter.optionURLReflectsImperativeAPIs = true;
 
   // Release builds replace the grey error box with a short localized message.
   installErrorScreen(showDetails: showErrorDetails);

@@ -1,6 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
-import 'package:fpdart/fpdart.dart' hide State;
 import 'package:material_ui/material_ui.dart';
 import 'package:visa_world_map/design_system/app_icon.dart';
 import 'package:visa_world_map/design_system/glass.dart';
@@ -17,42 +16,6 @@ import 'package:visa_world_map/theme/theme_context.dart';
 
 enum _Tab { countries, documents, timeline, plan }
 
-/// What the panel shows. Only a search has a text, and only the countries can
-/// be searched.
-sealed class _Showing {
-  const new();
-
-  /// The tab it belongs to.
-  _Tab get tab => switch (this) {
-    _Countries() || _Searching() => _Tab.countries,
-    _Documents() => _Tab.documents,
-    _Timeline() => _Tab.timeline,
-    _Plan() => _Tab.plan,
-  };
-}
-
-final class _Countries extends _Showing {
-  const new();
-}
-
-final class _Searching extends _Showing {
-  const new(this.query);
-
-  final String query;
-}
-
-final class _Documents extends _Showing {
-  const new();
-}
-
-final class _Timeline extends _Showing {
-  const new();
-}
-
-final class _Plan extends _Showing {
-  const new();
-}
-
 /// The panel over the map when no country is open.
 class HomePanel extends HookWidget {
   /// Creates the panel.
@@ -60,21 +23,9 @@ class HomePanel extends HookWidget {
 
   @override
   Widget build(BuildContext context) {
-    final showing = useState<_Showing>(const _Countries());
+    final tab = useState(_Tab.countries);
     final scroll = useScrollController();
     final l10n = context.l10n;
-    void show(_Showing value) {
-      showing.value = value;
-      if (scroll.hasClients) scroll.jumpTo(0);
-    }
-
-    Widget countriesOf(MapView view, Option<String> query) => CountriesTab(
-      view: view,
-      query: query,
-      onQueryChanged: (query) =>
-          showing.value = query.match(() => const _Countries(), _Searching.new),
-    );
-
     return BlocBuilder<VisaMapBloc, VisaMapState>(
       builder: (context, state) => switch (state) {
         VisaMapLoading() || VisaMapFailed() => const SizedBox.shrink(),
@@ -85,13 +36,18 @@ class HomePanel extends HookWidget {
               // too large, for one that stays.
               child: CustomScrollView(
                 controller: scroll,
-                keyboardDismissBehavior:
-                    ScrollViewKeyboardDismissBehavior.onDrag,
                 slivers: [
-                  if (switch (showing.value) {
-                        _Searching() => null,
-                        _Countries() => _Headline(view),
-                        _Documents() => _Title(
+                  SliverToBoxAdapter(
+                    child: Padding(
+                      padding: EdgeInsets.fromLTRB(
+                        context.spacing.lg,
+                        context.spacing.lg + 4,
+                        context.spacing.lg,
+                        context.spacing.md,
+                      ),
+                      child: switch (tab.value) {
+                        _Tab.countries => _Headline(view),
+                        _Tab.documents => _Title(
                           l10n.tabDocuments,
                           action: IconButton.filledTonal(
                             tooltip: l10n.addDocument,
@@ -100,28 +56,17 @@ class HomePanel extends HookWidget {
                                 const NewDocumentRoute().push<void>(context),
                           ),
                         ),
-                        _Timeline() => _Title(l10n.tabTimeline),
-                        _Plan() => _Title(l10n.planTitle),
-                      }
-                      case final Widget title)
-                    SliverToBoxAdapter(
-                      child: Padding(
-                        padding: EdgeInsets.fromLTRB(
-                          context.spacing.lg,
-                          context.spacing.lg + 4,
-                          context.spacing.lg,
-                          context.spacing.md,
-                        ),
-                        child: title,
-                      ),
+                        _Tab.timeline => _Title(l10n.tabTimeline),
+                        _Tab.plan => _Title(l10n.planTitle),
+                      },
                     ),
+                  ),
                   const SliverToBoxAdapter(child: DocumentsNotice()),
-                  switch (showing.value) {
-                    _Countries() => countriesOf(view, const None()),
-                    _Searching(:final query) => countriesOf(view, Some(query)),
-                    _Documents() => DocumentsTab(view: view),
-                    _Timeline() => TimelineTab(view: view),
-                    _Plan() => PlanTab(view: view),
+                  switch (tab.value) {
+                    _Tab.countries => CountriesTab(view: view),
+                    _Tab.documents => DocumentsTab(view: view),
+                    _Tab.timeline => TimelineTab(view: view),
+                    _Tab.plan => PlanTab(view: view),
                   },
                   const SliverSafeArea(
                     top: false,
@@ -132,40 +77,32 @@ class HomePanel extends HookWidget {
                 ],
               ),
             ),
-            // Nothing between the keyboard and what it searches.
-            if (MediaQuery.viewInsetsOf(context).bottom == 0)
-              Align(
-                alignment: Alignment.bottomCenter,
-                child: GlassTabs<_Tab>(
-                  values: _Tab.values,
-                  selected: showing.value.tab,
-                  labelOf: (value) => switch (value) {
-                    _Tab.countries => l10n.tabCountries,
-                    _Tab.documents => l10n.tabDocuments,
-                    _Tab.timeline => l10n.tabTimeline,
-                    _Tab.plan => l10n.tabPlan,
-                  },
-                  iconOf: (value) => switch (value) {
-                    _Tab.countries => AppIcons.globe,
-                    _Tab.documents => AppIcons.documents,
-                    _Tab.timeline => AppIcons.timeline,
-                    _Tab.plan => AppIcons.plan,
-                  },
-                  onChanged: (tab) => show(switch (tab) {
-                    _Tab.countries => const _Countries(),
-                    _Tab.documents => const _Documents(),
-                    _Tab.timeline => const _Timeline(),
-                    _Tab.plan => const _Plan(),
-                  }),
-                  action: AppIcons.search,
-                  actionLabel: l10n.searchPlaces,
-                  onAction: () {
-                    show(const _Searching(''));
-                    const SheetHeightRequest(SheetHeight.full)
-                        .dispatch(context);
-                  },
-                ),
+            Align(
+              alignment: Alignment.bottomCenter,
+              child: GlassTabs<_Tab>(
+                values: _Tab.values,
+                selected: tab.value,
+                labelOf: (value) => switch (value) {
+                  _Tab.countries => l10n.tabCountries,
+                  _Tab.documents => l10n.tabDocuments,
+                  _Tab.timeline => l10n.tabTimeline,
+                  _Tab.plan => l10n.tabPlan,
+                },
+                iconOf: (value) => switch (value) {
+                  _Tab.countries => AppIcons.globe,
+                  _Tab.documents => AppIcons.documents,
+                  _Tab.timeline => AppIcons.timeline,
+                  _Tab.plan => AppIcons.plan,
+                },
+                onChanged: (value) {
+                  tab.value = value;
+                  if (scroll.hasClients) scroll.jumpTo(0);
+                },
+                action: AppIcons.search,
+                actionLabel: l10n.searchPlaces,
+                onAction: () => const SearchRoute().push<void>(context),
               ),
+            ),
           ],
         ),
       },

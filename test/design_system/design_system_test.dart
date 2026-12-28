@@ -27,9 +27,9 @@ void main() {
       }
     });
 
-    test('web is always Material (no native views in a browser)', () {
+    test('the web draws the look of Apple (no native views)', () {
       for (final platform in TargetPlatform.values) {
-        expect(UiStyle.forPlatform(platform, isWeb: true), UiStyle.material);
+        expect(UiStyle.forPlatform(platform, isWeb: true), UiStyle.appleDrawn);
       }
     });
   });

@@ -1,10 +1,9 @@
-import 'package:app_responsive/app_responsive.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:visa_world_map/design_system/app_icon.dart';
+import 'package:visa_world_map/design_system/drawer_scaffold.dart';
 import 'package:visa_world_map/theme/theme_context.dart';
 
-/// A page of [GroupedSection]s, like Apple's settings: black, with a large
-/// title that shrinks into the bar.
+/// A drawer with [GroupedSection]s, like the ones of Apple's settings.
 class GroupedPage extends StatelessWidget {
   /// Creates the page.
   const new({required this.title, required this.children, super.key});
@@ -16,29 +15,22 @@ class GroupedPage extends StatelessWidget {
   final List<Widget> children;
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    body: ConstrainedContent(
-      maxWidth: 640,
-      child: CustomScrollView(
-        slivers: [
-          SliverAppBar.large(
-            title: Text(title),
-            backgroundColor: context.colorScheme.surface,
-            surfaceTintColor: context.colorScheme.surface,
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      DrawerTitleBar(title: title),
+      Expanded(
+        child: ListView(
+          padding: EdgeInsets.fromLTRB(
+            context.spacing.md,
+            context.spacing.sm,
+            context.spacing.md,
+            context.spacing.md + MediaQuery.paddingOf(context).bottom,
           ),
-          SliverSafeArea(
-            top: false,
-            sliver: SliverPadding(
-              padding: EdgeInsets.symmetric(
-                horizontal: context.spacing.md,
-                vertical: context.spacing.sm,
-              ),
-              sliver: SliverList.list(children: children),
-            ),
-          ),
-        ],
+          children: children,
+        ),
       ),
-    ),
+    ],
   );
 }
 
@@ -78,7 +70,7 @@ class GroupedSection extends StatelessWidget {
               ),
             ),
           Material(
-            color: context.colorScheme.surfaceContainerLow,
+            color: context.colorScheme.surfaceContainerHigh,
             shape: const RoundedSuperellipseBorder(
               borderRadius: BorderRadius.all(Radius.circular(26)),
             ),

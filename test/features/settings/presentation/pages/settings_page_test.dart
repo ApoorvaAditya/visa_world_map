@@ -51,7 +51,7 @@ void main() {
         links: links,
         child: BlocProvider<SettingsBloc>.value(
           value: bloc,
-          child: const SettingsPage(),
+          child: const Scaffold(body: SettingsPage()),
         ),
       ),
       theme: theme,
@@ -79,6 +79,8 @@ void main() {
     await tester.scrollUntilVisible(source, 200);
     final url = data.catalog.passports.values.single.source.url;
     when(() => links.openWebLink(url)).thenAnswer((_) async => right(unit));
+    await tester.ensureVisible(source);
+    await tester.pumpAndSettle();
     await tester.tap(source);
     await tester.pumpAndSettle();
     verify(() => links.openWebLink(url)).called(1);

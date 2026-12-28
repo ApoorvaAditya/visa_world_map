@@ -12,9 +12,11 @@ import 'package:visa_world_map/features/visa_map/domain/entities/map_view.dart';
 import 'package:visa_world_map/features/visa_map/domain/entities/visa_map_data.dart';
 import 'package:visa_world_map/features/visa_map/domain/value_objects/access_status.dart';
 import 'package:visa_world_map/features/visa_map/presentation/bloc/visa_map_bloc.dart';
+import 'package:visa_world_map/features/visa_map/presentation/pages/search_page.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/access_bar.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/documents_tab.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/preview_banner.dart';
+import 'package:visa_world_map/features/visa_map/presentation/widgets/timeline_tab.dart';
 
 import '../../../../helpers/fixtures.dart';
 import '../../../../helpers/map_app.dart';
@@ -98,44 +100,35 @@ void main() {
     });
 
     testWidgets('can be searched', (tester) async {
-      await open(tester, [india]);
+      final app = await open(tester, [india]);
+      await tester.tap(tabNamed('Timeline'));
+      await tester.pumpAndSettle();
       await tester.tap(find.byIcon(Icons.search));
       await tester.pumpAndSettle();
-      expect(find.byType(AccessBar), findsNothing);
+      expect(app.router.state.uri.path, '/search');
+      Finder found(String text) => find.descendant(
+        of: find.byType(SearchPage),
+        matching: find.textContaining(text),
+      );
       await tester.enterText(find.byType(TextField), 'thai');
       await tester.pumpAndSettle();
-      expect(find.text('Thailand'), findsOneWidget);
-      expect(find.text('Afghanistan'), findsNothing);
-      expect(find.text('Up to 30 days'), findsOneWidget);
+      expect(found('Thailand'), findsOneWidget);
+      expect(found('Afghanistan'), findsNothing);
+      expect(found('Up to 30 days'), findsOneWidget);
 
       await tester.enterText(find.byType(TextField), 'atlantis');
       await tester.pumpAndSettle();
-      expect(find.textContaining('No country matches'), findsOneWidget);
+      expect(found('No country matches'), findsOneWidget);
 
       await tester.tap(find.byTooltip('Clear search'));
       await tester.pumpAndSettle();
-      expect(find.text('Afghanistan'), findsOneWidget);
+      expect(found('Afghanistan'), findsOneWidget);
 
-      await tester.enterText(find.byType(TextField), 'thai');
+      // The bar below is as it was.
+      await tester.tap(find.byTooltip('Close'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Cancel'));
-      await tester.pumpAndSettle();
-      expect(find.byType(AccessBar), findsOneWidget);
-      expect(find.text('Afghanistan'), findsOneWidget);
-    });
-
-    testWidgets('are all there again after another tab', (tester) async {
-      await open(tester, [india]);
-      await tester.tap(find.byIcon(Icons.search));
-      await tester.pumpAndSettle();
-      await tester.enterText(find.byType(TextField), 'thai');
-      await tester.pumpAndSettle();
-      expect(find.text('Afghanistan'), findsNothing);
-      await tester.tap(tabNamed('Documents'));
-      await tester.pumpAndSettle();
-      await tester.tap(tabNamed('Countries'));
-      await tester.pumpAndSettle();
-      expect(find.text('Afghanistan'), findsOneWidget);
+      expect(app.router.state.uri.path, '/');
+      expect(find.byType(TimelineTab), findsOneWidget);
     });
 
     testWidgets('can be filtered, with a finger or a screen reader', (

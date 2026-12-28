@@ -6,11 +6,7 @@ part of 'map_route.dart';
 // GoRouterGenerator
 // **************************************************************************
 
-List<RouteBase> get $appRoutes => [
-  $mapShellRoute,
-  $newDocumentRoute,
-  $editDocumentRoute,
-];
+List<RouteBase> get $appRoutes => [$mapShellRoute];
 
 RouteBase get $mapShellRoute => ShellRouteData.$route(
   factory: $MapShellRouteExtension._fromState,
@@ -24,6 +20,26 @@ RouteBase get $mapShellRoute => ShellRouteData.$route(
           path: 'country/:code',
           hasOverriddenOnExit: false,
           factory: $CountryRoute._fromState,
+        ),
+        GoRouteData.$route(
+          path: 'search',
+          hasOverriddenOnExit: false,
+          factory: $SearchRoute._fromState,
+        ),
+        GoRouteData.$route(
+          path: 'documents/new',
+          hasOverriddenOnExit: false,
+          factory: $NewDocumentRoute._fromState,
+        ),
+        GoRouteData.$route(
+          path: 'documents/edit/:id',
+          hasOverriddenOnExit: false,
+          factory: $EditDocumentRoute._fromState,
+        ),
+        GoRouteData.$route(
+          path: 'settings',
+          hasOverriddenOnExit: false,
+          factory: $SettingsRoute._fromState,
         ),
       ],
     ),
@@ -78,11 +94,25 @@ mixin $CountryRoute on GoRouteData {
   void replace(BuildContext context) => context.replace(location);
 }
 
-RouteBase get $newDocumentRoute => GoRouteData.$route(
-  path: '/documents/new',
-  hasOverriddenOnExit: false,
-  factory: $NewDocumentRoute._fromState,
-);
+mixin $SearchRoute on GoRouteData {
+  static SearchRoute _fromState(GoRouterState state) => const SearchRoute();
+
+  @override
+  String get location => GoRouteData.$location('/search');
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
 
 mixin $NewDocumentRoute on GoRouteData {
   static NewDocumentRoute _fromState(GoRouterState state) => NewDocumentRoute(
@@ -126,26 +156,6 @@ const _$DocumentKindEnumMap = {
   DocumentKind.permit: 'permit',
 };
 
-T? _$convertMapValue<T>(
-  String key,
-  Map<String, String> map,
-  T? Function(String) converter,
-) {
-  final value = map[key];
-  return value == null ? null : converter(value);
-}
-
-extension<T extends Enum> on Map<T, String> {
-  T? _$fromName(String? value) =>
-      entries.where((element) => element.value == value).firstOrNull?.key;
-}
-
-RouteBase get $editDocumentRoute => GoRouteData.$route(
-  path: '/documents/edit/:id',
-  hasOverriddenOnExit: false,
-  factory: $EditDocumentRoute._fromState,
-);
-
 mixin $EditDocumentRoute on GoRouteData {
   static EditDocumentRoute _fromState(GoRouterState state) =>
       EditDocumentRoute(id: state.pathParameters['id']!);
@@ -168,4 +178,38 @@ mixin $EditDocumentRoute on GoRouteData {
 
   @override
   void replace(BuildContext context) => context.replace(location);
+}
+
+mixin $SettingsRoute on GoRouteData {
+  static SettingsRoute _fromState(GoRouterState state) => const SettingsRoute();
+
+  @override
+  String get location => GoRouteData.$location('/settings');
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+T? _$convertMapValue<T>(
+  String key,
+  Map<String, String> map,
+  T? Function(String) converter,
+) {
+  final value = map[key];
+  return value == null ? null : converter(value);
+}
+
+extension<T extends Enum> on Map<T, String> {
+  T? _$fromName(String? value) =>
+      entries.where((element) => element.value == value).firstOrNull?.key;
 }

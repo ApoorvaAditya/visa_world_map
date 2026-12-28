@@ -130,9 +130,6 @@ class _Form extends HookWidget {
       _ => PermitDuration.temporary,
     });
 
-    void close() =>
-        context.canPop() ? context.pop() : const MapRoute().go(context);
-
     void save(PlaceCode issuer) {
       context.read<TravelDocumentsBloc>().add(
         TravelDocumentsEvent.saved(switch (kind.value) {
@@ -155,7 +152,7 @@ class _Form extends HookWidget {
           ),
         }),
       );
-      close();
+      context.pop();
     }
 
     Future<void> delete(UniqueId id) async {
@@ -163,7 +160,7 @@ class _Form extends HookWidget {
       final confirmed = await _confirmDelete(context);
       if (confirmed && context.mounted) {
         bloc.add(TravelDocumentsEvent.deleted(id));
-        close();
+        context.pop();
       }
     }
 

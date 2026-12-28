@@ -101,7 +101,7 @@ class _GoalButton extends StatelessWidget {
         purpose: PickerPurpose.destination,
       );
       if (picked == null || !context.mounted) return;
-      CountryRoute(code: picked.value).go(context);
+      await CountryRoute(code: picked.value).push<void>(context);
     },
   );
 }

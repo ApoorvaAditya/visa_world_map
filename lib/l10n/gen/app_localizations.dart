@@ -794,11 +794,11 @@ abstract class AppLocalizations {
   /// **'From {date}: {status}'**
   String changeItem(String date, String status);
 
-  /// Label of the button that goes from one country back to the list.
+  /// Tooltip and screen reader label of the cross that closes a page
   ///
   /// In en, this message translates to:
-  /// **'All countries'**
-  String get backToList;
+  /// **'Close'**
+  String get closeButtonLabel;
 
   /// Shown for a link to a country that does not exist.
   ///
