@@ -1,5 +1,7 @@
 import 'package:app_core/app_core.dart';
 import 'package:app_core/testing.dart';
+import 'package:cupertino_native_better/cupertino_native_better.dart'
+    show CNButton, CNDatePicker;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart' hide State;
 import 'package:material_ui/material_ui.dart';
@@ -54,7 +56,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), query);
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(ListTile, name));
+    await tester.tap(find.widgetWithText(InkWell, name));
     await tester.pumpAndSettle();
   }
 
@@ -142,6 +144,56 @@ void main() {
     expect(find.text('Choose a date'), findsOneWidget);
   });
 
+  testWidgets('the cross closes the list of countries only', (tester) async {
+    final app = await open(tester, '/documents/new');
+    await tester.tap(find.text('Choose a country'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Close').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Choose a country'), findsOneWidget);
+    expect(find.byType(TextField), findsNothing);
+    expect(app.router.state.uri.path, '/documents/new');
+  });
+
+  testWidgets('screen readers can remove the expiry date', (tester) async {
+    final semantics = tester.ensureSemantics();
+    final visa = visaOf('USA', expiry: '2027-02-14');
+    await open(tester, '/documents/edit/${visa.id.value}', documents: [visa]);
+    tester.semantics.tap(find.semantics.byLabel('Remove expiry date'));
+    await tester.pumpAndSettle();
+    expect(find.text('Choose a date'), findsOneWidget);
+    expect(find.text('Remove expiry date'), findsNothing);
+    semantics.dispose();
+  });
+
+  testWidgets("takes the day from Apple's calendar", (tester) async {
+    final visa = visaOf('USA', expiry: '2027-02-14');
+    final app = await open(
+      tester,
+      '/documents/edit/${visa.id.value}',
+      documents: [visa],
+    );
+    await tester.tap(find.text('Feb 14, 2027'));
+    await tester.pumpAndSettle();
+    tester
+        .widget<CNDatePicker>(find.byType(CNDatePicker))
+        .onChanged(DateTime(2031, 5, 6));
+    await tester.pump();
+    Future<void> press(String label) async {
+      tester
+          .widgetList<CNButton>(find.byType(CNButton))
+          .singleWhere((button) => button.label == label)
+          .onPressed
+          ?.call();
+      await tester.pumpAndSettle();
+    }
+
+    await press('Done');
+    expect(find.text('May 6, 2031'), findsOneWidget);
+    await press('Save');
+    expect(savedBy(app), visaOf('USA', expiry: '2031-05-06'));
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+
   testWidgets('changes a document and keeps its identity', (tester) async {
     final visa = visaOf('USA', expiry: '2027-02-14');
     final app = await open(
@@ -151,7 +203,7 @@ void main() {
     );
     expect(find.text('Edit document'), findsWidgets);
     expect(find.text('United States'), findsOneWidget);
-    await tester.tap(find.byTooltip('Remove expiry date'));
+    await tester.tap(find.text('Remove expiry date'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();

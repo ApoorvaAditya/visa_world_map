@@ -420,7 +420,7 @@ void main() {
 
       // Closing the list leaves everything as it was.
       await choose();
-      await tester.tapAt(const Offset(500, 20));
+      await tester.tap(find.byTooltip('Close').last);
       await tester.pumpAndSettle();
       expect(app.router.state.uri.path, '/');
 
@@ -428,7 +428,7 @@ void main() {
       await choose();
       await tester.enterText(find.byType(TextField), 'puerto');
       await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(ListTile, 'Puerto Rico'));
+      await tester.tap(find.widgetWithText(InkWell, 'Puerto Rico'));
       await tester.pumpAndSettle();
       expect(app.router.state.uri.path, '/country/PRI');
     });

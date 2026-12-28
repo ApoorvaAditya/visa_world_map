@@ -1,5 +1,6 @@
 import 'package:cupertino_native_better/cupertino_native_better.dart'
     show CNButton, CNTabBar;
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoDialogAction;
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -51,7 +52,7 @@ void defineAppFlowTest({VoidCallback? beforeStart}) {
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), 'indi');
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(ListTile, 'India'));
+    await tester.tap(find.widgetWithText(InkWell, 'India'));
     await tester.pumpAndSettle();
     await tester.pressButton('Save');
     await tester.pumpUntilFound(
@@ -70,7 +71,7 @@ void defineAppFlowTest({VoidCallback? beforeStart}) {
     await tester.pumpAndSettle();
     await tester.pressButton('Delete');
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(TextButton, 'Delete').last);
+    await tester.tap(_answer('Delete'));
     await tester.pumpUntilFound(
       find.textContaining('They stay on this device'),
     );
@@ -85,6 +86,17 @@ void defineAppFlowTest({VoidCallback? beforeStart}) {
     semantics.dispose();
   });
 }
+
+/// The answer [label] to a question: in an alert on Apple platforms, in a
+/// Material dialog elsewhere.
+Finder _answer(String label) => find
+    .ancestor(
+      of: find.text(label),
+      matching: find.byWidgetPredicate(
+        (widget) => widget is CupertinoDialogAction || widget is TextButton,
+      ),
+    )
+    .last;
 
 /// The adaptive button labelled [label]: a native `CNButton` on Apple
 /// platforms, a Material button (found by its tooltip) elsewhere. Native

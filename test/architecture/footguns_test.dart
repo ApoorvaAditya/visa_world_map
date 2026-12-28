@@ -370,6 +370,11 @@ void main() {
           RegExp(
             r'''\.(go|push|replace)\(\s*['"]|Navigator\.of\([^)]*\)\.push''',
           ),
+          allowed: const {
+            'show_drawer.dart':
+                'a question whose answer goes back to the page that asks, '
+                'like showDialog: it has no address of its own',
+          },
         ),
         'Use the typed route: `const XRoute().go(context)`.',
       );

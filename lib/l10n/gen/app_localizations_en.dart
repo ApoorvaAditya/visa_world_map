@@ -551,6 +551,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fieldPermit => 'Residence';
 
   @override
+  String get expiryPickerTitle => 'Expiry date';
+
+  @override
+  String get doneButton => 'Done';
+
+  @override
   String get saveButton => 'Save';
 
   @override

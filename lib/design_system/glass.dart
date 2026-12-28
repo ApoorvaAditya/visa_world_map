@@ -645,3 +645,64 @@ LiquidGlassSettings _tinted(BuildContext context) => LiquidGlassSettings(
   glassColor: context.colorScheme.surfaceContainerHigh.withValues(alpha: 0.8),
   blur: 12,
 );
+
+/// Apple's calendar for one day, drawn by Flutter. A tap on the month lets the
+/// user choose another month and year.
+class DrawnCalendar extends StatelessWidget {
+  /// Creates the calendar.
+  const new({
+    required this.value,
+    required this.onChanged,
+    required this.firstDate,
+    required this.lastDate,
+    required this.tint,
+    required this.startsOnSunday,
+    required this.monthNames,
+    required this.weekdayNames,
+    super.key,
+  });
+
+  /// The chosen day.
+  final DateTime value;
+
+  /// Called with another day.
+  final ValueChanged<DateTime> onChanged;
+
+  /// The first day to choose from.
+  final DateTime firstDate;
+
+  /// The last day to choose from.
+  final DateTime lastDate;
+
+  /// Colour of today and of the arrows. White text has to be readable on it.
+  final Color tint;
+
+  /// Whether weeks start on Sunday. They start on Monday otherwise.
+  final bool startsOnSunday;
+
+  /// Names of the months, from January.
+  final List<String> monthNames;
+
+  /// Short names of the days of a week, from its first day.
+  final List<String> weekdayNames;
+
+  @override
+  Widget build(BuildContext context) => MediaQuery.withClampedTextScaling(
+    // As in Apple's calendars, the days keep their size.
+    maxScaleFactor: 1.2,
+    child: GlassDatePicker(
+      initialDateTime: value,
+      onDateTimeChanged: onChanged,
+      minimumDate: firstDate,
+      maximumDate: lastDate,
+      tintColor: tint,
+      firstDayOfWeek: startsOnSunday ? DateTime.sunday : DateTime.monday,
+      monthNames: monthNames,
+      weekdayNames: weekdayNames,
+      previousMonthLabel: MaterialLocalizations.of(context)
+          .previousMonthTooltip,
+      nextMonthLabel: MaterialLocalizations.of(context).nextMonthTooltip,
+      surfaceStyle: GlassSurfaceStyle.solid,
+    ),
+  );
+}
