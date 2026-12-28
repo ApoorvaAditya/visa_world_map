@@ -15,6 +15,7 @@ import 'package:visa_world_map/features/travel_documents/domain/value_objects/ca
 import 'package:visa_world_map/features/visa_map/domain/entities/map_view.dart';
 import 'package:visa_world_map/features/visa_map/domain/entities/place_access.dart';
 import 'package:visa_world_map/features/visa_map/domain/services/ease_suggestions.dart';
+import 'package:visa_world_map/features/visa_map/domain/services/past_access.dart';
 import 'package:visa_world_map/features/visa_map/domain/services/visa_advice.dart';
 import 'package:visa_world_map/features/visa_map/domain/value_objects/access_status.dart';
 import 'package:visa_world_map/features/visa_map/presentation/bloc/visa_map_bloc.dart';
@@ -115,6 +116,12 @@ class _Details extends HookWidget {
       // The filter of the map does not matter here.
       [view.catalog, view.documents, view.today, place.code],
     );
+    final past = useMemoized(() => pastAccess(view, place.code), [
+      view.catalog,
+      view.documents,
+      view.today,
+      place.code,
+    ]);
     final ways = _distinctWays(access.ways, l10n, context.placeNames);
     final suggestions = <EaseSuggestion>{
       for (final suggestion in easeSuggestions(
@@ -196,6 +203,11 @@ class _Details extends HookWidget {
                   ],
                 ),
             ],
+          ),
+        if (past.isNotEmpty)
+          FactCard(
+            title: l10n.pastTitle,
+            children: [for (final period in past) _Past(period)],
           ),
         if (comparison case Some(value: final comparison))
           VisaComparisonCard(comparison, catalog: view.catalog),
@@ -290,6 +302,20 @@ class _Ended extends StatelessWidget {
   }
 }
 
+/// How long [way] lets you stay, and which documents it takes.
+({String? stay, String? source}) _detailsOf(
+  AccessWay way,
+  AppLocalizations l10n,
+  PlaceNames names,
+) => switch (way) {
+  // Its label already says that it is the passport.
+  HomeWay() => (stay: null, source: null),
+  CoveredWay() || RuleWay() || PerkWay() => (
+    stay: way.stay.toNullable()?.label(l10n),
+    source: way.source(l10n, names),
+  ),
+};
+
 class _Way extends StatelessWidget {
   const new({
     required this.way,
@@ -312,14 +338,7 @@ class _Way extends StatelessWidget {
     final l10n = context.l10n;
     final required = way.requiredValidity(l10n);
     final validity = way.validity(l10n, context.placeNames, date);
-    final (stay, source) = switch (way) {
-      // Its label already says that it is the passport.
-      HomeWay() => (null, null),
-      CoveredWay() || RuleWay() || PerkWay() => (
-        way.stay.toNullable(),
-        way.source(l10n, context.placeNames),
-      ),
-    };
+    final (:stay, :source) = _detailsOf(way, l10n, context.placeNames);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: context.spacing.xs,
@@ -331,13 +350,39 @@ class _Way extends StatelessWidget {
               ? context.textTheme.headlineSmall?.copyWith(fontSize: 22)
               : context.textTheme.titleMedium,
         ),
-        if (stay != null)
-          Text(stay.label(l10n), style: context.textTheme.bodyLarge),
+        if (stay != null) Text(stay, style: context.textTheme.bodyLarge),
         if (source != null && showsSource) FactDetail(source),
         if (validity != null) FactDetail(validity),
         if (required != null) FactDetail(required),
         if (way.condition case Some(value: final condition))
           FactCondition(condition),
+      ],
+    );
+  }
+}
+
+class _Past extends StatelessWidget {
+  const new(this.period);
+
+  final PastAccess period;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final (:way, :from, :until) = period;
+    final (:stay, :source) = _detailsOf(way, l10n, context.placeNames);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: context.spacing.xs,
+      children: [
+        StatusLabel(
+          way.status,
+          text: way.label(l10n),
+          style: context.textTheme.titleMedium,
+        ),
+        if (stay != null) Text(stay, style: context.textTheme.bodyLarge),
+        FactDetail(l10n.pastPeriod(from.label(l10n), until.label(l10n))),
+        if (source != null) FactDetail(source),
       ],
     );
   }

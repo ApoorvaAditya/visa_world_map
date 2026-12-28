@@ -59,6 +59,27 @@ void main() {
     }
   });
 
+  testWidgets('shows how you could get in before', (tester) async {
+    await open(tester, 'MEX', [
+      passportOf('IND', issued: '2020-03-01'),
+      visaOf('USA', issued: '2022-05-01', expiry: '2025-04-30'),
+    ]);
+    for (final text in [
+      'Past access',
+      'No visa needed',
+      'May 1, 2022 to Apr 30, 2025',
+      'With your India passport and your United States visa',
+      'Mar 1, 2020 to Apr 30, 2022',
+    ]) {
+      expect(find.text(text), findsOneWidget, reason: text);
+    }
+  });
+
+  testWidgets('leaves out the past when nothing has changed', (tester) async {
+    await open(tester, 'NPL', [india]);
+    expect(find.text('Past access'), findsNothing);
+  });
+
   group('compares visas', () {
     /// Every text of the comparison but the flags, in order.
     List<String> comparison(WidgetTester tester) => [

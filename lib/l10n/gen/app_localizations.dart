@@ -815,6 +815,18 @@ abstract class AppLocalizations {
   /// **'What will change'**
   String get changesTitle;
 
+  /// Heading above how you could enter one country before, with your documents of that time.
+  ///
+  /// In en, this message translates to:
+  /// **'Past access'**
+  String get pastTitle;
+
+  /// The first and the last day of a time that is over.
+  ///
+  /// In en, this message translates to:
+  /// **'{from} to {until}'**
+  String pastPeriod(String from, String until);
+
   /// Tooltip and screen reader label of the cross that closes a page
   ///
   /// In en, this message translates to:

@@ -456,6 +456,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get changesTitle => 'What will change';
 
   @override
+  String get pastTitle => 'Past access';
+
+  @override
+  String pastPeriod(String from, String until) {
+    return '$from to $until';
+  }
+
+  @override
   String get closeButtonLabel => 'Close';
 
   @override

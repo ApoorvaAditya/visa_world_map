@@ -405,6 +405,13 @@ class PseudoAppLocalizations extends AppLocalizationsEn {
   String get changesTitle => pseudoLocalize(super.changesTitle);
 
   @override
+  String get pastTitle => pseudoLocalize(super.pastTitle);
+
+  @override
+  String pastPeriod(String from, String until) =>
+      pseudoLocalize(super.pastPeriod(from, until));
+
+  @override
   String get closeButtonLabel => pseudoLocalize(super.closeButtonLabel);
 
   @override

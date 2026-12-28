@@ -120,6 +120,8 @@
   "notesTitle": "Notas",
   "notesTitleEnglish": "Notas, en inglés",
   "changesTitle": "Qué va a cambiar",
+  "pastTitle": "Acceso anterior",
+  "pastPeriod": "Del {from} al {until}",
   "closeButtonLabel": "Cerrar",
   "changeNoPassport": "Desde el {date} necesitas un pasaporte nuevo",
   "unknownPlace": "Este país no está en el mapa.",

@@ -589,6 +589,22 @@
   "@changesTitle": {
     "description": "Heading above future changes for one country."
   },
+  "pastTitle": "Past access",
+  "@pastTitle": {
+    "description": "Heading above how you could enter one country before, with your documents of that time."
+  },
+  "pastPeriod": "{from} to {until}",
+  "@pastPeriod": {
+    "description": "The first and the last day of a time that is over.",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "until": {
+        "type": "String"
+      }
+    }
+  },
   "closeButtonLabel": "Close",
   "@closeButtonLabel": {
     "description": "Tooltip and screen reader label of the cross that closes a page"
