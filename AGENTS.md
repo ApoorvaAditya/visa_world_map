@@ -456,8 +456,9 @@ in a browser); Android gets Material (ADR 0021).
 
 - Screens never import `cupertino_native_better`. They use the adaptive
   widgets in `lib/design_system/`: `AdaptiveIconButton`, `AdaptiveButton`
-  (emphasis: `subtle` / `standard` / `prominent` / `destructive`) and
-  `AdaptiveSegmentedControl<T extends Enum>`. Don't use raw
+  (emphasis: `subtle` / `standard` / `prominent` / `destructive`),
+  `AdaptiveSegmentedControl<T extends Enum>` and `AdaptivePopUpButton<T>` (a
+  menu that shows what is chosen). Don't use raw
   `IconButton`/`FilledButton`/`SegmentedButton` in feature code. `pickDate` and
   `confirmDeletion` ask for a date and a confirmation in the platform's way.
 - What floats over the map comes from `lib/design_system/glass.dart`, the only

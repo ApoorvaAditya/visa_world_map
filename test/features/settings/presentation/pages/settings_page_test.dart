@@ -4,9 +4,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:visa_world_map/design_system/adaptive_pop_up_button.dart';
 import 'package:visa_world_map/design_system/grouped_list.dart';
 import 'package:visa_world_map/features/settings/domain/entities/app_settings.dart';
 import 'package:visa_world_map/features/settings/domain/failures/settings_failure.dart';
+import 'package:visa_world_map/features/settings/domain/value_objects/locale_preference.dart';
 import 'package:visa_world_map/features/settings/domain/value_objects/map_palette.dart';
 import 'package:visa_world_map/features/settings/presentation/bloc/settings_bloc.dart';
 import 'package:visa_world_map/features/settings/presentation/l10n/settings_presentation.dart';
@@ -57,18 +59,20 @@ void main() {
     );
   }
 
-  testWidgets('shows the languages under a heading', (tester) async {
+  testWidgets('shows the language and lists the others', (tester) async {
     final semantics = tester.ensureSemantics();
     await pump(tester, const SettingsState.ready(AppSettings.defaults));
 
     expect(find.text('Language'), findsOneWidget);
+    expect(find.bySemanticsLabel('Language, System Default'), findsOneWidget);
+    expect(find.text('English'), findsNothing);
+
+    await tester.ensureVisible(find.text('System Default'));
+    await tester.tap(find.text('System Default'));
+    await tester.pumpAndSettle();
     // Each language is named in itself.
     expect(find.text('English'), findsOneWidget);
     expect(find.text('Español'), findsOneWidget);
-    expect(
-      tester.getSemantics(find.text('Language')),
-      matchesSemantics(label: 'Language', isHeader: true),
-    );
     semantics.dispose();
   });
 
@@ -124,13 +128,9 @@ void main() {
         expect(row.bottom - bar.bottom, 12 + 6);
         expect(inRow(find.byType(Icon)).center.dy, row.center.dy);
       }
-      final language = tester.getRect(
-        find.ancestor(of: find.text('English'), matching: rows),
-      );
-      expect(language.height, 52);
       expect(
-        tester.getCenter(find.text('English')).dy,
-        closeTo(language.center.dy, 0.1),
+        tester.getCenter(find.byType(AdaptivePopUpButton<LocalePreference>)).dy,
+        closeTo(tester.getCenter(find.text('Language')).dy, 1),
       );
     });
   }
@@ -139,9 +139,11 @@ void main() {
     await pump(tester, const SettingsState.ready(AppSettings.defaults));
 
     await tester.tap(find.text('Color-blind friendly'));
-    await tester.ensureVisible(find.text('Español'));
+    await tester.ensureVisible(find.text('System Default'));
+    await tester.tap(find.text('System Default'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Español'));
+    await tester.pumpAndSettle();
 
     verify(
       () => bloc.add(const SettingsEvent.paletteChanged(MapPalette.colorBlind)),

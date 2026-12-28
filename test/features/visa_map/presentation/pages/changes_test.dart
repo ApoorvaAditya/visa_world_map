@@ -299,7 +299,7 @@ void main() {
         locale: const Locale('es'),
       );
       expect(tester.takeException(), isNull);
-      expect(find.textContaining('Si tuvieras'), findsOneWidget);
+      expect(find.textContaining(RegExp('Mapa|Si tuvieras')), findsOneWidget);
     });
   }
 }

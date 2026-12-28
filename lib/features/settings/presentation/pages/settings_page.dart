@@ -1,6 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:visa_world_map/design_system/adaptive_pop_up_button.dart';
 import 'package:visa_world_map/design_system/app_icon.dart';
 import 'package:visa_world_map/design_system/grouped_list.dart';
 import 'package:visa_world_map/features/settings/domain/failures/settings_failure.dart';
@@ -90,27 +91,52 @@ class _Language extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    GroupedRow choice(LocalePreference locale, Widget name) =>
-        GroupedRow.choice(
-          title: name,
-          isChosen: locale == chosen,
-          onTap: () => context.read<SettingsBloc>().add(
-            SettingsEvent.localeChanged(locale),
-          ),
-        );
     return GroupedSection(
-      header: l10n.settingsLanguageSection,
       children: [
-        choice(
-          const LocalePreference.system(),
-          Text(l10n.settingsLanguageSystem),
-        ),
-        // One option per shipped translation, named in itself.
-        for (final language in AppLanguage.values)
-          choice(
-            LocalePreference.language(language),
-            _LanguageName(language.locale),
+        Padding(
+          padding: EdgeInsets.symmetric(horizontal: context.spacing.md),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 52),
+            // Large text puts the choice below its name.
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              runAlignment: WrapAlignment.center,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: context.spacing.md,
+              children: [
+                // The button says it too.
+                ExcludeSemantics(
+                  child: Text(
+                    l10n.settingsLanguageSection,
+                    style: context.textTheme.bodyLarge,
+                  ),
+                ),
+                AdaptivePopUpButton<LocalePreference>(
+                  semanticLabel: l10n.settingsLanguageSection,
+                  selected: chosen,
+                  options: [
+                    (
+                      value: const LocalePreference.system(),
+                      label: l10n.settingsLanguageSystem,
+                      locale: null,
+                    ),
+                    // One per shipped translation, named in itself.
+                    for (final language in AppLanguage.values)
+                      (
+                        value: LocalePreference.language(language),
+                        label: lookupAppLocalizations(language.locale)
+                            .languageName,
+                        locale: language.locale,
+                      ),
+                  ],
+                  onChanged: (locale) => context.read<SettingsBloc>().add(
+                    SettingsEvent.localeChanged(locale),
+                  ),
+                ),
+              ],
+            ),
           ),
+        ),
       ],
     );
   }
@@ -170,16 +196,4 @@ class _PaletteSample extends StatelessWidget {
       ),
     ),
   );
-}
-
-/// A language's name written in that language, tagged with its locale so
-/// screen readers pronounce it correctly.
-class _LanguageName extends StatelessWidget {
-  const new(this.locale);
-
-  final Locale locale;
-
-  @override
-  Widget build(BuildContext context) =>
-      Text(lookupAppLocalizations(locale).languageName, locale: locale);
 }

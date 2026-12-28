@@ -13,18 +13,18 @@ final class MapColors extends ThemeExtension<MapColors> {
     required this.covered,
     required this.onArrival,
     required this.online,
-    required this.restricted,
-    this.embassy,
+    required this.embassy,
+    this.restricted,
   });
 
-  /// Green, turquoise, blue: brighter is easier. What needs an embassy stays
-  /// dark.
+  /// Green, turquoise, blue, magenta: the harder, the further from green. What
+  /// is closed stays dark.
   static const MapColors greenToBlue = MapColors._(
     noVisa: Color(0xFF40FF8F),
     covered: Color(0xFFFF8800),
     onArrival: Color(0xFF2DC8E0),
     online: Color(0xFF6774E6),
-    restricted: Color(0xFFE02271),
+    embassy: Color(0xFFE02271),
   );
 
   /// Green, yellow, orange, red: the harder, the redder. What a visa or permit
@@ -38,13 +38,14 @@ final class MapColors extends ThemeExtension<MapColors> {
     restricted: Color(0xFF955376),
   );
 
-  /// As far apart as possible for red-, green- and blue-blind people.
+  /// As far apart as possible for red-, green- and blue-blind people. What is
+  /// closed stays dark.
   static const MapColors colorBlind = MapColors._(
     noVisa: Color(0xFFDFCF00),
     covered: Color(0xFFFC4F1D),
     onArrival: Color(0xFF84BDDF),
     online: Color(0xFF2054FF),
-    restricted: Color(0xFF9C4A94),
+    embassy: Color(0xFF9C4A94),
   );
 
   /// A document with little time left.
@@ -80,11 +81,11 @@ final class MapColors extends ThemeExtension<MapColors> {
   /// Visa through the internet.
   final Color online;
 
-  /// Visa from an embassy; `null` leaves it dark on the globe.
-  final Color? embassy;
+  /// Visa from an embassy.
+  final Color embassy;
 
-  /// Closed, or with a special permit.
-  final Color restricted;
+  /// Closed, or with a special permit; `null` leaves it dark on the globe.
+  final Color? restricted;
 
   /// The sets are complete; there is nothing to replace.
   @override

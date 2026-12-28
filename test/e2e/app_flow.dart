@@ -1,11 +1,14 @@
 import 'package:cupertino_native_better/cupertino_native_better.dart'
-    show CNButton, CNTabBar;
+    show CNButton, CNPopUpButton, CNTabBar;
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoDialogAction;
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:visa_world_map/app/app.dart';
 import 'package:visa_world_map/bootstrap.dart';
+import 'package:visa_world_map/design_system/adaptive_pop_up_button.dart';
+import 'package:visa_world_map/features/settings/domain/value_objects/app_language.dart';
+import 'package:visa_world_map/features/settings/domain/value_objects/locale_preference.dart';
 
 /// Registers the end-to-end flow: start the real app (real DI, real storage),
 /// change the language in settings, add a passport, restore.
@@ -36,10 +39,12 @@ void defineAppFlowTest({VoidCallback? beforeStart}) {
     // pumpAndSettle does not wait for.
     await tester.pumpUntilFound(buttonLabelled('Open settings'));
 
-    // Switch to English via its native name (works in any device language).
+    // Works in any device language.
     await tester.pressButton('Open settings');
     await tester.pumpAndSettle();
-    await tester.tap(find.text('English'));
+    await tester.chooseLanguage(
+      const LocalePreference.language(AppLanguage.english),
+    );
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Close'));
     // Waits for the route transition to finish.
@@ -84,7 +89,7 @@ void defineAppFlowTest({VoidCallback? beforeStart}) {
     // Leave the device as we found it: follow the system again.
     await tester.pressButton('Open settings');
     await tester.pumpAndSettle();
-    await tester.tap(find.text('System Default'));
+    await tester.chooseLanguage(const LocalePreference.system());
     await tester.pumpAndSettle();
 
     semantics.dispose();
@@ -132,6 +137,24 @@ extension on WidgetTester {
     } else {
       await tap(finder);
     }
+  }
+
+  /// Chooses [locale] in the settings. The menu is a native `CNPopUpButton` on
+  /// Apple platforms.
+  Future<void> chooseLanguage(LocalePreference locale) async {
+    final menu = find.byType(AdaptivePopUpButton<LocalePreference>);
+    await ensureVisible(menu);
+    await pumpAndSettle();
+    final button = widget<AdaptivePopUpButton<LocalePreference>>(menu);
+    if (widgetList(find.byType(CNPopUpButton<LocalePreference>)).isNotEmpty) {
+      button.onChanged(locale);
+      await pump();
+      return;
+    }
+    await tap(menu);
+    await pumpAndSettle();
+    final option = button.options.firstWhere((o) => o.value == locale);
+    await tap(find.text(option.label).last);
   }
 
   /// Opens the tab named [label] in the bar at the bottom, which is a native

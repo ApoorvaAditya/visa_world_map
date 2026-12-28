@@ -7,6 +7,7 @@ import 'package:visa_world_map/features/visa_map/presentation/bloc/visa_map_bloc
 import 'package:visa_world_map/features/visa_map/presentation/l10n/visa_map_presentation.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/open_link.dart';
 import 'package:visa_world_map/l10n/l10n.dart';
+import 'package:visa_world_map/theme/theme_context.dart';
 
 /// Where the visa rules and the map come from, under which licence, and what
 /// they are not good for.
@@ -20,8 +21,20 @@ class AboutDataPage extends StatelessWidget {
     return GroupedPage(
       title: l10n.aboutSection,
       children: [
-        GroupedSection(
-          children: [GroupedRow(title: Text(l10n.aboutDisclaimer))],
+        // In line with the title, and as far from the first card as cards are
+        // from each other.
+        Padding(
+          padding: EdgeInsets.only(
+            left: context.spacing.sm,
+            right: context.spacing.sm,
+            bottom: context.spacing.xl,
+          ),
+          child: Text(
+            l10n.aboutDisclaimer,
+            style: context.textTheme.bodyLarge?.copyWith(
+              color: context.colorScheme.onSurfaceVariant,
+            ),
+          ),
         ),
         const _Rules(),
         GroupedSection(

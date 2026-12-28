@@ -6,10 +6,8 @@ import 'package:visa_world_map/design_system/ui_style.dart';
 import 'package:visa_world_map/l10n/l10n.dart';
 import 'package:visa_world_map/theme/theme_context.dart';
 
-/// The bar at the top of a drawer: its name and a cross that closes it.
-///
-/// On Apple platforms the name is small and in the middle, as in Apple's own
-/// sheets.
+/// The bar at the top of a drawer: its name, as large as the ones of the tabs,
+/// and a cross that closes it.
 class DrawerTitleBar extends StatelessWidget {
   /// Creates the bar.
   const new({required this.title, super.key});
@@ -18,34 +16,15 @@ class DrawerTitleBar extends StatelessWidget {
   final String title;
 
   @override
-  Widget build(BuildContext context) {
-    final text = Semantics(
-      header: true,
-      child: Text(
-        title,
-        textAlign: switch (UiStyle.of(context)) {
-          UiStyle.apple || UiStyle.appleDrawn => TextAlign.center,
-          UiStyle.material => TextAlign.start,
-        },
-        style: switch (UiStyle.of(context)) {
-          UiStyle.apple || UiStyle.appleDrawn => context.textTheme.titleMedium,
-          UiStyle.material => context.textTheme.titleLarge,
-        },
+  Widget build(BuildContext context) => DrawerBar(
+    child: Padding(
+      padding: EdgeInsetsDirectional.only(start: context.spacing.sm),
+      child: Semantics(
+        header: true,
+        child: Text(title, style: context.textTheme.headlineMedium),
       ),
-    );
-    return DrawerBar(
-      child: switch (UiStyle.of(context)) {
-        UiStyle.apple || UiStyle.appleDrawn => Padding(
-          // As wide as the cross, so that the name is in the middle.
-          padding: EdgeInsetsDirectional.only(
-            start: DrawerCloseButton.size + context.spacing.sm,
-          ),
-          child: text,
-        ),
-        UiStyle.material => text,
-      },
-    );
-  }
+    ),
+  );
 }
 
 /// The top of a drawer: [child] with a cross next to it. Starts below the

@@ -87,7 +87,7 @@ void main() {
     await app.pump(tester, size: wide);
     final globe = FakeGlobe.current;
     expect(globe.fillOf('IND'), fill(MapColors.home));
-    expect(globe.fillOf('MEX'), fill(MapColors.greenToRed.embassy!));
+    expect(globe.fillOf('MEX'), fill(MapColors.greenToRed.embassy));
 
     app.map.add(VisaMapEvent.documentsChanged([india, visaOf('USA')]));
     await tester.pumpAndSettle();

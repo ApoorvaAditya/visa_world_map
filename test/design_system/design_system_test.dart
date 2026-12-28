@@ -1,8 +1,9 @@
 import 'package:cupertino_native_better/cupertino_native_better.dart'
-    show CNButton, CNButtonStyle, CNSegmentedControl;
+    show CNButton, CNButtonStyle, CNPopUpButton, CNSegmentedControl;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:visa_world_map/design_system/adaptive_buttons.dart';
+import 'package:visa_world_map/design_system/adaptive_pop_up_button.dart';
 import 'package:visa_world_map/design_system/adaptive_segmented_control.dart';
 import 'package:visa_world_map/design_system/app_icon.dart';
 import 'package:visa_world_map/design_system/ui_style.dart';
@@ -215,6 +216,70 @@ void main() {
       expect(native.selectedIndex, 1);
       expect(native.semanticLabel, 'Choice');
       native.onValueChanged(2);
+      expect(picked, _Choice.c);
+    });
+  });
+
+  group('AdaptivePopUpButton', () {
+    AdaptivePopUpButton<_Choice> control(ValueChanged<_Choice> onChanged) =>
+        AdaptivePopUpButton<_Choice>(
+          options: [
+            for (final value in _Choice.values)
+              (value: value, label: value.name.toUpperCase(), locale: null),
+          ],
+          selected: _Choice.b,
+          semanticLabel: 'Choice',
+          onChanged: onChanged,
+        );
+
+    for (final style in [UiStyle.appleDrawn, UiStyle.material]) {
+      testWidgets('${style.name}: shows the choice and opens a menu', (
+        tester,
+      ) async {
+        _Choice? picked;
+        final semantics = tester.ensureSemantics();
+        await tester.pumpApp(
+          Center(
+            child: UiStyleOverride(
+              style: style,
+              child: control((c) => picked = c),
+            ),
+          ),
+        );
+        expect(find.bySemanticsLabel('Choice, B'), findsOneWidget);
+        expect(find.text('C'), findsNothing);
+
+        // The button also closes the menu.
+        await tester.tap(find.text('B'));
+        await tester.pumpAndSettle();
+        expect(find.text('C'), findsOneWidget);
+        await tester.tap(find.text('B').first);
+        await tester.pumpAndSettle();
+        expect(find.text('C'), findsNothing);
+        expect(picked, isNull);
+
+        await tester.tap(find.text('B'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('C'));
+        await tester.pumpAndSettle();
+        expect(picked, _Choice.c);
+        expect(find.text('C'), findsNothing);
+        semantics.dispose();
+      });
+    }
+
+    testWidgets('iOS: a native button with labels and selection', (
+      tester,
+    ) async {
+      _Choice? picked;
+      await pumpOn(tester, TargetPlatform.iOS, control((c) => picked = c));
+      final native = tester.widget<CNPopUpButton<_Choice>>(
+        find.byType(CNPopUpButton<_Choice>),
+      );
+      expect(native.value, _Choice.b);
+      expect(native.items, hasLength(3));
+      expect(native.semanticLabel, 'Choice');
+      native.onChanged?.call(_Choice.c);
       expect(picked, _Choice.c);
     });
   });

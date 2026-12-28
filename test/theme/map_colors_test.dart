@@ -87,8 +87,8 @@ void main() {
             colors.covered,
             colors.onArrival,
             colors.online,
-            colors.restricted,
-            ?colors.embassy,
+            colors.embassy,
+            ?colors.restricted,
           ])
             _over(lit, MapColors.litOpacity, ground),
         ];
