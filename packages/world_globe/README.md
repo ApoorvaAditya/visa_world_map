@@ -35,7 +35,8 @@ Of looks that come in while tiles are painted, only the last counts.
 - MapKit stretches a tile over up to twice its size before it takes a finer
   one, and the colours look hazy. `sharpDistance` is where that begins, and
   fingers cannot zoom out farther.
-- A place that does not fit (`GlobeCamera.span`) gets the distance it needs. On
+- A place that does not fit (`GlobeCamera.span`) gets the distance it needs, as
+  far as MapKit goes. On
   iOS the map is then 1.3 times as large as the screen and shown smaller, which
   makes MapKit take finer tiles.
 - `distanceToEdge` keeps MapKit from jumping away when it looks at a pole.
