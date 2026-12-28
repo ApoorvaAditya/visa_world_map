@@ -1,4 +1,4 @@
-# Visa World Map AI Agent Guidelines
+# Visado AI Agent Guidelines
 
 World map of where your passports, visas and residence permits let you go.
 Built from the Flutter template, following Domain-Driven Design (Resocoder style) with Clean
@@ -753,11 +753,17 @@ a package that is still used. Update the package list above afterwards.
 
 **Native flavors**: `fvm dart run flutter_flavorizr --force` after editing
 `flavorizr.yaml` (only native steps are enabled). **Release builds**:
-`tool/build_release.dart` (see rule 7). **App icon**: replace the placeholder
-`assets/icon/app_icon*.png`, then `fvm dart run flutter_launcher_icons`.
+`tool/build_release.dart` (see rule 7).
 
-**Splash screen**: `flutter_native_splash.yaml` (black, like the
-space around the globe). Regenerate with
+**App icon**: two passports, drawn in `assets/icon/source/*.svg`. iOS and
+macOS build theirs from `assets/icon/AppIcon.icon` (open it with Icon Composer),
+which has colours for light, dark, tinted and clear icons. Its layers must have
+no strokes: iOS fills them. Android, web and Windows use
+`assets/icon/app_icon*.png`; after a change run
+`fvm dart run flutter_launcher_icons`.
+
+**Splash screen**: `flutter_native_splash.yaml` (the passports on
+black, like the space around the globe). Regenerate with
 `fvm dart run flutter_native_splash:create` after changing it.
 
 ## Releases (`.github/workflows/release.yml`, `docs/releasing.md`)

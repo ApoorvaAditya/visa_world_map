@@ -98,7 +98,7 @@ abstract class AppLocalizations {
   /// Application name shown in the OS task switcher and browser tab.
   ///
   /// In en, this message translates to:
-  /// **'Visa World Map'**
+  /// **'Visado'**
   String get appTitle;
 
   /// Screen reader label for loading indicators.

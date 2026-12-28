@@ -1,6 +1,6 @@
 {
-    "name": "Visa World Map",
-    "short_name": "Visa World Map",
+    "name": "Visado",
+    "short_name": "Visado",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#000000",

@@ -10,7 +10,7 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appTitle => 'Visa World Map';
+  String get appTitle => 'Visado';
 
   @override
   String get loadingSemanticLabel => 'Loading';

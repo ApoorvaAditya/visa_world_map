@@ -1,4 +1,4 @@
-# Visa World Map
+# Visado
 
 A world map of where your passports, visas and residence permits let you go,
 and what changes when one of them expires. Data ships with the app; today only

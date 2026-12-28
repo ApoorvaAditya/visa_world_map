@@ -8,7 +8,7 @@
 flavors:
   development:
     app:
-      name: "Visa World Map Dev"
+      name: "Visado Dev"
     android:
       applicationId: "com.apoorva.visaworldmap.development"
     ios:
@@ -17,7 +17,7 @@ flavors:
       bundleId: "com.apoorva.visaworldmap.development"
   staging:
     app:
-      name: "Visa World Map Staging"
+      name: "Visado Staging"
     android:
       applicationId: "com.apoorva.visaworldmap.staging"
     ios:
@@ -26,7 +26,7 @@ flavors:
       bundleId: "com.apoorva.visaworldmap.staging"
   production:
     app:
-      name: "Visa World Map"
+      name: "Visado"
     android:
       applicationId: "com.apoorva.visaworldmap"
     ios:
