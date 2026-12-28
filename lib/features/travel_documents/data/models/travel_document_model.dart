@@ -124,7 +124,7 @@ abstract class TravelDocumentModel with _$TravelDocumentModel {
         TravelDocument.permanentResidence(
           id: id,
           issuer: issuer,
-          issued: issued,
+          since: issued,
         ),
       ),
       _ => const None(),

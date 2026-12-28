@@ -73,5 +73,5 @@ EntryDocument permanentPermitOf(String issuer, {String? issued}) =>
     PermanentResidence(
       id: idOf('permanent permit $issuer'),
       issuer: placeOf(issuer),
-      issued: dateOf(issued ?? '2000-01-01'),
+      since: dateOf(issued ?? '2000-01-01'),
     );

@@ -56,7 +56,7 @@ sealed class TravelDocument with _$TravelDocument {
     required PlaceCode issuer,
 
     /// The day it was issued.
-    required CalendarDate issued,
+    required CalendarDate since,
   }) = PermanentResidence;
 
   /// The day it was issued.
@@ -64,7 +64,7 @@ sealed class TravelDocument with _$TravelDocument {
     Passport(:final validity) ||
     Visa(:final validity) ||
     ResidencePermit(:final validity) => validity.issued,
-    PermanentResidence(:final issued) => issued,
+    PermanentResidence(:final since) => since,
   };
 
   /// Last day it is valid. `None` for [PermanentResidence], which does not end.
