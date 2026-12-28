@@ -402,7 +402,7 @@
   },
   "filterWithCount": "{status}, {count}",
   "@filterWithCount": {
-    "description": "Screen reader label of a filter: its status and how many countries it has.",
+    "description": "A status and how many countries it has. Screen readers say it for a filter, and it is a heading on the page about a passport.",
     "placeholders": {
       "status": {
         "type": "String"

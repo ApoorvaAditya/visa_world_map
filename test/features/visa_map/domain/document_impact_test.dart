@@ -6,6 +6,7 @@ import 'package:visa_world_map/features/visa_map/domain/entities/map_view.dart';
 import 'package:visa_world_map/features/visa_map/domain/entities/timeline_entry.dart';
 import 'package:visa_world_map/features/visa_map/domain/entities/visa_map_data.dart';
 import 'package:visa_world_map/features/visa_map/domain/services/document_impact.dart';
+import 'package:visa_world_map/features/visa_map/domain/value_objects/access_status.dart';
 
 import '../../../helpers/fixtures.dart';
 import '../../../helpers/visa_data.dart';
@@ -62,10 +63,18 @@ void main() {
   });
 
   test('everything depends on the only passport', () {
-    expect(
-      impactOf(india, among: [india, visaOf('USA')]),
-      Some(DocumentImpact.everything(india)),
-    );
+    final impact = impactOf(india, among: [india, visaOf('USA')]);
+    final changes = switch (impact) {
+      Some(value: ImpactOnEverything(:final changes)) => {
+        for (final change in changes) change.place: change.after.status,
+      },
+      final other => fail('$other'),
+    };
+    // What it does by itself, so not what the visa opens.
+    expect(changes[placeOf('IND')], AccessStatus.home);
+    expect(changes[placeOf('NPL')], AccessStatus.noVisa);
+    expect(changes.keys, isNot(contains(placeOf('MEX'))));
+    expect(changes.values.where((status) => !status.isReachable), isEmpty);
     final brazil = passportOf('BRA');
     expect(
       changesBy(brazil, among: [india, brazil]).map((c) => c.place),

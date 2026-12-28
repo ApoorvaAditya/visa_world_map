@@ -84,11 +84,26 @@ void main() {
       expect(colorOf(tester, 'NPL'), colorFor(tester, AccessStatus.noVisa));
     });
 
-    testWidgets('says when all depends on it', (tester) async {
+    testWidgets('that all depends on lists what it opens by itself', (
+      tester,
+    ) async {
       await open(tester, [india, visa], '/documents/${india.id.value}');
       expect(find.textContaining('your only valid passport'), findsOneWidget);
-      expect(find.byType(MapBanner), findsNothing);
+      expect(find.text('Where your India passport helps'), findsOneWidget);
+      expect(on(DocumentPage, find.textContaining('No visa, ')), findsOne);
       expect(colorOf(tester, 'NPL'), colorFor(tester, AccessStatus.noVisa));
+      // The visa opens it, not the passport.
+      expect(colorOf(tester, 'MEX'), isNull);
+      // The globe turns to where it is from.
+      final map = tester.widget<WorldMap>(find.byType(WorldMap));
+      expect(map.turnTo, {placeOf('IND')});
+    });
+
+    testWidgets('says when there are no rules for it', (tester) async {
+      final brazil = passportOf('BRA');
+      await open(tester, [brazil], '/documents/${brazil.id.value}');
+      expect(on(DocumentPage, find.text('No visa rules yet')), findsOne);
+      expect(colorOf(tester, 'BRA'), colorFor(tester, AccessStatus.home));
     });
 
     testWidgets('says when it changes nothing', (tester) async {

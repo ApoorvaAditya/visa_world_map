@@ -629,7 +629,7 @@ abstract class AppLocalizations {
   /// **'No country matches. Try another name.'**
   String get searchEmpty;
 
-  /// Screen reader label of a filter: its status and how many countries it has.
+  /// A status and how many countries it has. Screen readers say it for a filter, and it is a heading on the page about a passport.
   ///
   /// In en, this message translates to:
   /// **'{status}, {count}'**

@@ -10,6 +10,7 @@ import 'package:visa_world_map/features/places/presentation/widgets/place_flag.d
 import 'package:visa_world_map/features/visa_map/domain/entities/map_view.dart';
 import 'package:visa_world_map/features/visa_map/domain/entities/timeline_entry.dart';
 import 'package:visa_world_map/features/visa_map/domain/services/document_impact.dart';
+import 'package:visa_world_map/features/visa_map/domain/value_objects/access_status.dart';
 import 'package:visa_world_map/features/visa_map/presentation/bloc/visa_map_bloc.dart';
 import 'package:visa_world_map/features/visa_map/presentation/l10n/visa_map_presentation.dart';
 import 'package:visa_world_map/features/visa_map/presentation/routes/map_route.dart';
@@ -82,19 +83,39 @@ class _Content extends HookWidget {
           else
             l10n.validUntil(date.label(l10n)),
         ...switch (impact) {
-          ImpactOnEverything() => [l10n.impactEverything],
+          ImpactOnEverything(:final changes) => [
+            l10n.impactEverything,
+            // Only its own country: the app has no rules for it.
+            if (changes.length <= 1) l10n.passportNoData,
+          ],
           ImpactOnPlaces(changes: []) => [l10n.impactNone],
           ImpactOnPlaces() => const <String>[],
         },
       ],
       sections: switch (impact) {
-        ImpactOnEverything() => const [],
-        ImpactOnPlaces(:final changes) => _sections(l10n, changes),
+        ImpactOnEverything(:final changes) => _byStatus(l10n, changes),
+        ImpactOnPlaces(:final changes) => _byKind(l10n, changes),
       },
     );
   }
 
-  List<Widget> _sections(AppLocalizations l10n, List<PlaceChange> changes) {
+  /// How you get in, the easiest way first.
+  List<Widget> _byStatus(AppLocalizations l10n, List<PlaceChange> changes) => [
+    for (final status in AccessStatus.groups)
+      if ([
+            for (final change in changes)
+              if (change.after.status == status) change,
+          ]
+          case final group && [_, ...])
+        PlaceChangesSection(
+          title: l10n.filterWithCount(status.label(l10n), group.length),
+          changes: group,
+          catalog: view.catalog,
+        ),
+  ];
+
+  /// What it adds to your other documents.
+  List<Widget> _byKind(AppLocalizations l10n, List<PlaceChange> changes) {
     final opened = changes.where((change) => change.isOpening).toList();
     final eased = [
       for (final change in changes)

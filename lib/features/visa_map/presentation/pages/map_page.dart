@@ -137,11 +137,8 @@ class _MapWithControls extends HookWidget {
         ),
         SceneDocument(:final id) => documentImpact(view, id).match(
           () => view.access,
-          (impact) => switch (impact) {
-            ImpactOnEverything() => view.access,
-            ImpactOnPlaces(:final changes) => {
-              for (final change in changes) change.place: change.after,
-            },
+          (impact) => {
+            for (final change in impact.changes) change.place: change.after,
           },
         ),
       };
@@ -158,7 +155,7 @@ class _MapWithControls extends HookWidget {
         },
         SceneDocument(:final id) => {
           for (final document in view.documents)
-            if (document.id == id && document is EntryDocument) document.issuer,
+            if (document.id == id) document.issuer,
         },
         SceneToday() || SceneCountry() || SceneLater() => const <PlaceCode>{},
       },
@@ -175,13 +172,11 @@ class _MapWithControls extends HookWidget {
       ),
       SceneDocument(:final id) => documentImpact(view, id).match(
         () => null,
-        (impact) => switch (impact) {
-          ImpactOnPlaces(:final document, changes: [_, ...]) =>
-            context.l10n.impactBanner(
-              document.inSentence(context.l10n, context.placeNames),
-            ),
-          ImpactOnPlaces() || ImpactOnEverything() => null,
-        },
+        (impact) => impact.changes.isEmpty
+            ? null
+            : context.l10n.impactBanner(
+                impact.subject.inSentence(context.l10n, context.placeNames),
+              ),
       ),
     };
     return Stack(

@@ -3,6 +3,7 @@ import 'package:fpdart/fpdart.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:visa_world_map/features/travel_documents/domain/entities/travel_document.dart';
 import 'package:visa_world_map/features/visa_map/domain/entities/map_view.dart';
+import 'package:visa_world_map/features/visa_map/domain/entities/place_access.dart';
 import 'package:visa_world_map/features/visa_map/domain/entities/timeline_entry.dart';
 import 'package:visa_world_map/features/visa_map/domain/services/access_on.dart';
 
@@ -14,8 +15,10 @@ sealed class DocumentImpact with _$DocumentImpact {
   const new _();
 
   /// Everything: it is your only valid passport, and nothing counts without
-  /// one.
-  const factory everything(Passport passport) = ImpactOnEverything;
+  /// one. The [changes] are the places where it lets you in by itself, without
+  /// a visit to an embassy, and its own country.
+  const factory everything(Passport passport, List<PlaceChange> changes) =
+      ImpactOnEverything;
 
   /// It makes a difference for the places in [changes], compared with your
   /// other documents alone. There may be none.
@@ -38,7 +41,16 @@ Option<DocumentImpact> documentImpact(
 ) {
   if (document case final Passport passport
       when view.passports.length == 1 && view.passports.contains(passport)) {
-    return DocumentImpact.everything(passport);
+    final alone = accessOn(view.today, [passport], view.catalog);
+    return DocumentImpact.everything(passport, [
+      for (final MapEntry(key: place, value: after) in alone.entries)
+        if (after.status.isReachable)
+          ?PlaceChange.between(
+            place,
+            before: PlaceAccess.notSet,
+            after: after,
+          ).toNullable(),
+    ]);
   }
   final without = accessOn(view.today, [
     for (final other in view.documents)
