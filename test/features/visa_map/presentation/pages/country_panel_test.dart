@@ -81,19 +81,20 @@ void main() {
         ?text.data,
     ];
 
-    testWidgets('with the best first, and everything about each', (
+    testWidgets('with the marked first, and everything about each', (
       tester,
     ) async {
       await open(tester, 'MEX', [india]);
       expect(comparison(tester), [
         'Which visa to get',
         'Schengen area visa',
-        'Best choice',
+        'Opens the most',
         'With it: No visa needed',
         'For tourism, transit or business.',
         'You apply at an embassy or consulate',
         'Also opens 59 other places',
         'Mexico visa',
+        'With it: Covered',
         'You apply at an embassy or consulate',
         'United States visa',
         'With it: No visa needed',
@@ -124,12 +125,13 @@ void main() {
       expect(texts.first, 'Qué visado pedir');
       expect(texts.skip(1).take(3), [
         'Visado de Reino Unido',
-        'Mejor opción',
+        'El que más abre',
         'Con él: No necesitas visado, Hasta 90 días',
       ]);
       expect(texts, contains('También abre 19 lugares más'));
-      expect(texts.skip(texts.length - 3), [
+      expect(texts.skip(texts.length - 4), [
         'Visado de Irlanda',
+        'Con él: Cubierto',
         'Se solicita en una embajada o un consulado',
         'También abre 12 lugares más',
       ]);
@@ -140,7 +142,9 @@ void main() {
       expect(comparison(tester), [
         'Which visa to get',
         'United Kingdom visa',
-        'Best choice',
+        'Easiest',
+        'Opens the most',
+        'With it: Covered',
         'You apply online',
         'Also opens 20 other places',
         'Ireland visa',
@@ -156,6 +160,7 @@ void main() {
       expect(comparison(tester), [
         'Which visa to get',
         'United States visa',
+        'With it: Covered',
         'You apply at an embassy or consulate',
         'Also opens 30 other places',
       ]);

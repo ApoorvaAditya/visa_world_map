@@ -708,7 +708,10 @@ class PseudoAppLocalizations extends AppLocalizationsEn {
       pseudoLocalize(super.compareOwnOnly(country, count));
 
   @override
-  String get compareBest => pseudoLocalize(super.compareBest);
+  String get compareEasiest => pseudoLocalize(super.compareEasiest);
+
+  @override
+  String get compareOpensMost => pseudoLocalize(super.compareOpensMost);
 
   @override
   String compareEntry(String entry) =>

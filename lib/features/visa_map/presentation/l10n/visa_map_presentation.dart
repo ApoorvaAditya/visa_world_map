@@ -276,6 +276,12 @@ extension AccessWayPresentation on AccessWay {
     PerkWay(:final perk) => perk.option.type.label(l10n),
   };
 
+  /// How long the visa or permit must last for it, if the rules say so.
+  String? requiredValidity(AppLocalizations l10n) => switch (this) {
+    PerkWay(:final perk) => perk.validity.label(l10n),
+    HomeWay() || CoveredWay() || RuleWay() => null,
+  };
+
   /// How long the document that gives it to you lasts, seen from [date].
   /// `null` when it is not about one, or that one does not end.
   String? validity(AppLocalizations l10n, PlaceNames names, CalendarDate date) {

@@ -138,23 +138,9 @@ final Order<VisaIdea> _mostNewFirst = Order.from((a, b) {
   return byNew != 0 ? byNew : b.easierPlaces.compareTo(a.easierPlaces);
 });
 
-/// What to do to get into a place.
-@freezed
-sealed class VisaVerdict with _$VisaVerdict {
-  /// Apply for its own visa, on the internet: no other visa is less trouble.
-  const factory ownOnline() = OwnVisaOnline;
-
-  /// Apply for its own visa at an embassy: no other one lets you in and opens
-  /// more.
-  const factory own() = OwnVisa;
-
-  /// Apply for another visa: it lets you in too, and opens more.
-  const factory other(VisaIdea idea) = OtherVisa;
-}
-
 /// The visas that would let you into a place that asks you to apply for one.
 ///
-/// `copyWith` is disabled: the [verdict] follows from the rest.
+/// `copyWith` is disabled: everything follows from the rules.
 @Freezed(copyWith: false)
 abstract class VisaComparison with _$VisaComparison {
   const new _();
@@ -168,19 +154,34 @@ abstract class VisaComparison with _$VisaComparison {
 
     /// Other visas that make it easier, the easiest way in first.
     required List<VisaIdea> others,
-    required VisaVerdict verdict,
   }) = _VisaComparison;
 
-  /// Every visa that would do, the one to get first. The others keep their
-  /// order, after the visa of the place itself.
-  List<VisaIdea> get options => switch (verdict) {
-    OwnVisaOnline() || OwnVisa() => [?own.toNullable(), ...others],
-    OtherVisa(:final idea) => [
-      idea,
-      ?own.toNullable(),
-      ...others.where((other) => other != idea),
-    ],
+  /// The least trouble for [place] alone: its own visa, if you can apply for
+  /// it on the internet and have another to choose from. The rules cannot tell
+  /// which of two visits to an embassy is easier.
+  Option<VisaIdea> get easiest => own.filter(
+    (own) => own.application == VisaApplication.online && others.isNotEmpty,
+  );
+
+  /// The one that opens more other places than each of the rest.
+  Option<VisaIdea> get opensMost => switch ([
+    ?own.toNullable(),
+    ...others,
+  ].sortWith((idea) => idea.newBesides(place), Order.orderInt.reverse)) {
+    [final most, final next, ...]
+        when most.newBesides(place) > next.newBesides(place) =>
+      Some(most),
+    _ => const None(),
   };
+
+  /// Every visa that would do: the [easiest], the one that [opensMost], that
+  /// of the place itself, and the others in their order.
+  List<VisaIdea> get options => {
+    ?easiest.toNullable(),
+    ?opensMost.toNullable(),
+    ?own.toNullable(),
+    ...others,
+  }.toList();
 
   /// Whether it says more than how you get into [place] today. That already
   /// names the visa of the place itself, so alone it has to open other places.
@@ -218,36 +219,19 @@ abstract class VisaComparison with _$VisaComparison {
         .where((idea) => statusWith(idea).isReachable)
         .where((idea) => statusWith(idea).isEasierThan(status))
         .toList();
-    final best = own.match(
-      () => others.firstOption,
-      (own) => others
-          .where((idea) => idea.newPlaces.length > own.newPlaces.length)
-          .firstOption,
-    );
     final easiestFirst = Order.from<VisaIdea>((a, b) {
       final byStatus = statusWith(a).index - statusWith(b).index;
       return byStatus != 0 ? byStatus : _mostNewFirst.compare(a, b);
     });
-    return _verdict(own, best).map(
-      (verdict) => VisaComparison._internal(
+    if (own.isNone() && others.isEmpty) return const None();
+    return Some(
+      VisaComparison._internal(
         place: place,
         own: own,
         others: others.sortWith<VisaIdea>((idea) => idea, easiestFirst),
-        verdict: verdict,
       ),
     );
   }
-
-  static Option<VisaVerdict> _verdict(
-    Option<VisaIdea> own,
-    Option<VisaIdea> best,
-  ) => switch ((own, best)) {
-    (Some(value: VisaIdea(application: VisaApplication.online)), _) =>
-      const Some(VisaVerdict.ownOnline()),
-    (_, Some(value: final idea)) => Some(VisaVerdict.other(idea)),
-    (Some(), None()) => const Some(VisaVerdict.own()),
-    (None(), None()) => const None(),
-  };
 }
 
 /// What a visa from the best of [members] would change. `None` when you need

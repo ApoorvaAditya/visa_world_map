@@ -1179,13 +1179,17 @@
       }
     }
   },
-  "compareBest": "Best choice",
-  "@compareBest": {
-    "description": "Small mark next to the visa to get, in a list of several."
+  "compareEasiest": "Easiest",
+  "@compareEasiest": {
+    "description": "Small mark next to the visa that is the least trouble to apply for, in a list of several."
+  },
+  "compareOpensMost": "Opens the most",
+  "@compareOpensMost": {
+    "description": "Small mark next to the visa that opens the most other places, in a list of several."
   },
   "compareEntry": "With it: {entry}",
   "@compareEntry": {
-    "description": "How a visa of another country lets you into the country on the page, such as \"No visa needed, Up to 90 days\".",
+    "description": "How a visa that you could get lets you into the country on the page, such as \"No visa needed, Up to 90 days\".",
     "placeholders": {
       "entry": {
         "type": "String"

@@ -1355,13 +1355,19 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{The {country} visa also opens 1 other place} other{The {country} visa also opens {count} other places}}'**
   String compareOwnOnly(String country, int count);
 
-  /// Small mark next to the visa to get, in a list of several.
+  /// Small mark next to the visa that is the least trouble to apply for, in a list of several.
   ///
   /// In en, this message translates to:
-  /// **'Best choice'**
-  String get compareBest;
+  /// **'Easiest'**
+  String get compareEasiest;
 
-  /// How a visa of another country lets you into the country on the page, such as "No visa needed, Up to 90 days".
+  /// Small mark next to the visa that opens the most other places, in a list of several.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens the most'**
+  String get compareOpensMost;
+
+  /// How a visa that you could get lets you into the country on the page, such as "No visa needed, Up to 90 days".
   ///
   /// In en, this message translates to:
   /// **'With it: {entry}'**

@@ -152,14 +152,17 @@ void main() {
   });
 
   group('comparing visas for one country', () {
+    Issuer? easiest(VisaComparison comparison) =>
+        comparison.easiest.toNullable()?.issuer;
+    Issuer? opensMost(VisaComparison comparison) =>
+        comparison.opensMost.toNullable()?.issuer;
+
     test('another visa is better when it opens more on the way', () {
       final view = holding([india]);
       final comparison = compare(view, 'MEX');
 
-      expect(
-        comparison.verdict,
-        isA<OtherVisa>().having((v) => v.idea.issuer, 'issuer', schengen),
-      );
+      expect(opensMost(comparison), schengen);
+      expect(easiest(comparison), isNull);
       final own = comparison.own.toNullable()!;
       expect(own.newPlaces.map((c) => c.place), [placeOf('MEX')]);
       expect(own.newBesides(placeOf('MEX')), 0);
@@ -175,23 +178,55 @@ void main() {
       }
     });
 
-    test('its own visa is best when no other lets you in', () {
+    test('one visa alone is not the best at anything', () {
       final comparison = compare(holding([india]), 'BRA');
 
-      expect(comparison.verdict, const VisaVerdict.own());
       expect(comparison.others, isEmpty);
+      expect(easiest(comparison), isNull);
+      expect(opensMost(comparison), isNull);
     });
 
-    test('its own visa is best when you can apply for it online', () {
+    test('its own visa is easiest when you can apply for it online', () {
+      final comparison = compare(holding([india]), 'ALB');
+
+      expect(easiest(comparison), country('ALB'));
+      expect(opensMost(comparison), schengen);
+      expect(comparison.options.take(2).map((idea) => idea.issuer), [
+        country('ALB'),
+        schengen,
+      ]);
+    });
+
+    test('one visa can be the easiest and open the most', () {
       final comparison = compare(holding([india]), 'GBR');
 
-      expect(comparison.verdict, const VisaVerdict.ownOnline());
+      expect(easiest(comparison), country('GBR'));
+      expect(opensMost(comparison), country('GBR'));
+    });
+
+    test('what opens the most says so with the number shown', () {
+      final view = holding([india]);
+      for (final place in view.access.keys) {
+        if (VisaComparison.between(view, place) case Some(
+          value: final comparison,
+        )) {
+          if (comparison.opensMost case Some(value: final most)) {
+            for (final idea in comparison.options) {
+              if (idea == most) continue;
+              expect(
+                most.newBesides(place),
+                greaterThan(idea.newBesides(place)),
+                reason: place.value,
+              );
+            }
+          }
+        }
+      }
     });
 
     test('a Schengen country is not compared with Schengen', () {
       final comparison = compare(holding([india]), 'NOR');
 
-      expect(comparison.verdict, const VisaVerdict.own());
       expect(
         comparison.own.toNullable()!.newBesides(placeOf('NOR')),
         greaterThan(28),
@@ -206,25 +241,22 @@ void main() {
       final comparison = compare(holding([india]), 'PRI');
 
       expect(comparison.own, const None());
-      expect(
-        comparison.verdict,
-        isA<OtherVisa>().having((v) => v.idea.issuer, 'issuer', country('USA')),
-      );
+      expect(comparison.others.single.issuer, country('USA'));
     });
 
-    test('the options start with the best one, and name each once', () {
+    test('the options start with the marked ones, and name each once', () {
       List<Issuer> options(String place) => [
         for (final idea in compare(holding([india]), place).options)
           idea.issuer,
       ];
-      // Another one is best; its own comes next.
+      // Another one opens the most; its own comes next.
       expect(options('MEX').take(3), [
         schengen,
         country('MEX'),
         country('USA'),
       ]);
       expect(options('MEX'), hasLength(6));
-      // Its own is best.
+      // Its own is marked, or the only one.
       expect(options('GBR').first, country('GBR'));
       expect(options('BRA'), [country('BRA')]);
       // There is none of its own.

@@ -27,6 +27,7 @@ Short records of the decisions this template is built on: what the situation was
 | 21 | [Every page is a drawer over the map](0021-every-page-is-a-drawer-over-the-map.md) |
 | 22 | [Only the cross closes a page](0022-only-the-cross-closes-a-page.md) |
 | 23 | [Countries change colour together](0023-countries-change-colour-together.md) |
+| 24 | [Say what a visa is the best at](0024-say-what-a-visa-is-the-best-at.md) |
 
 ## Adding one
 

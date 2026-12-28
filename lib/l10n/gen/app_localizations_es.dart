@@ -948,7 +948,10 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get compareBest => 'Mejor opción';
+  String get compareEasiest => 'El más fácil';
+
+  @override
+  String get compareOpensMost => 'El que más abre';
 
   @override
   String compareEntry(String entry) {

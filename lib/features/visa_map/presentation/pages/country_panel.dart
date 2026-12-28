@@ -310,10 +310,7 @@ class _Way extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final required = switch (way) {
-      PerkWay(:final perk) => perk.validity.label(l10n),
-      HomeWay() || CoveredWay() || RuleWay() => null,
-    };
+    final required = way.requiredValidity(l10n);
     final validity = way.validity(l10n, context.placeNames, date);
     final stay = switch (way) {
       HomeWay() => null,
