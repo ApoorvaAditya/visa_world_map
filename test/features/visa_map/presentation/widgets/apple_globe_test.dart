@@ -36,7 +36,7 @@ void main() {
   setUpAll(() async => outline = (await shippedData()).outline);
 
   late _Host host;
-  late List<Option<PlaceCode>> taps;
+  late List<PlaceCode> taps;
   setUp(() {
     host = _Host();
     taps = [];
@@ -134,7 +134,7 @@ void main() {
       ),
     );
     tapAt(3.9, 74.5);
-    expect(taps, [Some(placeOf('IND')), Some(placeOf('MDV')), const None()]);
+    expect(taps, [placeOf('IND'), placeOf('MDV')]);
   }, variant: iOS);
 
   testWidgets(

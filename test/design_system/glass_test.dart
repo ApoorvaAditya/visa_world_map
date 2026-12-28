@@ -70,6 +70,110 @@ void main() {
     expect(top(tester), greaterThan(half));
   });
 
+  group('a drag', () {
+    late ScrollController scroll;
+
+    Future<double> pumpList(WidgetTester tester, SheetHeight height) async {
+      scroll = ScrollController();
+      addTearDown(scroll.dispose);
+      await tester.pumpWidget(
+        GlassScope(
+          child: MaterialApp(
+            localizationsDelegates: appLocalizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: GlassSheet(
+              kind: DrawerKind.map,
+              child: Column(
+                children: [
+                  const SizedBox(height: 90, child: Center(child: Text('bar'))),
+                  Expanded(
+                    child: ListView.builder(
+                      controller: scroll,
+                      itemExtent: 50,
+                      itemCount: 100,
+                      itemBuilder: (context, index) => Text('row $index'),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final context = tester.element(find.byType(ListView));
+      SheetHeightRequest(height).dispatch(context);
+      await tester.pumpAndSettle();
+      return tester.getTopLeft(find.text('bar')).dy;
+    }
+
+    double top(WidgetTester tester) => tester.getTopLeft(find.text('bar')).dy;
+
+    /// Moves a finger in small steps, as a hand does.
+    Future<void> pull(WidgetTester tester, Finder from, double dy) async {
+      await tester.timedDrag(
+        from,
+        Offset(0, dy),
+        const Duration(milliseconds: 200),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('on a scrolled list never moves the sheet, however long', (
+      tester,
+    ) async {
+      final full = await pumpList(tester, SheetHeight.full);
+      scroll.jumpTo(120);
+      await tester.pump();
+      await pull(tester, find.byType(ListView), 400);
+      expect(scroll.offset, 0);
+      expect(top(tester), full);
+      // The next one starts at the top of the list.
+      await pull(tester, find.byType(ListView), 300);
+      expect(top(tester), greaterThan(full));
+    });
+
+    testWidgets('up and down again only scrolls', (tester) async {
+      final full = await pumpList(tester, SheetHeight.full);
+      final finger = await tester.startGesture(
+        tester.getCenter(find.byType(ListView)),
+      );
+      for (final step in [-20, -20, -20, -20, 40, 40, 40, 40, 40, 40]) {
+        await finger.moveBy(Offset(0, step.toDouble()));
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      await finger.up();
+      await tester.pumpAndSettle();
+      expect(top(tester), full);
+    });
+
+    testWidgets('down scrolls back a list on a half sheet', (tester) async {
+      final half = await pumpList(tester, SheetHeight.half);
+      scroll.jumpTo(300);
+      await tester.pump();
+      await pull(tester, find.byType(ListView), 150);
+      expect(scroll.offset, lessThan(300));
+      expect(top(tester), half);
+    });
+
+    testWidgets('up on a half sheet raises it', (tester) async {
+      final half = await pumpList(tester, SheetHeight.half);
+      await pull(tester, find.byType(ListView), -250);
+      expect(top(tester), lessThan(half));
+    });
+
+    testWidgets('on the bar always moves the sheet', (tester) async {
+      final full = await pumpList(tester, SheetHeight.full);
+      scroll.jumpTo(300);
+      await tester.pump();
+      // Below the part that the package takes for the handle.
+      expect(tester.getCenter(find.text('bar')).dy - full, lessThan(90));
+      await pull(tester, find.text('bar'), 250);
+      expect(top(tester), greaterThan(full));
+      expect(scroll.offset, 300);
+    });
+  });
+
   testWidgets('focus inside does not move the sheet by itself', (tester) async {
     await pumpSheet(tester);
     final half = top(tester);

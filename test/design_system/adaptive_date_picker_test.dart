@@ -1,5 +1,6 @@
 import 'package:cupertino_native_better/cupertino_native_better.dart'
     show CNButton;
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -120,12 +121,7 @@ void main() {
         expect(find.text('Expiry date'), findsNothing);
       }
 
-      await expectNothing(() => tester.tap(find.byTooltip('Close')));
-      await expectNothing(() => tester.tapAt(const Offset(200, 10)));
-      await expectNothing(
-        () =>
-            tester.fling(find.text('Expiry date'), const Offset(0, 500), 2000),
-      );
+      await expectNothing(() => tester.tap(find.byIcon(CupertinoIcons.xmark)));
     });
 
     testWidgets('are white, whatever the device prefers', (tester) async {
@@ -154,7 +150,7 @@ void main() {
       await ask(tester, UiStyle.apple);
       await tester.drag(find.text('2027'), const Offset(0, -100));
       await tester.pumpAndSettle();
-      tester.widget<CNButton>(find.byType(CNButton)).onPressed?.call();
+      tester.widget<CNButton>(find.byType(CNButton).last).onPressed?.call();
       await tester.pumpAndSettle();
       expect(picked?.year, greaterThan(2027));
     });

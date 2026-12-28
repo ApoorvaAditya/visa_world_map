@@ -196,19 +196,21 @@ class GlassSheet extends HookWidget {
           surfaceStyle: GlassSurfaceStyle.solid,
           expandedColor: context.colorScheme.surfaceContainerLow,
           expandedDarkColor: context.colorScheme.surfaceContainerLow,
+          // Only the cross closes it. A drawer that goes away by accident
+          // takes along what it showed.
+          dismissible: false,
+          // Lets [_SheetDrags] keep a drag for the content.
+          suppressInteractionOnChildren: true,
           // Its own handle speaks English to screen readers.
           showDragIndicator: false,
           onStateChanged: (state) {
             final now = switch (state) {
-              GlassSheetState.hidden => null,
+              // It never hides: only the cross takes it away.
+              GlassSheetState.hidden ||
               GlassSheetState.peek => SheetHeight.peek,
               GlassSheetState.half => SheetHeight.half,
               GlassSheetState.full => SheetHeight.full,
             };
-            if (now == null) {
-              if (isOnTop) Navigator.of(context).pop();
-              return;
-            }
             height.value = now;
             if (kind == DrawerKind.map && isOnTop) shared?.value = now;
           },
@@ -231,7 +233,14 @@ class GlassSheet extends HookWidget {
                     isOnTop: isOnTop,
                     child: Stack(
                       children: [
-                        Positioned.fill(child: _OnScreen(child: child)),
+                        Positioned.fill(
+                          child: _OnScreen(
+                            child: _SheetDrags(
+                              height: height.value,
+                              child: child,
+                            ),
+                          ),
+                        ),
                         PositionedDirectional(
                           start: 0,
                           end: 0,
@@ -261,6 +270,85 @@ class GlassSheet extends HookWidget {
     SheetHeight.full => GlassSheetState.full,
   };
 }
+
+/// Decides whether a drag on [child] scrolls or moves the sheet, where the
+/// package decides otherwise:
+///
+/// - Once a list is scrolled, a drag that starts on it stays with the list. The
+///   package lets it lower the sheet as soon as the list is back at its top,
+///   and lowers a half sheet at once.
+/// - A drag next to the list moves the sheet, scrolled or not.
+class _SheetDrags extends HookWidget {
+  const new({required this.height, required this.child});
+
+  /// How far a finger moves before the package decides.
+  static const double _undecided = 10;
+
+  final SheetHeight height;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final list = useRef<ScrollableState?>(null);
+    final drag = useRef<_Drag?>(null);
+    return NotificationListener<OverscrollNotification>(
+      // The package starts to move the sheet when it hears of one.
+      onNotification: (_) => drag.value?.isKept ?? false,
+      child: NotificationListener<ScrollMetricsNotification>(
+        onNotification: (notification) {
+          if (notification.metrics.axis == Axis.vertical) {
+            list.value = Scrollable.maybeOf(notification.context);
+          }
+          return false;
+        },
+        child: Listener(
+          onPointerDown: (event) {
+            final scrollable = list.value;
+            if (scrollable == null || !scrollable.mounted) return;
+            final isOnList = switch (scrollable.context.findRenderObject()) {
+              final RenderBox box => box.size.contains(
+                box.globalToLocal(event.position),
+              ),
+              _ => false,
+            };
+            drag.value = isOnList ? (start: event, isKept: false) : null;
+            // What the package last heard of the list says who gets the drag.
+            // Next to the list there is nothing to scroll.
+            ScrollMetricsNotification(
+              metrics: isOnList
+                  ? scrollable.position.copyWith()
+                  : scrollable.position.copyWith(
+                      minScrollExtent: 0,
+                      maxScrollExtent: 0,
+                      pixels: 0,
+                    ),
+              context: scrollable.context,
+            ).dispatch(context);
+          },
+          onPointerMove: (event) {
+            final now = drag.value;
+            final position = list.value?.position;
+            if (now == null || position == null) return;
+            final moved = event.position - now.start.position;
+            final isKept =
+                now.isKept ||
+                position.pixels > position.minScrollExtent &&
+                    moved.dy.abs() > _undecided &&
+                    moved.dy.abs() > moved.dx.abs() &&
+                    (height == SheetHeight.full || moved.dy > 0);
+            if (!isKept) return;
+            drag.value = (start: now.start, isKept: true);
+            InteractionNotification(now.start).dispatch(context);
+          },
+          child: child,
+        ),
+      ),
+    );
+  }
+}
+
+/// A finger that went down on a list, and whether the list keeps its drag.
+typedef _Drag = ({PointerDownEvent start, bool isKept});
 
 /// Takes [child] away from the keyboard and from screen readers while another
 /// drawer covers it.
@@ -449,11 +537,15 @@ class GlassIconButton extends StatelessWidget {
     required this.icon,
     required this.label,
     required this.onPressed,
+    this.size = 48,
     super.key,
   });
 
   /// The icon.
   final AppIcon icon;
+
+  /// Width and height where Apple does not draw it.
+  final double size;
 
   /// Screen reader label and tooltip.
   final String label;
@@ -476,8 +568,8 @@ class GlassIconButton extends StatelessWidget {
           icon: Icon(icon.of(context)),
           iconColor: context.colorScheme.onSurface,
           label: label,
-          width: 48,
-          height: 48,
+          width: size,
+          height: size,
           quality: GlassQuality.standard,
           settings: _tinted(context),
           onTap: onPressed,

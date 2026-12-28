@@ -1,6 +1,7 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:visa_world_map/design_system/app_icon.dart';
+import 'package:visa_world_map/design_system/glass.dart';
 import 'package:visa_world_map/design_system/ui_style.dart';
 import 'package:visa_world_map/l10n/l10n.dart';
 import 'package:visa_world_map/theme/theme_context.dart';
@@ -129,16 +130,57 @@ class DrawerCloseButton extends StatelessWidget {
   static const double size = 44;
 
   @override
-  Widget build(BuildContext context) => IconButton(
-    tooltip: context.l10n.closeButtonLabel,
-    constraints: const BoxConstraints.tightFor(width: size, height: size),
-    style: IconButton.styleFrom(
-      backgroundColor: context.colorScheme.surfaceContainerHigh,
-      foregroundColor: context.colorScheme.onSurface,
-      padding: EdgeInsets.zero,
-      side: glassEdge(context),
-    ),
-    icon: Icon(AppIcons.close.of(context), size: 18),
+  Widget build(BuildContext context) => DrawerIconButton(
+    icon: AppIcons.close,
+    label: context.l10n.closeButtonLabel,
     onPressed: () => context.pop(),
   );
+}
+
+/// A round button on a drawer: glass on Apple platforms, a Material button
+/// elsewhere.
+class DrawerIconButton extends StatelessWidget {
+  /// Creates the button.
+  const new({
+    required this.icon,
+    required this.label,
+    required this.onPressed,
+    super.key,
+  });
+
+  /// What it shows.
+  final AppIcon icon;
+
+  /// Name for screen readers and the tooltip.
+  final String label;
+
+  /// Called on tap.
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) => switch (UiStyle.of(context)) {
+    UiStyle.apple || UiStyle.appleDrawn => SizedBox.square(
+      dimension: DrawerCloseButton.size,
+      child: GlassIconButton(
+        icon: icon,
+        label: label,
+        onPressed: onPressed,
+        size: DrawerCloseButton.size,
+      ),
+    ),
+    UiStyle.material => IconButton(
+      tooltip: label,
+      constraints: const BoxConstraints.tightFor(
+        width: DrawerCloseButton.size,
+        height: DrawerCloseButton.size,
+      ),
+      style: IconButton.styleFrom(
+        backgroundColor: context.colorScheme.surfaceContainerHigh,
+        foregroundColor: context.colorScheme.onSurface,
+        padding: EdgeInsets.zero,
+      ),
+      icon: Icon(icon.of(context), size: 20),
+      onPressed: onPressed,
+    ),
+  };
 }

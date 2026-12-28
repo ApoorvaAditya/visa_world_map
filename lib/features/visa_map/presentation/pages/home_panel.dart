@@ -2,6 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:visa_world_map/design_system/app_icon.dart';
+import 'package:visa_world_map/design_system/drawer_scaffold.dart';
 import 'package:visa_world_map/design_system/glass.dart';
 import 'package:visa_world_map/features/places/presentation/l10n/place_names.dart';
 import 'package:visa_world_map/features/visa_map/domain/entities/map_view.dart';
@@ -51,9 +52,9 @@ class HomePanel extends HookWidget {
                         _Tab.countries => _Headline(view),
                         _Tab.documents => _Title(
                           l10n.tabDocuments,
-                          action: IconButton.filledTonal(
-                            tooltip: l10n.addDocument,
-                            icon: Icon(AppIcons.add.of(context)),
+                          action: DrawerIconButton(
+                            icon: AppIcons.add,
+                            label: l10n.addDocument,
                             onPressed: () =>
                                 const NewDocumentRoute().push<void>(context),
                           ),

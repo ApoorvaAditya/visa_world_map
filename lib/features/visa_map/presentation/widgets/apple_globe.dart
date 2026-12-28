@@ -48,8 +48,8 @@ class AppleGlobe extends HookWidget {
   /// Edges that something else covers.
   final EdgeInsets covered;
 
-  /// Called with the place under a tap, or with `None` for the sea.
-  final ValueChanged<Option<PlaceCode>> onSelected;
+  /// Called with the place under a tap.
+  final ValueChanged<PlaceCode> onSelected;
 
   @override
   Widget build(BuildContext context) {
@@ -136,12 +136,10 @@ class AppleGlobe extends HookWidget {
                       0.54 /
                       constraints.maxHeight /
                       _metresPerDegree;
-                  onSelected(
-                    placeAt(outline, (
-                      lat: point.latitude,
-                      lng: point.longitude,
-                    ), reach: perPixel * 20),
-                  );
+                  placeAt(outline, (
+                    lat: point.latitude,
+                    lng: point.longitude,
+                  ), reach: perPixel * 20).map(onSelected);
                 },
               ),
             ),

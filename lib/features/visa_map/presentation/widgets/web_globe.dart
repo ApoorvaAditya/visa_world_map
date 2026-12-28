@@ -45,8 +45,8 @@ class WebGlobe extends HookWidget {
   /// Edges that something else covers.
   final EdgeInsets covered;
 
-  /// Called with the place under a tap, or with `None` for the sea.
-  final ValueChanged<Option<PlaceCode>> onSelected;
+  /// Called with the place under a tap.
+  final ValueChanged<PlaceCode> onSelected;
 
   @override
   Widget build(BuildContext context) {
@@ -114,20 +114,16 @@ class WebGlobe extends HookWidget {
           page.value = page.value.shown();
         case {'type': 'failed'}:
           page.value = page.value.failedToShow();
-        case {'type': 'space'}:
-          onSelected(const None());
         case {
           'type': 'tap',
           'lat': final num lat,
           'lng': final num lng,
           'reach': final num reach,
         }:
-          onSelected(
-            placeAt(outline, (
-              lat: lat.toDouble(),
-              lng: lng.toDouble(),
-            ), reach: reach.toDouble()),
-          );
+          placeAt(outline, (
+            lat: lat.toDouble(),
+            lng: lng.toDouble(),
+          ), reach: reach.toDouble()).map(onSelected);
         case _:
       }
     }

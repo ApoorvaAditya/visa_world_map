@@ -25,6 +25,7 @@ Short records of the decisions this template is built on: what the situation was
 | 19 | [A solid drawer under Apple's own glass](0019-a-solid-drawer-under-apples-own-glass.md) |
 | 20 | [Visa advice is the map with one more visa](0020-visa-advice-is-the-map-with-one-more-visa.md) |
 | 21 | [Every page is a drawer over the map](0021-every-page-is-a-drawer-over-the-map.md) |
+| 22 | [Only the cross closes a page](0022-only-the-cross-closes-a-page.md) |
 
 ## Adding one
 

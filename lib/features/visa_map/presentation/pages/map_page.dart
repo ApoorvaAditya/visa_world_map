@@ -2,7 +2,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:fpdart/fpdart.dart' hide State;
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:visa_world_map/design_system/adaptive_buttons.dart';
 import 'package:visa_world_map/design_system/app_icon.dart';
@@ -232,18 +231,14 @@ class _MapWithControls extends HookWidget {
     );
   }
 
-  /// Opens the country under a tap in place of the one that is open. The sea
-  /// closes a country, but no other page.
-  void _select(BuildContext context, Option<PlaceCode> tapped) {
-    final country = tapped.map((code) => CountryRoute(code: code.value));
-    switch ((scene, country)) {
-      case (SceneCountry(), Some(value: final country)):
+  /// Opens the country under a tap, in place of the one that is open.
+  void _select(BuildContext context, PlaceCode code) {
+    final country = CountryRoute(code: code.value);
+    switch (scene) {
+      case SceneCountry():
         country.replace(context);
-      case (_, Some(value: final country)):
+      case SceneToday() || SceneLater() || SceneWithVisa():
         country.push<void>(context).ignore();
-      case (SceneCountry(), None()):
-        context.pop();
-      case (_, None()):
     }
   }
 }

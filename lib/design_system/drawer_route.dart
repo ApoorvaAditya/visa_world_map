@@ -8,7 +8,7 @@ enum DrawerKind {
   /// at one of three heights.
   map,
 
-  /// It covers the globe. Pulling it down closes it.
+  /// It covers the globe, until its cross closes it.
   page,
 }
 
@@ -69,7 +69,8 @@ class DrawerPage<T> extends Page<T> {
 
 /// Brings up a [DrawerPage].
 ///
-/// Drawers stay where they are while others cover them, with all they hold.
+/// Drawers keep all they hold while others cover them, but get out of sight.
+/// Only their cross closes them, and what the platform has for going back.
 /// Nothing lies between a [DrawerKind.map] drawer and the globe, so the globe
 /// can still be touched.
 class DrawerRoute<T> extends PageRoute<T> {
@@ -85,6 +86,28 @@ class DrawerRoute<T> extends PageRoute<T> {
   DrawerPage<T>? get _page => switch (settings) {
     final DrawerPage<T> page => page,
     _ => null,
+  };
+
+  /// How far a [DrawerKind.map] drawer has come up over this one, also when a
+  /// [DrawerKind.page] lies between them.
+  final ProxyAnimation _covered = ProxyAnimation();
+
+  @override
+  void didChangeNext(Route<dynamic>? nextRoute) {
+    super.didChangeNext(nextRoute);
+    _follow(nextRoute);
+  }
+
+  @override
+  void didPopNext(Route<dynamic> nextRoute) {
+    super.didPopNext(nextRoute);
+    _follow(null);
+  }
+
+  void _follow(Route<dynamic>? next) => _covered.parent = switch (next) {
+    DrawerRoute(_page: DrawerPage(kind: DrawerKind.page), :final _covered) =>
+      _covered,
+    _ => secondaryAnimation,
   };
 
   @override
@@ -118,7 +141,7 @@ class DrawerRoute<T> extends PageRoute<T> {
   Widget buildModalBarrier() => switch (_page?.kind) {
     DrawerKind.page => _Dim(
       shown: animation ?? kAlwaysCompleteAnimation,
-      covered: secondaryAnimation ?? kAlwaysDismissedAnimation,
+      covered: _covered,
     ),
     DrawerKind.map || null => const SizedBox.shrink(),
   };
@@ -142,21 +165,19 @@ class DrawerRoute<T> extends PageRoute<T> {
   ) {
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
     return AnimatedBuilder(
-      animation: Listenable.merge([animation, secondaryAnimation]),
+      animation: Listenable.merge([animation, _covered]),
       builder: (context, child) => FractionalTranslation(
         translation: Offset(
           0,
           (reduceMotion ? 0 : 1 - _eased(animation)) +
               switch (_page?.kind) {
                 // It may be higher than the one that comes.
-                DrawerKind.page when !reduceMotion => _eased(
-                  secondaryAnimation,
-                ),
+                DrawerKind.page when !reduceMotion => _eased(_covered),
                 // Out of sight, but still there: native controls that leave
                 // the tree play their entrance again when they come back.
                 DrawerKind.page ||
                 DrawerKind.map ||
-                null => secondaryAnimation.isCompleted ? 1 : 0,
+                null => _covered.isCompleted ? 1 : 0,
               },
         ),
         child: child,
@@ -173,8 +194,7 @@ class DrawerRoute<T> extends PageRoute<T> {
           .transform(animation.value);
 }
 
-/// Darkens the globe behind a [DrawerKind.page] and closes the page when
-/// tapped.
+/// Darkens the globe behind a [DrawerKind.page] and keeps touches from it.
 class _Dim extends StatelessWidget {
   const new({required this.shown, required this.covered});
 
@@ -195,8 +215,7 @@ class _Dim extends StatelessWidget {
             opacity: shown,
             child: ModalBarrier(
               color: Theme.of(context).colorScheme.scrim.withValues(alpha: 0.5),
-              semanticsLabel: MaterialLocalizations.of(context)
-                  .modalBarrierDismissLabel,
+              dismissible: false,
             ),
           ),
         );

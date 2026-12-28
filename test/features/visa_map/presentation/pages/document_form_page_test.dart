@@ -133,7 +133,7 @@ void main() {
     await tester.enterText(find.byType(TextField), 'atlantis');
     await tester.pumpAndSettle();
     expect(find.textContaining('No country matches'), findsOneWidget);
-    await tester.tapAt(const Offset(20, 10));
+    await tester.tap(find.byTooltip('Close').last);
     await tester.pumpAndSettle();
     expect(find.text('Choose a country'), findsOneWidget);
 

@@ -1,6 +1,6 @@
 # 21. Every page is a drawer over the map
 
-Status: accepted. Supersedes the date preview of the timeline, and the large titles and the Material web of [19](0019-a-solid-drawer-under-apples-own-glass.md).
+Status: accepted. Supersedes the date preview of the timeline, and the large titles and the Material web of [19](0019-a-solid-drawer-under-apples-own-glass.md). How pages close is amended by [22](0022-only-the-cross-closes-a-page.md).
 
 ## Context
 

@@ -108,6 +108,8 @@ void main() {
         const SettingsState.ready(AppSettings.defaults),
         theme: AppTheme.standard().copyWith(platform: platform),
       );
+      // Apple's buttons take a moment to appear.
+      await tester.pump(const Duration(seconds: 1));
       final rows = find.byType(GroupedRow);
       for (var index = 0; index < MapPalette.values.length; index++) {
         final row = tester.getRect(rows.at(index));

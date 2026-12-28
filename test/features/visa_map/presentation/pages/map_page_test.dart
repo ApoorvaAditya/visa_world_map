@@ -102,7 +102,7 @@ void main() {
     expect(globe.fillOf('LKA'), fill(MapColors.greenToRed.onArrival));
   });
 
-  testWidgets('a tap on a country opens it, a tap on the sea closes it', (
+  testWidgets('a tap on a country opens it, a tap on the sea does nothing', (
     tester,
   ) async {
     final app = MapApp(right(data), documents: [india]);
@@ -114,7 +114,10 @@ void main() {
 
     FakeGlobe.current.tap(14, 88);
     await tester.pumpAndSettle();
-    expect(app.router.state.uri.path, '/');
+    expect(app.router.state.uri.path, '/country/IND');
+
+    await tester.tap(find.byTooltip('Close').last);
+    await tester.pumpAndSettle();
     expect(FakeGlobe.current.last('select')['code'], isNull);
   });
 
@@ -179,14 +182,6 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(GlassSheet), findsNothing);
     expect(FakeGlobe.current.count('shapes'), shapes);
-  });
-
-  testWidgets('a tap next to the globe closes what is open', (tester) async {
-    final app = MapApp(right(data), documents: [india]);
-    await app.pump(tester, size: wide, location: '/country/JPN');
-    FakeGlobe.current.say({'type': 'space'});
-    await tester.pumpAndSettle();
-    expect(app.router.state.uri.path, '/');
   });
 
   testWidgets('says when there can be no globe', (tester) async {

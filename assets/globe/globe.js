@@ -114,7 +114,7 @@ window.addEventListener('message', (event) => {
 
 map.on('click', ({ point, lngLat }) => {
   // Next to the globe the library answers with the nearest point on it.
-  if (map.project(lngLat).dist(point) > 2) return send({ type: 'space' });
+  if (map.project(lngLat).dist(point) > 2) return;
   send({
     type: 'tap',
     lat: lngLat.lat,

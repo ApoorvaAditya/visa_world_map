@@ -123,24 +123,41 @@ void main() {
     expect(topOf(tester, HomePanel), greaterThan(screen * 0.7));
   });
 
-  testWidgets('settings are pulled down to close, once', (tester) async {
+  testWidgets('only the cross closes a page', (tester) async {
     final app = await open(tester);
-    await push(tester, app, '/country/MEX');
     await push(tester, app, '/search');
-    expect(topOf(tester, SearchPage), lessThan(screen * 0.2));
+    final top = topOf(tester, SearchPage);
+    expect(top, lessThan(screen * 0.2));
     await drag(tester, SearchPage, 600);
-    expect(find.byType(SearchPage), findsNothing);
-    expect(find.byType(CountryPanel), findsOneWidget);
-    expect(app.router.state.uri.path, '/country/MEX');
-  });
-
-  testWidgets('a tap on the dimmed globe closes a page', (tester) async {
-    final app = await open(tester);
-    await push(tester, app, '/search');
     await tester.tapAt(const Offset(195, 60));
     await tester.pumpAndSettle();
-    expect(find.byType(SearchPage), findsNothing);
+    expect(topOf(tester, SearchPage), closeTo(top, 1));
+    expect(app.router.state.uri.path, '/search');
+    await tester.tap(find.byTooltip('Close').last);
+    await tester.pumpAndSettle();
     expect(app.router.state.uri.path, '/');
+  });
+
+  testWidgets('a country found by name can be lowered to see the globe', (
+    tester,
+  ) async {
+    final app = await open(tester);
+    await push(tester, app, '/search');
+    await push(tester, app, '/country/MEX');
+    // No drawer below it stays in sight.
+    expect(topOf(tester, HomePanel), greaterThanOrEqualTo(screen));
+    await drag(tester, CountryPanel, 300);
+    expect(topOf(tester, CountryPanel), greaterThan(screen * 0.7));
+    expect(topOf(tester, HomePanel), greaterThanOrEqualTo(screen));
+
+    await tester.tap(find.byTooltip('Close').last);
+    await tester.pumpAndSettle();
+    expect(app.router.state.uri.path, '/search');
+    await tester.tap(find.byTooltip('Close').last);
+    await tester.pumpAndSettle();
+    // As low as the country was.
+    expect(topOf(tester, HomePanel), greaterThan(screen * 0.7));
+    expect(topOf(tester, HomePanel), lessThan(screen));
   });
 
   testWidgets('a country found by name lies over the search', (tester) async {
@@ -175,17 +192,6 @@ void main() {
     await tester.tap(find.byIcon(Icons.settings_outlined));
     await tester.pumpAndSettle();
     expect(app.router.state.uri.path, '/settings');
-  });
-
-  testWidgets('the sea closes a country, but nothing else', (tester) async {
-    final app = await open(tester);
-    await push(tester, app, '/country/MEX');
-    FakeGlobe.current.tap(14, 88);
-    await tester.pumpAndSettle();
-    expect(app.router.state.uri.path, '/');
-    FakeGlobe.current.tap(14, 88);
-    await tester.pumpAndSettle();
-    expect(app.router.state.uri.path, '/');
   });
 
   testWidgets('an address has the lists under it', (tester) async {
