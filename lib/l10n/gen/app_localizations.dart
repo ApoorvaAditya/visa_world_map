@@ -1271,6 +1271,24 @@ abstract class AppLocalizations {
   /// **'Borders are simplified and take no position on disputes.'**
   String get aboutBorders;
 
+  /// Header above links that explain more about travel documents.
+  ///
+  /// In en, this message translates to:
+  /// **'Further reading'**
+  String get aboutReadingSection;
+
+  /// A link to the Wikipedia article on holding more than one citizenship.
+  ///
+  /// In en, this message translates to:
+  /// **'Multiple citizenship'**
+  String get aboutCitizenship;
+
+  /// Under the link to the article on multiple citizenship.
+  ///
+  /// In en, this message translates to:
+  /// **'Wikipedia: which countries let you hold more than one citizenship.'**
+  String get aboutCitizenshipSource;
+
   /// Shown when a web page cannot be opened.
   ///
   /// In en, this message translates to:
@@ -1292,8 +1310,14 @@ abstract class AppLocalizations {
   /// Title of the section that recommends which visa or residence permit to get next, and later passports.
   ///
   /// In en, this message translates to:
-  /// **'Your next document'**
+  /// **'Plan'**
   String get planTitle;
+
+  /// Under the title of the plan: what it suggests.
+  ///
+  /// In en, this message translates to:
+  /// **'Your next passport, visa or permit'**
+  String get planSubtitle;
 
   /// Stands in for recommendations before there is a passport.
   ///
@@ -1480,6 +1504,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Where your {document} helps'**
   String impactBanner(String document);
+
+  /// On the page about a document that has expired: the places below are what it changed on its last day.
+  ///
+  /// In en, this message translates to:
+  /// **'On {date}, its last day, this is what it did for you.'**
+  String impactPast(String date);
+
+  /// On the page about a document that has expired and never opened anything that your other documents did not.
+  ///
+  /// In en, this message translates to:
+  /// **'Even on its last day, it made no difference to where you could go.'**
+  String get impactPastNone;
+
+  /// Above the places that an expired document let you enter without an embassy visa.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Opened 1 place} other{Opened {count} places}}'**
+  String impactOpened(int count);
+
+  /// Above the places that an expired document made easier to enter.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Made 1 place easier} other{Made {count} places easier}}'**
+  String impactEased(int count);
+
+  /// Above the places where an expired document only changed the length of the stay.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Changed how long you could stay in 1 place} other{Changed how long you could stay in {count} places}}'**
+  String impactStayed(int count);
+
+  /// Over the globe, which shows only the places where one expired document made a difference on its last day. The document is a phrase such as "United States visa".
+  ///
+  /// In en, this message translates to:
+  /// **'Where your {document} helped'**
+  String impactBannerPast(String document);
 
   /// Why access changed: the first day of a document.
   ///

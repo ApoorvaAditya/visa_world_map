@@ -106,10 +106,41 @@ void main() {
       expect(colorOf(tester, 'BRA'), colorFor(tester, AccessStatus.home));
     });
 
-    testWidgets('says when it changes nothing', (tester) async {
+    testWidgets('that has expired shows where it helped', (tester) async {
       final old = visaOf('USA', expiry: '2015-01-01');
       await open(tester, [india, old], '/documents/${old.id.value}');
       expect(on(DocumentPage, find.text('Expired on Jan 1, 2015')), findsOne);
+      expect(find.textContaining('its last day, this is'), findsOneWidget);
+      expect(find.text('Where your United States visa helped'), findsOne);
+      expect(on(DocumentPage, find.textContaining('Opened ')), findsOne);
+      expect(colorOf(tester, 'MEX'), colorFor(tester, AccessStatus.noVisa));
+    });
+
+    testWidgets('that has expired may have done nothing', (tester) async {
+      final old = visaOf('USA', expiry: '2015-01-01');
+      final both = [
+        india,
+        old,
+        Visa(
+          id: idOf('renewed'),
+          issuer: old.issuer,
+          validity: validityOf(issued: '2010-01-01'),
+          entries: VisaEntries.multiple,
+        ),
+      ];
+      await open(tester, both, '/documents/${old.id.value}');
+      expect(find.textContaining('Even on its last day'), findsOneWidget);
+      expect(find.byType(MapBanner), findsNothing);
+    });
+
+    testWidgets('says when it changes nothing', (tester) async {
+      final twin = Visa(
+        id: idOf('twin'),
+        issuer: visa.issuer,
+        validity: validityOf(issued: '2017-02-15', expiry: '2027-02-14'),
+        entries: VisaEntries.multiple,
+      );
+      await open(tester, [india, visa, twin], '/documents/${visa.id.value}');
       expect(find.textContaining('makes no difference'), findsOneWidget);
       expect(find.byType(MapBanner), findsNothing);
     });

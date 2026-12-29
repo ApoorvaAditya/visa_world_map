@@ -92,12 +92,13 @@ extension DocumentImpactPatterns on DocumentImpact {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( ImpactOnEverything value)?  everything,TResult Function( ImpactOnPlaces value)?  places,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( ImpactOnEverything value)?  everything,TResult Function( ImpactOnPlaces value)?  places,TResult Function( ImpactInPast value)?  past,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case ImpactOnEverything() when everything != null:
 return everything(_that);case ImpactOnPlaces() when places != null:
-return places(_that);case _:
+return places(_that);case ImpactInPast() when past != null:
+return past(_that);case _:
   return orElse();
 
 }
@@ -115,12 +116,13 @@ return places(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( ImpactOnEverything value)  everything,required TResult Function( ImpactOnPlaces value)  places,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( ImpactOnEverything value)  everything,required TResult Function( ImpactOnPlaces value)  places,required TResult Function( ImpactInPast value)  past,}){
 final _that = this;
 switch (_that) {
 case ImpactOnEverything():
 return everything(_that);case ImpactOnPlaces():
-return places(_that);}
+return places(_that);case ImpactInPast():
+return past(_that);}
 }
 /// A variant of `map` that fallback to returning `null`.
 ///
@@ -134,12 +136,13 @@ return places(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( ImpactOnEverything value)?  everything,TResult? Function( ImpactOnPlaces value)?  places,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( ImpactOnEverything value)?  everything,TResult? Function( ImpactOnPlaces value)?  places,TResult? Function( ImpactInPast value)?  past,}){
 final _that = this;
 switch (_that) {
 case ImpactOnEverything() when everything != null:
 return everything(_that);case ImpactOnPlaces() when places != null:
-return places(_that);case _:
+return places(_that);case ImpactInPast() when past != null:
+return past(_that);case _:
   return null;
 
 }
@@ -156,11 +159,12 @@ return places(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( Passport passport,  List<PlaceChange> changes)?  everything,TResult Function( TravelDocument document,  List<PlaceChange> changes)?  places,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( Passport passport,  List<PlaceChange> changes)?  everything,TResult Function( TravelDocument document,  List<PlaceChange> changes)?  places,TResult Function( TravelDocument document,  CalendarDate day,  List<PlaceChange> changes)?  past,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case ImpactOnEverything() when everything != null:
 return everything(_that.passport,_that.changes);case ImpactOnPlaces() when places != null:
-return places(_that.document,_that.changes);case _:
+return places(_that.document,_that.changes);case ImpactInPast() when past != null:
+return past(_that.document,_that.day,_that.changes);case _:
   return orElse();
 
 }
@@ -178,11 +182,12 @@ return places(_that.document,_that.changes);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( Passport passport,  List<PlaceChange> changes)  everything,required TResult Function( TravelDocument document,  List<PlaceChange> changes)  places,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( Passport passport,  List<PlaceChange> changes)  everything,required TResult Function( TravelDocument document,  List<PlaceChange> changes)  places,required TResult Function( TravelDocument document,  CalendarDate day,  List<PlaceChange> changes)  past,}) {final _that = this;
 switch (_that) {
 case ImpactOnEverything():
 return everything(_that.passport,_that.changes);case ImpactOnPlaces():
-return places(_that.document,_that.changes);}
+return places(_that.document,_that.changes);case ImpactInPast():
+return past(_that.document,_that.day,_that.changes);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -196,11 +201,12 @@ return places(_that.document,_that.changes);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( Passport passport,  List<PlaceChange> changes)?  everything,TResult? Function( TravelDocument document,  List<PlaceChange> changes)?  places,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( Passport passport,  List<PlaceChange> changes)?  everything,TResult? Function( TravelDocument document,  List<PlaceChange> changes)?  places,TResult? Function( TravelDocument document,  CalendarDate day,  List<PlaceChange> changes)?  past,}) {final _that = this;
 switch (_that) {
 case ImpactOnEverything() when everything != null:
 return everything(_that.passport,_that.changes);case ImpactOnPlaces() when places != null:
-return places(_that.document,_that.changes);case _:
+return places(_that.document,_that.changes);case ImpactInPast() when past != null:
+return past(_that.document,_that.day,_that.changes);case _:
   return null;
 
 }
@@ -353,6 +359,93 @@ class _$ImpactOnPlacesCopyWithImpl<$Res>
   return _then(ImpactOnPlaces(
 null == document ? _self.document : document // ignore: cast_nullable_to_non_nullable
 as TravelDocument,null == changes ? _self._changes : changes // ignore: cast_nullable_to_non_nullable
+as List<PlaceChange>,
+  ));
+}
+
+/// Create a copy of DocumentImpact
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$TravelDocumentCopyWith<$Res> get document {
+  
+  return $TravelDocumentCopyWith<$Res>(_self.document, (value) {
+    return _then(_self.copyWith(document: value));
+  });
+}
+}
+
+/// @nodoc
+
+
+class ImpactInPast extends DocumentImpact {
+  const ImpactInPast(this.document, this.day,  List<PlaceChange> changes): _changes = changes,super._();
+  
+
+ final  TravelDocument document;
+ final  CalendarDate day;
+ final  List<PlaceChange> _changes;
+@override List<PlaceChange> get changes {
+  if (_changes is EqualUnmodifiableListView) return _changes;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_changes);
+}
+
+
+/// Create a copy of DocumentImpact
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$ImpactInPastCopyWith<ImpactInPast> get copyWith => _$ImpactInPastCopyWithImpl<ImpactInPast>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is ImpactInPast&&(identical(other.document, document) || other.document == document)&&(identical(other.day, day) || other.day == day)&&const DeepCollectionEquality().equals(other.changes, _changes));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,document,day,const DeepCollectionEquality().hash(_changes));
+}
+
+@override
+String toString() {
+    return 'DocumentImpact.past(document: $document, day: $day, changes: $changes)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $ImpactInPastCopyWith<$Res> implements $DocumentImpactCopyWith<$Res> {
+  factory $ImpactInPastCopyWith(ImpactInPast value, $Res Function(ImpactInPast) _then) = _$ImpactInPastCopyWithImpl;
+@override @useResult
+$Res call({
+ TravelDocument document, CalendarDate day, List<PlaceChange> changes
+});
+
+
+$TravelDocumentCopyWith<$Res> get document;
+
+}
+/// @nodoc
+class _$ImpactInPastCopyWithImpl<$Res>
+    implements $ImpactInPastCopyWith<$Res> {
+  _$ImpactInPastCopyWithImpl(this._self, this._then);
+
+  final ImpactInPast _self;
+  final $Res Function(ImpactInPast) _then;
+
+/// Create a copy of DocumentImpact
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? document = null,Object? day = null,Object? changes = null,}) {
+  return _then(ImpactInPast(
+null == document ? _self.document : document // ignore: cast_nullable_to_non_nullable
+as TravelDocument,null == day ? _self.day : day // ignore: cast_nullable_to_non_nullable
+as CalendarDate,null == changes ? _self._changes : changes // ignore: cast_nullable_to_non_nullable
 as List<PlaceChange>,
   ));
 }

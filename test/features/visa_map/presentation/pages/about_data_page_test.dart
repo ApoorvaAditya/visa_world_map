@@ -56,6 +56,18 @@ void main() {
     verify(() => links.openWebLink(url)).called(1);
   });
 
+  testWidgets('opens the article on multiple citizenship', (tester) async {
+    final links = MockUrlService();
+    final url = multipleCitizenship.toNullable()!;
+    when(() => links.openWebLink(url)).thenAnswer((_) async => right(unit));
+    await pump(tester, links: links);
+    await tester.ensureVisible(find.text('Multiple citizenship'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Multiple citizenship'));
+    await tester.pumpAndSettle();
+    verify(() => links.openWebLink(url)).called(1);
+  });
+
   testWidgets('names the source of the map while there are no rules', (
     tester,
   ) async {

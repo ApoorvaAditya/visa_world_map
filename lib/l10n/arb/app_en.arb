@@ -1101,6 +1101,18 @@
   "@aboutBorders": {
     "description": "Below the sources of the map."
   },
+  "aboutReadingSection": "Further reading",
+  "@aboutReadingSection": {
+    "description": "Header above links that explain more about travel documents."
+  },
+  "aboutCitizenship": "Multiple citizenship",
+  "@aboutCitizenship": {
+    "description": "A link to the Wikipedia article on holding more than one citizenship."
+  },
+  "aboutCitizenshipSource": "Wikipedia: which countries let you hold more than one citizenship.",
+  "@aboutCitizenshipSource": {
+    "description": "Under the link to the article on multiple citizenship."
+  },
   "linkError": "The link couldn't be opened.",
   "@linkError": {
     "description": "Shown when a web page cannot be opened."
@@ -1113,9 +1125,13 @@
   "@tabPlan": {
     "description": "Section that recommends which visa to get next."
   },
-  "planTitle": "Your next document",
+  "planTitle": "Plan",
   "@planTitle": {
     "description": "Title of the section that recommends which visa or residence permit to get next, and later passports."
+  },
+  "planSubtitle": "Your next passport, visa or permit",
+  "@planSubtitle": {
+    "description": "Under the title of the plan: what it suggests."
   },
   "planNoPassport": "Add your passport to see which visa or residence permit would open the most places.",
   "@planNoPassport": {
@@ -1333,6 +1349,55 @@
   "impactBanner": "Where your {document} helps",
   "@impactBanner": {
     "description": "Over the globe, which shows only the places where one document makes a difference. The document is a phrase such as \"United States visa\".",
+    "placeholders": {
+      "document": {
+        "type": "String"
+      }
+    }
+  },
+  "impactPast": "On {date}, its last day, this is what it did for you.",
+  "@impactPast": {
+    "description": "On the page about a document that has expired: the places below are what it changed on its last day.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "impactPastNone": "Even on its last day, it made no difference to where you could go.",
+  "@impactPastNone": {
+    "description": "On the page about a document that has expired and never opened anything that your other documents did not."
+  },
+  "impactOpened": "{count, plural, =1{Opened 1 place} other{Opened {count} places}}",
+  "@impactOpened": {
+    "description": "Above the places that an expired document let you enter without an embassy visa.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "impactEased": "{count, plural, =1{Made 1 place easier} other{Made {count} places easier}}",
+  "@impactEased": {
+    "description": "Above the places that an expired document made easier to enter.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "impactStayed": "{count, plural, =1{Changed how long you could stay in 1 place} other{Changed how long you could stay in {count} places}}",
+  "@impactStayed": {
+    "description": "Above the places where an expired document only changed the length of the stay.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "impactBannerPast": "Where your {document} helped",
+  "@impactBannerPast": {
+    "description": "Over the globe, which shows only the places where one expired document made a difference on its last day. The document is a phrase such as \"United States visa\".",
     "placeholders": {
       "document": {
         "type": "String"

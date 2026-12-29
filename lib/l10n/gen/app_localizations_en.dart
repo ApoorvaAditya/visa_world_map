@@ -851,6 +851,16 @@ class AppLocalizationsEn extends AppLocalizations {
       'Borders are simplified and take no position on disputes.';
 
   @override
+  String get aboutReadingSection => 'Further reading';
+
+  @override
+  String get aboutCitizenship => 'Multiple citizenship';
+
+  @override
+  String get aboutCitizenshipSource =>
+      'Wikipedia: which countries let you hold more than one citizenship.';
+
+  @override
   String get linkError => 'The link couldn\'t be opened.';
 
   @override
@@ -861,7 +871,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tabPlan => 'Plan';
 
   @override
-  String get planTitle => 'Your next document';
+  String get planTitle => 'Plan';
+
+  @override
+  String get planSubtitle => 'Your next passport, visa or permit';
 
   @override
   String get planNoPassport =>
@@ -1064,6 +1077,53 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String impactBanner(String document) {
     return 'Where your $document helps';
+  }
+
+  @override
+  String impactPast(String date) {
+    return 'On $date, its last day, this is what it did for you.';
+  }
+
+  @override
+  String get impactPastNone =>
+      'Even on its last day, it made no difference to where you could go.';
+
+  @override
+  String impactOpened(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Opened $count places',
+      one: 'Opened 1 place',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String impactEased(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Made $count places easier',
+      one: 'Made 1 place easier',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String impactStayed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Changed how long you could stay in $count places',
+      one: 'Changed how long you could stay in 1 place',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String impactBannerPast(String document) {
+    return 'Where your $document helped';
   }
 
   @override

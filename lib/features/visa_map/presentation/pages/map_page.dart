@@ -171,11 +171,17 @@ class _MapWithControls extends HookWidget {
       ),
       SceneDocument(:final id) => documentImpact(view, id).match(
         () => null,
-        (impact) => impact.changes.isEmpty
-            ? null
-            : context.l10n.impactBanner(
-                impact.subject.inSentence(context.l10n, context.placeNames),
-              ),
+        (impact) => switch ((
+          impact,
+          impact.subject.inSentence(context.l10n, context.placeNames),
+        )) {
+          (DocumentImpact(changes: []), _) => null,
+          (ImpactInPast(), final document) => context.l10n.impactBannerPast(
+            document,
+          ),
+          (ImpactOnEverything() || ImpactOnPlaces(), final document) =>
+            context.l10n.impactBanner(document),
+        },
       ),
     };
     return Stack(
