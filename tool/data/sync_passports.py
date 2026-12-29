@@ -381,6 +381,7 @@ def main(argv=None):
         text = text[:60_000] + "\n\n… cut here: the full report is in the run's summary.\n"
     if args.report:
         Path(args.report).write_text(text)
+        print(text)  # also in the run's log
         if summary := os.environ.get("GITHUB_STEP_SUMMARY"):
             with open(summary, "a") as file:
                 file.write("\n".join(lines) + "\n")
