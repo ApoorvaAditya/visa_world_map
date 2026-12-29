@@ -1,6 +1,6 @@
 # Data conversion scripts
 
-One-time conversions, Python standard library only. The app never runs them;
+Conversions, Python standard library only. The app never runs them;
 their output in `assets/` is committed. Keep them to refresh the data or to
 add another passport.
 
@@ -49,12 +49,45 @@ python3 -I tool/data/build_passport.py /tmp/ind.html IND 1391489597 2026-12-14
 | `tool/data/curated/<passport>.json` | hand | rules that sit in Wikipedia's prose: what other visas and permits unlock (`perks`), what a way in asks for besides the passport (`conditions`), where a note corrects its own row (`options`), and announced changes with a date (`changes`) |
 | `assets/data/passports/<passport>.json` | script | the page's tables plus the curated rules |
 | `assets/data/passports/index.json` | hand | passports that have data |
+| `tool/data/sources.json` | hand | the Wikipedia page of each passport |
 
 The script stops on any status, place or length of stay it does not know. Add
 it to the table in the script or to `countries.json`; do not guess.
 
 To add a passport: download its page, write its curated file, run the script,
-and add the code to `index.json`. No app code changes.
+and add the code to `index.json` and its page's title to `sources.json`. No app
+code changes.
+
+## Weekly sync
+
+`.github/workflows/visa-data-sync.yml` runs `sync_passports.py` every Monday
+(and by hand, with *force* to rebuild unchanged pages after editing a curated
+file):
+
+```bash
+python3 -I tool/data/sync_passports.py check            # changed=true|false
+python3 -I tool/data/sync_passports.py update --report /tmp/report.md \
+    [--model qwen2.5:3b]                                 # needs `ollama serve`
+python3 -I -m unittest discover -s tool/data -p "test_*.py"
+```
+
+1. One MediaWiki API call per 50 pages gets each page's latest revision. A
+   page whose revision is the one in its file's `source.url` is skipped.
+2. A changed page is downloaded at that revision and converted by
+   `build_passport.py`, with the revision's date as `source.date`. If the
+   script stops, the old file is kept and the run fails (GitHub emails you).
+3. With `--model`, Qwen 2.5 3B on Ollama reads each place's new notes and
+   drafts perks in the curated format. A draft must quote the notes word for
+   word and name only known countries, or it is dropped. Drafts go into the
+   report only: copy what is right into `curated/<passport>.json` by hand.
+4. The report becomes the text of one pull request on the branch
+   `visa-data-sync`: each place that changed, Wikipedia's diff, and the
+   hand-written rules on those places to read again.
+
+One-time setup: Settings > Actions > General > Workflow permissions, choose
+*Read and write permissions* and tick *Allow GitHub Actions to create and
+approve pull requests*. A pull request opened by the workflow does not start
+CI on its own: close and reopen it to run the checks.
 
 Choices made for the Indian passport:
 
