@@ -89,6 +89,11 @@ One-time setup: Settings > Actions > General > Workflow permissions, choose
 approve pull requests*. A pull request opened by the workflow does not start
 CI on its own: close and reopen it to run the checks.
 
+A pull request that changes `tool/data/`, `countries.json` or a passport file
+runs the sync once against the live pages with *force*, but opens no data pull
+request: its report is in the run's summary, and the rebuilt files are the
+run's `visa-data-sync-test` artifact.
+
 Choices made for the Indian passport:
 
 - A row's own note wins over the page's "Visa exemptions" lists. Singapore and

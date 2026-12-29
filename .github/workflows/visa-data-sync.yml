@@ -13,18 +13,26 @@ on:
         description: Rebuild every passport, even if its page has not changed
         type: boolean
         default: false
+  # A pull request that changes the sync or the data runs it once against the
+  # live page, without opening a data pull request: the run is the check.
+  pull_request:
+    paths:
+      - .github/workflows/visa-data-sync.yml
+      - tool/data/**
+      - assets/data/countries.json
+      - assets/data/passports/**
 
 permissions:
   contents: write
   pull-requests: write
 
 concurrency:
-  group: visa-data-sync
+  group: visa-data-sync-${{ github.event_name }}
   cancel-in-progress: false
 
 env:
   OLLAMA_MODEL: qwen2.5:3b
-  FORCE: ${{ inputs.force && '--force' || '' }}
+  FORCE: ${{ (inputs.force || github.event_name == 'pull_request') && '--force' || '' }}
 
 jobs:
   sync:
@@ -73,7 +81,7 @@ jobs:
           --model "$OLLAMA_MODEL" --report "$RUNNER_TEMP/report.md"
 
       - name: Open or update the pull request
-        if: steps.check.outputs.changed == 'true'
+        if: steps.check.outputs.changed == 'true' && github.event_name != 'pull_request'
         uses: peter-evans/create-pull-request@v7
         with:
           branch: visa-data-sync
@@ -83,6 +91,15 @@ jobs:
           commit-message: "data: weekly Wikipedia sync of visa rules"
           title: "data: weekly Wikipedia sync of visa rules"
           body-path: ${{ runner.temp }}/report.md
+
+      - name: Keep what the test run made
+        if: steps.check.outputs.changed == 'true' && github.event_name == 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: visa-data-sync-test
+          path: |
+            ${{ runner.temp }}/report.md
+            assets/data/passports/*.json
 
       # A page that the converter could not read keeps its old data; failing
       # the run makes GitHub send an email about it.
