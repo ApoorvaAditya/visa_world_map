@@ -32,7 +32,7 @@ The repo is a **pub workspace**: the app at the root plus packages in
 ├── docs/                      # architecture.md (diagrams), adr/ (decisions)
 ├── .githooks/pre-commit       # format + analyze (opt in: tool/install_hooks.dart)
 ├── mason.yaml, flutter_native_splash.yaml, l10n.yaml
-└── .github/                   # workflows (ci, release) and dependabot.yml
+└── .github/                   # workflows (ci, release, visa-data-sync), dependabot.yml
 ```
 
 The app uses two optional capability packages in `packages/`: `app_responsive`
@@ -791,6 +791,13 @@ secrets. Keep the symbol artifacts of every shipped build.
 - **build** (main only): web, Android (debug APK: a release build needs the
   signing key), Linux, Windows, macOS, iOS (no codesign) with
   `config/production.json` and `--flavor production` where flavors exist.
+
+## Visa data sync (`.github/workflows/visa-data-sync.yml`)
+
+Mondays, and by hand: checks the Wikipedia revision of each passport, rebuilds
+a changed one with `tool/data/build_passport.py` and opens a pull request on
+`visa-data-sync` (never a push to `main`). A page the converter cannot read
+keeps its old data and fails the run. See `tool/data/README.md` and ADR 0026.
 
 ## References
 
