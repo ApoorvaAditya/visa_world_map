@@ -23,7 +23,7 @@ class AccessBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final parts = [
-      for (final status in [AccessStatus.covered, ...AccessStatus.groups])
+      for (final status in AccessStatus.shown)
         if (_countOf(status) case final count
             when count > 0 || view.filter.contains(status))
           (status, count),

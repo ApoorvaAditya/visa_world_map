@@ -161,10 +161,8 @@ abstract class MapView with _$MapView {
       access.values.where((answer) => answer.status.group == status).length;
 
   /// How many places the rules have an answer for.
-  int get total => [
-    AccessStatus.covered,
-    ...AccessStatus.groups,
-  ].fold(0, (sum, status) => sum + countOf(status));
+  int get total =>
+      AccessStatus.shown.fold(0, (sum, status) => sum + countOf(status));
 
   /// Places you can enter without an embassy visit.
   int get reachable =>

@@ -243,3 +243,15 @@ abstract class Timeline with _$Timeline {
   Option<TimelineEntry> on(CalendarDate date) =>
       [...past, ...upcoming].where((entry) => entry.date == date).firstOption;
 }
+
+/// Every place you can enter with [access] without an embassy visit, as a
+/// change from not being set: what a first passport opens.
+List<PlaceChange> placesOpenedBy(Map<PlaceCode, PlaceAccess> access) => [
+  for (final MapEntry(key: place, value: after) in access.entries)
+    if (after.status.isReachable)
+      ?PlaceChange.between(
+        place,
+        before: PlaceAccess.notSet,
+        after: after,
+      ).toNullable(),
+];

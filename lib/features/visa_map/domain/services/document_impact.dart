@@ -4,7 +4,6 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:visa_world_map/features/travel_documents/domain/entities/travel_document.dart';
 import 'package:visa_world_map/features/travel_documents/domain/value_objects/calendar_date.dart';
 import 'package:visa_world_map/features/visa_map/domain/entities/map_view.dart';
-import 'package:visa_world_map/features/visa_map/domain/entities/place_access.dart';
 import 'package:visa_world_map/features/visa_map/domain/entities/timeline_entry.dart';
 import 'package:visa_world_map/features/visa_map/domain/services/access_on.dart';
 
@@ -61,15 +60,7 @@ Option<DocumentImpact> documentImpact(
   if (document case final Passport passport
       when view.passports.length == 1 && view.passports.contains(passport)) {
     final alone = accessOn(view.today, [passport], view.catalog);
-    return DocumentImpact.everything(passport, [
-      for (final MapEntry(key: place, value: after) in alone.entries)
-        if (after.status.isReachable)
-          ?PlaceChange.between(
-            place,
-            before: PlaceAccess.notSet,
-            after: after,
-          ).toNullable(),
-    ]);
+    return DocumentImpact.everything(passport, placesOpenedBy(alone));
   }
   return DocumentImpact.places(document, _differenceOn(view.today, view, id));
 });
