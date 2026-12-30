@@ -1,12 +1,11 @@
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:fpdart/fpdart.dart' hide State;
 import 'package:material_ui/material_ui.dart';
 import 'package:visa_world_map/features/places/presentation/l10n/place_names.dart';
 import 'package:visa_world_map/features/travel_documents/domain/value_objects/calendar_date.dart';
 import 'package:visa_world_map/features/visa_map/domain/entities/map_view.dart';
-import 'package:visa_world_map/features/visa_map/presentation/bloc/visa_map_bloc.dart';
 import 'package:visa_world_map/features/visa_map/presentation/l10n/visa_map_presentation.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/changes_page.dart';
+import 'package:visa_world_map/features/visa_map/presentation/widgets/map_ready_builder.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/place_changes.dart';
 import 'package:visa_world_map/l10n/l10n.dart';
 
@@ -19,12 +18,7 @@ class DayPage extends StatelessWidget {
   final Option<CalendarDate> date;
 
   @override
-  Widget build(BuildContext context) => BlocBuilder<VisaMapBloc, VisaMapState>(
-    builder: (context, state) => switch (state) {
-      VisaMapLoading() || VisaMapFailed() => const SizedBox.shrink(),
-      VisaMapReady(:final view) => _content(context, view),
-    },
-  );
+  Widget build(BuildContext context) => MapReadyBuilder(builder: _content);
 
   Widget _content(BuildContext context, MapView view) {
     final l10n = context.l10n;

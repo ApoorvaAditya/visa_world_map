@@ -27,7 +27,7 @@ class StatusFilter extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final parts = [
-      for (final status in [AccessStatus.covered, ...AccessStatus.groups])
+      for (final status in AccessStatus.shown)
         if (view.countOf(status) case final count
             when count > 0 || view.filter.contains(status))
           (status, count),

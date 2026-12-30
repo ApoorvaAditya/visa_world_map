@@ -137,19 +137,9 @@ TimelineEntry? _entryOn(
   );
   if (!hasPassportOn(date.addDays(-1))) {
     // Without a passport on [date], there are none.
-    final opened = NonEmptyList.fromList([
-      for (final MapEntry(key: place, value: access) in accessOn(
-        date,
-        documents,
-        catalog,
-      ).entries)
-        if (access.status.isReachable)
-          ?PlaceChange.between(
-            place,
-            before: PlaceAccess.notSet,
-            after: access,
-          ).toNullable(),
-    ]);
+    final opened = NonEmptyList.fromList(
+      placesOpenedBy(accessOn(date, documents, catalog)),
+    );
     return milestones
         .map(
           (milestones) => opened.match(

@@ -42,6 +42,9 @@ enum AccessStatus {
     restricted,
   ];
 
+  /// The legend's answers: [covered] by a document of yours, then [groups].
+  static const List<AccessStatus> shown = [covered, ...groups];
+
   /// Whether you can enter without an embassy visit.
   bool get isReachable => switch (this) {
     home || noVisa || covered || onArrival || online => true,

@@ -1,4 +1,3 @@
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:fpdart/fpdart.dart' hide State;
 import 'package:material_ui/material_ui.dart';
@@ -6,10 +5,10 @@ import 'package:visa_world_map/features/places/presentation/l10n/place_names.dar
 import 'package:visa_world_map/features/visa_map/domain/entities/map_view.dart';
 import 'package:visa_world_map/features/visa_map/domain/entities/visa_catalog.dart';
 import 'package:visa_world_map/features/visa_map/domain/services/visa_advice.dart';
-import 'package:visa_world_map/features/visa_map/presentation/bloc/visa_map_bloc.dart';
 import 'package:visa_world_map/features/visa_map/presentation/l10n/visa_map_presentation.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/changes_page.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/issuer_flag.dart';
+import 'package:visa_world_map/features/visa_map/presentation/widgets/map_ready_builder.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/place_changes.dart';
 import 'package:visa_world_map/l10n/l10n.dart';
 
@@ -26,15 +25,9 @@ class IdeaPage extends StatelessWidget {
   final Option<Issuer> issuer;
 
   @override
-  Widget build(BuildContext context) => BlocBuilder<VisaMapBloc, VisaMapState>(
-    builder: (context, state) => switch (state) {
-      VisaMapLoading() || VisaMapFailed() => const SizedBox.shrink(),
-      VisaMapReady(:final view) => _Content(
-        kind: kind,
-        issuer: issuer,
-        view: view,
-      ),
-    },
+  Widget build(BuildContext context) => MapReadyBuilder(
+    builder: (context, view) =>
+        _Content(kind: kind, issuer: issuer, view: view),
   );
 }
 

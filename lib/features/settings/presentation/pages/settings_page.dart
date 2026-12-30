@@ -242,7 +242,7 @@ class _PaletteSample extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: 2,
           children: [
-            for (final status in [AccessStatus.covered, ...AccessStatus.groups])
+            for (final status in AccessStatus.shown)
               Expanded(
                 child: ColoredBox(
                   color:

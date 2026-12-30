@@ -1,5 +1,4 @@
 import 'package:app_core/app_core.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:fpdart/fpdart.dart' hide State;
 import 'package:material_ui/material_ui.dart';
@@ -11,10 +10,10 @@ import 'package:visa_world_map/features/visa_map/domain/entities/map_view.dart';
 import 'package:visa_world_map/features/visa_map/domain/entities/timeline_entry.dart';
 import 'package:visa_world_map/features/visa_map/domain/services/document_impact.dart';
 import 'package:visa_world_map/features/visa_map/domain/value_objects/access_status.dart';
-import 'package:visa_world_map/features/visa_map/presentation/bloc/visa_map_bloc.dart';
 import 'package:visa_world_map/features/visa_map/presentation/l10n/visa_map_presentation.dart';
 import 'package:visa_world_map/features/visa_map/presentation/routes/map_route.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/changes_page.dart';
+import 'package:visa_world_map/features/visa_map/presentation/widgets/map_ready_builder.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/place_changes.dart';
 import 'package:visa_world_map/l10n/l10n.dart';
 
@@ -28,11 +27,8 @@ class DocumentPage extends StatelessWidget {
   final Option<UniqueId> id;
 
   @override
-  Widget build(BuildContext context) => BlocBuilder<VisaMapBloc, VisaMapState>(
-    builder: (context, state) => switch (state) {
-      VisaMapLoading() || VisaMapFailed() => const SizedBox.shrink(),
-      VisaMapReady(:final view) => _Content(id: id, view: view),
-    },
+  Widget build(BuildContext context) => MapReadyBuilder(
+    builder: (context, view) => _Content(id: id, view: view),
   );
 }
 

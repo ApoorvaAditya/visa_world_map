@@ -75,6 +75,12 @@ sealed class TravelDocument with _$TravelDocument {
     PermanentResidence() => const None(),
   };
 
+  /// Whether its last day is before [date]. Never for [PermanentResidence].
+  bool hasExpiredOn(CalendarDate date) => switch (expiry) {
+    Some(value: final last) => last.isBefore(date),
+    None() => false,
+  };
+
   /// Whether it has been issued by [date].
   bool hasBegunOn(CalendarDate date) => !issued.isAfter(date);
 

@@ -35,11 +35,11 @@ class DocumentsTab extends StatelessWidget {
     final ordered = view.documents.inOrder;
     final expired = [
       for (final document in ordered)
-        if (_hasExpired(document, view.today)) document,
+        if (document.hasExpiredOn(view.today)) document,
     ];
     final valid = [
       for (final document in ordered)
-        if (!_hasExpired(document, view.today)) document,
+        if (!document.hasExpiredOn(view.today)) document,
     ];
     return SliverPadding(
       padding: EdgeInsets.symmetric(horizontal: context.spacing.md),
@@ -63,12 +63,6 @@ class DocumentsTab extends StatelessWidget {
       ),
     );
   }
-
-  static bool _hasExpired(TravelDocument document, CalendarDate today) =>
-      switch (document.expiry) {
-        Some(value: final last) => last.isBefore(today),
-        None() => false,
-      };
 }
 
 /// A title, and the [documents] stacked: the first in front, the others
@@ -300,10 +294,7 @@ class DocumentCard extends StatelessWidget {
     final scheme = context.colorScheme;
     final flag = catalog.places[document.issuer];
     final share = document.shareLeftOn(today);
-    final hasExpired = switch (document.expiry) {
-      Some(value: final last) => last.isBefore(today),
-      None() => false,
-    };
+    final hasExpired = document.hasExpiredOn(today);
     // Only a passport can lack rules.
     final hasRules = switch (document) {
       Passport() => catalog.passports.containsKey(document.issuer),
