@@ -52,12 +52,7 @@ class TimelineScrubber extends HookWidget {
         .where((answer) => answer.status.isReachable)
         .length;
     final total = later.values
-        .where(
-          (answer) => [
-            AccessStatus.covered,
-            ...AccessStatus.groups,
-          ].contains(answer.status.group),
-        )
+        .where((answer) => AccessStatus.shown.contains(answer.status.group))
         .length;
     final difference = reachable - view.reachable;
     void show(CalendarDate day) {

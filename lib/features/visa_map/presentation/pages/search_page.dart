@@ -1,12 +1,11 @@
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:visa_world_map/design_system/drawer_scaffold.dart';
 import 'package:visa_world_map/design_system/scroll_ink.dart';
 import 'package:visa_world_map/features/places/presentation/l10n/place_names.dart';
 import 'package:visa_world_map/features/visa_map/domain/entities/map_view.dart';
-import 'package:visa_world_map/features/visa_map/presentation/bloc/visa_map_bloc.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/country_row.dart';
+import 'package:visa_world_map/features/visa_map/presentation/widgets/map_ready_builder.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/place_search_field.dart';
 import 'package:visa_world_map/l10n/l10n.dart';
 
@@ -16,12 +15,8 @@ class SearchPage extends StatelessWidget {
   const new({super.key});
 
   @override
-  Widget build(BuildContext context) => BlocBuilder<VisaMapBloc, VisaMapState>(
-    builder: (context, state) => switch (state) {
-      VisaMapLoading() || VisaMapFailed() => const SizedBox.shrink(),
-      VisaMapReady(:final view) => _Search(view),
-    },
-  );
+  Widget build(BuildContext context) =>
+      MapReadyBuilder(builder: (context, view) => _Search(view));
 }
 
 class _Search extends HookWidget {
