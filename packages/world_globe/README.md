@@ -50,3 +50,11 @@ packages/world_globe/tool/check_painting.sh   # needs a Mac, takes ~10 seconds
 Paints the world on one core and on all cores and compares the pictures. Run it
 after changing `Land.swift` or `LandOverlay.swift`: Core Graphics mixes up
 colours between threads when shapes are filled in the usual way (see `Ink`).
+
+## Names on the map
+
+MapKit names places in the app's preferred languages, which iOS and macOS read
+when the app starts. `GlobeLabels.follow('es')` sets them (the
+`AppleLanguages` user default), so the names follow from the next start;
+`GlobeLabels.follow(null)` takes back only a language that it set, and leaves
+one chosen in the system's settings for the app.

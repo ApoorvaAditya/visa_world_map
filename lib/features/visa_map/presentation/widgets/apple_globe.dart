@@ -12,6 +12,24 @@ import 'package:visa_world_map/features/visa_map/presentation/widgets/globe_zoom
 import 'package:visa_world_map/theme/map_colors.dart';
 import 'package:world_globe/world_globe.dart';
 
+/// Makes Apple's globe name places in [language] from the next start of the
+/// app, or in the system's languages again for `None`: MapKit reads the app's
+/// languages only when it starts. Elsewhere there are no names to change.
+Future<Unit> nameGlobePlacesIn(Option<Locale> language) async {
+  if (kIsWeb ||
+      !const {
+        TargetPlatform.iOS,
+        TargetPlatform.macOS,
+      }.contains(defaultTargetPlatform)) {
+    return unit;
+  }
+  // A platform that does not take it keeps the names it has: nothing to do.
+  final _ = await GlobeLabels.follow(
+    language.map((locale) => locale.languageCode).toNullable(),
+  );
+  return unit;
+}
+
 /// Apple's globe, with the places in [lit] coloured. The others stay dark.
 class AppleGlobe extends HookWidget {
   /// Creates the globe.
