@@ -80,9 +80,12 @@ class TimelineScrubber extends HookWidget {
     final caption = context.textTheme.labelMedium?.copyWith(
       color: scheme.onSurfaceVariant,
     );
+    final tokens = context.mapTokens;
     return Material(
       color: scheme.surfaceContainerHigh,
-      shape: RoundedSuperellipseBorder(borderRadius: BorderRadius.circular(24)),
+      shape: RoundedSuperellipseBorder(
+        borderRadius: BorderRadius.circular(tokens.roundedCard),
+      ),
       child: Padding(
         padding: EdgeInsets.fromLTRB(
           context.spacing.md,
@@ -95,7 +98,7 @@ class TimelineScrubber extends HookWidget {
           spacing: context.spacing.sm,
           children: [
             ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 48),
+              constraints: BoxConstraints(minHeight: context.sizes.control),
               child: Row(
                 spacing: context.spacing.sm,
                 children: [
@@ -172,17 +175,20 @@ class TimelineScrubber extends HookWidget {
             KeepsDrags(
               child: LayoutBuilder(
                 builder: (context, constraints) {
-                  const inset = 12.0;
+                  final inset = context.spacing.smPlus;
                   final track = constraints.maxWidth - inset * 2;
                   return SizedBox(
-                    height: 52,
+                    height: tokens.scrubberHeight,
                     child: Stack(
                       children: [
                         // The days on which something changes.
                         for (final event in events)
                           if (!event.isBefore(start) && !event.isAfter(end))
                             PositionedDirectional(
-                              start: inset + track * fractionOf(event) - 3,
+                              start:
+                                  inset +
+                                  track * fractionOf(event) -
+                                  tokens.eventDot / 2,
                               top: 36,
                               child: ExcludeSemantics(
                                 child: DecoratedBox(
@@ -192,17 +198,25 @@ class TimelineScrubber extends HookWidget {
                                         ? scheme.primary
                                         : scheme.outline,
                                   ),
-                                  child: const SizedBox.square(dimension: 6),
+                                  child: SizedBox.square(
+                                    dimension: tokens.eventDot,
+                                  ),
                                 ),
                               ),
                             ),
                         PositionedDirectional(
-                          start: inset + track * fractionOf(today) - 1,
+                          start:
+                              inset +
+                              track * fractionOf(today) -
+                              tokens.boldStroke / 2,
                           top: 32,
                           child: ExcludeSemantics(
                             child: ColoredBox(
                               color: scheme.onSurfaceVariant,
-                              child: const SizedBox(width: 2, height: 14),
+                              child: SizedBox(
+                                width: tokens.boldStroke,
+                                height: tokens.todayMark,
+                              ),
                             ),
                           ),
                         ),
@@ -233,7 +247,7 @@ class TimelineScrubber extends HookWidget {
                                       .clamp(0, length)
                                       .toDouble(),
                                   max: length.toDouble(),
-                                  padding: const EdgeInsets.symmetric(
+                                  padding: EdgeInsets.symmetric(
                                     horizontal: inset,
                                   ),
                                   onChanged: (value) =>
@@ -253,7 +267,7 @@ class TimelineScrubber extends HookWidget {
             ),
             ExcludeSemantics(
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 4),
+                padding: EdgeInsets.symmetric(horizontal: context.spacing.xs),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [

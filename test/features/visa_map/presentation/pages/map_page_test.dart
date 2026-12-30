@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:app_theme/app_theme.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart' hide State;
 import 'package:material_ui/material_ui.dart';
@@ -212,7 +213,7 @@ void main() {
       'left': 0,
       'right': 0,
       'top': 0,
-      'bottom': GlassSheet.peekHeight,
+      'bottom': AppSizes.regular.sheetPeek,
     });
   });
 

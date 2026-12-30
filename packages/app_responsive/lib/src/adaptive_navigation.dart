@@ -1,5 +1,6 @@
 import 'package:app_core/app_core.dart';
 import 'package:app_responsive/src/window_class.dart';
+import 'package:app_theme/app_theme.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:material_ui/material_ui.dart';
@@ -127,34 +128,35 @@ class AdaptiveNavigation extends StatelessWidget {
             ),
           ],
         ),
-        WindowWidthClass.medium => _railed(index, extended: false),
+        WindowWidthClass.medium => _railed(context, index, extended: false),
         WindowWidthClass.expanded ||
         WindowWidthClass.large ||
-        WindowWidthClass.extraLarge => _railed(index, extended: true),
+        WindowWidthClass.extraLarge => _railed(context, index, extended: true),
       },
     );
   }
 
-  Widget _railed(int index, {required bool extended}) => Row(
-    children: [
-      NavigationRail(
-        selectedIndex: index,
-        onDestinationSelected: onSelected,
-        extended: extended,
-        labelType: extended
-            ? NavigationRailLabelType.none
-            : NavigationRailLabelType.all,
-        destinations: [
-          for (final d in destinations.items)
-            NavigationRailDestination(
-              icon: Icon(d.icon),
-              selectedIcon: Icon(d.selectedIcon),
-              label: Text(d.label),
-            ),
+  Widget _railed(BuildContext context, int index, {required bool extended}) =>
+      Row(
+        children: [
+          NavigationRail(
+            selectedIndex: index,
+            onDestinationSelected: onSelected,
+            extended: extended,
+            labelType: extended
+                ? NavigationRailLabelType.none
+                : NavigationRailLabelType.all,
+            destinations: [
+              for (final d in destinations.items)
+                NavigationRailDestination(
+                  icon: Icon(d.icon),
+                  selectedIcon: Icon(d.selectedIcon),
+                  label: Text(d.label),
+                ),
+            ],
+          ),
+          VerticalDivider(width: context.strokes.divider),
+          Expanded(child: body),
         ],
-      ),
-      const VerticalDivider(width: 1),
-      Expanded(child: body),
-    ],
-  );
+      );
 }

@@ -41,11 +41,13 @@ class FactCard extends StatelessWidget {
           DecoratedBox(
             decoration: ShapeDecoration(
               shape: RoundedSuperellipseBorder(
-                borderRadius: BorderRadius.circular(22),
+                borderRadius: BorderRadius.circular(
+                  context.mapTokens.factCardRadius,
+                ),
               ),
               color:
-                  tint?.withValues(alpha: 0.2) ??
-                  onSurface.withValues(alpha: 0.07),
+                  tint?.withValues(alpha: context.mapTokens.tintOpacity) ??
+                  onSurface.withValues(alpha: context.mapTokens.fillOpacity),
             ),
             child: Padding(
               padding: EdgeInsets.symmetric(horizontal: context.spacing.md),
@@ -55,12 +57,16 @@ class FactCard extends StatelessWidget {
                   for (final (index, child) in children.indexed) ...[
                     if (index > 0)
                       Divider(
-                        height: 1,
-                        thickness: 0.5,
-                        color: onSurface.withValues(alpha: 0.15),
+                        height: context.strokes.divider,
+                        thickness: context.strokes.hairline,
+                        color: onSurface.withValues(
+                          alpha: context.mapTokens.dividerOpacity,
+                        ),
                       ),
                     Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 14),
+                      padding: EdgeInsets.symmetric(
+                        vertical: context.mapTokens.factPadding,
+                      ),
                       child: child,
                     ),
                   ],

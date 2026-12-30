@@ -21,13 +21,13 @@ class PlaceSearchField extends HookWidget {
   /// Lets others open the keyboard again. It starts open.
   final FocusNode? focusNode;
 
-  static const double _height = 44;
-
   @override
   Widget build(BuildContext context) {
     final controller = useTextEditingController();
     final text = useValueListenable(controller).text;
     final scheme = context.colorScheme;
+    final tokens = context.mapTokens;
+    final radius = tokens.compactControl / 2;
     return switch (UiStyle.of(context)) {
       UiStyle.apple || UiStyle.appleDrawn => CupertinoSearchTextField(
         controller: controller,
@@ -40,16 +40,19 @@ class PlaceSearchField extends HookWidget {
         // glass.
         decoration: BoxDecoration(
           color: scheme.surfaceContainerHigh,
-          borderRadius: BorderRadius.circular(_height / 2),
+          borderRadius: BorderRadius.circular(radius),
           // The thin bright edge of glass.
           border: Border.all(
-            color: scheme.onSurface.withValues(alpha: 0.14),
-            width: 0.5,
+            color: scheme.onSurface.withValues(alpha: tokens.glassEdgeOpacity),
+            width: context.strokes.hairline,
           ),
         ),
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 11),
-        prefixInsets: const EdgeInsetsDirectional.only(start: 14),
-        suffixInsets: const EdgeInsetsDirectional.only(end: 12),
+        padding: EdgeInsets.symmetric(
+          horizontal: context.spacing.sm,
+          vertical: tokens.searchPadding,
+        ),
+        prefixInsets: EdgeInsetsDirectional.only(start: tokens.searchIconInset),
+        suffixInsets: EdgeInsetsDirectional.only(end: context.spacing.smPlus),
         itemColor: scheme.onSurfaceVariant,
         style: context.textTheme.bodyLarge,
         placeholderStyle: context.textTheme.bodyLarge?.copyWith(
@@ -69,9 +72,11 @@ class PlaceSearchField extends HookWidget {
           filled: true,
           fillColor: scheme.surfaceContainerHigh,
           isDense: true,
-          contentPadding: const EdgeInsets.symmetric(vertical: 13),
-          border: const OutlineInputBorder(
-            borderRadius: BorderRadius.all(Radius.circular(_height / 2)),
+          contentPadding: EdgeInsets.symmetric(
+            vertical: tokens.searchPaddingMaterial,
+          ),
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.all(Radius.circular(radius)),
             borderSide: BorderSide.none,
           ),
           suffixIcon: text.isEmpty

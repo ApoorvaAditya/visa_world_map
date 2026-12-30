@@ -191,9 +191,6 @@ class AppDrawer extends StatelessWidget {
   /// Creates the drawer.
   const new({required this.kind, required this.child, super.key});
 
-  /// Width of the panel, with the space around it.
-  static const double asideWidth = 432;
-
   /// What it is for.
   final DrawerKind kind;
 
@@ -209,10 +206,10 @@ class AppDrawer extends StatelessWidget {
     return Align(
       alignment: AlignmentDirectional.centerStart,
       child: SizedBox(
-        width: asideWidth,
+        width: context.layout.sheetAsideWidth,
         height: double.infinity,
         child: SafeArea(
-          minimum: const EdgeInsets.all(16),
+          minimum: EdgeInsets.all(context.spacing.md),
           child: SolidPanel(
             child: _WhenOnTop(isOnTop: isOnTop, child: child),
           ),
@@ -234,20 +231,14 @@ class GlassSheet extends HookWidget {
   });
 
   /// Part of the height that [SheetHeight.half] covers.
+  // not-a-token: a share of the screen's height, not a size
   static const double halfFraction = 0.5;
 
-  /// Room at the top for what the sheet is dragged by. Nothing may scroll
-  /// there: a cover over it would also cut off buttons that grow.
-  static const double handleHeight = 20;
-
-  /// How many pixels [SheetHeight.peek] covers.
-  static const double peekHeight = 188;
-
+  // not-a-token: a share of the screen's height, not a size
   static const double _fullFraction = 0.86;
 
-  static const double _margin = 8;
-
   /// Two heights closer to each other than this are one.
+  // not-a-token: when two stops count as one, not something anyone sees
   static const double _sameHeight = 48;
 
   /// What it is for.
@@ -282,13 +273,13 @@ class GlassSheet extends HookWidget {
       DrawerKind.page => const [SheetHeight.full],
       DrawerKind.map when full > screen * halfFraction + _sameHeight =>
         SheetHeight.values,
-      DrawerKind.map when full > peekHeight + _sameHeight => [
+      DrawerKind.map when full > context.sizes.sheetPeek + _sameHeight => [
         SheetHeight.peek,
         raised.value,
       ],
       DrawerKind.map => [raised.value],
     };
-    final peek = min(peekHeight, full * 0.75);
+    final peek = min(context.sizes.sheetPeek, full * 0.75);
     void moveTo(SheetHeight height, {bool animate = true}) =>
         controller.snapToState(
           _stateOf(stops.contains(height) ? height : stops.last),
@@ -304,7 +295,7 @@ class GlassSheet extends HookWidget {
       });
       return null;
     }, [page.value]);
-    final low = min(screen * halfFraction, full + _margin);
+    final low = min(screen * halfFraction, full + context.spacing.sm);
     final covered = switch (height.value) {
       SheetHeight.peek => peek,
       SheetHeight.half => low,
@@ -471,6 +462,7 @@ class _SheetDrags extends HookWidget {
   const new({required this.height, required this.child});
 
   /// How far a finger moves before the package decides.
+  // not-a-token: how far a drag goes before it counts, not a size
   static const double _undecided = 10;
 
   final SheetHeight height;
@@ -579,7 +571,7 @@ class _OnScreen extends StatelessWidget {
         child: SizedBox(
           // The sheet gets wider when it is full. Its text must not wrap
           // in other places because of that.
-          width: MediaQuery.sizeOf(context).width - 2 * GlassSheet._margin,
+          width: MediaQuery.sizeOf(context).width - 2 * context.spacing.sm,
           child: child,
         ),
       ),
@@ -664,7 +656,7 @@ class _Grabber extends StatelessWidget {
   @override
   Widget build(BuildContext context) => IgnorePointer(
     child: SizedBox(
-      height: GlassSheet.handleHeight,
+      height: context.sizes.sheetGrip,
       child: Center(
         child: DecoratedBox(
           decoration: ShapeDecoration(
@@ -673,7 +665,10 @@ class _Grabber extends StatelessWidget {
                 ? context.colorScheme.primary
                 : context.colorScheme.outline,
           ),
-          child: const SizedBox(width: 36, height: 5),
+          child: SizedBox(
+            width: context.sizes.sheetHandleWidth,
+            height: context.sizes.sheetHandleThickness,
+          ),
         ),
       ),
     ),
@@ -683,20 +678,20 @@ class _Grabber extends StatelessWidget {
 /// An opaque panel with [child] on it, like a [GlassSheet] that does not move.
 class SolidPanel extends StatelessWidget {
   /// Creates a panel.
-  const new({required this.child, this.radius = 28, super.key});
+  const new({required this.child, this.radius, super.key});
 
   /// Content of the panel.
   final Widget child;
 
-  /// Radius of the corners.
-  final double radius;
+  /// Radius of the corners, `context.radii.sheet` when not given.
+  final double? radius;
 
   @override
   Widget build(BuildContext context) => OverGlobe(
     child: Material(
       color: context.colorScheme.surfaceContainerLow,
       shape: RoundedSuperellipseBorder(
-        borderRadius: BorderRadius.circular(radius),
+        borderRadius: BorderRadius.circular(radius ?? context.radii.sheet),
       ),
       clipBehavior: Clip.antiAlias,
       child: child,
@@ -711,15 +706,16 @@ class GlassIconButton extends StatelessWidget {
     required this.icon,
     required this.label,
     required this.onPressed,
-    this.size = 48,
+    this.size,
     super.key,
   });
 
   /// The icon.
   final AppIcon icon;
 
-  /// Width and height where Apple does not draw it.
-  final double size;
+  /// Width and height where Apple does not draw it; `context.sizes.control`
+  /// without it.
+  final double? size;
 
   /// Screen reader label and tooltip.
   final String label;
@@ -742,8 +738,8 @@ class GlassIconButton extends StatelessWidget {
           icon: Icon(icon.of(context)),
           iconColor: context.colorScheme.onSurface,
           label: label,
-          width: size,
-          height: size,
+          width: size ?? context.sizes.control,
+          height: size ?? context.sizes.control,
           quality: GlassQuality.standard,
           settings: _tinted(context),
           onTap: onPressed,
@@ -769,15 +765,15 @@ class GlassTabs<T extends Enum> extends StatelessWidget {
     super.key,
   }) : assert(values.contains(selected), 'selected must be in values');
 
-  /// Height of the bar with the space around it.
-  static const double height = 94;
-
   /// In points of a font: the symbols come out a little larger.
+  // not-a-token: the symbol size iOS's own tab bar uses
   static const double _nativeIconSize = 15;
 
   /// Height that iOS gives its tab bar, and the glass in it. It leaves
   /// [_nativeInsetOf] free at the sides and below.
+  // not-a-token: the height iOS gives its own tab bar
   static const double _nativeHeight = 97;
+  // not-a-token: the height of the glass in iOS's own tab bar
   static const double _nativeBar = 62;
 
   /// Less on an iPad. This asks for the screen, not the window, which can be
@@ -787,9 +783,6 @@ class GlassTabs<T extends Enum> extends StatelessWidget {
     final screen = display.size / display.devicePixelRatio;
     return screen.shortestSide < 600 ? 21 : 10;
   }
-
-  static const double _margin = 12;
-  static const double _gap = 8;
 
   /// The choices.
   final List<T> values;
@@ -842,7 +835,7 @@ class GlassTabs<T extends Enum> extends StatelessWidget {
         switch (UiStyle.of(context)) {
           UiStyle.apple when hasNativeControls => Padding(
             // The native bar brings its own space.
-            padding: const EdgeInsets.symmetric(vertical: 8),
+            padding: EdgeInsets.symmetric(vertical: context.spacing.sm),
             child: _native(context, scheme),
           ),
           UiStyle.apple ||
@@ -859,6 +852,8 @@ class GlassTabs<T extends Enum> extends StatelessWidget {
 
   /// Apple's own bar, which follows the system's settings for glass.
   Widget _native(BuildContext context, ColorScheme scheme) {
+    final margin = context.spacing.smPlus;
+    final gap = context.spacing.sm;
     final tabs = [
       for (final value in values)
         CNTabBarItem(
@@ -901,21 +896,22 @@ class GlassTabs<T extends Enum> extends StatelessWidget {
           clipBehavior: Clip.none,
           children: [
             Positioned(
-              left: _margin - inset,
-              right: _margin + _nativeBar + _gap - inset,
+              left: margin - inset,
+              right: margin + _nativeBar + gap - inset,
               // Sticks out, so that touches above the glass go to the list.
               top: -free,
               bottom: 0,
               child: bar(withAction: false),
             ),
             Positioned(
-              right: _margin,
+              right: margin,
               bottom: inset,
               width: _nativeBar,
               height: _nativeBar,
               child: Unclipped(
                 child: CNButton.icon(
                   autoHideOnModal: false,
+                  // not-a-token: the symbol size of iOS's own bar buttons
                   icon: CNSymbol(action.sfSymbol, size: 17),
                   semanticLabel: actionLabel,
                   onPressed: onAction,
@@ -935,7 +931,7 @@ class GlassTabs<T extends Enum> extends StatelessWidget {
   Widget _drawn(BuildContext context, ColorScheme scheme) {
     final style = context.textTheme.labelSmall?.copyWith(
       // As in Apple's bar, so that the longest word keeps clear of the oval.
-      fontSize: 10,
+      fontSize: context.mapTokens.tabLabelSize,
       fontWeight: FontWeight.w600,
     );
     return GlassTabBar.bottom(
@@ -956,10 +952,12 @@ class GlassTabs<T extends Enum> extends StatelessWidget {
       ),
       quality: GlassQuality.standard,
       settings: _tinted(context),
-      indicatorColor: scheme.onSurface.withValues(alpha: 0.16),
+      indicatorColor: scheme.onSurface.withValues(
+        alpha: context.mapTokens.tabIndicatorOpacity,
+      ),
       horizontalPadding: 16,
       verticalPadding: 16,
-      iconSize: 21,
+      iconSize: context.mapTokens.tabIconSize,
       iconLabelSpacing: 2,
       selectedIconColor: scheme.onSurface,
       selectedLabelColor: scheme.onSurface,
@@ -972,6 +970,8 @@ class GlassTabs<T extends Enum> extends StatelessWidget {
 }
 
 LiquidGlassSettings _tinted(BuildContext context) => LiquidGlassSettings(
-  glassColor: context.colorScheme.surfaceContainerHigh.withValues(alpha: 0.8),
+  glassColor: context.colorScheme.surfaceContainerHigh.withValues(
+    alpha: context.mapTokens.glassTintOpacity,
+  ),
   blur: 12,
 );

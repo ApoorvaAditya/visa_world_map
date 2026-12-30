@@ -70,9 +70,6 @@ class DocumentsTab extends StatelessWidget {
 class _Stack extends StatelessWidget {
   const new({required this.title, required this.documents, required this.view});
 
-  /// How much of each card the next one covers.
-  static const double _tucked = 18;
-
   final String title;
 
   /// Not empty.
@@ -108,11 +105,12 @@ class _Stack extends StatelessWidget {
           ),
           for (final document in documents.skip(1))
             _Tucked(
+              by: context.mapTokens.tuckedCard,
               child: _Peek(
                 document: document,
                 catalog: view.catalog,
                 today: view.today,
-                room: _tucked,
+                room: context.mapTokens.tuckedCard,
               ),
             ),
           DocumentCard(
@@ -138,16 +136,30 @@ class _Stack extends StatelessWidget {
       );
 }
 
-/// Lays [child] out [_Stack._tucked] pixels shorter than it is, so that what
-/// comes next covers its bottom.
+/// Lays [child] out [by] pixels shorter than it is, so that what comes next
+/// covers its bottom.
 class _Tucked extends SingleChildRenderObjectWidget {
-  const new({required super.child});
+  const new({required this.by, required super.child});
+
+  /// How much of the card the next one covers.
+  final double by;
 
   @override
-  RenderObject createRenderObject(BuildContext context) => _RenderTucked();
+  RenderObject createRenderObject(BuildContext context) => _RenderTucked(by);
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderTucked renderObject) =>
+      renderObject
+        ..by = by
+        ..markNeedsLayout();
 }
 
 class _RenderTucked extends RenderProxyBox {
+  new(this.by);
+
+  /// How much of the card the next one covers.
+  double by;
+
   @override
   void performLayout() {
     final child = this.child!
@@ -155,7 +167,7 @@ class _RenderTucked extends RenderProxyBox {
     size = constraints.constrain(
       Size(
         child.size.width,
-        (child.size.height - _Stack._tucked).clamp(0, double.infinity),
+        (child.size.height - by).clamp(0, double.infinity),
       ),
     );
   }
@@ -226,7 +238,7 @@ class _Peek extends StatelessWidget {
               textAlign: TextAlign.end,
             ),
           ),
-          _Ring(share: share, size: 22),
+          _Ring(share: share),
         ],
       ),
       _ => Text(l10n.noExpiry, style: style, textAlign: TextAlign.end),
@@ -244,13 +256,14 @@ class _Peek extends StatelessWidget {
         child: Row(
           spacing: context.spacing.md,
           children: [
-            if (flag != null) PlaceFlag(flag, size: 24),
+            if (flag != null)
+              PlaceFlag(flag, size: context.mapTokens.flagSmall),
             Expanded(
               child: Text(
                 context.placeNames.nameOf(document.issuer).toUpperCase(),
                 style: context.textTheme.titleSmall?.copyWith(
                   fontWeight: FontWeight.w700,
-                  letterSpacing: 0.6,
+                  letterSpacing: context.mapTokens.capsTracking,
                 ),
                 semanticsLabel:
                     '${context.placeNames.nameOf(document.issuer)}, '
@@ -324,21 +337,22 @@ class DocumentCard extends StatelessWidget {
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                if (flag != null) PlaceFlag(flag, size: 40),
+                if (flag != null)
+                  PlaceFlag(flag, size: context.mapTokens.flagHero),
                 const Spacer(),
                 switch ((hasExpired, share)) {
                   (true, _) => _Ring(
                     share: 0,
-                    size: 48,
+                    isLarge: true,
                     child: Icon(
                       AppIcons.close.of(context),
-                      size: 18,
+                      size: context.sizes.iconSm,
                       color: scheme.onSurfaceVariant,
                     ),
                   ),
                   (false, final share?) => _Ring(
                     share: share,
-                    size: 48,
+                    isLarge: true,
                     child: DocumentIcon(document),
                   ),
                   (false, null) => DocumentIcon(document),
@@ -357,7 +371,7 @@ class DocumentCard extends StatelessWidget {
               semanticsLabel: document.kind(l10n),
               style: context.textTheme.headlineMedium?.copyWith(
                 fontWeight: FontWeight.w800,
-                letterSpacing: 0.5,
+                letterSpacing: context.mapTokens.headlineCapsTracking,
               ),
             ),
             if ([?document.detail(l10n), if (!hasRules) l10n.passportNoData]
@@ -429,7 +443,7 @@ class _Face extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final shape = RoundedSuperellipseBorder(
-      borderRadius: BorderRadius.circular(24),
+      borderRadius: BorderRadius.circular(context.mapTokens.roundedCard),
       side: BorderSide(color: context.colorScheme.outlineVariant),
     );
     return MergeSemantics(
@@ -438,7 +452,7 @@ class _Face extends StatelessWidget {
         child: Material(
           color: color,
           shape: shape,
-          elevation: 2,
+          elevation: context.mapTokens.documentElevation,
           shadowColor: context.colorScheme.shadow,
           clipBehavior: Clip.antiAlias,
           child: Ink(
@@ -453,33 +467,42 @@ class _Face extends StatelessWidget {
 
 /// How much of a document is left, as a ring.
 class _Ring extends StatelessWidget {
-  const new({required this.share, required this.size, this.child});
+  const new({required this.share, this.isLarge = false, this.child});
 
   final double share;
-  final double size;
+
+  /// Around a picture on the front card, rather than next to a date.
+  final bool isLarge;
+
   final Widget? child;
 
   @override
-  Widget build(BuildContext context) => ExcludeSemantics(
-    child: SizedBox.square(
-      dimension: size,
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          Positioned.fill(
-            child: CircularProgressIndicator(
-              // The last days stay visible, not a dot.
-              value: share == 0 ? 0 : share.clamp(0.04, 1),
-              strokeWidth: size > 30 ? 4 : 3,
-              backgroundColor: context.colorScheme.onSurface.withValues(
-                alpha: 0.15,
+  Widget build(BuildContext context) {
+    final tokens = context.mapTokens;
+    final size = isLarge ? tokens.ringLarge : tokens.ringSmall;
+    return ExcludeSemantics(
+      child: SizedBox.square(
+        dimension: size,
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            Positioned.fill(
+              child: CircularProgressIndicator(
+                // The last days stay visible, not a dot.
+                value: share == 0 ? 0 : share.clamp(0.04, 1),
+                strokeWidth: isLarge
+                    ? tokens.ringStrokeLarge
+                    : tokens.ringStroke,
+                backgroundColor: context.colorScheme.onSurface.withValues(
+                  alpha: tokens.ringTrackOpacity,
+                ),
+                color: _ringColor(context, share),
               ),
-              color: _ringColor(context, share),
             ),
-          ),
-          ?child,
-        ],
+            ?child,
+          ],
+        ),
       ),
-    ),
-  );
+    );
+  }
 }

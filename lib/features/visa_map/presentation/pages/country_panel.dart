@@ -87,7 +87,7 @@ class _Title extends StatelessWidget {
     null => const SizedBox.shrink(),
     final Place place => DrawerHeading(
       context.placeNames.nameOf(place.code),
-      picture: PlaceFlag(place, size: 32),
+      picture: PlaceFlag(place, size: context.mapTokens.flagLarge),
     ),
   };
 }
@@ -341,7 +341,9 @@ class _Way extends StatelessWidget {
           way.status,
           text: way.label(l10n),
           style: isBest
-              ? context.textTheme.headlineSmall?.copyWith(fontSize: 22)
+              ? context.textTheme.headlineSmall?.copyWith(
+                  fontSize: context.mapTokens.bestWayText,
+                )
               : context.textTheme.titleMedium,
         ),
         if (stay != null) Text(stay, style: context.textTheme.bodyLarge),

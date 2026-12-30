@@ -1,5 +1,7 @@
 import 'dart:ui' show DisplayFeature, DisplayFeatureState, DisplayFeatureType;
 
+import 'package:app_responsive/src/window_class.dart';
+import 'package:app_theme/app_theme.dart';
 import 'package:flutter/widgets.dart';
 
 /// Two panes side by side when there is room, one when there is not, and
@@ -12,9 +14,9 @@ import 'package:flutter/widgets.dart';
 ///
 /// - A vertical hinge, or a half-opened vertical fold, puts [first] left and
 ///   [second] right of it (mirrored by text direction is the app's call).
-///   Each side must be at least [minPaneWidth] wide, otherwise the width
-///   rule below applies.
-/// - Otherwise, from [minWidthForTwoPanes] up, [first] takes
+///   Each side must be at least `context.layout.minPaneWidth` wide,
+///   otherwise the width rule below applies.
+/// - Otherwise, from a medium window up ([WindowWidthClass]), [first] takes
 ///   [splitFraction] of the width and [second] the rest.
 ///
 /// Place it where it fills the window's width (the body of a screen):
@@ -31,12 +33,6 @@ class AdaptiveTwoPane extends StatelessWidget {
          splitFraction > 0.1 && splitFraction < 0.9,
          'splitFraction must leave room for both panes',
        );
-
-  /// Narrowest a pane may be beside a hinge.
-  static const double minPaneWidth = 280;
-
-  /// Narrowest window that shows two panes without a hinge.
-  static const double minWidthForTwoPanes = 600;
 
   /// The primary pane (a list, a menu).
   final Widget first;
@@ -70,6 +66,7 @@ class AdaptiveTwoPane extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final width = constraints.maxWidth;
+        final minPaneWidth = context.layout.minPaneWidth;
         if (separator != null) {
           final left = separator.bounds.left;
           final right = width - separator.bounds.right;
@@ -83,7 +80,7 @@ class AdaptiveTwoPane extends StatelessWidget {
             );
           }
         }
-        if (width >= minWidthForTwoPanes) {
+        if (WindowWidthClass.of(width) != WindowWidthClass.compact) {
           return Row(
             children: [
               SizedBox(width: width * splitFraction, child: first),

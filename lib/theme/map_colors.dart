@@ -58,6 +58,9 @@ final class MapColors extends ThemeExtension<MapColors> {
   /// How much of a colour covers the ground of the globe.
   static const double litOpacity = 0.62;
 
+  /// How much of a colour draws the border of a place.
+  static const double litBorderOpacity = 0.6;
+
   /// Space around the globe.
   static const Color space = Color(0xFF000000);
 

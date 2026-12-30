@@ -16,6 +16,7 @@ import 'package:visa_world_map/features/visa_map/presentation/widgets/changes_pa
 import 'package:visa_world_map/features/visa_map/presentation/widgets/map_ready_builder.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/place_changes.dart';
 import 'package:visa_world_map/l10n/l10n.dart';
+import 'package:visa_world_map/theme/theme_context.dart';
 
 /// What one of your documents does for you, while the globe shows only the
 /// places where it makes a difference.
@@ -62,7 +63,9 @@ class _Content extends HookWidget {
     final place = view.catalog.places[document.issuer];
     return ChangesPage(
       title: context.placeNames.nameOf(document.issuer),
-      picture: place == null ? null : PlaceFlag(place, size: 32),
+      picture: place == null
+          ? null
+          : PlaceFlag(place, size: context.mapTokens.flagLarge),
       action: DrawerIconButton(
         icon: AppIcons.edit,
         label: l10n.editDocument,

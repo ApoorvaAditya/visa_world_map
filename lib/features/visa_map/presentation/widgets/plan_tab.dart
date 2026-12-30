@@ -64,8 +64,8 @@ class PlanTab extends HookWidget {
           for (final (index, idea) in ideas.indexed) ...[
             if (index > 0)
               Divider(
-                height: 0.5,
-                thickness: 0.5,
+                height: context.strokes.hairline,
+                thickness: context.strokes.hairline,
                 indent: SummaryRow.textStartOf(context),
                 endIndent: context.spacing.lg,
               ),
@@ -107,7 +107,11 @@ class _Idea extends StatelessWidget {
           (change) => catalog.places[change.place]?.issuesDocuments ?? false,
         );
     return SummaryRow(
-      leading: IssuerFlag(idea.issuer, catalog: catalog, size: 32),
+      leading: IssuerFlag(
+        idea.issuer,
+        catalog: catalog,
+        size: context.mapTokens.flagLarge,
+      ),
       title: idea.kind.label(idea.issuer, l10n, names),
       lines: [
         if (idea case VisaIdea(:final application))

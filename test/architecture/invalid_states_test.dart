@@ -12,7 +12,6 @@ import 'package:flutter_test/flutter_test.dart';
 /// Classes allowed to stay `@immutable`, and why.
 const _immutableAllowlist = <String, String>{
   'AppIcon': 'const-only constants; identity is enough',
-  'AppSpacing': 'a ThemeExtension: the framework dictates copyWith/lerp',
   'MapColors': 'a ThemeExtension: the framework dictates copyWith/lerp',
   'AnalyticsValue': 'variants carry the invariant and stay publicly matchable',
   'ImageSemantics': 'variants carry the invariant and stay publicly matchable',
@@ -159,7 +158,9 @@ void main() {
               '^@immutable',
               multiLine: true,
             ).hasMatch(text.substring(0, text.indexOf('class $name')))) {
-          if (!_immutableAllowlist.containsKey(name)) {
+          // A ThemeExtension: the framework dictates copyWith and lerp.
+          final isThemeExtension = text.contains('extends ThemeExtension<');
+          if (!_immutableAllowlist.containsKey(name) && !isThemeExtension) {
             offenders.add('$name (${f.path}): use @freezed');
           }
         }

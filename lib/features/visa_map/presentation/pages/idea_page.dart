@@ -11,6 +11,7 @@ import 'package:visa_world_map/features/visa_map/presentation/widgets/issuer_fla
 import 'package:visa_world_map/features/visa_map/presentation/widgets/map_ready_builder.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/place_changes.dart';
 import 'package:visa_world_map/l10n/l10n.dart';
+import 'package:visa_world_map/theme/theme_context.dart';
 
 /// What a visa or residence permit of one country or zone would open, while the
 /// globe shows how that would look.
@@ -53,7 +54,13 @@ class _Content extends HookWidget {
         (issuer) => kind.label(issuer, l10n, names),
       ),
       picture: issuer
-          .map((issuer) => IssuerFlag(issuer, catalog: view.catalog, size: 32))
+          .map(
+            (issuer) => IssuerFlag(
+              issuer,
+              catalog: view.catalog,
+              size: context.mapTokens.flagLarge,
+            ),
+          )
           .toNullable(),
       lines: idea.match(
         () => [

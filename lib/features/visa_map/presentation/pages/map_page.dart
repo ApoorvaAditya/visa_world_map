@@ -165,16 +165,14 @@ class _FloatingFilter extends StatelessWidget {
               context.spacing.sm;
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
     return PositionedDirectional(
-      start: isAside ? AppDrawer.asideWidth : 0,
+      start: isAside ? context.layout.sheetAsideWidth : 0,
       end: 0,
       bottom: bottom,
       child: IgnorePointer(
         ignoring: !isShown,
         child: AnimatedOpacity(
           opacity: isShown ? 1 : 0,
-          duration: reduceMotion
-              ? Duration.zero
-              : const Duration(milliseconds: 200),
+          duration: reduceMotion ? Duration.zero : context.mapTokens.fade,
           child: ExcludeSemantics(
             excluding: !isShown,
             child: StatusFilter(view: view),
@@ -296,8 +294,9 @@ class _MapWithControls extends HookWidget {
             ),
             turnTo: turnTo,
             covered: isAside
-                ? const EdgeInsetsDirectional.only(start: AppDrawer.asideWidth)
-                      .resolve(Directionality.of(context))
+                ? EdgeInsetsDirectional.only(
+                    start: context.layout.sheetAsideWidth,
+                  ).resolve(Directionality.of(context))
                 : EdgeInsets.only(
                     top: MediaQuery.paddingOf(context).top,
                     bottom: covered ?? size.height * GlassSheet.halfFraction,
@@ -318,7 +317,9 @@ class _MapWithControls extends HookWidget {
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                   colors: [
-                    MapColors.space.withValues(alpha: 0.7),
+                    MapColors.space.withValues(
+                      alpha: context.mapTokens.topShadeOpacity,
+                    ),
                     MapColors.space.withValues(alpha: 0),
                   ],
                 ),
@@ -327,11 +328,11 @@ class _MapWithControls extends HookWidget {
           ),
         ),
         PositionedDirectional(
-          start: isAside ? AppDrawer.asideWidth : 16,
-          end: 16,
+          start: isAside ? context.layout.sheetAsideWidth : context.spacing.md,
+          end: context.spacing.md,
           top: 0,
           child: SafeArea(
-            minimum: const EdgeInsets.only(top: 16),
+            minimum: EdgeInsets.only(top: context.spacing.md),
             child: Row(
               spacing: context.spacing.sm,
               children: [

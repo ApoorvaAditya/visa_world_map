@@ -15,7 +15,7 @@ class GlobeZoomButtons extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SafeArea(
-    minimum: const EdgeInsets.all(16),
+    minimum: EdgeInsets.all(context.spacing.md),
     child: Align(
       alignment: AlignmentDirectional.bottomEnd,
       child: Column(

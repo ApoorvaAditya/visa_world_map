@@ -1,6 +1,7 @@
 import 'package:app_responsive/app_responsive.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:visa_world_map/design_system/glass.dart';
+import 'package:visa_world_map/theme/theme_context.dart';
 
 /// What a drawer is for.
 enum DrawerKind {
@@ -86,8 +87,10 @@ class DrawerRoute<T> extends PageRoute<T> {
   /// Creates the route.
   new(DrawerPage<T> page) : super(settings: page);
 
-  /// How long a drawer takes to come or go.
-  static const Duration duration = Duration(milliseconds: 420);
+  /// How long a drawer takes to come or go: `context.motion.sheet` of the
+  /// navigator's theme.
+  Duration get duration =>
+      navigator?.context.motion.sheet ?? AppMotion.regular.sheet;
 
   // The curve of Apple's sheets.
   static const Curve _curve = Cubic(0.32, 0.72, 0, 1);
@@ -186,6 +189,7 @@ class DrawerRoute<T> extends PageRoute<T> {
                 // the tree play their entrance again when they come back.
                 DrawerKind.page ||
                 DrawerKind.map ||
+                // not-a-token: a share of the drawer's own height, not a size
                 null => _covered.isCompleted ? 1 : 0,
               },
         ),
@@ -223,7 +227,8 @@ class _Dim extends StatelessWidget {
           child: FadeTransition(
             opacity: shown,
             child: ModalBarrier(
-              color: Theme.of(context).colorScheme.scrim.withValues(alpha: 0.5),
+              color: Theme.of(context).colorScheme.scrim
+                  .withValues(alpha: context.opacities.scrim),
               dismissible: false,
             ),
           ),

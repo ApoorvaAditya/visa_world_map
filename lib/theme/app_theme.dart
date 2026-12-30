@@ -1,5 +1,5 @@
+import 'package:app_theme/app_theme.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:visa_world_map/theme/app_spacing.dart';
 import 'package:visa_world_map/theme/map_colors.dart';
 
 /// Single source of truth for the app's look on every platform.
@@ -58,7 +58,7 @@ abstract final class AppTheme {
       ),
       splashFactory: NoSplash.splashFactory,
       visualDensity: VisualDensity.adaptivePlatformDensity,
-      extensions: [AppSpacing.regular, mapColors],
+      extensions: [...appDesignTokens, AppMapTokens.regular, mapColors],
     );
   }
 

@@ -17,11 +17,16 @@ class MapBanner extends StatelessWidget {
       liveRegion: true,
       container: true,
       child: SolidPanel(
-        radius: 22,
+        radius: context.mapTokens.compactControl / 2,
         child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 44),
+          constraints: BoxConstraints(
+            minHeight: context.mapTokens.compactControl,
+          ),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+            padding: EdgeInsets.symmetric(
+              horizontal: context.mapTokens.bannerPadding,
+              vertical: context.mapTokens.rowPadding,
+            ),
             child: Text(
               text,
               maxLines: 2,

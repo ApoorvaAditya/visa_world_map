@@ -63,7 +63,7 @@ class AdaptiveSegmentedControl<T extends Enum> extends StatelessWidget {
         children: {
           for (final value in values)
             value: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 8),
+              padding: EdgeInsets.symmetric(vertical: context.spacing.sm),
               child: Text(
                 labelOf(value),
                 style: context.textTheme.labelLarge?.copyWith(

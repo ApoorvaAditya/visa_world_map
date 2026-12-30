@@ -138,9 +138,7 @@ class WebGlobe extends HookWidget {
         IgnorePointer(
           child: AnimatedOpacity(
             opacity: isShown ? 0 : 1,
-            duration: animate
-                ? const Duration(milliseconds: 500)
-                : Duration.zero,
+            duration: animate ? context.mapTokens.globeReveal : Duration.zero,
             child: ColoredBox(
               color: MapColors.space,
               child: switch (page.value) {

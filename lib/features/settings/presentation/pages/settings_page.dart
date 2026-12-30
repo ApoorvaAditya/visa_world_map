@@ -174,7 +174,7 @@ class _PopUpRow<T> extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
     padding: EdgeInsets.symmetric(horizontal: context.spacing.md),
     child: ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: 52),
+      constraints: BoxConstraints(minHeight: context.sizes.row),
       // Large text puts the choice below its name.
       child: Wrap(
         alignment: WrapAlignment.spaceBetween,
@@ -185,7 +185,7 @@ class _PopUpRow<T> extends StatelessWidget {
           // The button says it too.
           ExcludeSemantics(
             child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 12),
+              padding: EdgeInsets.symmetric(vertical: context.spacing.smPlus),
               child: Text(title, style: context.textTheme.bodyLarge),
             ),
           ),
@@ -224,35 +224,36 @@ class _PaletteSample extends StatelessWidget {
 
   final MapColors colors;
 
-  /// Empty space in a line of the title, above its capitals. The bar has none
-  /// of its own, so it gets as much below to look evenly placed in the row.
-  static const double _aboveCapitals = 6;
-
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: EdgeInsets.only(
-      top: 6,
-      bottom: MediaQuery.textScalerOf(context).scale(_aboveCapitals),
-    ),
-    child: ClipRRect(
-      borderRadius: BorderRadius.circular(5),
-      child: SizedBox(
-        height: 10,
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 2,
-          children: [
-            for (final status in AccessStatus.shown)
-              Expanded(
-                child: ColoredBox(
-                  color:
-                      status.colorIn(colors) ??
-                      context.colorScheme.surfaceContainerHighest,
+  Widget build(BuildContext context) {
+    final tokens = context.mapTokens;
+    return Padding(
+      padding: EdgeInsets.only(
+        top: tokens.aboveCapitals,
+        // The bar has no empty space of its own above its capitals, so it gets
+        // as much below to look evenly placed in the row.
+        bottom: MediaQuery.textScalerOf(context).scale(tokens.aboveCapitals),
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(tokens.paletteBarHeight / 2),
+        child: SizedBox(
+          height: tokens.paletteBarHeight,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: context.spacing.xxs,
+            children: [
+              for (final status in AccessStatus.shown)
+                Expanded(
+                  child: ColoredBox(
+                    color:
+                        status.colorIn(colors) ??
+                        context.colorScheme.surfaceContainerHighest,
+                  ),
                 ),
-              ),
-          ],
+            ],
+          ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }
