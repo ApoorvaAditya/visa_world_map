@@ -94,14 +94,7 @@ class _PlacePicker extends HookWidget {
                       );
                     },
                   ),
-                SliverSafeArea(
-                  top: false,
-                  sliver: SliverToBoxAdapter(
-                    child: SizedBox(
-                      height: MediaQuery.viewInsetsOf(context).bottom,
-                    ),
-                  ),
-                ),
+                const KeyboardRoom(),
               ],
             ),
           ),
@@ -121,39 +114,42 @@ class _PlaceRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => MergeSemantics(
-    child: InkWell(
-      onTap: () => Navigator.pop(context, place.code),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 52),
-        child: Padding(
-          padding: EdgeInsets.symmetric(
-            horizontal: context.spacing.lg,
-            vertical: 10,
-          ),
-          child: Row(
-            children: [
-              PlaceFlag(place),
-              SizedBox(width: context.spacing.md),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: 2,
-                  children: [
-                    Text(
-                      context.placeNames.nameOf(place.code),
-                      style: context.textTheme.bodyLarge,
-                    ),
-                    if (hasNoRules)
+    child: Semantics(
+      button: true,
+      child: InkWell(
+        onTap: () => Navigator.pop(context, place.code),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 52),
+          child: Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: context.spacing.lg,
+              vertical: 10,
+            ),
+            child: Row(
+              children: [
+                PlaceFlag(place),
+                SizedBox(width: context.spacing.md),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: 2,
+                    children: [
                       Text(
-                        context.l10n.passportNoData,
-                        style: context.textTheme.bodySmall?.copyWith(
-                          color: context.colorScheme.onSurfaceVariant,
-                        ),
+                        context.placeNames.nameOf(place.code),
+                        style: context.textTheme.bodyLarge,
                       ),
-                  ],
+                      if (hasNoRules)
+                        Text(
+                          context.l10n.passportNoData,
+                          style: context.textTheme.bodySmall?.copyWith(
+                            color: context.colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                    ],
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

@@ -76,70 +76,74 @@ class _CountryRow extends StatelessWidget {
       style: context.textTheme.titleMedium,
     );
     return MergeSemantics(
-      child: InkWell(
-        onTap: () => CountryRoute(code: place.code.value).push<void>(context),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 64),
-          child: Padding(
-            padding: EdgeInsets.symmetric(
-              horizontal: context.spacing.lg,
-              vertical: 10,
-            ),
-            child: Row(
-              children: [
-                PlaceFlag(place),
-                SizedBox(width: context.spacing.md),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    spacing: 2,
-                    children: [
-                      // The stay shares a line with the name only, so the
-                      // status has the whole width.
-                      if (stay == null)
-                        name
-                      else
-                        Flex(
-                          direction: context.hasLargeText
-                              ? Axis.vertical
-                              : Axis.horizontal,
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: context.hasLargeText
-                              ? CrossAxisAlignment.start
-                              : CrossAxisAlignment.baseline,
-                          textBaseline: TextBaseline.alphabetic,
-                          spacing: context.hasLargeText
-                              ? 0
-                              : context.spacing.md,
-                          children: [
-                            if (context.hasLargeText)
-                              name
-                            else
-                              Expanded(child: name),
-                            Text(
-                              stay,
-                              style: context.textTheme.bodyMedium?.copyWith(
-                                color: context.colorScheme.onSurfaceVariant,
-                                fontFeatures: const [
-                                  FontFeature.tabularFigures(),
-                                ],
+      // Read out as something to press, like the rows of Apple's lists.
+      child: Semantics(
+        button: true,
+        child: InkWell(
+          onTap: () => CountryRoute(code: place.code.value).push<void>(context),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 64),
+            child: Padding(
+              padding: EdgeInsets.symmetric(
+                horizontal: context.spacing.lg,
+                vertical: 10,
+              ),
+              child: Row(
+                children: [
+                  PlaceFlag(place),
+                  SizedBox(width: context.spacing.md),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: 2,
+                      children: [
+                        // The stay shares a line with the name only, so the
+                        // status has the whole width.
+                        if (stay == null)
+                          name
+                        else
+                          Flex(
+                            direction: context.hasLargeText
+                                ? Axis.vertical
+                                : Axis.horizontal,
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: context.hasLargeText
+                                ? CrossAxisAlignment.start
+                                : CrossAxisAlignment.baseline,
+                            textBaseline: TextBaseline.alphabetic,
+                            spacing: context.hasLargeText
+                                ? 0
+                                : context.spacing.md,
+                            children: [
+                              if (context.hasLargeText)
+                                name
+                              else
+                                Expanded(child: name),
+                              Text(
+                                stay,
+                                style: context.textTheme.bodyMedium?.copyWith(
+                                  color: context.colorScheme.onSurfaceVariant,
+                                  fontFeatures: const [
+                                    FontFeature.tabularFigures(),
+                                  ],
+                                ),
                               ),
-                            ),
-                          ],
-                        ),
-                      if (showStatus)
-                        StatusLabel(
-                          access.status,
-                          text: access.hasCondition
-                              ? l10n.statusWithCondition(
-                                  access.status.label(l10n),
-                                )
-                              : null,
-                        ),
-                    ],
+                            ],
+                          ),
+                        if (showStatus)
+                          StatusLabel(
+                            access.status,
+                            text: access.hasCondition
+                                ? l10n.statusWithCondition(
+                                    access.status.label(l10n),
+                                  )
+                                : null,
+                          ),
+                      ],
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

@@ -610,6 +610,33 @@ void main() {
     });
   });
 
+  for (final (name, theme) in [
+    ('standard', AppTheme.standard()),
+    ('more contrast', AppTheme.highContrast()),
+  ]) {
+    for (final tab in ['Countries', 'Documents', 'Timeline']) {
+      testWidgets('$tab meets accessibility guidelines, $name', (tester) async {
+        final semantics = tester.ensureSemantics();
+        final app = MapApp(
+          right(data),
+          documents: [
+            india,
+            visaOf('USA', expiry: '2027-02-14'),
+            visaOf('DEU', issued: '2026-06-01', expiry: '2026-07-15'),
+          ],
+        );
+        await app.pump(tester, size: size, theme: theme);
+        await tester.tap(tabNamed(tab));
+        await tester.pumpAndSettle();
+        await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+        await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
+        await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+        await expectLater(tester, meetsGuideline(textContrastGuideline));
+        semantics.dispose();
+      });
+    }
+  }
+
   testWidgets('is translated, countries included', (tester) async {
     await open(tester, [
       india,
