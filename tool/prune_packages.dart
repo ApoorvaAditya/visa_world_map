@@ -8,8 +8,8 @@
 //   (add --dry-run to see the plan without changing anything)
 //
 // `--keep` removes every optional package except the named ones; `--remove`
-// removes only the named ones. `app_core` is the shared kernel and is never
-// removed. A package that the app (`lib/`, `pubspec.yaml`, `test/`) or a
+// removes only the named ones. `app_core` (the shared kernel) and
+// `app_theme` (the design tokens) are never removed. A package that the app (`lib/`, `pubspec.yaml`, `test/`) or a
 // package that stays still uses is refused, with the reason: remove that
 // usage first. Everything is planned before anything is changed.
 //
@@ -18,7 +18,8 @@ import 'dart:io';
 
 import 'package:fpdart/fpdart.dart';
 
-const String _core = 'app_core';
+/// Shared by the app and every package: never removed.
+const Set<String> _core = {'app_core', 'app_theme'};
 
 Future<void> main(List<String> args) async {
   final result = _Args.parse(args).flatMap(_plan);
@@ -40,7 +41,7 @@ Future<void> main(List<String> args) async {
 
 const String _usage = '''
 Usage: fvm dart run tool/prune_packages.dart
-  --keep a,b      keep only these optional packages (and app_core)
+  --keep a,b      keep only these optional packages (and app_core, app_theme)
   --remove a,b    remove only these packages
   --list          show the optional packages and exit
   --dry-run       show the plan, change nothing''';
@@ -109,7 +110,7 @@ Either<String, ({_Args args, _Plan plan})> _plan(_Args args) {
           .listSync()
           .whereType<Directory>()
           .map((d) => d.path.split('/').last)
-          .where((n) => n != _core)
+          .where((n) => !_core.contains(n))
           .toList()
         ..sort();
 
@@ -119,8 +120,8 @@ Either<String, ({_Args args, _Plan plan})> _plan(_Args args) {
   }
 
   final requested = args.keep.getOrElse(() => args.remove.getOrElse(() => {}));
-  if (requested.contains(_core)) {
-    return left('$_core is the shared kernel: it is always kept');
+  if (requested.where(_core.contains).toList() case [final shared, ...]) {
+    return left('$shared is shared by the app and every package: it is kept');
   }
   final unknown = requested.where((n) => !all.contains(n)).toList();
   if (unknown.isNotEmpty) {

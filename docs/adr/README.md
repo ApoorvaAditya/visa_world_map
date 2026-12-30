@@ -31,6 +31,7 @@ Short records of the decisions this template is built on: what the situation was
 | 25 | [Residence permits in the plan](0025-residence-permits-in-the-plan.md) |
 | 26 | [The visa data is checked every week](0026-the-visa-data-is-checked-every-week.md) |
 | 27 | [An AI assistant changes the rules through MCP](0027-an-ai-assistant-changes-the-rules-through-mcp.md) |
+| 28 | [Every design value is a theme token](0028-every-design-value-is-a-theme-token.md) |
 
 ## Adding one
 

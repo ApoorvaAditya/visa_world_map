@@ -79,8 +79,8 @@ class _PlacePicker extends HookWidget {
                   SliverList.separated(
                     itemCount: found.length,
                     separatorBuilder: (context, _) => Divider(
-                      height: 1,
-                      thickness: 0.5,
+                      height: context.strokes.divider,
+                      thickness: context.strokes.hairline,
                       indent: context.spacing.lg + 52,
                       endIndent: context.spacing.lg,
                     ),
@@ -119,11 +119,11 @@ class _PlaceRow extends StatelessWidget {
       child: InkWell(
         onTap: () => Navigator.pop(context, place.code),
         child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 52),
+          constraints: BoxConstraints(minHeight: context.sizes.row),
           child: Padding(
             padding: EdgeInsets.symmetric(
               horizontal: context.spacing.lg,
-              vertical: 10,
+              vertical: context.mapTokens.rowPadding,
             ),
             child: Row(
               children: [
@@ -132,7 +132,7 @@ class _PlaceRow extends StatelessWidget {
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
-                    spacing: 2,
+                    spacing: context.spacing.xxs,
                     children: [
                       Text(
                         context.placeNames.nameOf(place.code),

@@ -33,8 +33,8 @@ class CountryRows extends StatelessWidget {
       : SliverList.separated(
           itemCount: places.length,
           separatorBuilder: (context, _) => Divider(
-            height: 1,
-            thickness: 0.5,
+            height: context.strokes.divider,
+            thickness: context.strokes.hairline,
             indent: context.spacing.lg + 52,
             endIndent: context.spacing.lg,
           ),
@@ -82,11 +82,11 @@ class _CountryRow extends StatelessWidget {
         child: InkWell(
           onTap: () => CountryRoute(code: place.code.value).push<void>(context),
           child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 64),
+            constraints: BoxConstraints(minHeight: context.mapTokens.placeRow),
             child: Padding(
               padding: EdgeInsets.symmetric(
                 horizontal: context.spacing.lg,
-                vertical: 10,
+                vertical: context.mapTokens.rowPadding,
               ),
               child: Row(
                 children: [
@@ -95,7 +95,7 @@ class _CountryRow extends StatelessWidget {
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
-                      spacing: 2,
+                      spacing: context.spacing.xxs,
                       children: [
                         // The stay shares a line with the name only, so the
                         // status has the whole width.

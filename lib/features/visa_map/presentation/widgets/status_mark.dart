@@ -22,12 +22,15 @@ class StatusDot extends StatelessWidget {
       decoration: ShapeDecoration(
         shape: CircleBorder(
           side: color == null
-              ? BorderSide(color: context.colorScheme.outline, width: 2)
+              ? BorderSide(
+                  color: context.colorScheme.outline,
+                  width: context.mapTokens.boldStroke,
+                )
               : BorderSide.none,
         ),
         color: color,
       ),
-      child: const SizedBox.square(dimension: 10),
+      child: SizedBox.square(dimension: context.mapTokens.statusDot),
     );
   }
 }
@@ -93,14 +96,14 @@ class StatusChange extends StatelessWidget {
       label: l10n.timelineChange(words(before), words(after)),
       excludeSemantics: true,
       child: Wrap(
-        spacing: 6,
+        spacing: context.mapTokens.tightGap,
         crossAxisAlignment: WrapCrossAlignment.center,
         children: [
           StatusDot(before.status),
           Text(words(before), style: style),
           Icon(
             AppIcons.becomes.of(context),
-            size: 14,
+            size: context.mapTokens.inlineIcon,
             color: context.colorScheme.onSurfaceVariant,
           ),
           if (!sameStatus) StatusDot(after.status),

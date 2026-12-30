@@ -20,6 +20,7 @@ The repo is a **pub workspace**: the app at the root plus packages in
 ├── lib/                       # the app (see below)
 ├── packages/
 │   ├── app_core/              # shared kernel: pure Dart interfaces & types
+│   ├── app_theme/             # design tokens (ThemeExtensions) for app and packages
 │   └── world_globe/           # Apple's globe with coloured land (Swift, ADR 0023)
 ├── config/<env>.json          # build-time config per environment
 ├── flavorizr.yaml             # native flavors (Android, iOS, macOS)
@@ -83,7 +84,7 @@ lib/
 │   └── storage/               # Hive KeyValueStorage, flutter_secure_storage
 ├── l10n/                      # arb/ (source), gen/ (generated), helpers
 ├── design_system/             # Adaptive* widgets and drawers: Apple's look on Apple and web, Material on Android
-├── theme/                     # AppTheme, AppSpacing, BuildContext extensions
+├── theme/                     # AppTheme, BuildContext extensions (tokens: app_theme)
 └── features/<feature>/
     ├── domain/{entities,value_objects,failures,repositories}/
     ├── application/           # one file per use case
@@ -440,7 +441,38 @@ fvm dart run build_runner watch --workspace
   one exception is how you get into a place: `context.mapColors`, three sets
   the user picks from (`MapPalette`), checked by
   `test/theme/map_colors_test.dart` (ADR 0018).
-- Text: `context.textTheme.*` only. Spacing: `context.spacing.{xs..xl}`.
+- Text: `context.textTheme.*` only.
+- **Every other number a widget draws with is a design token** from
+  `packages/app_theme` (ADR 0028), read from the theme:
+  - `context.spacing` gaps and padding: `xxs` 2, `xs` 4, `sm` 8, `smPlus` 12,
+    `md` 16, `lg` 24, `xl` 32
+  - `context.radii` corners: `xs`, `sm`, `card`, `sheet`
+  - `context.sizes` icons and controls: `iconSm`..`iconXl`, `control`, `row`,
+    `avatar`, `textLine`, `titleLine`, `wheel`, `sheetGrip`, `sheetPeek`, ...
+  - `context.strokes` lines: `hairline`, `divider`
+  - `context.opacities`: `scrim`, `hover`, `placeholder`, `placeholderShine`
+  - `context.motion` durations: `sheet`, `shimmer`
+  - `context.layout` widths: `readableWidth`, `minPaneWidth`,
+    `sheetAsideWidth`
+  - `context.mapTokens` Visado's own: the tab bar (`tabBarHeight`,
+    `tabIconSize`, `tabLabelSize`, ...), flags (`flag`, `flagSmall`,
+    `flagLarge`, `flagHero`), rows (`placeRow`, `rowPadding`, `rowLeading`),
+    the document stack (`tuckedCard`, `ringSmall`, `ringLarge`, ...), the
+    timeline (`timelineDot`, `statusDot`, `eventDot`, `todayMark`), opacities
+    and the fades and scrolls (`fade`, `scrollToPast`, `globeReveal`, ...)
+
+  `test/architecture/design_tokens_test.dart` fails on a number (other than
+  0) in `EdgeInsets*`, `BorderRadius*`, `Radius.*`, `SizedBox`, `Size`,
+  `BoxConstraints`, `Offset`, `Duration`, `TextStyle`, `BoxShadow`,
+  `Divider`, on a design parameter (`size:`, `spacing:`, `height:`,
+  `alpha:`, `milliseconds:`, ...) and on a `double` constant or a size-named
+  default, in every file that imports a Flutter UI library (app and
+  packages). A number next to an operator is fine (`spacing.md * 2`,
+  `1 - t`). When no token fits, add one to `app_theme` with a name that says
+  what it is for. A number that is not a look (a share of the screen, how far
+  a drag goes, a size an SDK requires, a camera distance on the globe) says
+  so on its line or the one above:
+  `// not-a-token: a share of the screen's height, not a size`.
 - The app is dark only: `AppTheme.standard`, and `AppTheme.highContrast` for
   the system's accessibility setting.
 - Let Flutter adapt per platform; buttons and segmented controls come from
@@ -564,6 +596,7 @@ in a browser); Android gets Material (ADR 0021).
 | `void` hiding a result | `Either<F, Unit>` rule (footgun test) |
 | New variant silently ignored | `no_default_cases`, exhaustive `switch` |
 | Hard-coded colour, text, route | theme/l10n/typed-route scans (footgun test) |
+| Hard-coded gap, size, radius, duration | design-token scan (`design_tokens_test.dart`) |
 | Wall-clock in logic | injected `now` (footgun test) |
 | Concrete class injected | `as: Interface` registration scan (footgun test) |
 | Loose dependency (`any`) | pubspec scan (footgun test) |

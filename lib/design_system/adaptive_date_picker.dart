@@ -49,9 +49,6 @@ class _WheelsPage extends HookWidget {
     required this.lastDate,
   });
 
-  /// As high as Apple's.
-  static const double _height = 216;
-
   final String title;
   final DateTime initialDate;
   final DateTime firstDate;
@@ -69,7 +66,7 @@ class _WheelsPage extends HookWidget {
           // Lower on a phone on its side, so that the button stays in sight.
           Flexible(
             child: ConstrainedBox(
-              constraints: const BoxConstraints(maxHeight: _height),
+              constraints: BoxConstraints(maxHeight: context.sizes.wheel),
               child: ScrollConfiguration(
                 // A mouse turns the wheels too.
                 behavior: ScrollConfiguration.of(context)

@@ -11,6 +11,8 @@ environment:
 dependencies:
   app_core:
     path: ../app_core
+  app_theme:
+    path: ../app_theme
   flutter:
     sdk: flutter
   fpdart: ^1.2.0

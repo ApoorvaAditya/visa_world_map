@@ -43,23 +43,29 @@ class AppleGlobe extends HookWidget {
     super.key,
   });
 
+  // not-a-token: how many metres one degree of latitude is.
   static const double _metresPerDegree = 111000;
 
   /// Far enough to see the whole globe. It stops earlier where the colours
   /// would get blurred.
+  // not-a-token: a camera distance in metres, not something drawn.
   static const double _farthest = 32000000;
 
   /// How far the dot of a small place reaches, in metres.
+  // not-a-token: a distance on the ground in metres.
   static const double _dotRadius = 24000;
 
   /// No farther for a country, unless it needs the room.
+  // not-a-token: a camera distance in metres.
   static const double _neighbours = 18000000;
 
   /// Closer, the simplified outlines would miss Apple's coastlines.
+  // not-a-token: a camera distance in metres.
   static const double _closest = 1200000;
 
   /// The coast of Antarctica. Farther south, MapKit shows only ice, or it goes
   /// somewhere else.
+  // not-a-token: a latitude in degrees.
   static const double _southernmost = -67;
 
   /// The shapes.
@@ -167,7 +173,8 @@ class AppleGlobe extends HookWidget {
       fill: color?.withValues(alpha: MapColors.litOpacity) ?? MapColors.unlit,
       border: isSelected
           ? MapColors.selectedBorder
-          : color?.withValues(alpha: 0.6) ?? MapColors.unlitBorder,
+          : color?.withValues(alpha: MapColors.litBorderOpacity) ??
+                MapColors.unlitBorder,
       borderWidth: isSelected
           ? 1.8
           : color == null

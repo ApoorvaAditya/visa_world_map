@@ -97,8 +97,6 @@ class _Choice extends StatelessWidget {
     required this.marks,
   });
 
-  static const double _flag = 24;
-
   final VisaIdea idea;
   final PlaceCode place;
   final VisaCatalog catalog;
@@ -110,15 +108,16 @@ class _Choice extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final besides = idea.newBesides(place);
+    final flag = context.mapTokens.flagSmall;
     return MergeSemantics(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: context.spacing.sm,
         children: [
           Row(
-            spacing: 12,
+            spacing: context.spacing.smPlus,
             children: [
-              IssuerFlag(idea.issuer, catalog: catalog, size: _flag),
+              IssuerFlag(idea.issuer, catalog: catalog, size: flag),
               Expanded(
                 child: Text(
                   idea.kind.label(idea.issuer, l10n, context.placeNames),
@@ -130,7 +129,7 @@ class _Choice extends StatelessWidget {
           // Everything about this visa lies under its name, not its flag.
           Padding(
             padding: EdgeInsetsDirectional.only(
-              start: Flag.widthOf(_flag) + 12,
+              start: Flag.widthOf(flag) + context.spacing.smPlus,
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -172,7 +171,7 @@ class _Mark extends StatelessWidget {
     child: Padding(
       padding: EdgeInsets.symmetric(
         horizontal: context.spacing.sm,
-        vertical: 2,
+        vertical: context.spacing.xxs,
       ),
       child: Text(
         text,

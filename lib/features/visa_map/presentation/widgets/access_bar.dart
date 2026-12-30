@@ -30,24 +30,30 @@ class AccessBar extends StatelessWidget {
     ];
     return ExcludeSemantics(
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(4),
+        borderRadius: BorderRadius.circular(
+          context.mapTokens.accessBarHeight / 2,
+        ),
         child: SizedBox(
-          height: 8,
+          height: context.mapTokens.accessBarHeight,
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 2,
+            spacing: context.spacing.xxs,
             children: [
               for (final (status, count) in parts)
                 Expanded(
                   // Even one place stays visible.
                   flex: count + 3,
                   child: AnimatedOpacity(
-                    opacity: _isShown(status) ? 1 : 0.25,
-                    duration: const Duration(milliseconds: 200),
+                    opacity: _isShown(status)
+                        ? 1
+                        : context.mapTokens.filteredOutOpacity,
+                    duration: context.mapTokens.fade,
                     child: ColoredBox(
                       color:
                           status.colorIn(context.mapColors) ??
-                          context.colorScheme.onSurface.withValues(alpha: 0.18),
+                          context.colorScheme.onSurface.withValues(
+                            alpha: context.mapTokens.emptyPartOpacity,
+                          ),
                     ),
                   ),
                 ),

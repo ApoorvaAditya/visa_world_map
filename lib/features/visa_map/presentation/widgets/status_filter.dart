@@ -17,9 +17,6 @@ class StatusFilter extends StatelessWidget {
   /// Creates the row.
   const new({required this.view, super.key});
 
-  /// Its height.
-  static const double height = 48;
-
   /// What the globe shows.
   final MapView view;
 
@@ -36,7 +33,7 @@ class StatusFilter extends StatelessWidget {
       container: true,
       label: l10n.filterLabel,
       child: SizedBox(
-        height: height,
+        height: context.sizes.control,
         // Not a lazy list: screen readers can reach every button.
         child: SingleChildScrollView(
           scrollDirection: Axis.horizontal,
@@ -51,7 +48,10 @@ class StatusFilter extends StatelessWidget {
                     onTap: () => context.read<VisaMapBloc>().add(
                       const VisaMapEvent.filterCleared(),
                     ),
-                    child: Icon(AppIcons.close.of(context), size: 20),
+                    child: Icon(
+                      AppIcons.close.of(context),
+                      size: context.sizes.iconMd,
+                    ),
                   ),
                 ),
               for (final (status, count) in parts)
@@ -115,16 +115,19 @@ class _Pill extends StatelessWidget {
         color: scheme.surfaceContainerHigh,
         shape: StadiumBorder(
           side: isSelected ?? false
-              ? BorderSide(color: scheme.onSurface, width: 2)
+              ? BorderSide(
+                  color: scheme.onSurface,
+                  width: context.mapTokens.boldStroke,
+                )
               : BorderSide(color: scheme.outlineVariant),
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,
           child: ConstrainedBox(
-            constraints: const BoxConstraints(
-              minWidth: StatusFilter.height,
-              minHeight: StatusFilter.height,
+            constraints: BoxConstraints(
+              minWidth: context.sizes.control,
+              minHeight: context.sizes.control,
             ),
             child: Padding(
               padding: EdgeInsets.symmetric(horizontal: context.spacing.md),

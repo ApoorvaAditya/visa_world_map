@@ -1,3 +1,4 @@
+import 'package:app_theme/app_theme.dart';
 import 'package:cupertino_native_better/cupertino_native_better.dart'
     show CNButton, CNTabBar, PlatformVersion;
 import 'package:flutter/foundation.dart';
@@ -297,7 +298,7 @@ void main() {
       await pull(tester, -300);
       expect(height(tester), closeTo(298, 1));
       await pull(tester, 200);
-      expect(height(tester), closeTo(GlassSheet.peekHeight, 1));
+      expect(height(tester), closeTo(AppSizes.regular.sheetPeek, 1));
       await pull(tester, -200);
       expect(height(tester), closeTo(298, 1));
     });

@@ -35,7 +35,7 @@ class LeadingNumber extends StatelessWidget {
     label: semanticLabel,
     excludeSemantics: true,
     child: ConstrainedBox(
-      constraints: const BoxConstraints(minWidth: 56),
+      constraints: BoxConstraints(minWidth: context.mapTokens.countColumn),
       child: Column(
         crossAxisAlignment: context.hasLargeText
             ? CrossAxisAlignment.start
@@ -113,8 +113,8 @@ class PlaceChangesSection extends StatelessWidget {
         SliverList.separated(
           itemCount: sorted.length,
           separatorBuilder: (context, _) => Divider(
-            height: 1,
-            thickness: 0.5,
+            height: context.strokes.divider,
+            thickness: context.strokes.hairline,
             indent: context.spacing.lg + 52,
             endIndent: context.spacing.lg,
           ),
@@ -161,10 +161,10 @@ class PlaceChangeRow extends StatelessWidget {
       child: InkWell(
         onTap: () => CountryRoute(code: place.code.value).push<void>(context),
         child: Container(
-          constraints: const BoxConstraints(minHeight: 64),
+          constraints: BoxConstraints(minHeight: context.mapTokens.placeRow),
           padding: EdgeInsets.symmetric(
             horizontal: context.spacing.lg,
-            vertical: 12,
+            vertical: context.spacing.smPlus,
           ),
           child: Row(
             spacing: context.spacing.md,

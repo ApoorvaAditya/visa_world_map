@@ -192,7 +192,7 @@ class _Form extends HookWidget {
           Scrollable.ensureVisible(
             field,
             alignment: 0.1,
-            duration: const Duration(milliseconds: 250),
+            duration: context.mapTokens.scrollToField,
           ).ignore();
         }
       },

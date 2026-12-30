@@ -1,0 +1,21 @@
+name: app_theme
+description: "The design tokens (spacing, radii, sizes, strokes, opacities, motion, layout) as ThemeExtensions, shared by the app and every package that draws widgets."
+version: 0.1.0
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: ^3.14.0
+  flutter: '>=3.50.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  material_ui: ^1.14.0
+
+dev_dependencies:
+  coverage: ^1.15.1
+  flutter_test:
+    sdk: flutter
+  leak_tracker_flutter_testing: ^3.0.10
+  very_good_analysis: ^11.1.0

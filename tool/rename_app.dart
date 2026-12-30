@@ -507,7 +507,7 @@ const Set<String> _dartReserved = {
   'super', 'switch', 'sync', 'this', 'throw', 'true', 'try', 'type',
   'typedef', 'var', 'void', 'when', 'while', 'with', 'yield',
   // Names that would shadow packages the app depends on.
-  'flutter', 'test', 'app_core',
+  'flutter', 'test', 'app_core', 'app_theme',
 };
 
 const Set<String> _javaReserved = {

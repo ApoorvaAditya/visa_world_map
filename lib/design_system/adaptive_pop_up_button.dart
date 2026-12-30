@@ -43,9 +43,6 @@ class AdaptivePopUpButton<T> extends StatelessWidget {
   /// Called with the new value.
   final ValueChanged<T> onChanged;
 
-  /// Height of what can be touched.
-  static const double _height = 48;
-
   @override
   Widget build(BuildContext context) {
     final color = context.colorScheme.onSurfaceVariant;
@@ -60,7 +57,10 @@ class AdaptivePopUpButton<T> extends StatelessWidget {
                 // The others stay in line with the one that is chosen.
                 leading: Opacity(
                   opacity: value == selected ? 1 : 0,
-                  child: Icon(AppIcons.check.of(context), size: 18),
+                  child: Icon(
+                    AppIcons.check.of(context),
+                    size: context.sizes.iconSm,
+                  ),
                 ),
                 onPressed: () => onChanged(value),
                 child: Text(label, locale: locale),
@@ -69,7 +69,7 @@ class AdaptivePopUpButton<T> extends StatelessWidget {
         ],
         builder: (context, controller, _) => CupertinoButton(
           padding: EdgeInsets.zero,
-          minimumSize: const Size.square(_height),
+          minimumSize: Size.square(context.sizes.control),
           onPressed: () => _toggle(controller),
           child: _chosen(context, color),
         ),
@@ -81,7 +81,10 @@ class AdaptivePopUpButton<T> extends StatelessWidget {
               selected: value == selected,
               child: MenuItemButton(
                 trailingIcon: value == selected
-                    ? Icon(AppIcons.check.of(context), size: 20)
+                    ? Icon(
+                        AppIcons.check.of(context),
+                        size: context.sizes.iconMd,
+                      )
                     : null,
                 onPressed: () => onChanged(value),
                 child: Text(label, locale: locale),
@@ -91,7 +94,7 @@ class AdaptivePopUpButton<T> extends StatelessWidget {
         builder: (context, controller, _) => TextButton(
           style: TextButton.styleFrom(
             padding: EdgeInsets.zero,
-            minimumSize: const Size.square(_height),
+            minimumSize: Size.square(context.sizes.control),
             foregroundColor: color,
           ),
           onPressed: () => _toggle(controller),
@@ -109,7 +112,9 @@ class AdaptivePopUpButton<T> extends StatelessWidget {
       (states) => BoxDecoration(
         backgroundBlendMode: BlendMode.srcOver,
         color: Color.alphaBlend(
-          scheme.onSurface.withValues(alpha: states.isEmpty ? 0 : 0.1),
+          scheme.onSurface.withValues(
+            alpha: states.isEmpty ? 0 : context.opacities.hover,
+          ),
           scheme.surfaceContainerHighest,
         ),
       ),
@@ -118,7 +123,7 @@ class AdaptivePopUpButton<T> extends StatelessWidget {
 
   Widget _chosen(BuildContext context, Color color) => Row(
     mainAxisSize: MainAxisSize.min,
-    spacing: 4,
+    spacing: context.spacing.xs,
     children: [
       for (final (:value, :label, :locale) in options)
         if (value == selected)
@@ -131,7 +136,11 @@ class AdaptivePopUpButton<T> extends StatelessWidget {
               style: context.textTheme.bodyLarge?.copyWith(color: color),
             ),
           ),
-      Icon(AppIcons.choose.of(context), size: 18, color: color),
+      Icon(
+        AppIcons.choose.of(context),
+        size: context.sizes.iconSm,
+        color: color,
+      ),
     ],
   );
 

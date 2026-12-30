@@ -55,6 +55,7 @@ class AdaptiveIconButton extends StatelessWidget {
     UiStyle.apple => Unclipped(
       child: CNButton.icon(
         autoHideOnModal: false,
+        // not-a-token: the symbol size of iOS's own bar buttons
         icon: CNSymbol(icon.sfSymbol, size: 17),
         semanticLabel: label,
         enabled: onPressed != null,

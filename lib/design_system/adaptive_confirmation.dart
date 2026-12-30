@@ -20,7 +20,9 @@ Future<bool> confirmDeletion(
       context: context,
       // Its blur does not reach native views and the globe of the web, so what
       // lies below would shine through it.
-      barrierColor: context.colorScheme.scrim.withValues(alpha: 0.85),
+      barrierColor: context.colorScheme.scrim.withValues(
+        alpha: context.mapTokens.dialogScrimOpacity,
+      ),
       builder: (context) => CupertinoAlertDialog(
         title: Text(title),
         content: Text(message),

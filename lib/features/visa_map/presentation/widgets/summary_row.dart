@@ -15,13 +15,10 @@ class SummaryRow extends StatelessWidget {
     super.key,
   });
 
-  /// Room for [leading], so that the words start in one line.
-  static const double _leadingWidth = 42;
-
   /// Where the words start, for lines between rows.
   static double textStartOf(BuildContext context) => context.hasLargeText
       ? context.spacing.lg
-      : context.spacing.lg + _leadingWidth + context.spacing.md;
+      : context.spacing.lg + context.mapTokens.rowLeading + context.spacing.md;
 
   /// Picture or number before the words.
   final Widget leading;
@@ -66,7 +63,9 @@ class SummaryRow extends StatelessWidget {
                   )
                 else
                   ConstrainedBox(
-                    constraints: const BoxConstraints(minWidth: _leadingWidth),
+                    constraints: BoxConstraints(
+                      minWidth: context.mapTokens.rowLeading,
+                    ),
                     child: Center(widthFactor: 1, child: leading),
                   ),
                 Flexible(
@@ -85,7 +84,7 @@ class SummaryRow extends StatelessWidget {
                 if (onTap != null && !large)
                   Icon(
                     AppIcons.forward.of(context),
-                    size: 16,
+                    size: context.mapTokens.smallIcon,
                     color: context.colorScheme.onSurfaceVariant,
                   ),
               ],

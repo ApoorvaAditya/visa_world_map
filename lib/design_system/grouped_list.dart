@@ -87,8 +87,10 @@ class GroupedSection extends StatelessWidget {
             ),
           Material(
             color: context.colorScheme.surfaceContainerHigh,
-            shape: const RoundedSuperellipseBorder(
-              borderRadius: BorderRadius.all(Radius.circular(26)),
+            shape: RoundedSuperellipseBorder(
+              borderRadius: BorderRadius.all(
+                Radius.circular(context.radii.card),
+              ),
             ),
             clipBehavior: Clip.antiAlias,
             child: Column(
@@ -97,8 +99,8 @@ class GroupedSection extends StatelessWidget {
                 for (final (index, child) in children.indexed) ...[
                   if (index > 0)
                     Divider(
-                      height: 0.5,
-                      thickness: 0.5,
+                      height: context.strokes.hairline,
+                      thickness: context.strokes.hairline,
                       indent: context.spacing.md,
                       endIndent: context.spacing.md,
                     ),
@@ -184,21 +186,21 @@ class GroupedRow extends StatelessWidget {
         child: InkWell(
           onTap: onTap,
           child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 52),
+            constraints: BoxConstraints(minHeight: context.sizes.row),
             child: Padding(
               padding: EdgeInsets.symmetric(
                 horizontal: context.spacing.md,
-                vertical: 12,
+                vertical: context.spacing.smPlus,
               ),
               child: Row(
-                spacing: 12,
+                spacing: context.spacing.smPlus,
                 children: [
                   ?leading,
                   Expanded(
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       crossAxisAlignment: CrossAxisAlignment.stretch,
-                      spacing: 2,
+                      spacing: context.spacing.xxs,
                       children: [
                         DefaultTextStyle.merge(
                           style: context.textTheme.bodyLarge,
@@ -217,12 +219,15 @@ class GroupedRow extends StatelessWidget {
                   if (isChosen != null)
                     Opacity(
                       opacity: isChosen ? 1 : 0,
-                      child: Icon(AppIcons.check.of(context), size: 22),
+                      child: Icon(
+                        AppIcons.check.of(context),
+                        size: context.sizes.iconLg,
+                      ),
                     ),
                   if (trailing case final Widget trailing)
                     IconTheme.merge(
                       data: IconThemeData(
-                        size: 20,
+                        size: context.sizes.iconMd,
                         color: context.colorScheme.onSurfaceVariant,
                       ),
                       child: trailing,

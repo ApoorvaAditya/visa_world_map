@@ -40,7 +40,7 @@ class TimelineTab extends HookWidget {
         scroll
             .animateTo(
               target,
-              duration: const Duration(milliseconds: 400),
+              duration: context.mapTokens.scrollToPast,
               curve: Curves.easeOutCubic,
             )
             .ignore();
@@ -120,10 +120,10 @@ class TimelineTab extends HookWidget {
                 endsLine: index == upcoming.length - 1,
               ),
             ),
-          const SliverSafeArea(
+          SliverSafeArea(
             top: false,
             sliver: SliverToBoxAdapter(
-              child: SizedBox(height: GlassTabs.height),
+              child: SizedBox(height: context.mapTokens.tabBarHeight),
             ),
           ),
         ],
@@ -142,9 +142,6 @@ class _OnLine extends StatelessWidget {
     this.endsLine = false,
   });
 
-  /// Room for the line and the dots.
-  static const double width = 14;
-
   final Widget dot;
 
   /// Where the middle of the dot is.
@@ -154,34 +151,39 @@ class _OnLine extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => Stack(
-    children: [
-      PositionedDirectional(
-        start: context.spacing.lg + (width - 2) / 2,
-        width: 2,
-        top: startsLine ? dotTop : 0,
-        // The last one leaves nothing below its dot.
-        bottom: endsLine ? null : 0,
-        height: endsLine ? dotTop : null,
-        child: ColoredBox(color: context.colorScheme.outline),
-      ),
-      PositionedDirectional(
-        start: context.spacing.lg,
-        top: dotTop - width / 2,
-        child: SizedBox.square(
-          dimension: width,
-          child: Center(child: dot),
+  Widget build(BuildContext context) {
+    // Room for the line and the dots.
+    final width = context.mapTokens.timelineDot;
+    final line = context.mapTokens.boldStroke;
+    return Stack(
+      children: [
+        PositionedDirectional(
+          start: context.spacing.lg + (width - line) / 2,
+          width: line,
+          top: startsLine ? dotTop : 0,
+          // The last one leaves nothing below its dot.
+          bottom: endsLine ? null : 0,
+          height: endsLine ? dotTop : null,
+          child: ColoredBox(color: context.colorScheme.outline),
         ),
-      ),
-      Padding(
-        padding: EdgeInsetsDirectional.only(
-          start: context.spacing.lg + width + context.spacing.md,
-          end: context.spacing.lg,
+        PositionedDirectional(
+          start: context.spacing.lg,
+          top: dotTop - width / 2,
+          child: SizedBox.square(
+            dimension: width,
+            child: Center(child: dot),
+          ),
         ),
-        child: child,
-      ),
-    ],
-  );
+        Padding(
+          padding: EdgeInsetsDirectional.only(
+            start: context.spacing.lg + width + context.spacing.md,
+            end: context.spacing.lg,
+          ),
+          child: child,
+        ),
+      ],
+    );
+  }
 }
 
 /// The middle of the first line of text in [style], [top] pixels down.
@@ -212,7 +214,7 @@ class _Today extends StatelessWidget {
     final l10n = context.l10n;
     final scheme = context.colorScheme;
     final style = context.textTheme.titleMedium;
-    const padding = 12.0;
+    final padding = context.spacing.smPlus;
     return _OnLine(
       dotTop: _middleOf(context, style, padding),
       startsLine: earlier == 0,
@@ -222,13 +224,13 @@ class _Today extends StatelessWidget {
           shape: const CircleBorder(),
           color: scheme.primary,
         ),
-        child: const SizedBox.square(dimension: _OnLine.width),
+        child: SizedBox.square(dimension: context.mapTokens.timelineDot),
       ),
       child: Wrap(
         alignment: WrapAlignment.spaceBetween,
         children: [
           Padding(
-            padding: const EdgeInsets.symmetric(vertical: padding),
+            padding: EdgeInsets.symmetric(vertical: padding),
             child: Semantics(
               header: true,
               child: Text(l10n.timelineToday(date.label(l10n)), style: style),
@@ -241,19 +243,19 @@ class _Today extends StatelessWidget {
                 onTap: onShowEarlier,
                 customBorder: const StadiumBorder(),
                 child: ConstrainedBox(
-                  constraints: const BoxConstraints(minHeight: 48),
+                  constraints: BoxConstraints(minHeight: context.sizes.control),
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 4,
+                    padding: EdgeInsets.symmetric(
+                      horizontal: context.spacing.xs,
                       vertical: padding,
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
-                      spacing: 6,
+                      spacing: context.mapTokens.tightGap,
                       children: [
                         Icon(
                           AppIcons.up.of(context),
-                          size: 16,
+                          size: context.mapTokens.smallIcon,
                           color: scheme.onSurfaceVariant,
                         ),
                         Flexible(
@@ -321,12 +323,12 @@ class _Entry extends StatelessWidget {
                 shape: CircleBorder(
                   side: BorderSide(
                     color: isPast ? scheme.outline : scheme.primary,
-                    width: 2,
+                    width: context.mapTokens.boldStroke,
                   ),
                 ),
                 color: scheme.surface,
               ),
-              child: const SizedBox.square(dimension: 10),
+              child: SizedBox.square(dimension: context.mapTokens.statusDot),
             ),
             child: Padding(
               padding: EdgeInsets.symmetric(vertical: context.spacing.md),
@@ -342,7 +344,9 @@ class _Entry extends StatelessWidget {
                         if (peak case Some(value: final peak)
                             when peak.date == entry.date)
                           Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 4),
+                            padding: EdgeInsets.symmetric(
+                              vertical: context.spacing.xs,
+                            ),
                             child: _PeakBadge(peak),
                           ),
                         Text(
@@ -368,7 +372,7 @@ class _Entry extends StatelessWidget {
                   if (open != null)
                     Icon(
                       AppIcons.forward.of(context),
-                      size: 16,
+                      size: context.mapTokens.smallIcon,
                       color: scheme.onSurfaceVariant,
                     ),
                 ],
@@ -398,12 +402,19 @@ class _PeakBadge extends StatelessWidget {
           color: context.colorScheme.primary,
         ),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+          padding: EdgeInsets.symmetric(
+            horizontal: context.mapTokens.badgePadding,
+            vertical: context.spacing.xs,
+          ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
-            spacing: 6,
+            spacing: context.mapTokens.tightGap,
             children: [
-              Icon(AppIcons.best.of(context), size: 13, color: color),
+              Icon(
+                AppIcons.best.of(context),
+                size: context.mapTokens.badgeIcon,
+                color: color,
+              ),
               Flexible(
                 child: Text(
                   context.l10n.timelinePeak(peak.places),

@@ -43,7 +43,7 @@ class DrawerBar extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
     padding: EdgeInsets.fromLTRB(
       context.spacing.md,
-      GlassSheet.handleHeight,
+      context.sizes.sheetGrip,
       context.spacing.md,
       context.spacing.sm,
     ),
@@ -75,7 +75,7 @@ class DrawerHeading extends StatelessWidget {
     // In line with the text below, not with the edge of the cards.
     padding: EdgeInsetsDirectional.only(start: context.spacing.sm),
     child: Row(
-      spacing: 12,
+      spacing: context.spacing.smPlus,
       children: [
         ?picture,
         Expanded(
@@ -98,9 +98,6 @@ class DrawerHeading extends StatelessWidget {
 class DrawerCloseButton extends StatelessWidget {
   /// Creates the button.
   const new({super.key});
-
-  /// Width and height of what can be touched.
-  static const double size = 44;
 
   @override
   Widget build(BuildContext context) => DrawerIconButton(
@@ -131,31 +128,31 @@ class DrawerIconButton extends StatelessWidget {
   final VoidCallback onPressed;
 
   @override
-  Widget build(BuildContext context) => switch (UiStyle.of(context)) {
-    UiStyle.apple || UiStyle.appleDrawn => SizedBox.square(
-      dimension: DrawerCloseButton.size,
-      child: GlassIconButton(
-        icon: icon,
-        label: label,
+  Widget build(BuildContext context) {
+    final size = context.mapTokens.compactControl;
+    return switch (UiStyle.of(context)) {
+      UiStyle.apple || UiStyle.appleDrawn => SizedBox.square(
+        dimension: size,
+        child: GlassIconButton(
+          icon: icon,
+          label: label,
+          onPressed: onPressed,
+          size: size,
+        ),
+      ),
+      UiStyle.material => IconButton(
+        tooltip: label,
+        constraints: BoxConstraints.tightFor(width: size, height: size),
+        style: IconButton.styleFrom(
+          backgroundColor: context.colorScheme.surfaceContainerHigh,
+          foregroundColor: context.colorScheme.onSurface,
+          padding: EdgeInsets.zero,
+        ),
+        icon: Icon(icon.of(context), size: context.sizes.iconMd),
         onPressed: onPressed,
-        size: DrawerCloseButton.size,
       ),
-    ),
-    UiStyle.material => IconButton(
-      tooltip: label,
-      constraints: const BoxConstraints.tightFor(
-        width: DrawerCloseButton.size,
-        height: DrawerCloseButton.size,
-      ),
-      style: IconButton.styleFrom(
-        backgroundColor: context.colorScheme.surfaceContainerHigh,
-        foregroundColor: context.colorScheme.onSurface,
-        padding: EdgeInsets.zero,
-      ),
-      icon: Icon(icon.of(context), size: 20),
-      onPressed: onPressed,
-    ),
-  };
+    };
+  }
 }
 
 /// Room at the end of a list on a drawer for the keyboard, so that the last
