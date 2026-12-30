@@ -32,6 +32,7 @@ Short records of the decisions this template is built on: what the situation was
 | 26 | [The visa data is checked every week](0026-the-visa-data-is-checked-every-week.md) |
 | 27 | [An AI assistant changes the rules through MCP](0027-an-ai-assistant-changes-the-rules-through-mcp.md) |
 | 28 | [Every design value is a theme token](0028-every-design-value-is-a-theme-token.md) |
+| 29 | [Collections in value types are immutable types](0029-collections-in-value-types-are-immutable-types.md) |
 
 ## Adding one
 

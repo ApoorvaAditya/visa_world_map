@@ -227,7 +227,7 @@ void main() {
     });
 
     test('has only permits left next to a comparison of new visas', () {
-      List<AcceptedDocument> left(EaseSuggestion suggestion) => suggestion
+      Iterable<AcceptedDocument> left(EaseSuggestion suggestion) => suggestion
           .besidesNewVisas
           .match(() => const [], (rest) => rest.accepts.items);
       expect(left(suggest('MEX', [india]).single), [

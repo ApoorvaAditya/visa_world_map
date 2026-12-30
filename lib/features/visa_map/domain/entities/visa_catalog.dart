@@ -1,4 +1,5 @@
 import 'package:app_core/app_core.dart';
+import 'package:fast_immutable_collections/fast_immutable_collections.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:visa_world_map/features/places/domain/entities/place.dart';
@@ -74,7 +75,7 @@ abstract class Requirement with _$Requirement {
     required NonEmptyList<EntryOption> options,
 
     /// Remarks from the source, in English.
-    required List<String> notes,
+    required IList<String> notes,
   }) = _Requirement;
 }
 
@@ -143,10 +144,10 @@ abstract class PassportRules with _$PassportRules {
     required RulesSource source,
 
     /// Per place, in the order in which they apply.
-    required Map<PlaceCode, NonEmptyList<Requirement>> requirements,
+    required IMap<PlaceCode, NonEmptyList<Requirement>> requirements,
 
     /// Per place.
-    required Map<PlaceCode, List<Perk>> perks,
+    required IMap<PlaceCode, IList<Perk>> perks,
   }) = _PassportRules;
 
   /// Puts the [requirements] of each place in the order in which they apply.
@@ -169,8 +170,11 @@ abstract class PassportRules with _$PassportRules {
                   {for (final r in sorted) r.from}.length == sorted.length,
             ).flatMap(NonEmptyList.fromList),
           ),
-      },
-      perks: perks,
+      }.lock,
+      perks: {
+        for (final MapEntry(key: place, value: list) in perks.entries)
+          place: list.lock,
+      }.lock,
     ),
   );
 
@@ -225,12 +229,12 @@ abstract class VisaCatalog with _$VisaCatalog {
   const new _();
 
   const factory _internal({
-    required Map<PlaceCode, Place> places,
-    required Map<Zone, Set<PlaceCode>> zones,
-    required List<Coverage> coverage,
+    required IMap<PlaceCode, Place> places,
+    required IMap<Zone, ISet<PlaceCode>> zones,
+    required IList<Coverage> coverage,
 
     /// Rules per passport. Passports without rules are missing.
-    required Map<PlaceCode, PassportRules> passports,
+    required IMap<PlaceCode, PassportRules> passports,
   }) = _VisaCatalog;
 
   /// `None` when a place is there twice, a zone is missing, or anything names
@@ -256,10 +260,13 @@ abstract class VisaCatalog with _$VisaCatalog {
             named.every(byCode.containsKey)
         ? Some(
             VisaCatalog._internal(
-              places: byCode,
-              zones: zones,
-              coverage: coverage,
-              passports: passports,
+              places: byCode.lock,
+              zones: {
+                for (final MapEntry(key: zone, value: members) in zones.entries)
+                  zone: members.lock,
+              }.lock,
+              coverage: coverage.lock,
+              passports: passports.lock,
             ),
           )
         : const None();
@@ -302,12 +309,13 @@ abstract class VisaCatalog with _$VisaCatalog {
       for (final passport in passports)
         for (final perks
             in this.passports[passport.issuer]?.perks.values ??
-                const <List<Perk>>[])
+                const <IList<Perk>>[])
           for (final perk in perks) ...perk.issuers.items,
     ])
       ...switch (issuer) {
         IssuerCountry(:final code) => {code},
-        IssuerZone(:final zone) => zones[zone] ?? const <PlaceCode>{},
+        IssuerZone(:final zone) =>
+          zones[zone] ?? const ISetConst<PlaceCode>({}),
       },
   };
 

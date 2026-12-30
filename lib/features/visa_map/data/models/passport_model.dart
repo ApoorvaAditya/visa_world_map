@@ -1,4 +1,5 @@
 import 'package:app_core/app_core.dart';
+import 'package:fast_immutable_collections/fast_immutable_collections.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:visa_world_map/features/places/domain/value_objects/place_code.dart';
@@ -104,7 +105,7 @@ abstract class RequirementModel with _$RequirementModel {
         optionalFromWire(from, (raw) => CalendarDate.parse(raw).toOption()),
       ),
       options: $(nonEmptyFromWire(options, (model) => model.toDomain())),
-      notes: notes,
+      notes: notes.lock,
     ),
   );
 }

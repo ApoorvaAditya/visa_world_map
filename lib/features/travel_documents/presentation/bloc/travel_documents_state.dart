@@ -14,7 +14,7 @@ sealed class TravelDocumentsState with _$TravelDocumentsState {
   /// The user's [documents]. [failure] holds the last failed operation, if
   /// any, for the UI to report.
   const factory ready(
-    List<TravelDocument> documents, {
+    IList<TravelDocument> documents, {
     @Default(None()) Option<TravelDocumentsFailure> failure,
   }) = TravelDocumentsReady;
 }

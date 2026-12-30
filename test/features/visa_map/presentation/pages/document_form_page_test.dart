@@ -2,6 +2,7 @@ import 'package:app_core/app_core.dart';
 import 'package:app_core/testing.dart';
 import 'package:cupertino_native_better/cupertino_native_better.dart'
     show CNButton;
+import 'package:fast_immutable_collections/fast_immutable_collections.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart' hide State;
 import 'package:material_ui/material_ui.dart';
@@ -361,7 +362,7 @@ void main() {
   ) async {
     final app = MapApp(right(data))
       ..answerDocuments(
-        Stream.value(TravelDocumentsState.ready([india])),
+        Stream.value(TravelDocumentsState.ready([india].lock)),
         initial: const TravelDocumentsState.initial(),
       );
     await app.pump(tester, location: '/documents/edit/${india.id.value}');

@@ -1,3 +1,4 @@
+import 'package:fast_immutable_collections/fast_immutable_collections.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:visa_world_map/features/places/domain/value_objects/place_code.dart';
 import 'package:visa_world_map/features/visa_map/domain/entities/map_view.dart';
@@ -18,7 +19,7 @@ class AccessBar extends StatelessWidget {
 
   /// The places to count in place of those of today, such as those of another
   /// day.
-  final Map<PlaceCode, PlaceAccess>? access;
+  final IMap<PlaceCode, PlaceAccess>? access;
 
   @override
   Widget build(BuildContext context) {

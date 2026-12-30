@@ -1,4 +1,5 @@
 import 'package:app_core/app_core.dart';
+import 'package:fast_immutable_collections/fast_immutable_collections.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:visa_world_map/features/places/domain/entities/place.dart';
@@ -71,7 +72,7 @@ abstract class PlaceModel with _$PlaceModel {
     (code, flag) => Place(
       code: code,
       flag: flag,
-      searchNames: names,
+      searchNames: names.lock,
       issuesDocuments: issuesDocuments,
     ),
   );

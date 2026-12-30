@@ -104,7 +104,7 @@ class AppleGlobe extends HookWidget {
           for (final shape in outline.shapes)
             [
               for (final OutlinePolygon(:border, :holes) in shape.polygons)
-                [border, ...holes],
+                [border.unlockView, for (final hole in holes) hole.unlockView],
             ],
         ],
         dots: [for (final dot in dots) dot.center],

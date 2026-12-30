@@ -24,7 +24,7 @@ void main() {
     document.id,
   );
 
-  List<PlaceChange> changesBy(
+  Iterable<PlaceChange> changesBy(
     TravelDocument document, {
     required List<TravelDocument> among,
   }) => switch (impactOf(document, among: among)) {

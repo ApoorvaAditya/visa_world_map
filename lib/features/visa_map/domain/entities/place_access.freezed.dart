@@ -483,7 +483,7 @@ $PerkCopyWith<$Res> get perk {
 /// @nodoc
 mixin _$PlaceAccess {
 
- AccessStatus get status; List<AccessWay> get ways;
+ AccessStatus get status; IList<AccessWay> get ways;
 
 
 
@@ -517,30 +517,24 @@ String toString() {
 
 
 class _PlaceAccess extends PlaceAccess {
-  const _PlaceAccess(this.status,  List<AccessWay> ways): _ways = ways,super._();
+  const _PlaceAccess(this.status, this.ways): super._();
   
 
 @override final  AccessStatus status;
- final  List<AccessWay> _ways;
-@override List<AccessWay> get ways {
-  if (_ways is EqualUnmodifiableListView) return _ways;
-  // ignore: implicit_dynamic_type
-  return EqualUnmodifiableListView(_ways);
-}
-
+@override final  IList<AccessWay> ways;
 
 
 
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PlaceAccess&&(identical(other.status, status) || other.status == status)&&const DeepCollectionEquality().equals(other.ways, _ways));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PlaceAccess&&(identical(other.status, status) || other.status == status)&&const DeepCollectionEquality().equals(other.ways, ways));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,status,const DeepCollectionEquality().hash(_ways));
+    return Object.hash(runtimeType,status,const DeepCollectionEquality().hash(ways));
 }
 
 @override

@@ -219,14 +219,14 @@ class _MapWithControls extends HookWidget {
             if (view.filter.isEmpty || access.groups.any(view.filter.contains))
               code: access,
         },
-        SceneLater(:final date) => view.accessLater(date),
+        SceneLater(:final date) => view.accessLater(date).unlockView,
         SceneWithIdea(:final kind, :final issuer) =>
           ideaOf(view, kind, issuer).match(
-            () => view.access,
-            (idea) => view.accessAfter(idea.changes.items),
+            () => view.access.unlockView,
+            (idea) => view.accessAfter(idea.changes.items).unlockView,
           ),
         SceneDocument(:final id) => documentImpact(view, id).match(
-          () => view.access,
+          () => view.access.unlockView,
           (impact) => {
             for (final change in impact.changes) change.place: change.after,
           },
@@ -267,7 +267,7 @@ class _MapWithControls extends HookWidget {
           impact,
           impact.subject.inSentence(context.l10n, context.placeNames),
         )) {
-          (DocumentImpact(changes: []), _) => null,
+          (DocumentImpact(:final changes), _) when changes.isEmpty => null,
           (ImpactInPast(), final document) => context.l10n.impactBannerPast(
             document,
           ),

@@ -586,7 +586,7 @@ mixin _$Requirement {
 /// First day it applies; `None` when it already does.
  Option<CalendarDate> get from;/// The ways in, easiest first.
  NonEmptyList<EntryOption> get options;/// Remarks from the source, in English.
- List<String> get notes;
+ IList<String> get notes;
 /// Create a copy of Requirement
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -622,7 +622,7 @@ abstract mixin class $RequirementCopyWith<$Res>  {
   factory $RequirementCopyWith(Requirement value, $Res Function(Requirement) _then) = _$RequirementCopyWithImpl;
 @useResult
 $Res call({
- Option<CalendarDate> from, NonEmptyList<EntryOption> options, List<String> notes
+ Option<CalendarDate> from, NonEmptyList<EntryOption> options, IList<String> notes
 });
 
 
@@ -644,7 +644,7 @@ class _$RequirementCopyWithImpl<$Res>
 from: null == from ? _self.from : from // ignore: cast_nullable_to_non_nullable
 as Option<CalendarDate>,options: null == options ? _self.options : options // ignore: cast_nullable_to_non_nullable
 as NonEmptyList<EntryOption>,notes: null == notes ? _self.notes : notes // ignore: cast_nullable_to_non_nullable
-as List<String>,
+as IList<String>,
   ));
 }
 
@@ -729,7 +729,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( Option<CalendarDate> from,  NonEmptyList<EntryOption> options,  List<String> notes)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( Option<CalendarDate> from,  NonEmptyList<EntryOption> options,  IList<String> notes)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Requirement() when $default != null:
 return $default(_that.from,_that.options,_that.notes);case _:
@@ -750,7 +750,7 @@ return $default(_that.from,_that.options,_that.notes);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( Option<CalendarDate> from,  NonEmptyList<EntryOption> options,  List<String> notes)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( Option<CalendarDate> from,  NonEmptyList<EntryOption> options,  IList<String> notes)  $default,) {final _that = this;
 switch (_that) {
 case _Requirement():
 return $default(_that.from,_that.options,_that.notes);case _:
@@ -770,7 +770,7 @@ return $default(_that.from,_that.options,_that.notes);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( Option<CalendarDate> from,  NonEmptyList<EntryOption> options,  List<String> notes)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( Option<CalendarDate> from,  NonEmptyList<EntryOption> options,  IList<String> notes)?  $default,) {final _that = this;
 switch (_that) {
 case _Requirement() when $default != null:
 return $default(_that.from,_that.options,_that.notes);case _:
@@ -785,7 +785,7 @@ return $default(_that.from,_that.options,_that.notes);case _:
 
 
 class _Requirement implements Requirement {
-  const _Requirement({required this.from, required this.options, required  List<String> notes}): _notes = notes;
+  const _Requirement({required this.from, required this.options, required this.notes});
   
 
 /// First day it applies; `None` when it already does.
@@ -793,14 +793,7 @@ class _Requirement implements Requirement {
 /// The ways in, easiest first.
 @override final  NonEmptyList<EntryOption> options;
 /// Remarks from the source, in English.
- final  List<String> _notes;
-/// Remarks from the source, in English.
-@override List<String> get notes {
-  if (_notes is EqualUnmodifiableListView) return _notes;
-  // ignore: implicit_dynamic_type
-  return EqualUnmodifiableListView(_notes);
-}
-
+@override final  IList<String> notes;
 
 /// Create a copy of Requirement
 /// with the given fields replaced by the non-null parameter values.
@@ -812,13 +805,13 @@ _$RequirementCopyWith<_Requirement> get copyWith => __$RequirementCopyWithImpl<_
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Requirement&&(identical(other.from, from) || other.from == from)&&(identical(other.options, options) || other.options == options)&&const DeepCollectionEquality().equals(other.notes, _notes));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Requirement&&(identical(other.from, from) || other.from == from)&&(identical(other.options, options) || other.options == options)&&const DeepCollectionEquality().equals(other.notes, notes));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,from,options,const DeepCollectionEquality().hash(_notes));
+    return Object.hash(runtimeType,from,options,const DeepCollectionEquality().hash(notes));
 }
 
 @override
@@ -834,7 +827,7 @@ abstract mixin class _$RequirementCopyWith<$Res> implements $RequirementCopyWith
   factory _$RequirementCopyWith(_Requirement value, $Res Function(_Requirement) _then) = __$RequirementCopyWithImpl;
 @override @useResult
 $Res call({
- Option<CalendarDate> from, NonEmptyList<EntryOption> options, List<String> notes
+ Option<CalendarDate> from, NonEmptyList<EntryOption> options, IList<String> notes
 });
 
 
@@ -855,8 +848,8 @@ class __$RequirementCopyWithImpl<$Res>
   return _then(_Requirement(
 from: null == from ? _self.from : from // ignore: cast_nullable_to_non_nullable
 as Option<CalendarDate>,options: null == options ? _self.options : options // ignore: cast_nullable_to_non_nullable
-as NonEmptyList<EntryOption>,notes: null == notes ? _self._notes : notes // ignore: cast_nullable_to_non_nullable
-as List<String>,
+as NonEmptyList<EntryOption>,notes: null == notes ? _self.notes : notes // ignore: cast_nullable_to_non_nullable
+as IList<String>,
   ));
 }
 
@@ -1785,22 +1778,22 @@ as CalendarDate,
 mixin _$PassportRules {
 
  RulesSource get source;/// Per place, in the order in which they apply.
- Map<PlaceCode, NonEmptyList<Requirement>> get requirements;/// Per place.
- Map<PlaceCode, List<Perk>> get perks;
+ IMap<PlaceCode, NonEmptyList<Requirement>> get requirements;/// Per place.
+ IMap<PlaceCode, IList<Perk>> get perks;
 
 
 
 @override
 bool operator ==(Object other) {
   final _this = this as PassportRules;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is PassportRules&&(identical(other.source, _this.source) || other.source == _this.source)&&const DeepCollectionEquality().equals(other.requirements, _this.requirements)&&const DeepCollectionEquality().equals(other.perks, _this.perks));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PassportRules&&(identical(other.source, _this.source) || other.source == _this.source)&&(identical(other.requirements, _this.requirements) || other.requirements == _this.requirements)&&(identical(other.perks, _this.perks) || other.perks == _this.perks));
 }
 
 
 @override
 int get hashCode {
   final _this = this as PassportRules;
-  return Object.hash(runtimeType,_this.source,const DeepCollectionEquality().hash(_this.requirements),const DeepCollectionEquality().hash(_this.perks));
+  return Object.hash(runtimeType,_this.source,_this.requirements,_this.perks);
 }
 
 @override
@@ -1820,41 +1813,27 @@ String toString() {
 
 
 class _PassportRules extends PassportRules {
-  const _PassportRules({required this.source, required  Map<PlaceCode, NonEmptyList<Requirement>> requirements, required  Map<PlaceCode, List<Perk>> perks}): _requirements = requirements,_perks = perks,super._();
+  const _PassportRules({required this.source, required this.requirements, required this.perks}): super._();
   
 
 @override final  RulesSource source;
 /// Per place, in the order in which they apply.
- final  Map<PlaceCode, NonEmptyList<Requirement>> _requirements;
-/// Per place, in the order in which they apply.
-@override Map<PlaceCode, NonEmptyList<Requirement>> get requirements {
-  if (_requirements is EqualUnmodifiableMapView) return _requirements;
-  // ignore: implicit_dynamic_type
-  return EqualUnmodifiableMapView(_requirements);
-}
-
+@override final  IMap<PlaceCode, NonEmptyList<Requirement>> requirements;
 /// Per place.
- final  Map<PlaceCode, List<Perk>> _perks;
-/// Per place.
-@override Map<PlaceCode, List<Perk>> get perks {
-  if (_perks is EqualUnmodifiableMapView) return _perks;
-  // ignore: implicit_dynamic_type
-  return EqualUnmodifiableMapView(_perks);
-}
-
+@override final  IMap<PlaceCode, IList<Perk>> perks;
 
 
 
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PassportRules&&(identical(other.source, source) || other.source == source)&&const DeepCollectionEquality().equals(other.requirements, _requirements)&&const DeepCollectionEquality().equals(other.perks, _perks));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PassportRules&&(identical(other.source, source) || other.source == source)&&(identical(other.requirements, requirements) || other.requirements == requirements)&&(identical(other.perks, perks) || other.perks == perks));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,source,const DeepCollectionEquality().hash(_requirements),const DeepCollectionEquality().hash(_perks));
+    return Object.hash(runtimeType,source,requirements,perks);
 }
 
 @override
@@ -2138,22 +2117,22 @@ as NonEmptyList<PlaceCode>,
 /// @nodoc
 mixin _$VisaCatalog {
 
- Map<PlaceCode, Place> get places; Map<Zone, Set<PlaceCode>> get zones; List<Coverage> get coverage;/// Rules per passport. Passports without rules are missing.
- Map<PlaceCode, PassportRules> get passports;
+ IMap<PlaceCode, Place> get places; IMap<Zone, ISet<PlaceCode>> get zones; IList<Coverage> get coverage;/// Rules per passport. Passports without rules are missing.
+ IMap<PlaceCode, PassportRules> get passports;
 
 
 
 @override
 bool operator ==(Object other) {
   final _this = this as VisaCatalog;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is VisaCatalog&&const DeepCollectionEquality().equals(other.places, _this.places)&&const DeepCollectionEquality().equals(other.zones, _this.zones)&&const DeepCollectionEquality().equals(other.coverage, _this.coverage)&&const DeepCollectionEquality().equals(other.passports, _this.passports));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is VisaCatalog&&(identical(other.places, _this.places) || other.places == _this.places)&&(identical(other.zones, _this.zones) || other.zones == _this.zones)&&const DeepCollectionEquality().equals(other.coverage, _this.coverage)&&(identical(other.passports, _this.passports) || other.passports == _this.passports));
 }
 
 
 @override
 int get hashCode {
   final _this = this as VisaCatalog;
-  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.places),const DeepCollectionEquality().hash(_this.zones),const DeepCollectionEquality().hash(_this.coverage),const DeepCollectionEquality().hash(_this.passports));
+  return Object.hash(runtimeType,_this.places,_this.zones,const DeepCollectionEquality().hash(_this.coverage),_this.passports);
 }
 
 @override
@@ -2173,52 +2152,27 @@ String toString() {
 
 
 class _VisaCatalog extends VisaCatalog {
-  const _VisaCatalog({required  Map<PlaceCode, Place> places, required  Map<Zone, Set<PlaceCode>> zones, required  List<Coverage> coverage, required  Map<PlaceCode, PassportRules> passports}): _places = places,_zones = zones,_coverage = coverage,_passports = passports,super._();
+  const _VisaCatalog({required this.places, required this.zones, required this.coverage, required this.passports}): super._();
   
 
- final  Map<PlaceCode, Place> _places;
-@override Map<PlaceCode, Place> get places {
-  if (_places is EqualUnmodifiableMapView) return _places;
-  // ignore: implicit_dynamic_type
-  return EqualUnmodifiableMapView(_places);
-}
-
- final  Map<Zone, Set<PlaceCode>> _zones;
-@override Map<Zone, Set<PlaceCode>> get zones {
-  if (_zones is EqualUnmodifiableMapView) return _zones;
-  // ignore: implicit_dynamic_type
-  return EqualUnmodifiableMapView(_zones);
-}
-
- final  List<Coverage> _coverage;
-@override List<Coverage> get coverage {
-  if (_coverage is EqualUnmodifiableListView) return _coverage;
-  // ignore: implicit_dynamic_type
-  return EqualUnmodifiableListView(_coverage);
-}
-
+@override final  IMap<PlaceCode, Place> places;
+@override final  IMap<Zone, ISet<PlaceCode>> zones;
+@override final  IList<Coverage> coverage;
 /// Rules per passport. Passports without rules are missing.
- final  Map<PlaceCode, PassportRules> _passports;
-/// Rules per passport. Passports without rules are missing.
-@override Map<PlaceCode, PassportRules> get passports {
-  if (_passports is EqualUnmodifiableMapView) return _passports;
-  // ignore: implicit_dynamic_type
-  return EqualUnmodifiableMapView(_passports);
-}
-
+@override final  IMap<PlaceCode, PassportRules> passports;
 
 
 
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _VisaCatalog&&const DeepCollectionEquality().equals(other.places, _places)&&const DeepCollectionEquality().equals(other.zones, _zones)&&const DeepCollectionEquality().equals(other.coverage, _coverage)&&const DeepCollectionEquality().equals(other.passports, _passports));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _VisaCatalog&&(identical(other.places, places) || other.places == places)&&(identical(other.zones, zones) || other.zones == zones)&&const DeepCollectionEquality().equals(other.coverage, coverage)&&(identical(other.passports, passports) || other.passports == passports));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_places),const DeepCollectionEquality().hash(_zones),const DeepCollectionEquality().hash(_coverage),const DeepCollectionEquality().hash(_passports));
+    return Object.hash(runtimeType,places,zones,const DeepCollectionEquality().hash(coverage),passports);
 }
 
 @override

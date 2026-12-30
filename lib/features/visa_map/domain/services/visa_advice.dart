@@ -1,4 +1,5 @@
 import 'package:app_core/app_core.dart';
+import 'package:fast_immutable_collections/fast_immutable_collections.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:visa_world_map/features/places/domain/value_objects/place_code.dart';
@@ -61,7 +62,7 @@ sealed class DocumentIdea {
   NonEmptyList<PlaceChange> get changes;
 
   /// Members of the zone whose documents open fewer new places than this.
-  List<PlaceCode> get lessFrom;
+  IList<PlaceCode> get lessFrom;
 
   /// Places that you cannot enter without an embassy visit today.
   List<PlaceChange> get newPlaces => [
@@ -105,7 +106,7 @@ abstract class VisaIdea extends DocumentIdea with _$VisaIdea {
 
     /// How many places are new with a visa for a single entry.
     required int newWithSingleEntry,
-    required List<PlaceCode> lessFrom,
+    required IList<PlaceCode> lessFrom,
   }) = _VisaIdea;
 
   @override
@@ -116,7 +117,7 @@ abstract class VisaIdea extends DocumentIdea with _$VisaIdea {
     application: application,
     changes: changes,
     newWithSingleEntry: newWithSingleEntry,
-    lessFrom: members,
+    lessFrom: members.lock,
   );
 }
 
@@ -134,7 +135,7 @@ abstract class PermitIdea extends DocumentIdea with _$PermitIdea {
 
     /// How many places are new with permanent residence.
     required int newWhenPermanent,
-    required List<PlaceCode> lessFrom,
+    required IList<PlaceCode> lessFrom,
   }) = _PermitIdea;
 
   @override
@@ -144,7 +145,7 @@ abstract class PermitIdea extends DocumentIdea with _$PermitIdea {
     issuer: issuer,
     changes: changes,
     newWhenPermanent: newWhenPermanent,
-    lessFrom: members,
+    lessFrom: members.lock,
   );
 }
 
@@ -224,7 +225,7 @@ abstract class VisaComparison with _$VisaComparison {
     required Option<VisaIdea> own,
 
     /// Other visas that make it easier, the easiest way in first.
-    required List<VisaIdea> others,
+    required IList<VisaIdea> others,
   }) = _VisaComparison;
 
   /// The least trouble for [place] alone: its own visa, if you can apply for
@@ -299,7 +300,7 @@ abstract class VisaComparison with _$VisaComparison {
       VisaComparison._internal(
         place: place,
         own: own,
-        others: others.sortWith<VisaIdea>((idea) => idea, easiestFirst),
+        others: others.sortWith<VisaIdea>((idea) => idea, easiestFirst).lock,
       ),
     );
   }
@@ -399,7 +400,7 @@ Option<VisaIdea> _visaIdeaFrom(MapView view, Issuer issuer, PlaceCode member) =>
         application: application,
         changes: $(_easierWith(view, $(accessWith(VisaEntries.multiple)))),
         newWithSingleEntry: _newWith(view, $(accessWith(VisaEntries.single))),
-        lessFrom: const [],
+        lessFrom: const IListConst([]),
       );
     });
 
@@ -428,6 +429,6 @@ Option<PermitIdea> _permitIdeaFrom(
     issuer: issuer,
     changes: $(_easierWith(view, access)),
     newWhenPermanent: _newWith(view, whenPermanent),
-    lessFrom: const [],
+    lessFrom: const IListConst([]),
   );
 });

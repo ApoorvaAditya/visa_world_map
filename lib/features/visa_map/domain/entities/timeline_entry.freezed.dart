@@ -1198,8 +1198,8 @@ as NonEmptyList<Passport>,
 mixin _$Timeline {
 
 /// Until today.
- List<TimelineEntry> get past;/// After today.
- List<TimelineEntry> get upcoming;/// The best of these days. `None` when none of them brings more than you
+ IList<TimelineEntry> get past;/// After today.
+ IList<TimelineEntry> get upcoming;/// The best of these days. `None` when none of them brings more than you
 /// had before the first one.
  Option<AccessPeak> get peak;
 /// Create a copy of Timeline
@@ -1237,7 +1237,7 @@ abstract mixin class $TimelineCopyWith<$Res>  {
   factory $TimelineCopyWith(Timeline value, $Res Function(Timeline) _then) = _$TimelineCopyWithImpl;
 @useResult
 $Res call({
- List<TimelineEntry> past, List<TimelineEntry> upcoming, Option<AccessPeak> peak
+ IList<TimelineEntry> past, IList<TimelineEntry> upcoming, Option<AccessPeak> peak
 });
 
 
@@ -1257,8 +1257,8 @@ class _$TimelineCopyWithImpl<$Res>
 @pragma('vm:prefer-inline') @override $Res call({Object? past = null,Object? upcoming = null,Object? peak = null,}) {
   return _then(Timeline(
 past: null == past ? _self.past : past // ignore: cast_nullable_to_non_nullable
-as List<TimelineEntry>,upcoming: null == upcoming ? _self.upcoming : upcoming // ignore: cast_nullable_to_non_nullable
-as List<TimelineEntry>,peak: null == peak ? _self.peak : peak // ignore: cast_nullable_to_non_nullable
+as IList<TimelineEntry>,upcoming: null == upcoming ? _self.upcoming : upcoming // ignore: cast_nullable_to_non_nullable
+as IList<TimelineEntry>,peak: null == peak ? _self.peak : peak // ignore: cast_nullable_to_non_nullable
 as Option<AccessPeak>,
   ));
 }
@@ -1344,7 +1344,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<TimelineEntry> past,  List<TimelineEntry> upcoming,  Option<AccessPeak> peak)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( IList<TimelineEntry> past,  IList<TimelineEntry> upcoming,  Option<AccessPeak> peak)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Timeline() when $default != null:
 return $default(_that.past,_that.upcoming,_that.peak);case _:
@@ -1365,7 +1365,7 @@ return $default(_that.past,_that.upcoming,_that.peak);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<TimelineEntry> past,  List<TimelineEntry> upcoming,  Option<AccessPeak> peak)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( IList<TimelineEntry> past,  IList<TimelineEntry> upcoming,  Option<AccessPeak> peak)  $default,) {final _that = this;
 switch (_that) {
 case _Timeline():
 return $default(_that.past,_that.upcoming,_that.peak);case _:
@@ -1385,7 +1385,7 @@ return $default(_that.past,_that.upcoming,_that.peak);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<TimelineEntry> past,  List<TimelineEntry> upcoming,  Option<AccessPeak> peak)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( IList<TimelineEntry> past,  IList<TimelineEntry> upcoming,  Option<AccessPeak> peak)?  $default,) {final _that = this;
 switch (_that) {
 case _Timeline() when $default != null:
 return $default(_that.past,_that.upcoming,_that.peak);case _:
@@ -1400,27 +1400,13 @@ return $default(_that.past,_that.upcoming,_that.peak);case _:
 
 
 class _Timeline extends Timeline {
-  const _Timeline({required  List<TimelineEntry> past, required  List<TimelineEntry> upcoming, required this.peak}): _past = past,_upcoming = upcoming,super._();
+  const _Timeline({required this.past, required this.upcoming, required this.peak}): super._();
   
 
 /// Until today.
- final  List<TimelineEntry> _past;
-/// Until today.
-@override List<TimelineEntry> get past {
-  if (_past is EqualUnmodifiableListView) return _past;
-  // ignore: implicit_dynamic_type
-  return EqualUnmodifiableListView(_past);
-}
-
+@override final  IList<TimelineEntry> past;
 /// After today.
- final  List<TimelineEntry> _upcoming;
-/// After today.
-@override List<TimelineEntry> get upcoming {
-  if (_upcoming is EqualUnmodifiableListView) return _upcoming;
-  // ignore: implicit_dynamic_type
-  return EqualUnmodifiableListView(_upcoming);
-}
-
+@override final  IList<TimelineEntry> upcoming;
 /// The best of these days. `None` when none of them brings more than you
 /// had before the first one.
 @override final  Option<AccessPeak> peak;
@@ -1435,13 +1421,13 @@ _$TimelineCopyWith<_Timeline> get copyWith => __$TimelineCopyWithImpl<_Timeline>
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Timeline&&const DeepCollectionEquality().equals(other.past, _past)&&const DeepCollectionEquality().equals(other.upcoming, _upcoming)&&(identical(other.peak, peak) || other.peak == peak));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Timeline&&const DeepCollectionEquality().equals(other.past, past)&&const DeepCollectionEquality().equals(other.upcoming, upcoming)&&(identical(other.peak, peak) || other.peak == peak));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_past),const DeepCollectionEquality().hash(_upcoming),peak);
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(past),const DeepCollectionEquality().hash(upcoming),peak);
 }
 
 @override
@@ -1457,7 +1443,7 @@ abstract mixin class _$TimelineCopyWith<$Res> implements $TimelineCopyWith<$Res>
   factory _$TimelineCopyWith(_Timeline value, $Res Function(_Timeline) _then) = __$TimelineCopyWithImpl;
 @override @useResult
 $Res call({
- List<TimelineEntry> past, List<TimelineEntry> upcoming, Option<AccessPeak> peak
+ IList<TimelineEntry> past, IList<TimelineEntry> upcoming, Option<AccessPeak> peak
 });
 
 
@@ -1476,9 +1462,9 @@ class __$TimelineCopyWithImpl<$Res>
 /// with the given fields replaced by the non-null parameter values.
 @override @pragma('vm:prefer-inline') $Res call({Object? past = null,Object? upcoming = null,Object? peak = null,}) {
   return _then(_Timeline(
-past: null == past ? _self._past : past // ignore: cast_nullable_to_non_nullable
-as List<TimelineEntry>,upcoming: null == upcoming ? _self._upcoming : upcoming // ignore: cast_nullable_to_non_nullable
-as List<TimelineEntry>,peak: null == peak ? _self.peak : peak // ignore: cast_nullable_to_non_nullable
+past: null == past ? _self.past : past // ignore: cast_nullable_to_non_nullable
+as IList<TimelineEntry>,upcoming: null == upcoming ? _self.upcoming : upcoming // ignore: cast_nullable_to_non_nullable
+as IList<TimelineEntry>,peak: null == peak ? _self.peak : peak // ignore: cast_nullable_to_non_nullable
 as Option<AccessPeak>,
   ));
 }

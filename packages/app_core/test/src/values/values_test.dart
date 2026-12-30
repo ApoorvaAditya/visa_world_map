@@ -117,7 +117,9 @@ void main() {
       final list = NonEmptyList.fromList(source).toNullable()!;
       source.clear();
       expect(list.items, [1]);
-      expect(() => list.items.add(2), throwsUnsupportedError);
+      // An IList has no method that changes it: adding gives a new list.
+      expect(list.items.add(2), [1, 2]);
+      expect(list.items, [1]);
     });
   });
 }

@@ -466,7 +466,7 @@ return ready(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  initial,TResult Function( TravelDocumentsFailure failure)?  unavailable,TResult Function( List<TravelDocument> documents,  Option<TravelDocumentsFailure> failure)?  ready,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  initial,TResult Function( TravelDocumentsFailure failure)?  unavailable,TResult Function( IList<TravelDocument> documents,  Option<TravelDocumentsFailure> failure)?  ready,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case TravelDocumentsInitial() when initial != null:
 return initial();case TravelDocumentsUnavailable() when unavailable != null:
@@ -489,7 +489,7 @@ return ready(_that.documents,_that.failure);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  initial,required TResult Function( TravelDocumentsFailure failure)  unavailable,required TResult Function( List<TravelDocument> documents,  Option<TravelDocumentsFailure> failure)  ready,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  initial,required TResult Function( TravelDocumentsFailure failure)  unavailable,required TResult Function( IList<TravelDocument> documents,  Option<TravelDocumentsFailure> failure)  ready,}) {final _that = this;
 switch (_that) {
 case TravelDocumentsInitial():
 return initial();case TravelDocumentsUnavailable():
@@ -508,7 +508,7 @@ return ready(_that.documents,_that.failure);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  initial,TResult? Function( TravelDocumentsFailure failure)?  unavailable,TResult? Function( List<TravelDocument> documents,  Option<TravelDocumentsFailure> failure)?  ready,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  initial,TResult? Function( TravelDocumentsFailure failure)?  unavailable,TResult? Function( IList<TravelDocument> documents,  Option<TravelDocumentsFailure> failure)?  ready,}) {final _that = this;
 switch (_that) {
 case TravelDocumentsInitial() when initial != null:
 return initial();case TravelDocumentsUnavailable() when unavailable != null:
@@ -634,16 +634,10 @@ $TravelDocumentsFailureCopyWith<$Res> get failure {
 
 
 class TravelDocumentsReady implements TravelDocumentsState {
-  const TravelDocumentsReady( List<TravelDocument> documents, {this.failure = const None()}): _documents = documents;
+  const TravelDocumentsReady(this.documents, {this.failure = const None()});
   
 
- final  List<TravelDocument> _documents;
- List<TravelDocument> get documents {
-  if (_documents is EqualUnmodifiableListView) return _documents;
-  // ignore: implicit_dynamic_type
-  return EqualUnmodifiableListView(_documents);
-}
-
+ final  IList<TravelDocument> documents;
 @JsonKey() final  Option<TravelDocumentsFailure> failure;
 
 /// Create a copy of TravelDocumentsState
@@ -656,13 +650,13 @@ $TravelDocumentsReadyCopyWith<TravelDocumentsReady> get copyWith => _$TravelDocu
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is TravelDocumentsReady&&const DeepCollectionEquality().equals(other.documents, _documents)&&(identical(other.failure, failure) || other.failure == failure));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is TravelDocumentsReady&&const DeepCollectionEquality().equals(other.documents, documents)&&(identical(other.failure, failure) || other.failure == failure));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_documents),failure);
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(documents),failure);
 }
 
 @override
@@ -678,7 +672,7 @@ abstract mixin class $TravelDocumentsReadyCopyWith<$Res> implements $TravelDocum
   factory $TravelDocumentsReadyCopyWith(TravelDocumentsReady value, $Res Function(TravelDocumentsReady) _then) = _$TravelDocumentsReadyCopyWithImpl;
 @useResult
 $Res call({
- List<TravelDocument> documents, Option<TravelDocumentsFailure> failure
+ IList<TravelDocument> documents, Option<TravelDocumentsFailure> failure
 });
 
 
@@ -697,8 +691,8 @@ class _$TravelDocumentsReadyCopyWithImpl<$Res>
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') $Res call({Object? documents = null,Object? failure = null,}) {
   return _then(TravelDocumentsReady(
-null == documents ? _self._documents : documents // ignore: cast_nullable_to_non_nullable
-as List<TravelDocument>,failure: null == failure ? _self.failure : failure // ignore: cast_nullable_to_non_nullable
+null == documents ? _self.documents : documents // ignore: cast_nullable_to_non_nullable
+as IList<TravelDocument>,failure: null == failure ? _self.failure : failure // ignore: cast_nullable_to_non_nullable
 as Option<TravelDocumentsFailure>,
   ));
 }

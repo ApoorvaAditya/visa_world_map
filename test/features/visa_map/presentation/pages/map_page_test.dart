@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:app_theme/app_theme.dart';
+import 'package:fast_immutable_collections/fast_immutable_collections.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart' hide State;
 import 'package:material_ui/material_ui.dart';
@@ -90,7 +91,7 @@ void main() {
     expect(globe.fillOf('IND'), fill(MapColors.home));
     expect(globe.fillOf('MEX'), fill(MapColors.greenToRed.embassy));
 
-    app.map.add(VisaMapEvent.documentsChanged([india, visaOf('USA')]));
+    app.map.add(VisaMapEvent.documentsChanged([india, visaOf('USA')].lock));
     await tester.pumpAndSettle();
     expect(globe.fillOf('MEX'), fill(MapColors.greenToRed.noVisa));
     expect(globe.fillOf('USA'), fill(MapColors.greenToRed.covered));
@@ -253,11 +254,11 @@ void main() {
       ..answerDocuments(
         Stream.fromIterable(const [
           TravelDocumentsState.ready(
-            [],
+            IListConst([]),
             failure: Some(TravelDocumentsFailure.storage()),
           ),
           TravelDocumentsState.ready(
-            [],
+            IListConst([]),
             failure: Some(TravelDocumentsFailure.corruptedData()),
           ),
         ]),

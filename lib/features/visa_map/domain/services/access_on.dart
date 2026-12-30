@@ -12,7 +12,7 @@ import 'package:visa_world_map/features/visa_map/domain/entities/visa_catalog.da
 /// permits only count together with a valid passport.
 Map<PlaceCode, PlaceAccess> accessOn(
   CalendarDate date,
-  List<TravelDocument> documents,
+  Iterable<TravelDocument> documents,
   VisaCatalog catalog,
 ) {
   final valid = documents.where((d) => d.isValidOn(date)).toList();

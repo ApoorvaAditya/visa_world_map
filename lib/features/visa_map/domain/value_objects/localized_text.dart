@@ -1,3 +1,4 @@
+import 'package:fast_immutable_collections/fast_immutable_collections.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
@@ -12,7 +13,7 @@ abstract class LocalizedText with _$LocalizedText {
   const new _();
 
   /// [others] has every language but English.
-  const factory _internal(String english, Map<String, String> others) =
+  const factory _internal(String english, IMap<String, String> others) =
       _LocalizedText;
 
   /// `None` when [byLanguage] (language code to text) has no `en`, or a text
@@ -23,7 +24,7 @@ abstract class LocalizedText with _$LocalizedText {
           .map(
             (english) => LocalizedText._internal(
               english,
-              Map.of(byLanguage)..remove('en'),
+              (Map.of(byLanguage)..remove('en')).lock,
             ),
           );
 

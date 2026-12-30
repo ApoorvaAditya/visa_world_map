@@ -235,7 +235,7 @@ class _Details extends HookWidget {
 /// [ways] without those that read the same, such as the ones of a visa and its
 /// renewal. The one whose document lasts longest stays.
 List<AccessWay> _distinctWays(
-  List<AccessWay> ways,
+  Iterable<AccessWay> ways,
   AppLocalizations l10n,
   PlaceNames names,
 ) {

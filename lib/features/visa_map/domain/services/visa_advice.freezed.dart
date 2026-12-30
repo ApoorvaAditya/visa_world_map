@@ -16,7 +16,7 @@ T _$identity<T>(T value) => value;
 mixin _$VisaIdea {
 
  Issuer get issuer; VisaApplication get application; NonEmptyList<PlaceChange> get changes;/// How many places are new with a visa for a single entry.
- int get newWithSingleEntry; List<PlaceCode> get lessFrom;
+ int get newWithSingleEntry; IList<PlaceCode> get lessFrom;
 
 
 
@@ -50,7 +50,7 @@ String toString() {
 
 
 class _VisaIdea extends VisaIdea {
-  const _VisaIdea({required this.issuer, required this.application, required this.changes, required this.newWithSingleEntry, required  List<PlaceCode> lessFrom}): _lessFrom = lessFrom,super._();
+  const _VisaIdea({required this.issuer, required this.application, required this.changes, required this.newWithSingleEntry, required this.lessFrom}): super._();
   
 
 @override final  Issuer issuer;
@@ -58,26 +58,20 @@ class _VisaIdea extends VisaIdea {
 @override final  NonEmptyList<PlaceChange> changes;
 /// How many places are new with a visa for a single entry.
 @override final  int newWithSingleEntry;
- final  List<PlaceCode> _lessFrom;
-@override List<PlaceCode> get lessFrom {
-  if (_lessFrom is EqualUnmodifiableListView) return _lessFrom;
-  // ignore: implicit_dynamic_type
-  return EqualUnmodifiableListView(_lessFrom);
-}
-
+@override final  IList<PlaceCode> lessFrom;
 
 
 
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _VisaIdea&&(identical(other.issuer, issuer) || other.issuer == issuer)&&(identical(other.application, application) || other.application == application)&&(identical(other.changes, changes) || other.changes == changes)&&(identical(other.newWithSingleEntry, newWithSingleEntry) || other.newWithSingleEntry == newWithSingleEntry)&&const DeepCollectionEquality().equals(other.lessFrom, _lessFrom));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _VisaIdea&&(identical(other.issuer, issuer) || other.issuer == issuer)&&(identical(other.application, application) || other.application == application)&&(identical(other.changes, changes) || other.changes == changes)&&(identical(other.newWithSingleEntry, newWithSingleEntry) || other.newWithSingleEntry == newWithSingleEntry)&&const DeepCollectionEquality().equals(other.lessFrom, lessFrom));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,issuer,application,changes,newWithSingleEntry,const DeepCollectionEquality().hash(_lessFrom));
+    return Object.hash(runtimeType,issuer,application,changes,newWithSingleEntry,const DeepCollectionEquality().hash(lessFrom));
 }
 
 @override
@@ -95,7 +89,7 @@ String toString() {
 mixin _$PermitIdea {
 
  Issuer get issuer; NonEmptyList<PlaceChange> get changes;/// How many places are new with permanent residence.
- int get newWhenPermanent; List<PlaceCode> get lessFrom;
+ int get newWhenPermanent; IList<PlaceCode> get lessFrom;
 
 
 
@@ -129,33 +123,27 @@ String toString() {
 
 
 class _PermitIdea extends PermitIdea {
-  const _PermitIdea({required this.issuer, required this.changes, required this.newWhenPermanent, required  List<PlaceCode> lessFrom}): _lessFrom = lessFrom,super._();
+  const _PermitIdea({required this.issuer, required this.changes, required this.newWhenPermanent, required this.lessFrom}): super._();
   
 
 @override final  Issuer issuer;
 @override final  NonEmptyList<PlaceChange> changes;
 /// How many places are new with permanent residence.
 @override final  int newWhenPermanent;
- final  List<PlaceCode> _lessFrom;
-@override List<PlaceCode> get lessFrom {
-  if (_lessFrom is EqualUnmodifiableListView) return _lessFrom;
-  // ignore: implicit_dynamic_type
-  return EqualUnmodifiableListView(_lessFrom);
-}
-
+@override final  IList<PlaceCode> lessFrom;
 
 
 
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PermitIdea&&(identical(other.issuer, issuer) || other.issuer == issuer)&&(identical(other.changes, changes) || other.changes == changes)&&(identical(other.newWhenPermanent, newWhenPermanent) || other.newWhenPermanent == newWhenPermanent)&&const DeepCollectionEquality().equals(other.lessFrom, _lessFrom));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PermitIdea&&(identical(other.issuer, issuer) || other.issuer == issuer)&&(identical(other.changes, changes) || other.changes == changes)&&(identical(other.newWhenPermanent, newWhenPermanent) || other.newWhenPermanent == newWhenPermanent)&&const DeepCollectionEquality().equals(other.lessFrom, lessFrom));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,issuer,changes,newWhenPermanent,const DeepCollectionEquality().hash(_lessFrom));
+    return Object.hash(runtimeType,issuer,changes,newWhenPermanent,const DeepCollectionEquality().hash(lessFrom));
 }
 
 @override
@@ -175,7 +163,7 @@ mixin _$VisaComparison {
  PlaceCode get place;/// The visa of the place itself. `None` when it issues none, such as a
 /// territory of another country.
  Option<VisaIdea> get own;/// Other visas that make it easier, the easiest way in first.
- List<VisaIdea> get others;
+ IList<VisaIdea> get others;
 
 
 
@@ -209,7 +197,7 @@ String toString() {
 
 
 class _VisaComparison extends VisaComparison {
-  const _VisaComparison({required this.place, required this.own, required  List<VisaIdea> others}): _others = others,super._();
+  const _VisaComparison({required this.place, required this.own, required this.others}): super._();
   
 
 @override final  PlaceCode place;
@@ -217,27 +205,20 @@ class _VisaComparison extends VisaComparison {
 /// territory of another country.
 @override final  Option<VisaIdea> own;
 /// Other visas that make it easier, the easiest way in first.
- final  List<VisaIdea> _others;
-/// Other visas that make it easier, the easiest way in first.
-@override List<VisaIdea> get others {
-  if (_others is EqualUnmodifiableListView) return _others;
-  // ignore: implicit_dynamic_type
-  return EqualUnmodifiableListView(_others);
-}
-
+@override final  IList<VisaIdea> others;
 
 
 
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _VisaComparison&&(identical(other.place, place) || other.place == place)&&(identical(other.own, own) || other.own == own)&&const DeepCollectionEquality().equals(other.others, _others));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _VisaComparison&&(identical(other.place, place) || other.place == place)&&(identical(other.own, own) || other.own == own)&&const DeepCollectionEquality().equals(other.others, others));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,place,own,const DeepCollectionEquality().hash(_others));
+    return Object.hash(runtimeType,place,own,const DeepCollectionEquality().hash(others));
 }
 
 @override
