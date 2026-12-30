@@ -905,6 +905,24 @@ abstract class AppLocalizations {
   /// **'Add your passports, visas and residence permits. They stay on this device.'**
   String get documentsEmpty;
 
+  /// Above the stack of documents that count today or will count later.
+  ///
+  /// In en, this message translates to:
+  /// **'Valid'**
+  String get documentsValid;
+
+  /// Above the stack of documents whose last day has passed.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired'**
+  String get documentsExpired;
+
+  /// On the edge of an expired document in the stack: what it is and its last day.
+  ///
+  /// In en, this message translates to:
+  /// **'{kind}, ended {date}'**
+  String documentEnded(String kind, String date);
+
   /// Button and title of the form for a new document.
   ///
   /// In en, this message translates to:

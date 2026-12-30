@@ -524,6 +524,17 @@ class AppLocalizationsEn extends AppLocalizations {
       'Add your passports, visas and residence permits. They stay on this device.';
 
   @override
+  String get documentsValid => 'Valid';
+
+  @override
+  String get documentsExpired => 'Expired';
+
+  @override
+  String documentEnded(String kind, String date) {
+    return '$kind, ended $date';
+  }
+
+  @override
   String get addDocument => 'Add document';
 
   @override

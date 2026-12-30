@@ -14,6 +14,7 @@ import 'package:visa_world_map/features/visa_map/domain/value_objects/access_sta
 import 'package:visa_world_map/features/visa_map/presentation/bloc/visa_map_bloc.dart';
 import 'package:visa_world_map/features/visa_map/presentation/pages/search_page.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/access_bar.dart';
+import 'package:visa_world_map/features/visa_map/presentation/widgets/document_icon.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/documents_tab.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/status_filter.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/timeline_tab.dart';
@@ -63,11 +64,6 @@ void main() {
   );
 
   /// Scrolls [finder] to the middle, clear of what floats at the edges.
-  Future<void> show(WidgetTester tester, Finder finder) async {
-    await Scrollable.ensureVisible(tester.element(finder), alignment: 0.5);
-    await tester.pumpAndSettle();
-  }
-
   MapView viewOf(MapApp app) => switch (app.map.state) {
     VisaMapReady(:final view) => view,
     final other => fail('$other'),
@@ -234,26 +230,59 @@ void main() {
         visaOf('USA', expiry: '2027-02-14'),
         visaOf('GBR', expiry: '2027-01-02', entries: VisaEntries.single),
         permitOf('DEU', expiry: '2027-01-01'),
+        passportOf('NPL', expiry: '2020-05-01'),
         permanentPermitOf('CAN'),
       ], tab: 'Documents');
-      expect(find.byType(DocumentCard), findsNWidgets(6));
+      // One in front of each stack.
+      expect(find.byType(DocumentCard), findsNWidgets(2));
       for (final text in [
-        'Passport',
+        'Valid',
+        'Expired',
+        'India',
         'Valid until Dec 31, 2099',
-        'Passport, No visa rules yet',
-        'Visa, Multiple entries',
-        'Visa, Single entry',
-        'Residence permit, Temporary',
-        'Residence permit, Permanent',
-        'Valid until Feb 14, 2027',
+        'BRAZIL',
         '43 days left',
         'Last day',
-        'Expired on Jan 1, 2027',
+        'Nepal',
+        'Expired on May 1, 2020',
+        'Residence permit, ended Jan 1, 2027',
+        // Only permanent residence does not end.
+        'No expiry date',
       ]) {
         expect(find.text(text), findsOneWidget, reason: text);
       }
-      // Only permanent residence does not end.
-      expect(find.text('No expiry date'), findsOneWidget);
+      expect(find.text('PASSPORT'), findsNWidgets(2));
+      expect(find.bySemanticsLabel(RegExp('United States, Visa')), findsOne);
+    });
+
+    testWidgets('say what an expired one opened', (tester) async {
+      await open(tester, [
+        india,
+        permitOf('DEU', expiry: '2026-11-30'),
+      ], tab: 'Documents');
+      expect(find.text('RESIDENCE PERMIT'), findsOneWidget);
+      expect(find.text('Temporary'), findsOneWidget);
+      expect(find.textContaining('Opened '), findsOneWidget);
+    });
+
+    for (final document in [
+      visaOf('USA'),
+      permitOf('DEU'),
+      permanentPermitOf('CAN'),
+    ]) {
+      testWidgets('show ${document.issuer.value} in front without a passport', (
+        tester,
+      ) async {
+        await open(tester, [document], tab: 'Documents');
+        expect(find.byType(DocumentCard), findsOneWidget);
+        expect(find.byType(DocumentIcon), findsOneWidget);
+        expect(find.text('Add your passport'), findsOneWidget);
+      });
+    }
+
+    testWidgets('say when a passport has no rules', (tester) async {
+      await open(tester, [passportOf('BRA')], tab: 'Documents');
+      expect(find.text('No visa rules yet'), findsOneWidget);
     });
 
     testWidgets('count months and years when there are many', (tester) async {
@@ -281,13 +310,21 @@ void main() {
         permanentPermitOf('JPN'),
         passportOf('IND', expiry: '2031-12-27'),
       ], tab: 'Documents');
-      final names = [
-        for (final card in tester.widgetList<DocumentCard>(
-          find.byType(DocumentCard, skipOffstage: false),
-        ))
-          card.document.issuer.value,
+      final tops = [
+        for (final name in [
+          'BRAZIL',
+          'CANADA',
+          'UNITED STATES',
+          'UNITED KINGDOM',
+          'JAPAN',
+          // In front of the stack.
+          'India',
+          // Expired, in a stack of its own.
+          'Germany',
+        ])
+          tester.getTopLeft(find.text(name, skipOffstage: false)).dy,
       ];
-      expect(names, ['IND', 'BRA', 'CAN', 'USA', 'DEU', 'GBR', 'JPN']);
+      expect(tops, [...tops]..sort());
     });
 
     testWidgets('show what is left', (tester) async {
@@ -298,23 +335,28 @@ void main() {
         // It does not run out.
         permanentPermitOf('JPN'),
       ], tab: 'Documents');
-      final bars = tester.widgetList<LinearProgressIndicator>(
-        find.byType(LinearProgressIndicator),
+      final rings = tester.widgetList<CircularProgressIndicator>(
+        find.byType(CircularProgressIndicator),
       );
       final scheme = AppTheme.standard().colorScheme;
       expect(
-        [for (final bar in bars) bar.color],
-        [scheme.primary, MapColors.expiring, MapColors.almostExpired],
+        [for (final ring in rings) ring.color],
+        [MapColors.expiring, MapColors.almostExpired, scheme.primary],
       );
-      expect(bars.first.value, closeTo(0.5, 0.01));
+      expect(rings.last.value, closeTo(0.5, 0.01));
     });
 
     testWidgets('open what they do; new ones start as a visa', (tester) async {
       final visa = visaOf('USA');
       final app = await open(tester, [india, visa], tab: 'Documents');
-      await tester.tap(find.text('Visa, Multiple entries'));
+      await tester.tap(find.text('UNITED STATES'));
       await tester.pumpAndSettle();
       expect(app.router.state.uri.path, '/documents/${visa.id.value}');
+      app.router.pop();
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('PASSPORT'));
+      await tester.pumpAndSettle();
+      expect(app.router.state.uri.path, '/documents/${india.id.value}');
 
       app.router.pop();
       await tester.pumpAndSettle();
@@ -577,7 +619,8 @@ void main() {
     expect(find.text('Alemania'), findsOneWidget);
     await tester.tap(tabNamed('Documentos'));
     await tester.pumpAndSettle();
-    expect(find.text('Estados Unidos'), findsOneWidget);
-    expect(find.textContaining('14 feb 2027'), findsOneWidget);
+    expect(find.text('ESTADOS UNIDOS'), findsOneWidget);
+    expect(find.text('PASAPORTE'), findsOneWidget);
+    expect(find.textContaining('2099'), findsOneWidget);
   });
 }

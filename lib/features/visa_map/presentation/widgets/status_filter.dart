@@ -43,45 +43,45 @@ class StatusFilter extends StatelessWidget {
           padding: EdgeInsets.symmetric(horizontal: context.spacing.md),
           child: Row(
             children: [
-            if (view.filter.isNotEmpty)
-              Padding(
-                padding: EdgeInsetsDirectional.only(end: context.spacing.sm),
-                child: _Pill(
-                  label: l10n.filterClear,
-                  onTap: () => context.read<VisaMapBloc>().add(
-                    const VisaMapEvent.filterCleared(),
+              if (view.filter.isNotEmpty)
+                Padding(
+                  padding: EdgeInsetsDirectional.only(end: context.spacing.sm),
+                  child: _Pill(
+                    label: l10n.filterClear,
+                    onTap: () => context.read<VisaMapBloc>().add(
+                      const VisaMapEvent.filterCleared(),
+                    ),
+                    child: Icon(AppIcons.close.of(context), size: 20),
                   ),
-                  child: Icon(AppIcons.close.of(context), size: 20),
                 ),
-              ),
-            for (final (status, count) in parts)
-              Padding(
-                padding: EdgeInsetsDirectional.only(end: context.spacing.sm),
-                child: _Pill(
-                  label: l10n.filterWithCount(status.label(l10n), count),
-                  isSelected: view.filter.contains(status),
-                  onTap: () => context.read<VisaMapBloc>().add(
-                    VisaMapEvent.filterToggled(status),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    spacing: context.spacing.sm,
-                    children: [
-                      StatusDot(status),
-                      Text(
-                        l10n.number(count),
-                        style: context.textTheme.titleSmall?.copyWith(
-                          fontFeatures: const [FontFeature.tabularFigures()],
+              for (final (status, count) in parts)
+                Padding(
+                  padding: EdgeInsetsDirectional.only(end: context.spacing.sm),
+                  child: _Pill(
+                    label: l10n.filterWithCount(status.label(l10n), count),
+                    isSelected: view.filter.contains(status),
+                    onTap: () => context.read<VisaMapBloc>().add(
+                      VisaMapEvent.filterToggled(status),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      spacing: context.spacing.sm,
+                      children: [
+                        StatusDot(status),
+                        Text(
+                          l10n.number(count),
+                          style: context.textTheme.titleSmall?.copyWith(
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                          ),
                         ),
-                      ),
-                      Text(
-                        status.label(l10n),
-                        style: context.textTheme.bodyMedium,
-                      ),
-                    ],
+                        Text(
+                          status.label(l10n),
+                          style: context.textTheme.bodyMedium,
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-              ),
             ],
           ),
         ),

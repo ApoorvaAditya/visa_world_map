@@ -107,9 +107,7 @@ void main() {
     expect(find.textContaining('more than today'), findsOneWidget);
   });
 
-  testWidgets('applies the filter to the day and the timeline', (
-    tester,
-  ) async {
+  testWidgets('applies the filter to the day and the timeline', (tester) async {
     final app = await open(tester, [india, visa]);
     final slider = find.byType(Slider);
     await tester.tapAt(tester.getTopRight(slider) + const Offset(-14, 26));

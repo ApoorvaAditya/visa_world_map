@@ -87,13 +87,10 @@ void main() {
       final other => fail('$other'),
     };
     expect(day, dateOf('2015-01-01'));
-    expect(
-      [
-        for (final change in changes)
-          if (change.isOpening) change.place,
-      ],
-      contains(placeOf('USA')),
-    );
+    expect([
+      for (final change in changes)
+        if (change.isOpening) change.place,
+    ], contains(placeOf('USA')));
     expect(impact.map((impact) => impact.subject), Some(old));
   });
 

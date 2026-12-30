@@ -523,6 +523,17 @@ class AppLocalizationsEs extends AppLocalizations {
       'Añade tus pasaportes, visados y permisos de residencia. Se quedan en este dispositivo.';
 
   @override
+  String get documentsValid => 'Válidos';
+
+  @override
+  String get documentsExpired => 'Caducados';
+
+  @override
+  String documentEnded(String kind, String date) {
+    return '$kind, terminó el $date';
+  }
+
+  @override
   String get addDocument => 'Añadir documento';
 
   @override
