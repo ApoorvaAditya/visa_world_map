@@ -5,9 +5,11 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:visa_world_map/app/app_router.dart';
+import 'package:visa_world_map/app/haptics_gate.dart';
 import 'package:visa_world_map/app/stream_refresh_listenable.dart';
 import 'package:visa_world_map/design_system/glass.dart';
 import 'package:visa_world_map/di/injection.dart';
+import 'package:visa_world_map/features/settings/domain/value_objects/haptics_preference.dart';
 import 'package:visa_world_map/features/settings/presentation/bloc/settings_bloc.dart';
 import 'package:visa_world_map/features/settings/presentation/l10n/settings_presentation.dart';
 import 'package:visa_world_map/features/travel_documents/presentation/bloc/travel_documents_bloc.dart';
@@ -85,6 +87,14 @@ class App extends HookWidget {
               _ => false,
             },
             listener: (_, _) => FlutterNativeSplash.remove(),
+          ),
+          BlocListener<SettingsBloc, SettingsState>(
+            listener: (_, state) {
+              if (state case SettingsReady(:final settings)) {
+                HapticsGate.isOpen =
+                    settings.haptics == HapticsPreference.system;
+              }
+            },
           ),
         ],
         child: BlocBuilder<SettingsBloc, SettingsState>(

@@ -10,6 +10,7 @@ import 'package:visa_world_map/design_system/glass.dart';
 import 'package:visa_world_map/features/places/domain/value_objects/place_code.dart';
 import 'package:visa_world_map/features/places/presentation/l10n/place_names.dart';
 import 'package:visa_world_map/features/travel_documents/domain/entities/travel_document.dart';
+import 'package:visa_world_map/features/travel_documents/domain/value_objects/calendar_date.dart';
 import 'package:visa_world_map/features/travel_documents/presentation/bloc/travel_documents_bloc.dart';
 import 'package:visa_world_map/features/visa_map/domain/entities/map_view.dart';
 import 'package:visa_world_map/features/visa_map/domain/entities/visa_catalog.dart';
@@ -17,9 +18,11 @@ import 'package:visa_world_map/features/visa_map/domain/services/document_impact
 import 'package:visa_world_map/features/visa_map/domain/services/visa_advice.dart';
 import 'package:visa_world_map/features/visa_map/presentation/bloc/visa_map_bloc.dart';
 import 'package:visa_world_map/features/visa_map/presentation/l10n/visa_map_presentation.dart';
+import 'package:visa_world_map/features/visa_map/presentation/pages/map_overlay.dart';
 import 'package:visa_world_map/features/visa_map/presentation/pages/map_scene.dart';
 import 'package:visa_world_map/features/visa_map/presentation/routes/map_route.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/map_banner.dart';
+import 'package:visa_world_map/features/visa_map/presentation/widgets/status_filter.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/world_map.dart';
 import 'package:visa_world_map/l10n/l10n.dart';
 import 'package:visa_world_map/theme/map_colors.dart';
@@ -28,10 +31,18 @@ import 'package:visa_world_map/theme/theme_context.dart';
 /// The map on the whole screen, with drawers over it.
 class MapPage extends HookWidget {
   /// Creates the page.
-  const new({required this.scene, required this.drawers, super.key});
+  const new({
+    required this.scene,
+    required this.drawers,
+    this.isHome = false,
+    super.key,
+  });
 
   /// What the map shows; `None` leaves it as it is.
   final Option<MapScene> scene;
+
+  /// Whether the home drawer is on top, with nothing over it.
+  final bool isHome;
 
   /// The navigator with the drawers.
   final Widget drawers;
@@ -43,6 +54,8 @@ class MapPage extends HookWidget {
     shown.value = scene.getOrElse(() => shown.value);
     final height = useValueNotifier(SheetHeight.half);
     final covered = useValueNotifier<double?>(null);
+    final preview = useValueNotifier<Option<CalendarDate>>(const None());
+    final wantsFilter = useValueNotifier(true);
     useOnAppLifecycleStateChange((_, state) {
       if (state == AppLifecycleState.resumed) {
         bloc.add(const VisaMapEvent.resumed());
@@ -77,26 +90,50 @@ class MapPage extends HookWidget {
               VisaMapFailed() => _LoadError(
                 onRetry: () => bloc.add(const VisaMapEvent.started()),
               ),
-              VisaMapReady(:final view) => Stack(
-                children: [
-                  Positioned.fill(
-                    child: ValueListenableBuilder(
-                      valueListenable: covered,
-                      builder: (context, covered, _) => _MapWithControls(
-                        view: view,
-                        scene: shown.value,
-                        covered: covered,
+              VisaMapReady(:final view) => MapOverlay(
+                preview: preview,
+                wantsFilter: wantsFilter,
+                child: Stack(
+                  children: [
+                    Positioned.fill(
+                      child: ListenableBuilder(
+                        listenable: Listenable.merge([covered, preview]),
+                        builder: (context, _) => _MapWithControls(
+                          view: view,
+                          scene: switch ((shown.value, preview.value)) {
+                            (SceneToday(), Some(value: final date)) =>
+                              MapScene.later(date),
+                            (final scene, _) => scene,
+                          },
+                          isPreview: isHome && preview.value.isSome(),
+                          covered: covered.value,
+                        ),
                       ),
                     ),
-                  ),
-                  Positioned.fill(
-                    child: DrawerHeights(
-                      notifier: height,
-                      covered: covered,
-                      child: drawers,
+                    Positioned.fill(
+                      child: DrawerHeights(
+                        notifier: height,
+                        covered: covered,
+                        child: drawers,
+                      ),
                     ),
-                  ),
-                ],
+                    if (isHome && view.passports.isNotEmpty)
+                      ListenableBuilder(
+                        listenable: Listenable.merge([
+                          height,
+                          covered,
+                          wantsFilter,
+                        ]),
+                        builder: (context, _) => _FloatingFilter(
+                          view: view,
+                          isShown:
+                              wantsFilter.value &&
+                              height.value != SheetHeight.full,
+                          covered: covered.value,
+                        ),
+                      ),
+                  ],
+                ),
               ),
             },
           ),
@@ -106,11 +143,62 @@ class MapPage extends HookWidget {
   }
 }
 
+/// The [StatusFilter] just above the drawer.
+class _FloatingFilter extends StatelessWidget {
+  const new({required this.view, required this.isShown, required this.covered});
+
+  final MapView view;
+
+  /// Whether it is in sight: it goes away while the drawer is full.
+  final bool isShown;
+
+  /// How much of the map the drawer covers. `null` until there is one.
+  final double? covered;
+
+  @override
+  Widget build(BuildContext context) {
+    final isAside = drawersStandAside(context);
+    final bottom = isAside
+        ? MediaQuery.paddingOf(context).bottom + context.spacing.md
+        : (covered ??
+                  MediaQuery.sizeOf(context).height * GlassSheet.halfFraction) +
+              context.spacing.sm;
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    return PositionedDirectional(
+      start: isAside ? AppDrawer.asideWidth : 0,
+      end: 0,
+      bottom: bottom,
+      child: IgnorePointer(
+        ignoring: !isShown,
+        child: AnimatedOpacity(
+          opacity: isShown ? 1 : 0,
+          duration: reduceMotion
+              ? Duration.zero
+              : const Duration(milliseconds: 200),
+          child: ExcludeSemantics(
+            excluding: !isShown,
+            child: StatusFilter(view: view),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _MapWithControls extends HookWidget {
-  const new({required this.view, required this.scene, required this.covered});
+  const new({
+    required this.view,
+    required this.scene,
+    required this.covered,
+    this.isPreview = false,
+  });
 
   final MapView view;
   final MapScene scene;
+
+  /// Whether [scene] is a day that the timeline picks, which the filter
+  /// applies to.
+  final bool isPreview;
 
   /// How much of the map the drawer over it covers. `null` until there is one.
   final double? covered;
@@ -120,28 +208,29 @@ class _MapWithControls extends HookWidget {
     final isAside = drawersStandAside(context);
     final size = MediaQuery.sizeOf(context);
     final palette = context.mapColors;
-    // Apple's map stops everything for a moment when many countries change
-    // colour, so that waits until the drawer has come to rest.
-    final colored = useDebounced(scene, DrawerRoute.duration) ?? scene;
     final lit = useMemoized(() {
-      final access = switch (colored) {
+      final access = switch (scene) {
         // The filter belongs to the list of today.
         SceneToday() || SceneCountry() => {
           for (final MapEntry(key: code, value: access) in view.access.entries)
             if (view.shows(code)) code: access,
         },
+        SceneLater(:final date) when isPreview => {
+          for (final MapEntry(key: code, value: access)
+              in view.accessLater(date).entries)
+            if (view.filter.isEmpty || access.groups.any(view.filter.contains))
+              code: access,
+        },
         SceneLater(:final date) => view.accessLater(date),
-        SceneWithVisa(:final issuer) => visaIdeaOf(view, issuer).match(
-          () => view.access,
-          (idea) => view.accessAfter(idea.changes.items),
-        ),
+        SceneWithIdea(:final kind, :final issuer) =>
+          ideaOf(view, kind, issuer).match(
+            () => view.access,
+            (idea) => view.accessAfter(idea.changes.items),
+          ),
         SceneDocument(:final id) => documentImpact(view, id).match(
           () => view.access,
-          (impact) => switch (impact) {
-            ImpactOnEverything() => view.access,
-            ImpactOnPlaces(:final changes) => {
-              for (final change in changes) change.place: change.after,
-            },
+          (impact) => {
+            for (final change in impact.changes) change.place: change.after,
           },
         ),
       };
@@ -149,16 +238,16 @@ class _MapWithControls extends HookWidget {
         for (final MapEntry(key: code, value: access) in access.entries)
           code: ?access.status.colorIn(palette),
       };
-    }, [colored, view, palette]);
+    }, [scene, view, palette, isPreview]);
     final turnTo = useMemoized(
       () => switch (scene) {
-        SceneWithVisa(issuer: IssuerCountry(:final code)) => {code},
-        SceneWithVisa(issuer: IssuerZone(:final zone)) => {
+        SceneWithIdea(issuer: IssuerCountry(:final code)) => {code},
+        SceneWithIdea(issuer: IssuerZone(:final zone)) => {
           ...?view.catalog.zones[zone],
         },
         SceneDocument(:final id) => {
           for (final document in view.documents)
-            if (document.id == id && document is EntryDocument) document.issuer,
+            if (document.id == id) document.issuer,
         },
         SceneToday() || SceneCountry() || SceneLater() => const <PlaceCode>{},
       },
@@ -169,18 +258,23 @@ class _MapWithControls extends HookWidget {
       SceneLater(:final date) => context.l10n.previewBanner(
         date.label(context.l10n),
       ),
-      SceneWithVisa(:final issuer) => issuer.mapLabel(
+      SceneWithIdea(:final kind, :final issuer) => kind.mapLabel(
+        issuer,
         context.l10n,
         context.placeNames,
       ),
       SceneDocument(:final id) => documentImpact(view, id).match(
         () => null,
-        (impact) => switch (impact) {
-          ImpactOnPlaces(:final document, changes: [_, ...]) =>
-            context.l10n.impactBanner(
-              document.inSentence(context.l10n, context.placeNames),
-            ),
-          ImpactOnPlaces() || ImpactOnEverything() => null,
+        (impact) => switch ((
+          impact,
+          impact.subject.inSentence(context.l10n, context.placeNames),
+        )) {
+          (DocumentImpact(changes: []), _) => null,
+          (ImpactInPast(), final document) => context.l10n.impactBannerPast(
+            document,
+          ),
+          (ImpactOnEverything() || ImpactOnPlaces(), final document) =>
+            context.l10n.impactBanner(document),
         },
       ),
     };
@@ -194,7 +288,7 @@ class _MapWithControls extends HookWidget {
               SceneCountry(:final code) => Some(code),
               SceneToday() ||
               SceneLater() ||
-              SceneWithVisa() ||
+              SceneWithIdea() ||
               SceneDocument() => const None(),
             },
             start: view.documents.whereType<Passport>().firstOption.map(
@@ -265,7 +359,7 @@ class _MapWithControls extends HookWidget {
     switch (scene) {
       case SceneCountry():
         country.replace(context);
-      case SceneToday() || SceneLater() || SceneWithVisa() || SceneDocument():
+      case SceneToday() || SceneLater() || SceneWithIdea() || SceneDocument():
         country.push<void>(context).ignore();
     }
   }

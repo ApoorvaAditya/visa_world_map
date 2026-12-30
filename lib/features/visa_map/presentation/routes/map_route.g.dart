@@ -32,6 +32,11 @@ RouteBase get $mapShellRoute => ShellRouteData.$route(
           factory: $VisaRoute._fromState,
         ),
         GoRouteData.$route(
+          path: 'plan/:issuer/permit',
+          hasOverriddenOnExit: false,
+          factory: $PermitRoute._fromState,
+        ),
+        GoRouteData.$route(
           path: 'search',
           hasOverriddenOnExit: false,
           factory: $SearchRoute._fromState,
@@ -149,6 +154,31 @@ mixin $VisaRoute on GoRouteData {
   @override
   String get location =>
       GoRouteData.$location('/plan/${Uri.encodeComponent(_self.issuer)}');
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+mixin $PermitRoute on GoRouteData {
+  static PermitRoute _fromState(GoRouterState state) =>
+      PermitRoute(issuer: state.pathParameters['issuer']!);
+
+  PermitRoute get _self => this as PermitRoute;
+
+  @override
+  String get location => GoRouteData.$location(
+    '/plan/${Uri.encodeComponent(_self.issuer)}/permit',
+  );
 
   @override
   void go(BuildContext context) => context.go(location);

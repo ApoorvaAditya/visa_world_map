@@ -3,11 +3,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:visa_world_map/features/settings/application/get_settings.dart';
+import 'package:visa_world_map/features/settings/application/update_haptics_preference.dart';
 import 'package:visa_world_map/features/settings/application/update_locale_preference.dart';
 import 'package:visa_world_map/features/settings/application/update_map_palette.dart';
 import 'package:visa_world_map/features/settings/domain/entities/app_settings.dart';
 import 'package:visa_world_map/features/settings/domain/failures/settings_failure.dart';
 import 'package:visa_world_map/features/settings/domain/repositories/i_settings_repository.dart';
+import 'package:visa_world_map/features/settings/domain/value_objects/haptics_preference.dart';
 import 'package:visa_world_map/features/settings/domain/value_objects/map_palette.dart';
 
 import '../helpers.dart';
@@ -53,6 +55,18 @@ void main() {
     );
     expect(
       await UpdateMapPalette(repository)(MapPalette.colorBlind),
+      right<SettingsFailure, AppSettings>(expected),
+    );
+    verify(() => repository.saveSettings(expected)).called(1);
+  });
+
+  test('UpdateHapticsPreference saves and returns the new settings', () async {
+    givenStored(right(AppSettings.defaults));
+    final expected = AppSettings.defaults.copyWith(
+      haptics: HapticsPreference.system,
+    );
+    expect(
+      await UpdateHapticsPreference(repository)(HapticsPreference.system),
       right<SettingsFailure, AppSettings>(expected),
     );
     verify(() => repository.saveSettings(expected)).called(1);

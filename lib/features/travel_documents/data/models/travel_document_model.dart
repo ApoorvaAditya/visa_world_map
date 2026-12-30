@@ -44,7 +44,7 @@ abstract class TravelDocumentModel with _$TravelDocumentModel {
     required String id,
     required String kind,
     required String issuer,
-    String? issued,
+    required String issued,
     String? expiry,
     String? entries,
     String? duration,
@@ -61,7 +61,7 @@ abstract class TravelDocumentModel with _$TravelDocumentModel {
       ResidencePermit() || PermanentResidence() => 'residence_permit',
     },
     issuer: document.issuer.value,
-    issued: document.issued.map((date) => date.iso).toNullable(),
+    issued: document.issued.iso,
     expiry: document.expiry.map((date) => date.iso).toNullable(),
     entries: switch (document) {
       Visa(entries: VisaEntries.single) => 'single',
@@ -79,37 +79,28 @@ abstract class TravelDocumentModel with _$TravelDocumentModel {
   factory fromJson(Map<String, dynamic> json) =>
       _$TravelDocumentModelFromJson(json);
 
-  /// `None` when the last day is invalid. A bad day of issue is dropped: it
-  /// only says how much time is left, and is no reason to lose the document.
-  Option<Validity> _validity() =>
-      switch (expiry) {
-        null => const Some<Option<CalendarDate>>(None()),
-        final String raw => CalendarDate.parse(raw).toOption().map(Option.of),
-      }.map(
-        (expiry) =>
-            Validity.create(
-              issued: Option.fromNullable(issued)
-                  .flatMap((raw) => CalendarDate.parse(raw).toOption()),
-              expiry: expiry,
-            ).getOrElse(
-              (_) => expiry.match(() => Validity.unknown, Validity.until),
-            ),
-      );
-
   /// Validates the raw data. `None` when any field is invalid.
   Option<TravelDocument> toDomain() => Option.Do(($) {
     final id = $(UniqueId.create(this.id).toOption());
     final issuer = $(PlaceCode.create(this.issuer).toOption());
-    final validity = $(_validity());
+    final issued = $(CalendarDate.parse(this.issued).toOption());
+    Validity validity() => $(
+      Option.fromNullable(expiry)
+          .flatMap((raw) => CalendarDate.parse(raw).toOption())
+          .flatMap(
+            (expiry) =>
+                Validity.create(issued: issued, expiry: expiry).toOption(),
+          ),
+    );
     return $(switch ((kind, entries, duration)) {
       ('passport', _, _) => Some(
-        TravelDocument.passport(id: id, issuer: issuer, validity: validity),
+        TravelDocument.passport(id: id, issuer: issuer, validity: validity()),
       ),
       ('visa', 'single', _) => Some(
         TravelDocument.visa(
           id: id,
           issuer: issuer,
-          validity: validity,
+          validity: validity(),
           entries: VisaEntries.single,
         ),
       ),
@@ -117,7 +108,7 @@ abstract class TravelDocumentModel with _$TravelDocumentModel {
         TravelDocument.visa(
           id: id,
           issuer: issuer,
-          validity: validity,
+          validity: validity(),
           entries: VisaEntries.multiple,
         ),
       ),
@@ -125,7 +116,7 @@ abstract class TravelDocumentModel with _$TravelDocumentModel {
         TravelDocument.residencePermit(
           id: id,
           issuer: issuer,
-          validity: validity,
+          validity: validity(),
         ),
       ),
       ('residence_permit', _, 'permanent') => Some(
@@ -133,7 +124,7 @@ abstract class TravelDocumentModel with _$TravelDocumentModel {
         TravelDocument.permanentResidence(
           id: id,
           issuer: issuer,
-          issued: validity.issued,
+          since: issued,
         ),
       ),
       _ => const None(),

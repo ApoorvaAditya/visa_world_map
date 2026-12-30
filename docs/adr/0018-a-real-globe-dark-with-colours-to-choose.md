@@ -1,6 +1,6 @@
 # 18. A real globe, dark, with colours to choose
 
-Status: accepted. Supersedes the map part of [16](0016-liquid-glass-over-the-map-on-every-platform.md).
+Status: accepted. Supersedes the map part of [16](0016-liquid-glass-over-the-map-on-every-platform.md). [23](0023-countries-change-colour-together.md) supersedes `mapkit_flutter`.
 
 ## Context
 

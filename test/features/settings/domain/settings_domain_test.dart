@@ -3,6 +3,7 @@ import 'package:fpdart/fpdart.dart';
 import 'package:visa_world_map/features/settings/data/models/settings_model.dart';
 import 'package:visa_world_map/features/settings/domain/entities/app_settings.dart';
 import 'package:visa_world_map/features/settings/domain/value_objects/app_language.dart';
+import 'package:visa_world_map/features/settings/domain/value_objects/haptics_preference.dart';
 import 'package:visa_world_map/features/settings/domain/value_objects/locale_preference.dart';
 import 'package:visa_world_map/features/settings/domain/value_objects/map_palette.dart';
 import 'package:visa_world_map/l10n/l10n.dart';
@@ -28,6 +29,10 @@ void main() {
 
   group('SettingsModel', () {
     test('round-trips every valid settings value', () {
+      for (final haptics in HapticsPreference.values) {
+        final settings = AppSettings.defaults.copyWith(haptics: haptics);
+        expect(SettingsModel.fromDomain(settings).toDomain(), Some(settings));
+      }
       final locales = [
         const LocalePreference.system(),
         for (final language in AppLanguage.values)
@@ -35,7 +40,11 @@ void main() {
       ];
       for (final locale in locales) {
         for (final palette in MapPalette.values) {
-          final settings = AppSettings(locale: locale, palette: palette);
+          final settings = AppSettings(
+            locale: locale,
+            palette: palette,
+            haptics: HapticsPreference.system,
+          );
           expect(SettingsModel.fromDomain(settings).toDomain(), Some(settings));
         }
       }
@@ -52,12 +61,14 @@ void main() {
           AppSettings(
             locale: LocalePreference.language(AppLanguage.spanish),
             palette: MapPalette.greenToRed,
+            haptics: HapticsPreference.off,
           ),
         ),
       );
       expect(SettingsModel.fromDomain(AppSettings.defaults).toJson(), {
         'languageCode': null,
         'palette': 'green_to_red',
+        'haptics': 'off',
       });
       for (final (palette, wire) in [
         (MapPalette.greenToBlue, 'standard'),
@@ -70,6 +81,7 @@ void main() {
 
     test('invalid or unsupported stored values give None', () {
       expect(const SettingsModel(palette: 'neon').toDomain(), const None());
+      expect(const SettingsModel(haptics: 'loud').toDomain(), const None());
       expect(const SettingsModel(languageCode: 'fr').toDomain(), const None());
     });
   });

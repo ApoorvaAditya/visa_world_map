@@ -14,7 +14,8 @@ import 'package:visa_world_map/l10n/l10n.dart';
 import 'package:visa_world_map/theme/theme_context.dart';
 
 /// Which visa to get for a country: its own, or one that opens others on the
-/// way. Each has a part of its own, and the best one comes first. Only for a
+/// way. Each has a part of its own, marked if it is the easiest or opens the
+/// most. Only for a
 /// comparison that `isWorthSaying`.
 class VisaComparisonCard extends StatelessWidget {
   /// Creates the card.
@@ -30,7 +31,6 @@ class VisaComparisonCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final place = comparison.place;
-    final options = comparison.options;
     return FactCard(
       title: l10n.compareTitle,
       children: [
@@ -44,60 +44,43 @@ class VisaComparisonCard extends StatelessWidget {
             style: context.textTheme.bodyLarge,
           )
         else
-          for (final idea in options)
+          for (final idea in comparison.options)
             _Choice(
               idea: idea,
               place: place,
               catalog: catalog,
-              isBest: options.length > 1 && idea == options.first,
+              marks: [
+                if (comparison.easiest == Some(idea)) l10n.compareEasiest,
+                if (comparison.opensMost == Some(idea)) l10n.compareOpensMost,
+              ],
             ),
       ],
     );
   }
 }
 
-/// How a visa of another country lets you in.
-typedef _Terms = ({EntryOption option, RequiredValidity validity});
+/// How a visa that you do not have yet would let you in.
+class _WithIt extends StatelessWidget {
+  const new(this.way);
 
-/// `None` for a visa that is for [place] itself: the page already says so.
-Option<_Terms> _termsOf(VisaIdea idea, PlaceCode place) => idea
-    .changeOf(place)
-    .flatMap((change) => change.after.best)
-    .flatMap(
-      (way) => switch (way) {
-        PerkWay(:final perk) => Some((
-          option: perk.option,
-          validity: perk.validity,
-        )),
-        HomeWay() || CoveredWay() || RuleWay() => const None(),
-      },
-    );
-
-class _TermsView extends StatelessWidget {
-  const new(this.terms);
-
-  final _Terms terms;
+  final AccessWay way;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final option = terms.option;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: context.spacing.xs,
       children: [
         StatusLabel(
-          option.type.status,
+          way.status,
           text: l10n.compareEntry(
-            [
-              option.type.label(l10n),
-              ?option.stay.toNullable()?.label(l10n),
-            ].join(', '),
+            [way.label(l10n), ?way.stay.toNullable()?.label(l10n)].join(', '),
           ),
         ),
-        if (terms.validity.label(l10n) case final String validity)
+        if (way.requiredValidity(l10n) case final String validity)
           FactDetail(validity),
-        if (option.condition case Some(value: final condition))
+        if (way.condition case Some(value: final condition))
           FactCondition(condition),
       ],
     );
@@ -111,7 +94,7 @@ class _Choice extends StatelessWidget {
     required this.idea,
     required this.place,
     required this.catalog,
-    required this.isBest,
+    required this.marks,
   });
 
   static const double _flag = 24;
@@ -119,7 +102,9 @@ class _Choice extends StatelessWidget {
   final VisaIdea idea;
   final PlaceCode place;
   final VisaCatalog catalog;
-  final bool isBest;
+
+  /// What it is the best at.
+  final List<String> marks;
 
   @override
   Widget build(BuildContext context) {
@@ -135,17 +120,9 @@ class _Choice extends StatelessWidget {
             children: [
               IssuerFlag(idea.issuer, catalog: catalog, size: _flag),
               Expanded(
-                child: Wrap(
-                  spacing: context.spacing.sm,
-                  runSpacing: context.spacing.xs,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    Text(
-                      idea.issuer.visaLabel(l10n, context.placeNames),
-                      style: context.textTheme.titleMedium,
-                    ),
-                    if (isBest) const _BestMark(),
-                  ],
+                child: Text(
+                  idea.kind.label(idea.issuer, l10n, context.placeNames),
+                  style: context.textTheme.titleMedium,
                 ),
               ),
             ],
@@ -159,8 +136,17 @@ class _Choice extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: context.spacing.xs,
               children: [
-                if (_termsOf(idea, place) case Some(value: final terms))
-                  _TermsView(terms),
+                // On a line of their own, so that they are in the same place
+                // however long the name is.
+                if (marks.isNotEmpty)
+                  Wrap(
+                    spacing: context.spacing.sm,
+                    runSpacing: context.spacing.xs,
+                    children: [for (final mark in marks) _Mark(mark)],
+                  ),
+                if (idea.changeOf(place).flatMap((change) => change.after.best)
+                    case Some(value: final way))
+                  _WithIt(way),
                 FactDetail(idea.application.label(l10n)),
                 if (besides > 0) FactDetail(l10n.compareBesides(besides)),
               ],
@@ -172,8 +158,10 @@ class _Choice extends StatelessWidget {
   }
 }
 
-class _BestMark extends StatelessWidget {
-  const new();
+class _Mark extends StatelessWidget {
+  const new(this.text);
+
+  final String text;
 
   @override
   Widget build(BuildContext context) => DecoratedBox(
@@ -187,7 +175,7 @@ class _BestMark extends StatelessWidget {
         vertical: 2,
       ),
       child: Text(
-        context.l10n.compareBest,
+        text,
         style: context.textTheme.labelMedium?.copyWith(
           color: context.colorScheme.surface,
         ),

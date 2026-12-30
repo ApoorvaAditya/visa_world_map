@@ -182,4 +182,11 @@ abstract final class AppIcons {
     cupertino: CupertinoIcons.chevron_up_chevron_down,
     sfSymbol: 'chevron.up.chevron.down',
   );
+
+  /// Back to today.
+  static const AppIcon today = AppIcon._(
+    material: Icons.restart_alt,
+    cupertino: CupertinoIcons.arrow_counterclockwise,
+    sfSymbol: 'arrow.counterclockwise',
+  );
 }

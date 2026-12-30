@@ -9,6 +9,7 @@ import 'package:visa_world_map/bootstrap.dart';
 import 'package:visa_world_map/design_system/adaptive_pop_up_button.dart';
 import 'package:visa_world_map/features/settings/domain/value_objects/app_language.dart';
 import 'package:visa_world_map/features/settings/domain/value_objects/locale_preference.dart';
+import 'package:visa_world_map/features/visa_map/presentation/widgets/place_search_field.dart';
 
 /// Registers the end-to-end flow: start the real app (real DI, real storage),
 /// change the language in settings, add a passport, restore.
@@ -46,7 +47,7 @@ void defineAppFlowTest({VoidCallback? beforeStart}) {
       const LocalePreference.language(AppLanguage.english),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Close'));
+    await tester.pressButton('Close');
     // Waits for the route transition to finish.
     await tester.pumpAndSettle();
 
@@ -55,7 +56,7 @@ void defineAppFlowTest({VoidCallback? beforeStart}) {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Choose a country'));
     await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField), 'indi');
+    await tester.enterText(find.byType(PlaceSearchField), 'indi');
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(InkWell, 'India'));
     await tester.pumpAndSettle();

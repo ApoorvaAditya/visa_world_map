@@ -1,5 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:fpdart/fpdart.dart' hide State;
 import 'package:material_ui/material_ui.dart';
 import 'package:visa_world_map/design_system/app_icon.dart';
 import 'package:visa_world_map/design_system/drawer_scaffold.dart';
@@ -8,6 +9,7 @@ import 'package:visa_world_map/features/places/presentation/l10n/place_names.dar
 import 'package:visa_world_map/features/visa_map/domain/entities/map_view.dart';
 import 'package:visa_world_map/features/visa_map/presentation/bloc/visa_map_bloc.dart';
 import 'package:visa_world_map/features/visa_map/presentation/l10n/visa_map_presentation.dart';
+import 'package:visa_world_map/features/visa_map/presentation/pages/map_overlay.dart';
 import 'package:visa_world_map/features/visa_map/presentation/routes/map_route.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/countries_tab.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/documents_notice.dart';
@@ -29,6 +31,16 @@ class HomePanel extends HookWidget {
     final tab = useState(_Tab.countries);
     final scroll = useScrollController();
     final l10n = context.l10n;
+    useEffect(() {
+      final now = tab.value;
+      changeMapOverlay(context, (overlay) {
+        overlay.wantsFilter.value =
+            now == _Tab.countries || now == _Tab.timeline;
+        // The day of the timeline goes with it.
+        if (now != _Tab.timeline) overlay.preview.value = const None();
+      });
+      return null;
+    }, [tab.value]);
     return BlocBuilder<VisaMapBloc, VisaMapState>(
       builder: (context, state) => switch (state) {
         VisaMapLoading() || VisaMapFailed() => const SizedBox.shrink(),
@@ -65,7 +77,7 @@ class HomePanel extends HookWidget {
                 ),
                 _Tab.plan => _Page(
                   controller: scroll,
-                  title: _Title(l10n.planTitle),
+                  title: _Title(l10n.planTitle, subtitle: l10n.planSubtitle),
                   content: PlanTab(view: view),
                 ),
               },
@@ -161,10 +173,13 @@ class _Top extends StatelessWidget {
 }
 
 class _Title extends StatelessWidget {
-  const new(this.text, {this.action});
+  const new(this.text, {this.action, this.subtitle});
 
   final String text;
   final Widget? action;
+
+  /// A line under the title that says what the tab is for.
+  final String? subtitle;
 
   @override
   Widget build(BuildContext context) => ConstrainedBox(
@@ -173,9 +188,22 @@ class _Title extends StatelessWidget {
       spacing: context.spacing.md,
       children: [
         Expanded(
-          child: Semantics(
-            header: true,
-            child: Text(text, style: context.textTheme.headlineMedium),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Semantics(
+                header: true,
+                child: Text(text, style: context.textTheme.headlineMedium),
+              ),
+              if (subtitle case final subtitle?)
+                Text(
+                  subtitle,
+                  style: context.textTheme.bodyMedium?.copyWith(
+                    color: context.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+            ],
           ),
         ),
         ?action,
@@ -214,7 +242,11 @@ class _Headline extends StatelessWidget {
     }
     return Semantics(
       header: true,
-      label: l10n.headlineReachable(view.reachable, view.total),
+      label: l10n.headlineReachable(
+        view.reachable,
+        view.total,
+        view.reachableShare,
+      ),
       excludeSemantics: true,
       child: Flex(
         direction: context.hasLargeText ? Axis.vertical : Axis.horizontal,
@@ -238,7 +270,7 @@ class _Headline extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  l10n.headlineTotal(view.total),
+                  l10n.headlineTotal(view.total, view.reachableShare),
                   style: context.textTheme.titleMedium,
                 ),
                 Text(

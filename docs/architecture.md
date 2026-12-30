@@ -58,11 +58,12 @@ depends only on what it uses.
 
 ```mermaid
 flowchart TB
-  App[Visa World Map<br/>lib/]
+  App[Visado<br/>lib/]
   Core[app_core<br/>interfaces, value objects,<br/>logging, storage, session, clock]
   App --> Core
   App --> Responsive[app_responsive]
   App --> Url[app_url]
+  App --> Globe[world_globe<br/>Apple's globe, iOS and macOS]
   Url --> Core
     Push[app_push] --> Core
     PushFcm[app_push_fcm] --> Push

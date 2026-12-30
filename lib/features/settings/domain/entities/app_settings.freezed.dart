@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$AppSettings {
 
- LocalePreference get locale; MapPalette get palette;
+ LocalePreference get locale; MapPalette get palette; HapticsPreference get haptics;
 /// Create a copy of AppSettings
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,20 +27,20 @@ $AppSettingsCopyWith<AppSettings> get copyWith => _$AppSettingsCopyWithImpl<AppS
 @override
 bool operator ==(Object other) {
   final _this = this as AppSettings;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AppSettings&&(identical(other.locale, _this.locale) || other.locale == _this.locale)&&(identical(other.palette, _this.palette) || other.palette == _this.palette));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AppSettings&&(identical(other.locale, _this.locale) || other.locale == _this.locale)&&(identical(other.palette, _this.palette) || other.palette == _this.palette)&&(identical(other.haptics, _this.haptics) || other.haptics == _this.haptics));
 }
 
 
 @override
 int get hashCode {
   final _this = this as AppSettings;
-  return Object.hash(runtimeType,_this.locale,_this.palette);
+  return Object.hash(runtimeType,_this.locale,_this.palette,_this.haptics);
 }
 
 @override
 String toString() {
   final _this = this as AppSettings;
-  return 'AppSettings(locale: ${_this.locale}, palette: ${_this.palette})';
+  return 'AppSettings(locale: ${_this.locale}, palette: ${_this.palette}, haptics: ${_this.haptics})';
 }
 
 
@@ -51,7 +51,7 @@ abstract mixin class $AppSettingsCopyWith<$Res>  {
   factory $AppSettingsCopyWith(AppSettings value, $Res Function(AppSettings) _then) = _$AppSettingsCopyWithImpl;
 @useResult
 $Res call({
- LocalePreference locale, MapPalette palette
+ LocalePreference locale, MapPalette palette, HapticsPreference haptics
 });
 
 
@@ -68,11 +68,12 @@ class _$AppSettingsCopyWithImpl<$Res>
 
 /// Create a copy of AppSettings
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? locale = null,Object? palette = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? locale = null,Object? palette = null,Object? haptics = null,}) {
   return _then(AppSettings(
 locale: null == locale ? _self.locale : locale // ignore: cast_nullable_to_non_nullable
 as LocalePreference,palette: null == palette ? _self.palette : palette // ignore: cast_nullable_to_non_nullable
-as MapPalette,
+as MapPalette,haptics: null == haptics ? _self.haptics : haptics // ignore: cast_nullable_to_non_nullable
+as HapticsPreference,
   ));
 }
 /// Create a copy of AppSettings
@@ -166,10 +167,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( LocalePreference locale,  MapPalette palette)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( LocalePreference locale,  MapPalette palette,  HapticsPreference haptics)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _AppSettings() when $default != null:
-return $default(_that.locale,_that.palette);case _:
+return $default(_that.locale,_that.palette,_that.haptics);case _:
   return orElse();
 
 }
@@ -187,10 +188,10 @@ return $default(_that.locale,_that.palette);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( LocalePreference locale,  MapPalette palette)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( LocalePreference locale,  MapPalette palette,  HapticsPreference haptics)  $default,) {final _that = this;
 switch (_that) {
 case _AppSettings():
-return $default(_that.locale,_that.palette);case _:
+return $default(_that.locale,_that.palette,_that.haptics);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -207,10 +208,10 @@ return $default(_that.locale,_that.palette);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( LocalePreference locale,  MapPalette palette)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( LocalePreference locale,  MapPalette palette,  HapticsPreference haptics)?  $default,) {final _that = this;
 switch (_that) {
 case _AppSettings() when $default != null:
-return $default(_that.locale,_that.palette);case _:
+return $default(_that.locale,_that.palette,_that.haptics);case _:
   return null;
 
 }
@@ -222,11 +223,12 @@ return $default(_that.locale,_that.palette);case _:
 
 
 class _AppSettings implements AppSettings {
-  const _AppSettings({required this.locale, required this.palette});
+  const _AppSettings({required this.locale, required this.palette, required this.haptics});
   
 
 @override final  LocalePreference locale;
 @override final  MapPalette palette;
+@override final  HapticsPreference haptics;
 
 /// Create a copy of AppSettings
 /// with the given fields replaced by the non-null parameter values.
@@ -238,18 +240,18 @@ _$AppSettingsCopyWith<_AppSettings> get copyWith => __$AppSettingsCopyWithImpl<_
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AppSettings&&(identical(other.locale, locale) || other.locale == locale)&&(identical(other.palette, palette) || other.palette == palette));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AppSettings&&(identical(other.locale, locale) || other.locale == locale)&&(identical(other.palette, palette) || other.palette == palette)&&(identical(other.haptics, haptics) || other.haptics == haptics));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,locale,palette);
+    return Object.hash(runtimeType,locale,palette,haptics);
 }
 
 @override
 String toString() {
-    return 'AppSettings(locale: $locale, palette: $palette)';
+    return 'AppSettings(locale: $locale, palette: $palette, haptics: $haptics)';
 }
 
 
@@ -260,7 +262,7 @@ abstract mixin class _$AppSettingsCopyWith<$Res> implements $AppSettingsCopyWith
   factory _$AppSettingsCopyWith(_AppSettings value, $Res Function(_AppSettings) _then) = __$AppSettingsCopyWithImpl;
 @override @useResult
 $Res call({
- LocalePreference locale, MapPalette palette
+ LocalePreference locale, MapPalette palette, HapticsPreference haptics
 });
 
 
@@ -277,11 +279,12 @@ class __$AppSettingsCopyWithImpl<$Res>
 
 /// Create a copy of AppSettings
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? locale = null,Object? palette = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? locale = null,Object? palette = null,Object? haptics = null,}) {
   return _then(_AppSettings(
 locale: null == locale ? _self.locale : locale // ignore: cast_nullable_to_non_nullable
 as LocalePreference,palette: null == palette ? _self.palette : palette // ignore: cast_nullable_to_non_nullable
-as MapPalette,
+as MapPalette,haptics: null == haptics ? _self.haptics : haptics // ignore: cast_nullable_to_non_nullable
+as HapticsPreference,
   ));
 }
 

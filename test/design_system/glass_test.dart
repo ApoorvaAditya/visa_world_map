@@ -1,5 +1,5 @@
 import 'package:cupertino_native_better/cupertino_native_better.dart'
-    show CNButton, CNTabBar;
+    show CNButton, CNTabBar, PlatformVersion;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:visa_world_map/design_system/app_icon.dart';
 import 'package:visa_world_map/design_system/drawer_route.dart';
 import 'package:visa_world_map/design_system/glass.dart';
+import 'package:visa_world_map/design_system/ui_style.dart';
 import 'package:visa_world_map/l10n/l10n.dart';
 
 import '../helpers/pump_app.dart';
@@ -503,6 +504,7 @@ void main() {
     testWidgets(
       'let the list be tapped where it fades out',
       (tester) async {
+        debugHasNativeControls = true;
         await pumpTabs(tester);
         final area = tester.getRect(
           find.byWidgetPredicate((widget) => widget is GlassTabs),
@@ -522,11 +524,32 @@ void main() {
       }),
     );
 
+    for (final (device, screen, inset) in [
+      ('an iPhone', const Size(402, 874), 21),
+      ('an iPad', const Size(834, 1210), 10),
+    ]) {
+      testWidgets('keep clear of the button on $device', (tester) async {
+        debugHasNativeControls = true;
+        tester.view.display
+          ..devicePixelRatio = 1
+          ..size = screen;
+        addTearDown(tester.view.display.reset);
+        await pumpTabs(tester);
+        final bar = tester.getRect(find.byType(CNTabBar));
+        final search = tester.getRect(find.byType(CNButton));
+
+        // The glass is smaller than the bar by what Apple leaves free.
+        expect(search.left - (bar.right - inset), 8);
+        expect(search.bottom, bar.bottom - inset);
+      }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+    }
+
     const platform = TargetPlatformVariant({
       TargetPlatform.iOS,
       TargetPlatform.macOS,
     });
     testWidgets("are Apple's own bar on its platforms", (tester) async {
+      debugHasNativeControls = true;
       await pumpTabs(tester);
       final bar = tester.widget<CNTabBar>(find.byType(CNTabBar));
       final isPhone = defaultTargetPlatform == TargetPlatform.iOS;
@@ -548,5 +571,17 @@ void main() {
       }
       expect(searches, 1);
     }, variant: platform);
+
+    testWidgets('are drawn on an iPhone from before iOS 26', (tester) async {
+      debugHasNativeControls = null;
+      // Nothing native: the search is a button drawn by Flutter, too.
+      PlatformVersion.debugForceFallbacks = true;
+      addTearDown(PlatformVersion.reset);
+      await pumpTabs(tester);
+      expect(find.byType(CNTabBar), findsNothing);
+      await tester.tap(find.text('second').first);
+      await tester.pumpAndSettle();
+      expect(chosen, _Tab.second);
+    }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
   });
 }

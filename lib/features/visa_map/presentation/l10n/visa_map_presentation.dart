@@ -211,18 +211,31 @@ extension IssuerPresentation on Issuer {
     IssuerCountry(:final code) => names.nameOf(code),
     IssuerZone(:final zone) => zone.label(l10n),
   };
+}
 
-  /// Says that the map is the one with a visa from it.
-  String mapLabel(AppLocalizations l10n, PlaceNames names) => switch (this) {
-    IssuerCountry(:final code) => l10n.mapWithVisaCountry(names.nameOf(code)),
-    IssuerZone(:final zone) => l10n.mapWithVisaZone(zone.label(l10n)),
-  };
+/// How a document that you could get reads.
+extension IdeaKindPresentation on IdeaKind {
+  /// Its name, as a title.
+  String label(Issuer issuer, AppLocalizations l10n, PlaceNames names) {
+    final name = issuer.label(l10n, names);
+    return switch ((this, issuer)) {
+      (IdeaKind.visa, IssuerCountry()) => l10n.planVisaCountry(name),
+      (IdeaKind.visa, IssuerZone()) => l10n.planVisaZone(name),
+      (IdeaKind.permit, IssuerCountry()) => l10n.planPermitCountry(name),
+      (IdeaKind.permit, IssuerZone()) => l10n.planPermitZone(name),
+    };
+  }
 
-  /// A visa from it.
-  String visaLabel(AppLocalizations l10n, PlaceNames names) => switch (this) {
-    IssuerCountry(:final code) => l10n.planVisaCountry(names.nameOf(code)),
-    IssuerZone(:final zone) => l10n.planVisaZone(zone.label(l10n)),
-  };
+  /// Says that the map is the one with it.
+  String mapLabel(Issuer issuer, AppLocalizations l10n, PlaceNames names) {
+    final name = issuer.label(l10n, names);
+    return switch ((this, issuer)) {
+      (IdeaKind.visa, IssuerCountry()) => l10n.mapWithVisaCountry(name),
+      (IdeaKind.visa, IssuerZone()) => l10n.mapWithVisaZone(name),
+      (IdeaKind.permit, IssuerCountry()) => l10n.mapWithPermitCountry(name),
+      (IdeaKind.permit, IssuerZone()) => l10n.mapWithPermitZone(name),
+    };
+  }
 }
 
 /// How a kind of change reads.
@@ -276,8 +289,14 @@ extension AccessWayPresentation on AccessWay {
     PerkWay(:final perk) => perk.option.type.label(l10n),
   };
 
+  /// How long the visa or permit must last for it, if the rules say so.
+  String? requiredValidity(AppLocalizations l10n) => switch (this) {
+    PerkWay(:final perk) => perk.validity.label(l10n),
+    HomeWay() || CoveredWay() || RuleWay() => null,
+  };
+
   /// How long the document that gives it to you lasts, seen from [date].
-  /// `null` when it is not about one, or its last day is not known.
+  /// `null` when it is not about one, or that one does not end.
   String? validity(AppLocalizations l10n, PlaceNames names, CalendarDate date) {
     final document = switch (this) {
       HomeWay() || RuleWay() => null,
@@ -380,6 +399,15 @@ extension TimelineEntryPresentation on TimelineEntry {
       ? date.timeUntil(today).ago(l10n)
       : today.timeUntil(date).ahead(l10n);
 
+  /// Its reasons, each said once: two passports of one country read the same.
+  List<String> reasonLabels(
+    AppLocalizations l10n,
+    PlaceNames names, {
+    required bool isPast,
+  }) =>
+      {for (final reason in reasons) reason.label(l10n, names, isPast: isPast)}
+          .toList();
+
   /// What to say instead of a list of places. `null` when there is a list, or
   /// when nothing is known.
   String? note(AppLocalizations l10n, {required bool isPast}) => switch (this) {
@@ -412,14 +440,14 @@ extension TimelineEntryPresentation on TimelineEntry {
             ),
       ],
       NothingChanged() || NothingToCompare() => const [],
-      PassportsEnded(:final expired) => [
+      PassportsEnded(:final expired) => {
         for (final passport in expired.items)
           (
             status: AccessStatus.notSet,
             reason: l10n.causeExpires(passport.inSentence(l10n, names)),
             effect: l10n.changeNoPassport(from),
           ),
-      ],
+      }.toList(),
     };
   }
 }

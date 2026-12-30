@@ -16,7 +16,8 @@ import 'package:visa_world_map/features/visa_map/presentation/widgets/summary_ro
 import 'package:visa_world_map/l10n/l10n.dart';
 import 'package:visa_world_map/theme/theme_context.dart';
 
-/// Which visa to get next: those that open the most come first. A sliver.
+/// Which visa or residence permit to get next: those that open the most come
+/// first. A sliver.
 class PlanTab extends HookWidget {
   /// Creates the tab.
   const new({required this.view, super.key});
@@ -28,7 +29,7 @@ class PlanTab extends HookWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final ideas = useMemoized(
-      () => visasToPlan(view),
+      () => ideasToPlan(view),
       // The filter of the map does not matter here.
       [view.catalog, view.documents, view.today],
     );
@@ -91,7 +92,7 @@ class PlanTab extends HookWidget {
 class _Idea extends StatelessWidget {
   const new({required this.idea, required this.catalog});
 
-  final VisaIdea idea;
+  final DocumentIdea idea;
   final VisaCatalog catalog;
 
   @override
@@ -107,9 +108,10 @@ class _Idea extends StatelessWidget {
         );
     return SummaryRow(
       leading: IssuerFlag(idea.issuer, catalog: catalog, size: 32),
-      title: idea.issuer.visaLabel(l10n, names),
+      title: idea.kind.label(idea.issuer, l10n, names),
       lines: [
-        FactDetail(idea.application.label(l10n)),
+        if (idea case VisaIdea(:final application))
+          FactDetail(application.label(l10n)),
         FactDetail(
           l10n.planAlsoOpens(
             [
@@ -127,7 +129,12 @@ class _Idea extends StatelessWidget {
       ),
       onTap: () {
         uncoverGlobe(context);
-        VisaRoute.of(idea.issuer).push<void>(context).ignore();
+        switch (idea) {
+          case VisaIdea(:final issuer):
+            VisaRoute.of(issuer).push<void>(context).ignore();
+          case PermitIdea(:final issuer):
+            PermitRoute.of(issuer).push<void>(context).ignore();
+        }
       },
     );
   }

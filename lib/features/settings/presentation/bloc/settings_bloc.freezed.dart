@@ -56,13 +56,14 @@ extension SettingsEventPatterns on SettingsEvent {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( SettingsStarted value)?  started,TResult Function( SettingsPaletteChanged value)?  paletteChanged,TResult Function( SettingsLocaleChanged value)?  localeChanged,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( SettingsStarted value)?  started,TResult Function( SettingsPaletteChanged value)?  paletteChanged,TResult Function( SettingsLocaleChanged value)?  localeChanged,TResult Function( SettingsHapticsChanged value)?  hapticsChanged,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case SettingsStarted() when started != null:
 return started(_that);case SettingsPaletteChanged() when paletteChanged != null:
 return paletteChanged(_that);case SettingsLocaleChanged() when localeChanged != null:
-return localeChanged(_that);case _:
+return localeChanged(_that);case SettingsHapticsChanged() when hapticsChanged != null:
+return hapticsChanged(_that);case _:
   return orElse();
 
 }
@@ -80,13 +81,14 @@ return localeChanged(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( SettingsStarted value)  started,required TResult Function( SettingsPaletteChanged value)  paletteChanged,required TResult Function( SettingsLocaleChanged value)  localeChanged,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( SettingsStarted value)  started,required TResult Function( SettingsPaletteChanged value)  paletteChanged,required TResult Function( SettingsLocaleChanged value)  localeChanged,required TResult Function( SettingsHapticsChanged value)  hapticsChanged,}){
 final _that = this;
 switch (_that) {
 case SettingsStarted():
 return started(_that);case SettingsPaletteChanged():
 return paletteChanged(_that);case SettingsLocaleChanged():
-return localeChanged(_that);}
+return localeChanged(_that);case SettingsHapticsChanged():
+return hapticsChanged(_that);}
 }
 /// A variant of `map` that fallback to returning `null`.
 ///
@@ -100,13 +102,14 @@ return localeChanged(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( SettingsStarted value)?  started,TResult? Function( SettingsPaletteChanged value)?  paletteChanged,TResult? Function( SettingsLocaleChanged value)?  localeChanged,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( SettingsStarted value)?  started,TResult? Function( SettingsPaletteChanged value)?  paletteChanged,TResult? Function( SettingsLocaleChanged value)?  localeChanged,TResult? Function( SettingsHapticsChanged value)?  hapticsChanged,}){
 final _that = this;
 switch (_that) {
 case SettingsStarted() when started != null:
 return started(_that);case SettingsPaletteChanged() when paletteChanged != null:
 return paletteChanged(_that);case SettingsLocaleChanged() when localeChanged != null:
-return localeChanged(_that);case _:
+return localeChanged(_that);case SettingsHapticsChanged() when hapticsChanged != null:
+return hapticsChanged(_that);case _:
   return null;
 
 }
@@ -123,12 +126,13 @@ return localeChanged(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  started,TResult Function( MapPalette palette)?  paletteChanged,TResult Function( LocalePreference locale)?  localeChanged,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  started,TResult Function( MapPalette palette)?  paletteChanged,TResult Function( LocalePreference locale)?  localeChanged,TResult Function( HapticsPreference haptics)?  hapticsChanged,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case SettingsStarted() when started != null:
 return started();case SettingsPaletteChanged() when paletteChanged != null:
 return paletteChanged(_that.palette);case SettingsLocaleChanged() when localeChanged != null:
-return localeChanged(_that.locale);case _:
+return localeChanged(_that.locale);case SettingsHapticsChanged() when hapticsChanged != null:
+return hapticsChanged(_that.haptics);case _:
   return orElse();
 
 }
@@ -146,12 +150,13 @@ return localeChanged(_that.locale);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  started,required TResult Function( MapPalette palette)  paletteChanged,required TResult Function( LocalePreference locale)  localeChanged,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  started,required TResult Function( MapPalette palette)  paletteChanged,required TResult Function( LocalePreference locale)  localeChanged,required TResult Function( HapticsPreference haptics)  hapticsChanged,}) {final _that = this;
 switch (_that) {
 case SettingsStarted():
 return started();case SettingsPaletteChanged():
 return paletteChanged(_that.palette);case SettingsLocaleChanged():
-return localeChanged(_that.locale);}
+return localeChanged(_that.locale);case SettingsHapticsChanged():
+return hapticsChanged(_that.haptics);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -165,12 +170,13 @@ return localeChanged(_that.locale);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  started,TResult? Function( MapPalette palette)?  paletteChanged,TResult? Function( LocalePreference locale)?  localeChanged,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  started,TResult? Function( MapPalette palette)?  paletteChanged,TResult? Function( LocalePreference locale)?  localeChanged,TResult? Function( HapticsPreference haptics)?  hapticsChanged,}) {final _that = this;
 switch (_that) {
 case SettingsStarted() when started != null:
 return started();case SettingsPaletteChanged() when paletteChanged != null:
 return paletteChanged(_that.palette);case SettingsLocaleChanged() when localeChanged != null:
-return localeChanged(_that.locale);case _:
+return localeChanged(_that.locale);case SettingsHapticsChanged() when hapticsChanged != null:
+return hapticsChanged(_that.haptics);case _:
   return null;
 
 }
@@ -353,6 +359,74 @@ $LocalePreferenceCopyWith<$Res> get locale {
     return _then(_self.copyWith(locale: value));
   });
 }
+}
+
+/// @nodoc
+
+
+class SettingsHapticsChanged implements SettingsEvent {
+  const SettingsHapticsChanged(this.haptics);
+  
+
+ final  HapticsPreference haptics;
+
+/// Create a copy of SettingsEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$SettingsHapticsChangedCopyWith<SettingsHapticsChanged> get copyWith => _$SettingsHapticsChangedCopyWithImpl<SettingsHapticsChanged>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is SettingsHapticsChanged&&(identical(other.haptics, haptics) || other.haptics == haptics));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,haptics);
+}
+
+@override
+String toString() {
+    return 'SettingsEvent.hapticsChanged(haptics: $haptics)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $SettingsHapticsChangedCopyWith<$Res> implements $SettingsEventCopyWith<$Res> {
+  factory $SettingsHapticsChangedCopyWith(SettingsHapticsChanged value, $Res Function(SettingsHapticsChanged) _then) = _$SettingsHapticsChangedCopyWithImpl;
+@useResult
+$Res call({
+ HapticsPreference haptics
+});
+
+
+
+
+}
+/// @nodoc
+class _$SettingsHapticsChangedCopyWithImpl<$Res>
+    implements $SettingsHapticsChangedCopyWith<$Res> {
+  _$SettingsHapticsChangedCopyWithImpl(this._self, this._then);
+
+  final SettingsHapticsChanged _self;
+  final $Res Function(SettingsHapticsChanged) _then;
+
+/// Create a copy of SettingsEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? haptics = null,}) {
+  return _then(SettingsHapticsChanged(
+null == haptics ? _self.haptics : haptics // ignore: cast_nullable_to_non_nullable
+as HapticsPreference,
+  ));
+}
+
+
 }
 
 /// @nodoc

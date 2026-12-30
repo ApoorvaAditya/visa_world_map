@@ -11,6 +11,7 @@ import 'package:visa_world_map/features/visa_map/domain/entities/timeline_entry.
 import 'package:visa_world_map/features/visa_map/presentation/l10n/visa_map_presentation.dart';
 import 'package:visa_world_map/features/visa_map/presentation/routes/map_route.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/fact_card.dart';
+import 'package:visa_world_map/features/visa_map/presentation/widgets/timeline_scrubber.dart';
 import 'package:visa_world_map/l10n/l10n.dart';
 import 'package:visa_world_map/theme/theme_context.dart';
 
@@ -26,9 +27,10 @@ class TimelineTab extends HookWidget {
   @override
   Widget build(BuildContext context) {
     final scroll = useScrollController();
+    // The filter over the globe keeps the days that change its places.
     final (:past, :upcoming) = (
-      past: view.timeline.past,
-      upcoming: view.timeline.upcoming,
+      past: view.timeline.past.where(view.showsEntry).toList(),
+      upcoming: view.timeline.upcoming.where(view.showsEntry).toList(),
     );
     void showPast() {
       final target = scroll.position.minScrollExtent;
@@ -69,11 +71,26 @@ class TimelineTab extends HookWidget {
           ),
           SliverToBoxAdapter(
             key: today,
-            child: _Today(
-              date: view.today,
-              earlier: past.length,
-              onShowEarlier: showPast,
-              endsLine: upcoming.isEmpty,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (view.passports.isNotEmpty)
+                  Padding(
+                    padding: EdgeInsets.fromLTRB(
+                      context.spacing.md,
+                      context.spacing.xs,
+                      context.spacing.md,
+                      context.spacing.xs,
+                    ),
+                    child: TimelineScrubber(view: view),
+                  ),
+                _Today(
+                  date: view.today,
+                  earlier: past.length,
+                  onShowEarlier: showPast,
+                  endsLine: upcoming.isEmpty,
+                ),
+              ],
             ),
           ),
           if (upcoming.isEmpty)
@@ -329,14 +346,12 @@ class _Entry extends StatelessWidget {
                           entry.distance(l10n, today),
                           style: context.textTheme.bodyMedium,
                         ),
-                        for (final reason in entry.reasons)
-                          FactDetail(
-                            reason.label(
-                              l10n,
-                              context.placeNames,
-                              isPast: isPast,
-                            ),
-                          ),
+                        for (final reason in entry.reasonLabels(
+                          l10n,
+                          context.placeNames,
+                          isPast: isPast,
+                        ))
+                          FactDetail(reason),
                         for (final line in [
                           for (final MapEntry(key: kind, value: changes)
                               in entry.changesByKind.entries)

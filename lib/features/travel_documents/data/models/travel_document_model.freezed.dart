@@ -292,7 +292,7 @@ as List<TravelDocumentModel>,
 /// @nodoc
 mixin _$TravelDocumentModel {
 
- String get id; String get kind; String get issuer; String? get issued; String? get expiry; String? get entries; String? get duration;
+ String get id; String get kind; String get issuer; String get issued; String? get expiry; String? get entries; String? get duration;
 /// Create a copy of TravelDocumentModel
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -330,7 +330,7 @@ abstract mixin class $TravelDocumentModelCopyWith<$Res>  {
   factory $TravelDocumentModelCopyWith(TravelDocumentModel value, $Res Function(TravelDocumentModel) _then) = _$TravelDocumentModelCopyWithImpl;
 @useResult
 $Res call({
- String id, String kind, String issuer, String? issued, String? expiry, String? entries, String? duration
+ String id, String kind, String issuer, String issued, String? expiry, String? entries, String? duration
 });
 
 
@@ -347,13 +347,13 @@ class _$TravelDocumentModelCopyWithImpl<$Res>
 
 /// Create a copy of TravelDocumentModel
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? kind = null,Object? issuer = null,Object? issued = freezed,Object? expiry = freezed,Object? entries = freezed,Object? duration = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? kind = null,Object? issuer = null,Object? issued = null,Object? expiry = freezed,Object? entries = freezed,Object? duration = freezed,}) {
   return _then(TravelDocumentModel(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,kind: null == kind ? _self.kind : kind // ignore: cast_nullable_to_non_nullable
 as String,issuer: null == issuer ? _self.issuer : issuer // ignore: cast_nullable_to_non_nullable
-as String,issued: freezed == issued ? _self.issued : issued // ignore: cast_nullable_to_non_nullable
-as String?,expiry: freezed == expiry ? _self.expiry : expiry // ignore: cast_nullable_to_non_nullable
+as String,issued: null == issued ? _self.issued : issued // ignore: cast_nullable_to_non_nullable
+as String,expiry: freezed == expiry ? _self.expiry : expiry // ignore: cast_nullable_to_non_nullable
 as String?,entries: freezed == entries ? _self.entries : entries // ignore: cast_nullable_to_non_nullable
 as String?,duration: freezed == duration ? _self.duration : duration // ignore: cast_nullable_to_non_nullable
 as String?,
@@ -441,7 +441,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String kind,  String issuer,  String? issued,  String? expiry,  String? entries,  String? duration)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String kind,  String issuer,  String issued,  String? expiry,  String? entries,  String? duration)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _TravelDocumentModel() when $default != null:
 return $default(_that.id,_that.kind,_that.issuer,_that.issued,_that.expiry,_that.entries,_that.duration);case _:
@@ -462,7 +462,7 @@ return $default(_that.id,_that.kind,_that.issuer,_that.issued,_that.expiry,_that
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String kind,  String issuer,  String? issued,  String? expiry,  String? entries,  String? duration)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String kind,  String issuer,  String issued,  String? expiry,  String? entries,  String? duration)  $default,) {final _that = this;
 switch (_that) {
 case _TravelDocumentModel():
 return $default(_that.id,_that.kind,_that.issuer,_that.issued,_that.expiry,_that.entries,_that.duration);case _:
@@ -482,7 +482,7 @@ return $default(_that.id,_that.kind,_that.issuer,_that.issued,_that.expiry,_that
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String kind,  String issuer,  String? issued,  String? expiry,  String? entries,  String? duration)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String kind,  String issuer,  String issued,  String? expiry,  String? entries,  String? duration)?  $default,) {final _that = this;
 switch (_that) {
 case _TravelDocumentModel() when $default != null:
 return $default(_that.id,_that.kind,_that.issuer,_that.issued,_that.expiry,_that.entries,_that.duration);case _:
@@ -497,13 +497,13 @@ return $default(_that.id,_that.kind,_that.issuer,_that.issued,_that.expiry,_that
 @JsonSerializable()
 
 class _TravelDocumentModel extends TravelDocumentModel {
-  const _TravelDocumentModel({required this.id, required this.kind, required this.issuer, this.issued, this.expiry, this.entries, this.duration}): super._();
+  const _TravelDocumentModel({required this.id, required this.kind, required this.issuer, required this.issued, this.expiry, this.entries, this.duration}): super._();
   factory _TravelDocumentModel.fromJson(Map<String, dynamic> json) => _$TravelDocumentModelFromJson(json);
 
 @override final  String id;
 @override final  String kind;
 @override final  String issuer;
-@override final  String? issued;
+@override final  String issued;
 @override final  String? expiry;
 @override final  String? entries;
 @override final  String? duration;
@@ -543,7 +543,7 @@ abstract mixin class _$TravelDocumentModelCopyWith<$Res> implements $TravelDocum
   factory _$TravelDocumentModelCopyWith(_TravelDocumentModel value, $Res Function(_TravelDocumentModel) _then) = __$TravelDocumentModelCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String kind, String issuer, String? issued, String? expiry, String? entries, String? duration
+ String id, String kind, String issuer, String issued, String? expiry, String? entries, String? duration
 });
 
 
@@ -560,13 +560,13 @@ class __$TravelDocumentModelCopyWithImpl<$Res>
 
 /// Create a copy of TravelDocumentModel
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? kind = null,Object? issuer = null,Object? issued = freezed,Object? expiry = freezed,Object? entries = freezed,Object? duration = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? kind = null,Object? issuer = null,Object? issued = null,Object? expiry = freezed,Object? entries = freezed,Object? duration = freezed,}) {
   return _then(_TravelDocumentModel(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,kind: null == kind ? _self.kind : kind // ignore: cast_nullable_to_non_nullable
 as String,issuer: null == issuer ? _self.issuer : issuer // ignore: cast_nullable_to_non_nullable
-as String,issued: freezed == issued ? _self.issued : issued // ignore: cast_nullable_to_non_nullable
-as String?,expiry: freezed == expiry ? _self.expiry : expiry // ignore: cast_nullable_to_non_nullable
+as String,issued: null == issued ? _self.issued : issued // ignore: cast_nullable_to_non_nullable
+as String,expiry: freezed == expiry ? _self.expiry : expiry // ignore: cast_nullable_to_non_nullable
 as String?,entries: freezed == entries ? _self.entries : entries // ignore: cast_nullable_to_non_nullable
 as String?,duration: freezed == duration ? _self.duration : duration // ignore: cast_nullable_to_non_nullable
 as String?,

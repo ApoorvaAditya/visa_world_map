@@ -79,7 +79,7 @@ void main() {
       verify(
         () => storage.write(
           SettingsLocalDataSourceImpl.key,
-          '{"languageCode":null,"palette":null}',
+          '{"languageCode":null,"palette":null,"haptics":null}',
         ),
       ).called(1);
     });

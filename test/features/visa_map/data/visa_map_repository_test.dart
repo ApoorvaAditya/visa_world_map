@@ -199,7 +199,9 @@ void main() {
       ),
       (
         _countries,
-        edited(_countries, (j) => (j['zones'] as Map).remove('gcc')),
+        edited(_countries, (j) {
+          (j['zones'] as Map).remove('gcc');
+        }),
       ),
       (
         _countries,
@@ -212,7 +214,9 @@ void main() {
       ),
       (
         _countries,
-        edited(_countries, (j) => (j['places'] as List).removeLast()),
+        edited(_countries, (j) {
+          (j['places'] as List).removeLast();
+        }),
       ),
       (
         _world,

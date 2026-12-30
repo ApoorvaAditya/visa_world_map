@@ -1,6 +1,6 @@
 # 20. Visa advice is the map with one more visa
 
-Status: accepted.
+Status: accepted. [24](0024-say-what-a-visa-is-the-best-at.md) supersedes how one visa is picked for a country, and [25](0025-residence-permits-in-the-plan.md) adds residence permits.
 
 ## Context
 
