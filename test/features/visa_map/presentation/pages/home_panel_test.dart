@@ -15,6 +15,7 @@ import 'package:visa_world_map/features/visa_map/presentation/bloc/visa_map_bloc
 import 'package:visa_world_map/features/visa_map/presentation/pages/search_page.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/access_bar.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/documents_tab.dart';
+import 'package:visa_world_map/features/visa_map/presentation/widgets/status_filter.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/timeline_tab.dart';
 import 'package:visa_world_map/theme/app_theme.dart';
 import 'package:visa_world_map/theme/map_colors.dart';
@@ -163,13 +164,25 @@ void main() {
       expect(find.text('Albania'), findsNothing);
 
       final restricted = find.descendant(
-        of: find.byType(AccessBar),
+        of: find.byType(StatusFilter),
         matching: find.text('Restricted'),
       );
-      await show(tester, restricted);
+      await tester.ensureVisible(restricted);
+      await tester.pumpAndSettle();
       await tester.tap(restricted);
       await tester.pumpAndSettle();
       expect(find.text('Albania'), findsOneWidget);
+
+      // One button takes every filter off.
+      await tester.tap(restricted);
+      await tester.pumpAndSettle();
+      expect(find.text('Albania'), findsNothing);
+      await tester.ensureVisible(find.bySemanticsLabel('Show all places'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.bySemanticsLabel('Show all places'));
+      await tester.pumpAndSettle();
+      expect(viewOf(app).filter, isEmpty);
+      expect(find.bySemanticsLabel('Show all places'), findsNothing);
       semantics.dispose();
     });
   });

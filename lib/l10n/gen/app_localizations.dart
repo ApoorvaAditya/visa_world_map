@@ -653,6 +653,60 @@ abstract class AppLocalizations {
   /// **'{status}, {count}'**
   String filterWithCount(String status, int count);
 
+  /// Screen reader label of the row of filters that float above the drawer.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter by how you get in'**
+  String get filterLabel;
+
+  /// Button before the filters that turns them all off.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all places'**
+  String get filterClear;
+
+  /// Screen reader label of the slider that picks the day the map shows.
+  ///
+  /// In en, this message translates to:
+  /// **'Day on the map'**
+  String get scrubberLabel;
+
+  /// Icon button that moves the slider back to today.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to today'**
+  String get scrubberToday;
+
+  /// Next to the date on the slider when it is today.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get scrubberIsToday;
+
+  /// How many places you can enter without an embassy visa on the day of the slider.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} of {total} places'**
+  String scrubberPlaces(int count, int total);
+
+  /// On the slider: how many more places than today.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 more than today} other{{count} more than today}}'**
+  String scrubberMore(int count);
+
+  /// On the slider: how many fewer places than today.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 fewer than today} other{{count} fewer than today}}'**
+  String scrubberFewer(int count);
+
+  /// On the slider: as many places as today.
+  ///
+  /// In en, this message translates to:
+  /// **'Same as today'**
+  String get scrubberSame;
+
   /// Joins the end of a list of alternatives. "first" may hold several, separated by commas.
   ///
   /// In en, this message translates to:

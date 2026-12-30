@@ -359,6 +359,51 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get filterLabel => 'Filter by how you get in';
+
+  @override
+  String get filterClear => 'Show all places';
+
+  @override
+  String get scrubberLabel => 'Day on the map';
+
+  @override
+  String get scrubberToday => 'Back to today';
+
+  @override
+  String get scrubberIsToday => 'Today';
+
+  @override
+  String scrubberPlaces(int count, int total) {
+    return '$count of $total places';
+  }
+
+  @override
+  String scrubberMore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count more than today',
+      one: '1 more than today',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String scrubberFewer(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count fewer than today',
+      one: '1 fewer than today',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get scrubberSame => 'Same as today';
+
+  @override
   String listOr(String first, String last) {
     return '$first or $last';
   }

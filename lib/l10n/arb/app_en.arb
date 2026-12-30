@@ -432,6 +432,60 @@
       }
     }
   },
+  "filterLabel": "Filter by how you get in",
+  "@filterLabel": {
+    "description": "Screen reader label of the row of filters that float above the drawer."
+  },
+  "filterClear": "Show all places",
+  "@filterClear": {
+    "description": "Button before the filters that turns them all off."
+  },
+  "scrubberLabel": "Day on the map",
+  "@scrubberLabel": {
+    "description": "Screen reader label of the slider that picks the day the map shows."
+  },
+  "scrubberToday": "Back to today",
+  "@scrubberToday": {
+    "description": "Icon button that moves the slider back to today."
+  },
+  "scrubberIsToday": "Today",
+  "@scrubberIsToday": {
+    "description": "Next to the date on the slider when it is today."
+  },
+  "scrubberPlaces": "{count} of {total} places",
+  "@scrubberPlaces": {
+    "description": "How many places you can enter without an embassy visa on the day of the slider.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "scrubberMore": "{count, plural, =1{1 more than today} other{{count} more than today}}",
+  "@scrubberMore": {
+    "description": "On the slider: how many more places than today.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "scrubberFewer": "{count, plural, =1{1 fewer than today} other{{count} fewer than today}}",
+  "@scrubberFewer": {
+    "description": "On the slider: how many fewer places than today.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "scrubberSame": "Same as today",
+  "@scrubberSame": {
+    "description": "On the slider: as many places as today."
+  },
   "listOr": "{first} or {last}",
   "@listOr": {
     "description": "Joins the end of a list of alternatives. \"first\" may hold several, separated by commas.",
