@@ -1,0 +1,266 @@
+import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:fpdart/fpdart.dart' hide State;
+import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:visa_world_map/design_system/app_icon.dart';
+import 'package:visa_world_map/design_system/drawer_scaffold.dart';
+import 'package:visa_world_map/design_system/glass.dart';
+import 'package:visa_world_map/features/travel_documents/domain/value_objects/calendar_date.dart';
+import 'package:visa_world_map/features/visa_map/domain/entities/map_view.dart';
+import 'package:visa_world_map/features/visa_map/domain/value_objects/access_status.dart';
+import 'package:visa_world_map/features/visa_map/presentation/l10n/visa_map_presentation.dart';
+import 'package:visa_world_map/features/visa_map/presentation/pages/map_overlay.dart';
+import 'package:visa_world_map/features/visa_map/presentation/widgets/access_bar.dart';
+import 'package:visa_world_map/l10n/l10n.dart';
+import 'package:visa_world_map/theme/theme_context.dart';
+
+/// A slider along the days of the timeline. While it moves, it counts the
+/// places of the day under it; when it is let go, the globe shows that day.
+class TimelineScrubber extends HookWidget {
+  /// Creates the slider.
+  const new({required this.view, super.key});
+
+  /// The furthest it goes from today, either way.
+  static const int maxDays = 3 * 365;
+
+  /// The least it goes from today, either way.
+  static const int minDays = 365;
+
+  /// What the map shows.
+  final MapView view;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final scheme = context.colorScheme;
+    final today = view.today;
+    final overlay = MapOverlay.maybeOf(context);
+    final date = useState(
+      overlay?.preview.value.getOrElse(() => today) ?? today,
+    );
+    final events = [
+      for (final entry in [...view.timeline.past, ...view.timeline.upcoming])
+        if (entry.placeChanges.isNotEmpty) entry.date,
+    ];
+    final (start, end) = _rangeOf(today, events);
+    final length = start.daysUntil(end);
+    final later = useMemoized(
+      () => date.value == today ? view.access : view.accessLater(date.value),
+      [view, date.value],
+    );
+    final reachable = later.values
+        .where((answer) => answer.status.isReachable)
+        .length;
+    final total = later.values
+        .where(
+          (answer) => [
+            AccessStatus.covered,
+            ...AccessStatus.groups,
+          ].contains(answer.status.group),
+        )
+        .length;
+    final difference = reachable - view.reachable;
+    void show(CalendarDate day) {
+      date.value = day;
+      overlay?.preview.value = day == today ? const None() : Some(day);
+    }
+
+    double fractionOf(CalendarDate day) =>
+        length == 0 ? 0 : start.daysUntil(day) / length;
+    final years = DateFormat.y(l10n.localeName);
+    final caption = context.textTheme.labelMedium?.copyWith(
+      color: scheme.onSurfaceVariant,
+    );
+    return Material(
+      color: scheme.surfaceContainerHigh,
+      shape: RoundedSuperellipseBorder(borderRadius: BorderRadius.circular(24)),
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(
+          context.spacing.md,
+          context.spacing.md,
+          context.spacing.md,
+          context.spacing.sm,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: context.spacing.sm,
+          children: [
+            ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 48),
+              child: Row(
+                spacing: context.spacing.sm,
+                children: [
+                  Expanded(
+                    child: Wrap(
+                      crossAxisAlignment: WrapCrossAlignment.end,
+                      spacing: context.spacing.sm,
+                      children: [
+                        Text(
+                          date.value.label(l10n),
+                          style: context.textTheme.titleLarge?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        Text(
+                          switch (date.value) {
+                            final day when day == today => l10n.scrubberIsToday,
+                            final day when day.isBefore(today) =>
+                              day.timeUntil(today).ago(l10n),
+                            final day => today.timeUntil(day).ahead(l10n),
+                          },
+                          style: context.textTheme.bodyMedium?.copyWith(
+                            color: scheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  if (date.value != today)
+                    DrawerIconButton(
+                      icon: AppIcons.today,
+                      label: l10n.scrubberToday,
+                      onPressed: () => show(today),
+                    ),
+                ],
+              ),
+            ),
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: context.spacing.sm,
+              runSpacing: context.spacing.xs,
+              children: [
+                Text(
+                  l10n.scrubberPlaces(reachable, total),
+                  style: context.textTheme.titleMedium?.copyWith(
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
+                DecoratedBox(
+                  decoration: ShapeDecoration(
+                    shape: const StadiumBorder(),
+                    color: scheme.surfaceContainerHighest,
+                  ),
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: context.spacing.sm + 4,
+                      vertical: context.spacing.xs,
+                    ),
+                    child: Text(switch (difference) {
+                      > 0 => l10n.scrubberMore(difference),
+                      < 0 => l10n.scrubberFewer(-difference),
+                      _ => l10n.scrubberSame,
+                    }, style: context.textTheme.labelLarge),
+                  ),
+                ),
+              ],
+            ),
+            AccessBar(view: view, access: later),
+            KeepsDrags(
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  const inset = 12.0;
+                  final track = constraints.maxWidth - inset * 2;
+                  return SizedBox(
+                    height: 52,
+                    child: Stack(
+                      children: [
+                        // The days on which something changes.
+                        for (final event in events)
+                          if (!event.isBefore(start) && !event.isAfter(end))
+                            PositionedDirectional(
+                              start: inset + track * fractionOf(event) - 3,
+                              top: 36,
+                              child: ExcludeSemantics(
+                                child: DecoratedBox(
+                                  decoration: ShapeDecoration(
+                                    shape: const CircleBorder(),
+                                    color: event.isAfter(today)
+                                        ? scheme.primary
+                                        : scheme.outline,
+                                  ),
+                                  child: const SizedBox.square(dimension: 6),
+                                ),
+                              ),
+                            ),
+                        PositionedDirectional(
+                          start: inset + track * fractionOf(today) - 1,
+                          top: 32,
+                          child: ExcludeSemantics(
+                            child: ColoredBox(
+                              color: scheme.onSurfaceVariant,
+                              child: const SizedBox(width: 2, height: 14),
+                            ),
+                          ),
+                        ),
+                        Positioned.fill(
+                          child: SliderTheme(
+                            data: SliderTheme.of(context).copyWith(
+                              trackHeight: 4,
+                              activeTrackColor: scheme.outlineVariant,
+                              inactiveTrackColor: scheme.outlineVariant,
+                              thumbColor: scheme.onSurface,
+                            ),
+                            child: Slider(
+                              value: start
+                                  .daysUntil(date.value)
+                                  .clamp(0, length)
+                                  .toDouble(),
+                              max: length.toDouble(),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: inset,
+                              ),
+                              label: date.value.label(l10n),
+                              semanticFormatterCallback: (value) =>
+                                  start.addDays(value.round()).label(l10n),
+                              onChanged: (value) =>
+                                  date.value = start.addDays(value.round()),
+                              onChangeEnd: (value) =>
+                                  show(start.addDays(value.round())),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                },
+              ),
+            ),
+            ExcludeSemantics(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(years.format(start.local), style: caption),
+                    Text(years.format(end.local), style: caption),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// The first and the last day: at least a year either way from [today],
+  /// more to reach the [events], but never more than three.
+  static (CalendarDate, CalendarDate) _rangeOf(
+    CalendarDate today,
+    List<CalendarDate> events,
+  ) {
+    var start = today.addDays(-minDays);
+    var end = today.addDays(minDays);
+    for (final event in events) {
+      if (event.isBefore(start)) start = event;
+      if (event.isAfter(end)) end = event;
+    }
+    final earliest = today.addDays(-maxDays);
+    final latest = today.addDays(maxDays);
+    return (
+      start.isBefore(earliest) ? earliest : start,
+      end.isAfter(latest) ? latest : end,
+    );
+  }
+}

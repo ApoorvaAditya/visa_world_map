@@ -89,11 +89,14 @@ class _Content extends HookWidget {
           ],
           ImpactOnPlaces(changes: []) => [l10n.impactNone],
           ImpactOnPlaces() => const <String>[],
+          ImpactInPast(changes: []) => [l10n.impactPastNone],
+          ImpactInPast(:final day) => [l10n.impactPast(day.label(l10n))],
         },
       ],
       sections: switch (impact) {
         ImpactOnEverything(:final changes) => _byStatus(l10n, changes),
         ImpactOnPlaces(:final changes) => _byKind(l10n, changes),
+        ImpactInPast(:final changes) => _byKind(l10n, changes, past: true),
       },
     );
   }
@@ -113,8 +116,12 @@ class _Content extends HookWidget {
         ),
   ];
 
-  /// What it adds to your other documents.
-  List<Widget> _byKind(AppLocalizations l10n, List<PlaceChange> changes) {
+  /// What it adds to your other documents, or added while it was valid.
+  List<Widget> _byKind(
+    AppLocalizations l10n,
+    List<PlaceChange> changes, {
+    bool past = false,
+  }) {
     final opened = changes.where((change) => change.isOpening).toList();
     final eased = [
       for (final change in changes)
@@ -126,9 +133,24 @@ class _Content extends HookWidget {
     ];
     return [
       for (final (title, changes) in [
-        (l10n.impactOpens(opened.length), opened),
-        (l10n.impactEases(eased.length), eased),
-        (l10n.impactStay(others.length), others),
+        (
+          past
+              ? l10n.impactOpened(opened.length)
+              : l10n.impactOpens(opened.length),
+          opened,
+        ),
+        (
+          past
+              ? l10n.impactEased(eased.length)
+              : l10n.impactEases(eased.length),
+          eased,
+        ),
+        (
+          past
+              ? l10n.impactStayed(others.length)
+              : l10n.impactStay(others.length),
+          others,
+        ),
       ])
         if (changes.isNotEmpty)
           PlaceChangesSection(

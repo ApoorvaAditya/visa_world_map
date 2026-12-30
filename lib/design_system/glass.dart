@@ -407,7 +407,7 @@ class GlassSheet extends HookWidget {
               parentNode: FocusScope.of(context),
               canRequestFocus: false,
               skipTraversal: true,
-              child: _OverGlobe(
+              child: OverGlobe(
                 child: Material(
                   type: MaterialType.transparency,
                   child: _WhenOnTop(
@@ -587,11 +587,14 @@ class _OnScreen extends StatelessWidget {
   );
 }
 
-/// In browsers the globe is a page of its own that would take every tap, also
-/// those on what floats over it.
-class _OverGlobe extends StatelessWidget {
-  const new({required this.child});
+/// Keeps the taps on [child] when it floats over the globe. In browsers the
+/// globe is a page of its own that would take every tap, also those on what
+/// floats over it.
+class OverGlobe extends StatelessWidget {
+  /// Wraps [child].
+  const new({required this.child, super.key});
 
+  /// What floats over the globe.
   final Widget child;
 
   @override
@@ -689,7 +692,7 @@ class SolidPanel extends StatelessWidget {
   final double radius;
 
   @override
-  Widget build(BuildContext context) => _OverGlobe(
+  Widget build(BuildContext context) => OverGlobe(
     child: Material(
       color: context.colorScheme.surfaceContainerLow,
       shape: RoundedSuperellipseBorder(
@@ -734,7 +737,7 @@ class GlassIconButton extends StatelessWidget {
     UiStyle.appleDrawn || UiStyle.material => Tooltip(
       message: label,
       excludeFromSemantics: true,
-      child: _OverGlobe(
+      child: OverGlobe(
         child: GlassButton(
           icon: Icon(icon.of(context)),
           iconColor: context.colorScheme.onSurface,
