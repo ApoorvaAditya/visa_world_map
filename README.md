@@ -58,9 +58,11 @@ fvm dart run build_runner watch --workspace
 ## Add a passport
 
 Visa rules are data: one file per passport, no code. Convert its Wikipedia
-page once, write its exceptions by hand and add it to
-`assets/data/passports/index.json`. [`tool/data/README.md`](tool/data/README.md)
-has the steps. Before publishing the app in India, look at the borders again:
+page once, write its exceptions by hand, and add it to
+`assets/data/passports/index.json` and its page's title to
+`tool/data/sources.json`. [`tool/data/README.md`](tool/data/README.md)
+has the steps. A [weekly workflow](.github/workflows/visa-data-sync.yml) then
+opens a pull request whenever the page changes. Before publishing the app in India, look at the borders again:
 they are Natural Earth's neutral default.
 
 ## Add a feature
@@ -93,6 +95,7 @@ feature flags are deliberately not bundled: you choose them per app.
 [`docs/architecture.md`](docs/architecture.md) has the diagrams (layers, error
 flow, packages, startup, requests, sessions) and
 [`docs/adr/`](docs/adr/README.md) records why each choice was made.
+[`docs/ideas.md`](docs/ideas.md) lists what could come later.
 
 ## Optional git hook
 

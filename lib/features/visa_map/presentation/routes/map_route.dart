@@ -54,7 +54,11 @@ class MapShellRoute extends ShellRouteData {
 
   @override
   Widget builder(BuildContext context, GoRouterState state, Widget navigator) =>
-      MapPage(scene: _sceneAt(state.uri), drawers: navigator);
+      MapPage(
+        scene: _sceneAt(state.uri),
+        drawers: navigator,
+        isHome: state.uri.pathSegments.isEmpty,
+      );
 }
 
 /// What the map shows behind the page at [address]. `None` for pages that

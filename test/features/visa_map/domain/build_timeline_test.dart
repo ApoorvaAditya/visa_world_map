@@ -108,6 +108,42 @@ void main() {
     expect(dominica.before.status, dominica.after.status);
   });
 
+  test('the end of every passport is an event, whatever the others open', () {
+    final old = passportOf('IND', expiry: '2028-03-14');
+    final renewed = Passport(
+      id: idOf('renewed passport'),
+      issuer: placeOf('IND'),
+      validity: validityOf(expiry: '2036-03-14'),
+    );
+    final brazil = passportOf('BRA', expiry: '2032-03-14');
+    final entries = timeline([old, renewed, brazil]);
+
+    expect(
+      [for (final entry in entries) (entry.date, entry.reasons.single)],
+      [
+        (dateOf('2028-03-15'), TimelineCause.expired(old)),
+        (dateOf('2032-03-15'), TimelineCause.expired(brazil)),
+        (dateOf('2036-03-15'), TimelineCause.expired(renewed)),
+      ],
+    );
+    // The renewed one opens the same places.
+    expect(entries.first, isA<NothingChanged>());
+    expect(entries.last, isA<PassportsEnded>());
+  });
+
+  test('an expired passport has nothing to do with new rules', () {
+    final old = passportOf('IND', issued: '2014-01-01', expiry: '2024-01-01');
+    final renewed = Passport(
+      id: idOf('renewed passport'),
+      issuer: placeOf('IND'),
+      validity: validityOf(issued: '2023-10-01', expiry: '2033-09-30'),
+    );
+    final entry = timeline([old, renewed], today: '2026-12-27').first;
+
+    expect(entry.date, dateOf('2027-01-01'));
+    expect(entry.reasons, [TimelineCause.newRules(renewed)]);
+  });
+
   group('without a passport', () {
     final passport = passportOf('IND', expiry: '2027-03-14');
 

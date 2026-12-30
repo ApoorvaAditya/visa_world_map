@@ -190,14 +190,15 @@ class PseudoAppLocalizations extends AppLocalizationsEn {
   String get tabTimeline => pseudoLocalize(super.tabTimeline);
 
   @override
-  String headlineReachable(int count, int total) =>
-      pseudoLocalize(super.headlineReachable(count, total));
+  String headlineReachable(int count, int total, double share) =>
+      pseudoLocalize(super.headlineReachable(count, total, share));
 
   @override
   String number(int value) => pseudoLocalize(super.number(value));
 
   @override
-  String headlineTotal(int total) => pseudoLocalize(super.headlineTotal(total));
+  String headlineTotal(int total, double share) =>
+      pseudoLocalize(super.headlineTotal(total, share));
 
   @override
   String get headlineReachableCaption =>
@@ -313,6 +314,34 @@ class PseudoAppLocalizations extends AppLocalizationsEn {
       pseudoLocalize(super.filterWithCount(status, count));
 
   @override
+  String get filterLabel => pseudoLocalize(super.filterLabel);
+
+  @override
+  String get filterClear => pseudoLocalize(super.filterClear);
+
+  @override
+  String get scrubberLabel => pseudoLocalize(super.scrubberLabel);
+
+  @override
+  String get scrubberToday => pseudoLocalize(super.scrubberToday);
+
+  @override
+  String get scrubberIsToday => pseudoLocalize(super.scrubberIsToday);
+
+  @override
+  String scrubberPlaces(int count, int total) =>
+      pseudoLocalize(super.scrubberPlaces(count, total));
+
+  @override
+  String scrubberMore(int count) => pseudoLocalize(super.scrubberMore(count));
+
+  @override
+  String scrubberFewer(int count) => pseudoLocalize(super.scrubberFewer(count));
+
+  @override
+  String get scrubberSame => pseudoLocalize(super.scrubberSame);
+
+  @override
   String listOr(String first, String last) =>
       pseudoLocalize(super.listOr(first, last));
 
@@ -404,6 +433,13 @@ class PseudoAppLocalizations extends AppLocalizationsEn {
   String get changesTitle => pseudoLocalize(super.changesTitle);
 
   @override
+  String get pastTitle => pseudoLocalize(super.pastTitle);
+
+  @override
+  String pastPeriod(String from, String until) =>
+      pseudoLocalize(super.pastPeriod(from, until));
+
+  @override
   String get closeButtonLabel => pseudoLocalize(super.closeButtonLabel);
 
   @override
@@ -415,6 +451,16 @@ class PseudoAppLocalizations extends AppLocalizationsEn {
 
   @override
   String get documentsEmpty => pseudoLocalize(super.documentsEmpty);
+
+  @override
+  String get documentsValid => pseudoLocalize(super.documentsValid);
+
+  @override
+  String get documentsExpired => pseudoLocalize(super.documentsExpired);
+
+  @override
+  String documentEnded(String kind, String date) =>
+      pseudoLocalize(super.documentEnded(kind, date));
 
   @override
   String get addDocument => pseudoLocalize(super.addDocument);
@@ -656,6 +702,16 @@ class PseudoAppLocalizations extends AppLocalizationsEn {
   String get aboutBorders => pseudoLocalize(super.aboutBorders);
 
   @override
+  String get aboutReadingSection => pseudoLocalize(super.aboutReadingSection);
+
+  @override
+  String get aboutCitizenship => pseudoLocalize(super.aboutCitizenship);
+
+  @override
+  String get aboutCitizenshipSource =>
+      pseudoLocalize(super.aboutCitizenshipSource);
+
+  @override
   String get linkError => pseudoLocalize(super.linkError);
 
   @override
@@ -666,6 +722,9 @@ class PseudoAppLocalizations extends AppLocalizationsEn {
 
   @override
   String get planTitle => pseudoLocalize(super.planTitle);
+
+  @override
+  String get planSubtitle => pseudoLocalize(super.planSubtitle);
 
   @override
   String get planNoPassport => pseudoLocalize(super.planNoPassport);
@@ -770,6 +829,25 @@ class PseudoAppLocalizations extends AppLocalizationsEn {
   @override
   String impactBanner(String document) =>
       pseudoLocalize(super.impactBanner(document));
+
+  @override
+  String impactPast(String date) => pseudoLocalize(super.impactPast(date));
+
+  @override
+  String get impactPastNone => pseudoLocalize(super.impactPastNone);
+
+  @override
+  String impactOpened(int count) => pseudoLocalize(super.impactOpened(count));
+
+  @override
+  String impactEased(int count) => pseudoLocalize(super.impactEased(count));
+
+  @override
+  String impactStayed(int count) => pseudoLocalize(super.impactStayed(count));
+
+  @override
+  String impactBannerPast(String document) =>
+      pseudoLocalize(super.impactBannerPast(document));
 
   @override
   String causeIssued(String document) =>

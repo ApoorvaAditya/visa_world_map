@@ -193,6 +193,21 @@ void main() {
       expect(idea.newWhenPermanent, greaterThan(idea.newPlaces.length));
     });
 
+    test('with as many new places go by how many get easier', () {
+      final ideas = ideasToPlan(holding([india]));
+      final ties = [
+        for (final (index, next) in ideas.skip(1).indexed)
+          if (ideas[index] case final idea
+              when idea.newPlaces.length == next.newPlaces.length)
+            (idea.easierPlaces, next.easierPlaces),
+      ];
+
+      expect(ties, isNotEmpty);
+      for (final (first, second) in ties) {
+        expect(first, greaterThanOrEqualTo(second));
+      }
+    });
+
     test('are planned among the visas, by how much they open', () {
       final ideas = ideasToPlan(holding([india]));
       final counts = [for (final idea in ideas) idea.newPlaces.length];

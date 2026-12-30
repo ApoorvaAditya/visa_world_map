@@ -524,6 +524,26 @@ void main() {
       }),
     );
 
+    for (final (device, screen, inset) in [
+      ('an iPhone', const Size(402, 874), 21),
+      ('an iPad', const Size(834, 1210), 10),
+    ]) {
+      testWidgets('keep clear of the button on $device', (tester) async {
+        debugHasNativeControls = true;
+        tester.view.display
+          ..devicePixelRatio = 1
+          ..size = screen;
+        addTearDown(tester.view.display.reset);
+        await pumpTabs(tester);
+        final bar = tester.getRect(find.byType(CNTabBar));
+        final search = tester.getRect(find.byType(CNButton));
+
+        // The glass is smaller than the bar by what Apple leaves free.
+        expect(search.left - (bar.right - inset), 8);
+        expect(search.bottom, bar.bottom - inset);
+      }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+    }
+
     const platform = TargetPlatformVariant({
       TargetPlatform.iOS,
       TargetPlatform.macOS,

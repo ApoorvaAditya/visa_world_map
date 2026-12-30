@@ -399,6 +399,15 @@ extension TimelineEntryPresentation on TimelineEntry {
       ? date.timeUntil(today).ago(l10n)
       : today.timeUntil(date).ahead(l10n);
 
+  /// Its reasons, each said once: two passports of one country read the same.
+  List<String> reasonLabels(
+    AppLocalizations l10n,
+    PlaceNames names, {
+    required bool isPast,
+  }) =>
+      {for (final reason in reasons) reason.label(l10n, names, isPast: isPast)}
+          .toList();
+
   /// What to say instead of a list of places. `null` when there is a list, or
   /// when nothing is known.
   String? note(AppLocalizations l10n, {required bool isPast}) => switch (this) {
@@ -431,14 +440,14 @@ extension TimelineEntryPresentation on TimelineEntry {
             ),
       ],
       NothingChanged() || NothingToCompare() => const [],
-      PassportsEnded(:final expired) => [
+      PassportsEnded(:final expired) => {
         for (final passport in expired.items)
           (
             status: AccessStatus.notSet,
             reason: l10n.causeExpires(passport.inSentence(l10n, names)),
             effect: l10n.changeNoPassport(from),
           ),
-      ],
+      }.toList(),
     };
   }
 }

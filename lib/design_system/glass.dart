@@ -407,7 +407,7 @@ class GlassSheet extends HookWidget {
               parentNode: FocusScope.of(context),
               canRequestFocus: false,
               skipTraversal: true,
-              child: _OverGlobe(
+              child: OverGlobe(
                 child: Material(
                   type: MaterialType.transparency,
                   child: _WhenOnTop(
@@ -587,11 +587,14 @@ class _OnScreen extends StatelessWidget {
   );
 }
 
-/// In browsers the globe is a page of its own that would take every tap, also
-/// those on what floats over it.
-class _OverGlobe extends StatelessWidget {
-  const new({required this.child});
+/// Keeps the taps on [child] when it floats over the globe. In browsers the
+/// globe is a page of its own that would take every tap, also those on what
+/// floats over it.
+class OverGlobe extends StatelessWidget {
+  /// Wraps [child].
+  const new({required this.child, super.key});
 
+  /// What floats over the globe.
   final Widget child;
 
   @override
@@ -689,7 +692,7 @@ class SolidPanel extends StatelessWidget {
   final double radius;
 
   @override
-  Widget build(BuildContext context) => _OverGlobe(
+  Widget build(BuildContext context) => OverGlobe(
     child: Material(
       color: context.colorScheme.surfaceContainerLow,
       shape: RoundedSuperellipseBorder(
@@ -734,7 +737,7 @@ class GlassIconButton extends StatelessWidget {
     UiStyle.appleDrawn || UiStyle.material => Tooltip(
       message: label,
       excludeFromSemantics: true,
-      child: _OverGlobe(
+      child: OverGlobe(
         child: GlassButton(
           icon: Icon(icon.of(context)),
           iconColor: context.colorScheme.onSurface,
@@ -773,10 +776,17 @@ class GlassTabs<T extends Enum> extends StatelessWidget {
   static const double _nativeIconSize = 15;
 
   /// Height that iOS gives its tab bar, and the glass in it. It leaves
-  /// [_nativeInset] free at the sides and below.
+  /// [_nativeInsetOf] free at the sides and below.
   static const double _nativeHeight = 97;
   static const double _nativeBar = 62;
-  static const double _nativeInset = 21;
+
+  /// Less on an iPad. This asks for the screen, not the window, which can be
+  /// as narrow as a phone there.
+  static double _nativeInsetOf(BuildContext context) {
+    final display = View.of(context).display;
+    final screen = display.size / display.devicePixelRatio;
+    return screen.shortestSide < 600 ? 21 : 10;
+  }
 
   static const double _margin = 12;
   static const double _gap = 8;
@@ -881,17 +891,18 @@ class GlassTabs<T extends Enum> extends StatelessWidget {
     }
     // The package's own button next to the tabs is an oval. This one is as
     // high as the bar.
-    const free = _nativeHeight - _nativeBar - _nativeInset;
+    final inset = _nativeInsetOf(context);
+    final free = _nativeHeight - _nativeBar - inset;
     return Padding(
-      padding: const EdgeInsets.only(top: free),
+      padding: EdgeInsets.only(top: free),
       child: SizedBox(
         height: _nativeHeight - free,
         child: Stack(
           clipBehavior: Clip.none,
           children: [
             Positioned(
-              left: _margin - _nativeInset,
-              right: _margin + _nativeBar + _gap - _nativeInset,
+              left: _margin - inset,
+              right: _margin + _nativeBar + _gap - inset,
               // Sticks out, so that touches above the glass go to the list.
               top: -free,
               bottom: 0,
@@ -899,7 +910,7 @@ class GlassTabs<T extends Enum> extends StatelessWidget {
             ),
             Positioned(
               right: _margin,
-              bottom: _nativeInset,
+              bottom: inset,
               width: _nativeBar,
               height: _nativeBar,
               child: Unclipped(

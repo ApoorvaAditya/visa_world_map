@@ -56,6 +56,8 @@ class VisaMapBloc extends Bloc<VisaMapEvent, VisaMapState> {
         });
       case VisaMapFilterToggled(:final status):
         _change(emit, (view) => view.toggling(status));
+      case VisaMapFilterCleared():
+        _change(emit, (view) => view.unfiltered);
       case VisaMapResumed():
         _change(emit, (view) => view.onDay(_today));
     }

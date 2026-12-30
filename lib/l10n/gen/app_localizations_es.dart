@@ -186,8 +186,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get tabTimeline => 'Cronología';
 
   @override
-  String headlineReachable(int count, int total) {
-    return '$count de $total lugares: sin visado, a la llegada o en línea';
+  String headlineReachable(int count, int total, double share) {
+    final intl.NumberFormat shareNumberFormat =
+        intl.NumberFormat.percentPattern(localeName);
+    final String shareString = shareNumberFormat.format(share);
+
+    return '$count de $total lugares, el $shareString: sin visado, a la llegada o en línea';
   }
 
   @override
@@ -200,8 +204,12 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String headlineTotal(int total) {
-    return 'de $total lugares';
+  String headlineTotal(int total, double share) {
+    final intl.NumberFormat shareNumberFormat =
+        intl.NumberFormat.percentPattern(localeName);
+    final String shareString = shareNumberFormat.format(share);
+
+    return 'de $total lugares ($shareString)';
   }
 
   @override
@@ -350,6 +358,51 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get filterLabel => 'Filtrar por cómo entras';
+
+  @override
+  String get filterClear => 'Mostrar todos los lugares';
+
+  @override
+  String get scrubberLabel => 'Día en el mapa';
+
+  @override
+  String get scrubberToday => 'Volver a hoy';
+
+  @override
+  String get scrubberIsToday => 'Hoy';
+
+  @override
+  String scrubberPlaces(int count, int total) {
+    return '$count de $total lugares';
+  }
+
+  @override
+  String scrubberMore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count más que hoy',
+      one: '1 más que hoy',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String scrubberFewer(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count menos que hoy',
+      one: '1 menos que hoy',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get scrubberSame => 'Igual que hoy';
+
+  @override
   String listOr(String first, String last) {
     return '$first o $last';
   }
@@ -447,6 +500,14 @@ class AppLocalizationsEs extends AppLocalizations {
   String get changesTitle => 'Qué va a cambiar';
 
   @override
+  String get pastTitle => 'Acceso anterior';
+
+  @override
+  String pastPeriod(String from, String until) {
+    return 'Del $from al $until';
+  }
+
+  @override
   String get closeButtonLabel => 'Cerrar';
 
   @override
@@ -460,6 +521,17 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get documentsEmpty =>
       'Añade tus pasaportes, visados y permisos de residencia. Se quedan en este dispositivo.';
+
+  @override
+  String get documentsValid => 'Válidos';
+
+  @override
+  String get documentsExpired => 'Caducados';
+
+  @override
+  String documentEnded(String kind, String date) {
+    return '$kind, terminó el $date';
+  }
 
   @override
   String get addDocument => 'Añadir documento';
@@ -846,6 +918,16 @@ class AppLocalizationsEs extends AppLocalizations {
       'Las fronteras están simplificadas y no toman posición en disputas.';
 
   @override
+  String get aboutReadingSection => 'Para saber más';
+
+  @override
+  String get aboutCitizenship => 'Ciudadanía múltiple';
+
+  @override
+  String get aboutCitizenshipSource =>
+      'Wikipedia: qué países permiten tener más de una ciudadanía.';
+
+  @override
   String get linkError => 'No se ha podido abrir el enlace.';
 
   @override
@@ -856,7 +938,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get tabPlan => 'Plan';
 
   @override
-  String get planTitle => 'Tu próximo documento';
+  String get planTitle => 'Plan';
+
+  @override
+  String get planSubtitle => 'Tu próximo pasaporte, visado o permiso';
 
   @override
   String get planNoPassport =>
@@ -1058,6 +1143,53 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String impactBanner(String document) {
     return 'Donde te ayuda tu $document';
+  }
+
+  @override
+  String impactPast(String date) {
+    return 'El $date, su último día, esto es lo que hizo por ti.';
+  }
+
+  @override
+  String get impactPastNone =>
+      'Ni siquiera en su último día cambió adónde podías ir.';
+
+  @override
+  String impactOpened(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Abrió $count lugares',
+      one: 'Abrió 1 lugar',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String impactEased(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Facilitó $count lugares',
+      one: 'Facilitó 1 lugar',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String impactStayed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Cambió cuánto podías quedarte en $count lugares',
+      one: 'Cambió cuánto podías quedarte en 1 lugar',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String impactBannerPast(String document) {
+    return 'Donde te ayudó tu $document';
   }
 
   @override

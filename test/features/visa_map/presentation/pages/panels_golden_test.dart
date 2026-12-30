@@ -3,10 +3,13 @@ import 'package:fpdart/fpdart.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:visa_world_map/features/travel_documents/domain/entities/travel_document.dart';
 import 'package:visa_world_map/features/visa_map/domain/entities/visa_map_data.dart';
+import 'package:visa_world_map/features/visa_map/domain/value_objects/access_status.dart';
 import 'package:visa_world_map/features/visa_map/presentation/pages/country_panel.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/countries_tab.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/documents_tab.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/plan_tab.dart';
+import 'package:visa_world_map/features/visa_map/presentation/widgets/status_filter.dart';
+import 'package:visa_world_map/features/visa_map/presentation/widgets/timeline_scrubber.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/timeline_tab.dart';
 import 'package:visa_world_map/theme/app_theme.dart';
 
@@ -32,6 +35,20 @@ Future<void> main() async {
     ('countries', list(CountriesTab(view: view))),
     ('documents', list(DocumentsTab(view: view))),
     ('timeline', TimelineTab(view: view)),
+    (
+      'scrubber',
+      SingleChildScrollView(
+        padding: const EdgeInsets.all(16),
+        child: TimelineScrubber(view: view),
+      ),
+    ),
+    (
+      'filter',
+      Align(
+        alignment: Alignment.bottomCenter,
+        child: StatusFilter(view: view.toggling(AccessStatus.noVisa)),
+      ),
+    ),
     ('plan', list(PlanTab(view: view))),
     ('country', CountryPanel(code: Some(placeOf('MEX')))),
     // Compares visas.

@@ -1,4 +1,6 @@
+import 'package:app_core/app_core.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:fpdart/fpdart.dart' hide State;
 import 'package:material_ui/material_ui.dart';
 import 'package:visa_world_map/design_system/app_icon.dart';
 import 'package:visa_world_map/design_system/grouped_list.dart';
@@ -8,6 +10,11 @@ import 'package:visa_world_map/features/visa_map/presentation/l10n/visa_map_pres
 import 'package:visa_world_map/features/visa_map/presentation/widgets/open_link.dart';
 import 'package:visa_world_map/l10n/l10n.dart';
 import 'package:visa_world_map/theme/theme_context.dart';
+
+/// Wikipedia's article on holding more than one citizenship.
+final Option<HttpUrl> multipleCitizenship = HttpUrl.create(
+  'https://en.wikipedia.org/wiki/Multiple_citizenship',
+).toOption();
 
 /// Where the visa rules and the map come from, under which licence, and what
 /// they are not good for.
@@ -51,6 +58,18 @@ class AboutDataPage extends StatelessWidget {
             ),
           ],
         ),
+        if (multipleCitizenship case Some(value: final url))
+          GroupedSection(
+            header: l10n.aboutReadingSection,
+            children: [
+              GroupedRow(
+                title: Text(l10n.aboutCitizenship),
+                subtitle: Text(l10n.aboutCitizenshipSource),
+                trailing: Icon(AppIcons.link.of(context)),
+                onTap: () => openLink(context, url),
+              ),
+            ],
+          ),
       ],
     );
   }

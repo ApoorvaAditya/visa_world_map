@@ -174,6 +174,10 @@ void main() {
             final names = PlaceNames(const Locale('en'));
             final known = {
               ...data.catalog.places.keys.map(names.nameOf),
+              // The edge of a card in the wallet.
+              ...data.catalog.places.keys.map(
+                (code) => names.nameOf(code).toUpperCase(),
+              ),
               for (final rules in data.catalog.passports.values)
                 for (final option in [
                   for (final perk in rules.perks.values.expand((p) => p))
