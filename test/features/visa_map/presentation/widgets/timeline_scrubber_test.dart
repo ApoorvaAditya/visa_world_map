@@ -1,5 +1,6 @@
 import 'package:app_core/app_core.dart';
 import 'package:app_core/testing.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart' hide State;
 import 'package:material_ui/material_ui.dart';
@@ -74,6 +75,48 @@ void main() {
     expect(find.byType(MapBanner), findsNothing);
     expect(colorOf(tester, 'MEX'), colorFor(tester, AccessStatus.noVisa));
     expect(find.text('Same as today'), findsOneWidget);
+  });
+
+  testWidgets('a screen reader steps from one change to the next', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await open(tester, [india, visa]);
+    final slider = find.semantics.byLabel('Day on the map');
+    expect(
+      tester.getSemantics(find.bySemanticsLabel('Day on the map')),
+      matchesSemantics(
+        label: 'Day on the map',
+        value: 'Jan 2, 2027',
+        increasedValue: 'Feb 15, 2027',
+        decreasedValue: 'Jan 1, 2027',
+        isSlider: true,
+        hasIncreaseAction: true,
+        hasDecreaseAction: true,
+      ),
+    );
+
+    // The day after the visa ends, when the globe changes.
+    tester.semantics.performAction(slider, SemanticsAction.increase);
+    await tester.pumpAndSettle();
+    expect(find.text('Feb 15, 2027'), findsWidgets);
+    expect(find.byType(MapBanner), findsOneWidget);
+    expect(
+      tester
+          .getSemantics(find.textContaining(' places'))
+          .getSemanticsData()
+          .flagsCollection
+          .isLiveRegion,
+      isTrue,
+    );
+
+    tester.semantics.performAction(slider, SemanticsAction.decrease);
+    await tester.pumpAndSettle();
+    expect(find.byType(MapBanner), findsNothing);
+    tester.semantics.performAction(slider, SemanticsAction.decrease);
+    await tester.pumpAndSettle();
+    expect(find.text('Jan 1, 2027'), findsWidgets);
+    semantics.dispose();
   });
 
   testWidgets('goes back to today with the tab, and to the past', (

@@ -66,14 +66,7 @@ class _Search extends HookWidget {
               keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
               slivers: [
                 CountryRows(places: found, view: view),
-                SliverSafeArea(
-                  top: false,
-                  sliver: SliverToBoxAdapter(
-                    child: SizedBox(
-                      height: MediaQuery.viewInsetsOf(context).bottom,
-                    ),
-                  ),
-                ),
+                const KeyboardRoom(),
               ],
             ),
           ),
