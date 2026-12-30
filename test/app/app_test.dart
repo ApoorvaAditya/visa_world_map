@@ -4,6 +4,8 @@ import 'package:app_core/app_core.dart';
 import 'package:app_core/testing.dart';
 import 'package:app_url/app_url.dart';
 import 'package:bloc_test/bloc_test.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart' hide State;
 import 'package:material_ui/material_ui.dart';
@@ -12,7 +14,9 @@ import 'package:visa_world_map/app/app.dart';
 import 'package:visa_world_map/app/haptics_gate.dart';
 import 'package:visa_world_map/di/injection.dart';
 import 'package:visa_world_map/features/settings/domain/entities/app_settings.dart';
+import 'package:visa_world_map/features/settings/domain/value_objects/app_language.dart';
 import 'package:visa_world_map/features/settings/domain/value_objects/haptics_preference.dart';
+import 'package:visa_world_map/features/settings/domain/value_objects/locale_preference.dart';
 import 'package:visa_world_map/features/settings/domain/value_objects/map_palette.dart';
 import 'package:visa_world_map/features/settings/presentation/bloc/settings_bloc.dart';
 import 'package:visa_world_map/features/travel_documents/presentation/bloc/travel_documents_bloc.dart';
@@ -155,5 +159,48 @@ void main() {
       await tester.pumpAndSettle();
       expect(HapticsGate.isOpen, isOpen);
     }
+  });
+
+  testWidgets("names places on Apple's globe in the language of the app", (
+    tester,
+  ) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
+    final told = <Object?>[];
+    const channel = MethodChannel('world_globe/labels');
+    final messenger = tester.binding.defaultBinaryMessenger
+      ..setMockMethodCallHandler(channel, (call) async {
+        told.add(call.arguments);
+        return null;
+      });
+    addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+    final states = StreamController<SettingsState>();
+    addTearDown(states.close);
+    whenListen(
+      settingsBloc,
+      states.stream,
+      initialState: const SettingsState.initial(),
+    );
+    // Not a constant, so that the constructor runs too.
+    await tester.pumpWidget(App(key: UniqueKey()));
+    const spanish = LocalePreference.language(AppLanguage.spanish);
+    for (final settings in [
+      AppSettings.defaults.copyWith(locale: spanish),
+      // Only another language tells it again.
+      AppSettings.defaults.copyWith(
+        locale: spanish,
+        palette: MapPalette.colorBlind,
+      ),
+      AppSettings.defaults,
+    ]) {
+      states.add(SettingsState.ready(settings));
+      await tester.pump();
+    }
+    expect(told, ['es', null]);
+    // Apple's controls start timers of their own.
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(seconds: 1));
+    debugDefaultTargetPlatformOverride = null;
   });
 }

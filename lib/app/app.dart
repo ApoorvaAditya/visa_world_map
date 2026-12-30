@@ -3,6 +3,7 @@ import 'package:app_url/app_url.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
+import 'package:fpdart/fpdart.dart' show Option;
 import 'package:material_ui/material_ui.dart';
 import 'package:visa_world_map/app/app_router.dart';
 import 'package:visa_world_map/app/haptics_gate.dart';
@@ -14,6 +15,7 @@ import 'package:visa_world_map/features/settings/presentation/bloc/settings_bloc
 import 'package:visa_world_map/features/settings/presentation/l10n/settings_presentation.dart';
 import 'package:visa_world_map/features/travel_documents/presentation/bloc/travel_documents_bloc.dart';
 import 'package:visa_world_map/features/visa_map/presentation/bloc/visa_map_bloc.dart';
+import 'package:visa_world_map/features/visa_map/presentation/widgets/apple_globe.dart';
 import 'package:visa_world_map/l10n/l10n.dart';
 import 'package:visa_world_map/theme/app_theme.dart';
 
@@ -87,6 +89,24 @@ class App extends HookWidget {
               _ => false,
             },
             listener: (_, _) => FlutterNativeSplash.remove(),
+          ),
+          BlocListener<SettingsBloc, SettingsState>(
+            // The names on Apple's globe follow the language of the app from
+            // its next start; MapKit has no way to change them sooner.
+            listenWhen: (previous, current) => switch ((previous, current)) {
+              (
+                SettingsReady(settings: final a),
+                SettingsReady(settings: final b),
+              ) =>
+                a.locale != b.locale,
+              _ => true,
+            },
+            listener: (_, state) {
+              if (state case SettingsReady(:final settings)) {
+                nameGlobePlacesIn(Option.fromNullable(settings.locale.locale))
+                    .ignore();
+              }
+            },
           ),
           BlocListener<SettingsBloc, SettingsState>(
             listener: (_, state) {
