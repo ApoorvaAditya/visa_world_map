@@ -157,3 +157,20 @@ class DrawerIconButton extends StatelessWidget {
     ),
   };
 }
+
+/// Room at the end of a list on a drawer for the keyboard, so that the last
+/// rows can be scrolled above it. A sliver.
+///
+/// Only this rebuilds while the keyboard slides in or out, not the list.
+class KeyboardRoom extends StatelessWidget {
+  /// Creates the room.
+  const new({super.key});
+
+  @override
+  Widget build(BuildContext context) => SliverSafeArea(
+    top: false,
+    sliver: SliverToBoxAdapter(
+      child: SizedBox(height: MediaQuery.viewInsetsOf(context).bottom),
+    ),
+  );
+}

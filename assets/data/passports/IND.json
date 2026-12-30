@@ -158,7 +158,7 @@
     {"code": "MTQ", "options": [{"type": "visaRequired"}]},
     {"code": "MUS", "options": [{"type": "visaFree", "stay": "P90D"}]},
     {"code": "MWI", "options": [{"type": "eVisa", "stay": "P30D"}]},
-    {"code": "MYS", "options": [{"type": "visaFree", "stay": "P30D", "condition": {"en": "Only for tourism.", "es": "Solo para turismo."}}], "notes": ["Visa required prior to travelling from 1 Jan 2027.", "Until 31 December 2026, visa-exempt for Indians for 30 days for tourist purposes only.", "Submission of the Malaysia Digital Arrival Card (MDAC) within 3 days is mandatory. The online MDAC form is available- https://imigresen-online.imi.gov.my/mdac/main?registerMain"]},
+    {"code": "MYS", "options": [{"type": "visaFree", "stay": "P30D"}], "notes": ["Visa required prior to travelling from 1 Jan 2027.", "Until 31 December 2026, visa-exempt for Indians for 30 days for tourist purposes only.", "Submission of the Malaysia Digital Arrival Card (MDAC) within 3 days is mandatory. The online MDAC form is available- https://imigresen-online.imi.gov.my/mdac/main?registerMain"]},
     {"code": "MYT", "options": [{"type": "visaRequired"}]},
     {"code": "NAM", "options": [{"type": "eVisa", "stay": "P3M"}]},
     {"code": "NCL", "options": [{"type": "visaRequired"}]},

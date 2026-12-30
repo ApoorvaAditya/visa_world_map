@@ -107,3 +107,30 @@ Choices made for the Indian passport:
 - Schengen has 29 members. Cyprus is not one yet (checked December 2026):
   update `zones` when it joins.
 - Malaysia changes from visa-free to visa required on 1 January 2027.
+
+## Changing the rules with an AI assistant
+
+`data_mcp.py` is an MCP server, so Claude Code, Claude Desktop or any other MCP
+client can read and change the visa rules. Claude Code starts it by itself in
+this repo (`.mcp.json`); it asks once whether to use it. For Claude Desktop, add
+it under Settings > Developer > Edit Config, with the full path:
+
+```json
+{"mcpServers": {"visado-data": {"command": "python3", "args": ["-I", "/path/to/visa_world_map/tool/data/data_mcp.py"]}}}
+```
+
+| Tool | Does |
+|---|---|
+| `list_passports` | passports with rules, their source and their changes with a date |
+| `get_rules` | how a passport gets into one place, by code or English name |
+| `get_curated` | the rules written by hand for a passport |
+| `add_change`, `remove_change` | an announced change from a day on, with a note on its source |
+| `set_condition`, `remove_condition` | what a way in asks for besides the passport, in English and Spanish |
+
+Each change is checked like `build_passport.py` checks the page (known places,
+ways in and stays, a condition only on a way in the place has) and then written
+to `curated/<passport>.json` and `assets/data/passports/<passport>.json` at
+once, without reading Wikipedia again. It stays in the working tree: commit it
+and open a pull request, so the app's tests run on it. The rules from
+Wikipedia's tables, and perks, are not changed this way. The documents in the
+app are not here either: they never leave the phone.

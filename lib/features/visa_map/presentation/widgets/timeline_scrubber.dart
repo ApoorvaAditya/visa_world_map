@@ -65,6 +65,20 @@ class TimelineScrubber extends HookWidget {
       overlay?.preview.value = day == today ? const None() : Some(day);
     }
 
+    // Where a screen reader stops: today, the ends and every day in between
+    // on which something changes.
+    final stops = [
+      start,
+      for (final event in events)
+        if (event.isAfter(start) && event.isBefore(end)) event,
+      if (today.isAfter(start) && today.isBefore(end)) today,
+      end,
+    ]..sort((a, b) => a.compareTo(b));
+    CalendarDate stepAfter(CalendarDate day) =>
+        stops.firstWhere((stop) => stop.isAfter(day), orElse: () => end);
+    CalendarDate stepBefore(CalendarDate day) =>
+        stops.lastWhere((stop) => stop.isBefore(day), orElse: () => start);
+
     double fractionOf(CalendarDate day) =>
         length == 0 ? 0 : start.daysUntil(day) / length;
     final years = DateFormat.y(l10n.localeName);
@@ -130,10 +144,14 @@ class TimelineScrubber extends HookWidget {
               spacing: context.spacing.sm,
               runSpacing: context.spacing.xs,
               children: [
-                Text(
-                  l10n.scrubberPlaces(reachable, total),
-                  style: context.textTheme.titleMedium?.copyWith(
-                    fontFeatures: const [FontFeature.tabularFigures()],
+                // Said again when the day changes.
+                Semantics(
+                  liveRegion: true,
+                  child: Text(
+                    l10n.scrubberPlaces(reachable, total),
+                    style: context.textTheme.titleMedium?.copyWith(
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
                   ),
                 ),
                 DecoratedBox(
@@ -194,29 +212,41 @@ class TimelineScrubber extends HookWidget {
                           ),
                         ),
                         Positioned.fill(
-                          child: SliderTheme(
-                            data: SliderTheme.of(context).copyWith(
-                              trackHeight: 4,
-                              activeTrackColor: scheme.outlineVariant,
-                              inactiveTrackColor: scheme.outlineVariant,
-                              thumbColor: scheme.onSurface,
-                            ),
-                            child: Slider(
-                              value: start
-                                  .daysUntil(date.value)
-                                  .clamp(0, length)
-                                  .toDouble(),
-                              max: length.toDouble(),
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: inset,
+                          // A screen reader steps from one day on which
+                          // something changes to the next; the slider's own
+                          // steps are a tenth of its length.
+                          child: Semantics(
+                            container: true,
+                            slider: true,
+                            label: l10n.scrubberLabel,
+                            value: date.value.label(l10n),
+                            increasedValue: stepAfter(date.value).label(l10n),
+                            decreasedValue: stepBefore(date.value).label(l10n),
+                            onIncrease: () => show(stepAfter(date.value)),
+                            onDecrease: () => show(stepBefore(date.value)),
+                            child: ExcludeSemantics(
+                              child: SliderTheme(
+                                data: SliderTheme.of(context).copyWith(
+                                  trackHeight: 4,
+                                  activeTrackColor: scheme.outlineVariant,
+                                  inactiveTrackColor: scheme.outlineVariant,
+                                  thumbColor: scheme.onSurface,
+                                ),
+                                child: Slider(
+                                  value: start
+                                      .daysUntil(date.value)
+                                      .clamp(0, length)
+                                      .toDouble(),
+                                  max: length.toDouble(),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: inset,
+                                  ),
+                                  onChanged: (value) =>
+                                      date.value = start.addDays(value.round()),
+                                  onChangeEnd: (value) =>
+                                      show(start.addDays(value.round())),
+                                ),
                               ),
-                              label: date.value.label(l10n),
-                              semanticFormatterCallback: (value) =>
-                                  start.addDays(value.round()).label(l10n),
-                              onChanged: (value) =>
-                                  date.value = start.addDays(value.round()),
-                              onChangeEnd: (value) =>
-                                  show(start.addDays(value.round())),
                             ),
                           ),
                         ),

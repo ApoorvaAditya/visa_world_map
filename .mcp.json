@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "visado-data": {
+      "command": "python3",
+      "args": ["-I", "tool/data/data_mcp.py"]
+    }
+  }
+}

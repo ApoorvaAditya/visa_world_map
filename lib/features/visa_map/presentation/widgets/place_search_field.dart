@@ -115,7 +115,7 @@ extension PlaceSearch on VisaCatalog {
         if (places[code] case final Place place
             when wanted.isEmpty ||
                 members.contains(code) ||
-                names.matches(place, query))
+                names.matchesFolded(place, wanted))
           place,
     ];
   }

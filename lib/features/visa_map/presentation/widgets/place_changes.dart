@@ -156,39 +156,42 @@ class PlaceChangeRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => MergeSemantics(
-    child: InkWell(
-      onTap: () => CountryRoute(code: place.code.value).push<void>(context),
-      child: Container(
-        constraints: const BoxConstraints(minHeight: 64),
-        padding: EdgeInsets.symmetric(
-          horizontal: context.spacing.lg,
-          vertical: 12,
-        ),
-        child: Row(
-          spacing: context.spacing.md,
-          children: [
-            PlaceFlag(place),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: context.spacing.xs,
-                children: [
-                  Text(
-                    context.placeNames.nameOf(place.code),
-                    style: context.textTheme.titleMedium,
-                  ),
-                  StatusChange(before: change.before, after: change.after),
-                  if (reason case Some(value: final reason))
+    child: Semantics(
+      button: true,
+      child: InkWell(
+        onTap: () => CountryRoute(code: place.code.value).push<void>(context),
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 64),
+          padding: EdgeInsets.symmetric(
+            horizontal: context.spacing.lg,
+            vertical: 12,
+          ),
+          child: Row(
+            spacing: context.spacing.md,
+            children: [
+              PlaceFlag(place),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: context.spacing.xs,
+                  children: [
                     Text(
-                      reason,
-                      style: context.textTheme.bodySmall?.copyWith(
-                        color: context.colorScheme.onSurfaceVariant,
-                      ),
+                      context.placeNames.nameOf(place.code),
+                      style: context.textTheme.titleMedium,
                     ),
-                ],
+                    StatusChange(before: change.before, after: change.after),
+                    if (reason case Some(value: final reason))
+                      Text(
+                        reason,
+                        style: context.textTheme.bodySmall?.copyWith(
+                          color: context.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                  ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     ),

@@ -22,6 +22,7 @@ final class PlaceNames {
   final Locale locale;
 
   final _names = <PlaceCode, String>{};
+  final _folded = <PlaceCode, String>{};
   final _keys = <PlaceCode, List<String>>{};
 
   /// Name of [code]; the code itself when nothing names it.
@@ -49,24 +50,29 @@ final class PlaceNames {
 
   /// Whether [query] finds [place]: by its name in this language, or by an
   /// English one. Accents and capitals do not matter.
-  bool matches(Place place, String query) {
-    final wanted = foldForSearch(query);
-    return _keys
-        .putIfAbsent(
-          place.code,
-          () => [
-            foldForSearch(nameOf(place.code)),
-            for (final name in place.searchNames) foldForSearch(name),
-          ],
-        )
-        .any((name) => startsAWord(name, wanted));
-  }
+  bool matches(Place place, String query) =>
+      matchesFolded(place, foldForSearch(query));
+
+  /// [matches] for [wanted] that already went through [foldForSearch], so
+  /// that a search through every place folds what was typed only once.
+  bool matchesFolded(Place place, String wanted) => _keys
+      .putIfAbsent(
+        place.code,
+        () => [
+          _foldedName(place.code),
+          for (final name in place.searchNames) foldForSearch(name),
+        ],
+      )
+      .any((name) => startsAWord(name, wanted));
 
   /// [codes] in alphabetical order.
-  List<PlaceCode> sorted(Iterable<PlaceCode> codes) => codes.toList()
-    ..sort(
-      (a, b) => foldForSearch(nameOf(a)).compareTo(foldForSearch(nameOf(b))),
-    );
+  List<PlaceCode> sorted(Iterable<PlaceCode> codes) =>
+      codes.toList()..sort((a, b) => _foldedName(a).compareTo(_foldedName(b)));
+
+  /// The name of [code] as [foldForSearch] makes it, worked out once: sorting
+  /// compares every name many times, on every key that is typed.
+  String _foldedName(PlaceCode code) =>
+      _folded.putIfAbsent(code, () => foldForSearch(nameOf(code)));
 }
 
 /// [text] in lower case and without accents, to compare what people type.
