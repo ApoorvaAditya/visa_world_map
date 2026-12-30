@@ -7,7 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   for (final (package, wrapper) in [
     ('liquid_glass_widgets', 'lib/design_system/glass.dart'),
-    ('mapkit_flutter', '$_globes/apple_globe.dart'),
+    ('world_globe', '$_globes/apple_globe.dart'),
     ('webview_flutter', '$_globes/globe_frame_native.dart'),
   ]) {
     test('only $wrapper knows $package', () {

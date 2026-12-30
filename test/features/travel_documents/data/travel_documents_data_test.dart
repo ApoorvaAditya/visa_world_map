@@ -10,7 +10,6 @@ import 'package:visa_world_map/features/travel_documents/data/models/travel_docu
 import 'package:visa_world_map/features/travel_documents/data/repositories/travel_documents_repository_impl.dart';
 import 'package:visa_world_map/features/travel_documents/domain/entities/travel_document.dart';
 import 'package:visa_world_map/features/travel_documents/domain/failures/travel_documents_failure.dart';
-import 'package:visa_world_map/features/travel_documents/domain/value_objects/validity.dart';
 
 import '../../../helpers/fixtures.dart';
 
@@ -54,8 +53,8 @@ void main() {
       TravelDocument document,
       String kind,
       String issuer, {
-      String? issued,
-      String? expiry,
+      String issued = '2000-01-01',
+      String? expiry = '2099-12-31',
       String? entries,
       String? duration,
     }) => {
@@ -93,7 +92,13 @@ void main() {
           expiry: '2028-06-30',
           duration: 'temporary',
         ),
-        entry(documents[5], 'residence_permit', 'CAN', duration: 'permanent'),
+        entry(
+          documents[5],
+          'residence_permit',
+          'CAN',
+          expiry: null,
+          duration: 'permanent',
+        ),
       ],
     });
   });
@@ -108,7 +113,7 @@ void main() {
       duration: 'permanent',
     );
     final permit = model.toDomain().getOrElse(() => fail('not read'));
-    expect(permit.issued, Some(dateOf('2020-01-01')));
+    expect(permit.issued, dateOf('2020-01-01'));
     expect(permit.expiry, const None());
   });
 
@@ -117,6 +122,8 @@ void main() {
       'id': idOf('x').value,
       'kind': 'visa',
       'issuer': 'USA',
+      'issued': '2026-01-01',
+      'expiry': '2027-01-01',
       'entries': 'single',
     };
     final broken = [
@@ -127,7 +134,12 @@ void main() {
         {'kind': 'ticket'},
         {'issuer': 'usa'},
         {'entries': 'double'},
+        {'issued': null},
+        {'issued': '2026-02-30'},
+        {'expiry': null},
         {'expiry': '2027-02-30'},
+        // Before it was issued.
+        {'expiry': '2025-12-31'},
         {'kind': 'residence_permit', 'duration': 'long'},
       ])
         jsonEncode({
@@ -148,35 +160,6 @@ void main() {
           const TravelDocumentsFailure.corruptedData(),
         ),
         reason: raw,
-      );
-    }
-  });
-
-  test('a bad day of issue is dropped, not the document', () async {
-    for (final (issued, expiry, expected) in [
-      // As it was stored before there was one.
-      (null, '2027-03-14', validityOf(expiry: '2027-03-14')),
-      ('2026-02-30', '2027-03-14', validityOf(expiry: '2027-03-14')),
-      ('2027-03-15', '2027-03-14', validityOf(expiry: '2027-03-14')),
-      ('soon', null, Validity.unknown),
-      ('2026-03-01', null, validityOf(issued: '2026-03-01')),
-    ]) {
-      storage.data[TravelDocumentsLocalDataSourceImpl.key] = jsonEncode({
-        'documents': [
-          {
-            'id': idOf('x').value,
-            'kind': 'passport',
-            'issuer': 'IND',
-            'issued': ?issued,
-            'expiry': ?expiry,
-          },
-        ],
-      });
-      final documents = await repository.getAll();
-      expect(
-        documents.getOrElse((f) => fail('$f')).single.validity,
-        expected,
-        reason: '$issued',
       );
     }
   });

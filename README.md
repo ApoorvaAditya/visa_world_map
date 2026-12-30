@@ -1,4 +1,4 @@
-# Visa World Map
+# Visado
 
 A world map of where your passports, visas and residence permits let you go,
 and what changes when one of them expires. Data ships with the app; today only
@@ -31,7 +31,7 @@ The toolchain is pinned with [FVM](https://fvm.app) (`.fvmrc`). Always go
 through it.
 
 ```bash
-fvm install
+fvm use          # installs it and links .fvm, which the editor needs too
 fvm flutter pub get
 fvm dart run build_runner build --workspace    # generated files are committed too
 fvm flutter run --dart-define-from-file=config/development.json
@@ -58,9 +58,11 @@ fvm dart run build_runner watch --workspace
 ## Add a passport
 
 Visa rules are data: one file per passport, no code. Convert its Wikipedia
-page once, write its exceptions by hand and add it to
-`assets/data/passports/index.json`. [`tool/data/README.md`](tool/data/README.md)
-has the steps. Before publishing the app in India, look at the borders again:
+page once, write its exceptions by hand, and add it to
+`assets/data/passports/index.json` and its page's title to
+`tool/data/sources.json`. [`tool/data/README.md`](tool/data/README.md)
+has the steps. A [weekly workflow](.github/workflows/visa-data-sync.yml) then
+opens a pull request whenever the page changes. Before publishing the app in India, look at the borders again:
 they are Natural Earth's neutral default.
 
 ## Add a feature
@@ -82,7 +84,8 @@ into. Each has its own README with native setup.
 | [`app_url`](packages/app_url) | Open web links, email composer and dialer safely |
 | [`app_responsive`](packages/app_responsive) | Window size classes, fold-aware two-pane, adaptive navigation |
 
-`packages/app_core` is the shared kernel (not optional). To opt in: add the
+[`packages/world_globe`](packages/world_globe) is Apple's globe with coloured
+land, and `packages/app_core` is the shared kernel (neither is optional). To opt in: add the
 path dependency to `pubspec.yaml`, list the package's module in
 `lib/di/injection.dart`, and regenerate. Vendor backends for analytics and
 feature flags are deliberately not bundled: you choose them per app.
@@ -92,6 +95,7 @@ feature flags are deliberately not bundled: you choose them per app.
 [`docs/architecture.md`](docs/architecture.md) has the diagrams (layers, error
 flow, packages, startup, requests, sessions) and
 [`docs/adr/`](docs/adr/README.md) records why each choice was made.
+[`docs/ideas.md`](docs/ideas.md) lists what could come later.
 
 ## Optional git hook
 
@@ -105,6 +109,7 @@ turns it off). CI runs the same checks plus the tests.
 fvm dart format lib test integration_test packages tool
 fvm dart fix --apply
 fvm dart analyze --fatal-infos
+fvm dart run bloc_tools:bloc lint .
 fvm dart run tool/check_packages.dart          # app_core and every package, 100% each
 fvm flutter test --coverage
 fvm dart run tool/check_coverage.dart coverage/lcov.info 100 packages/
@@ -126,7 +131,7 @@ fvm flutter test --update-goldens --tags golden
 
 Push a version tag (`git tag v1.2.3 && git push origin v1.2.3`) and the
 [release workflow](.github/workflows/release.yml) runs every check (secret
-scan, tests, 100% coverage, end-to-end on Linux, Android and macOS), builds
+scan, tests, 100% coverage, end-to-end on Android and macOS), builds
 signed obfuscated Android and iOS releases and attaches them to a GitHub
 release; uploading to the stores is a separate, manual step. One-time setup
 (signing keys, secrets): [`docs/releasing.md`](docs/releasing.md) and

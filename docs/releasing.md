@@ -10,21 +10,26 @@ How a release is made, what it checks, and the one-time setup. The workflow is
 3. The workflow runs, in order:
    - **checks**: the whole normal CI (secret scan of the full history,
      formatting, analysis, generated code up to date, tests, goldens, 100%
-     coverage for the app and every package, headless end-to-end on Linux);
+     coverage for the app and every package, end-to-end headless and on an
+     Android emulator);
    - **version**: the tag must equal the `pubspec.yaml` version
      (`tool/check_release_version.dart`);
-   - **e2e-android**, **e2e-macos**: the end-to-end flow on an Android emulator
-     and on macOS (native Liquid Glass controls);
-   - **android**: a signed, obfuscated app bundle (`tool/build_release.dart`),
-     R8-shrunk; symbols are uploaded to Sentry if its secrets are set;
-   - **ios**: a signed, obfuscated `.ipa`;
-   - **release**: both builds attached to a GitHub release with generated notes.
+   - **macos**: the end-to-end flow on macOS (native Liquid Glass controls), then
+     the obfuscated Mac app. It is not notarized, which needs a paid Apple
+     developer account, so macOS blocks its first start until you allow it;
+   - **android**: a signed, obfuscated APK to install by hand and an app bundle
+     for Google Play (`tool/build_release.dart`), R8-shrunk; symbols are uploaded to Sentry if its secrets are set;
+   - **ios**: a signed, obfuscated `.ipa`, only if iOS signing is set up (below);
+   - **release**: all builds attached to a GitHub release with generated notes.
 4. **Stores are not touched automatically.** To send the builds to TestFlight
    and the Google Play internal track, run the workflow by hand (Actions >
    Release > Run workflow) with *Upload* ticked. Play uploads land as a draft.
 
 Keep the obfuscation symbols (`android-symbols`, `ios-symbols` artifacts) for
 every shipped build: crash stack traces cannot be read without them.
+
+To build one yourself, Gradle needs Java 21 or later (Android Studio's own
+Java does, if Android Studio is up to date).
 
 ## One-time setup
 
@@ -33,6 +38,10 @@ every shipped build: crash stack traces cannot be read without them.
 ```bash
 fvm dart run tool/setup_release.dart android-keystore
 ```
+
+If it says there is no Java, use the one inside Android Studio: put
+`JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"` in
+front of the command.
 
 Creates `android/upload-keystore.jks` and `android/key.properties` (random
 passwords, never printed; both are gitignored) and prints the `gh secret set`
@@ -43,14 +52,17 @@ key).
 
 ### iOS signing
 
+Needs a paid Apple developer account. Until the repository variable
+`IOS_SIGNING` is `true`, releases have no iOS build.
+
 1. Create an *Apple Distribution* certificate and an *App Store* provisioning
-   profile for the production bundle id (`com.template.template` until you
-   rename the app).
+   profile for the production bundle id (`com.apoorva.visaworldmap`).
 2. Export the certificate as `.p12`. Base64 it with `base64 -i cert.p12`.
 3. Copy `ios/ExportOptions.plist.example` to `ios/ExportOptions.plist`, set your
    team id and the profile name, and commit it (it has no secrets).
 4. Store `IOS_CERTIFICATE_P12_BASE64`, `IOS_CERTIFICATE_PASSWORD` and
-   `IOS_PROVISIONING_PROFILE_BASE64` as secrets.
+   `IOS_PROVISIONING_PROFILE_BASE64` as secrets, then run
+   `gh variable set IOS_SIGNING --body true`.
 5. For TestFlight upload, create an App Store Connect API key and store
    `APP_STORE_CONNECT_KEY_ID`, `APP_STORE_CONNECT_ISSUER_ID` and
    `APP_STORE_CONNECT_API_KEY_BASE64` (the `.p8`, base64). The upload uses
@@ -79,11 +91,9 @@ and is redacted in the log. If one is real: revoke the secret first, then remove
 it from history. To allow a known false positive, add a `.gitleaks.toml`.
 Never put secrets in `config/*.json`: they are compiled into the app.
 
-## Not verified here
+## Not verified yet
 
-The workflows could not be run from the machine that wrote them (no GitHub
-Actions run, no JDK or Android SDK, no Apple signing identities). They follow
-each tool's documented usage, but expect to fix small things on the first run:
-do a dry run with a throwaway tag such as `v0.0.1-test` on a branch first
-(the version check will fail for it by design, which also proves the gate
-works), or run the workflow by hand.
+iOS signing, TestFlight and Google Play uploads have never run: there is no
+paid Apple developer account and no Play Console entry yet. Expect to fix small
+things on the first run. Try with the workflow by hand first (Actions > Release
+> Run workflow): it builds everything without making a GitHub release.

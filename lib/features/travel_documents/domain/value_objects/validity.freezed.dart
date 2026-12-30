@@ -15,9 +15,9 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$Validity {
 
-/// The day it was issued, when known.
- Option<CalendarDate> get issued;/// Its last day, when known.
- Option<CalendarDate> get expiry;
+/// The day it was issued.
+ CalendarDate get issued;/// Its last day.
+ CalendarDate get expiry;
 
 
 
@@ -54,10 +54,10 @@ class _Validity extends Validity {
   const _Validity({required this.issued, required this.expiry}): super._();
   
 
-/// The day it was issued, when known.
-@override final  Option<CalendarDate> issued;
-/// Its last day, when known.
-@override final  Option<CalendarDate> expiry;
+/// The day it was issued.
+@override final  CalendarDate issued;
+/// Its last day.
+@override final  CalendarDate expiry;
 
 
 

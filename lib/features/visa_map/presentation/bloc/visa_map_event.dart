@@ -13,6 +13,9 @@ sealed class VisaMapEvent with _$VisaMapEvent {
   /// Add [status] to the filter, or take it out.
   const factory filterToggled(AccessStatus status) = VisaMapFilterToggled;
 
+  /// Show every place again.
+  const factory filterCleared() = VisaMapFilterCleared;
+
   /// The app came back to the front: it may be another day by now.
   const factory resumed() = VisaMapResumed;
 }

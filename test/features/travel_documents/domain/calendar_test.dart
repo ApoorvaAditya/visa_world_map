@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
+import 'package:visa_world_map/features/travel_documents/domain/entities/travel_document.dart';
 import 'package:visa_world_map/features/travel_documents/domain/value_objects/calendar_date.dart';
 import 'package:visa_world_map/features/travel_documents/domain/value_objects/calendar_period.dart';
 import 'package:visa_world_map/features/travel_documents/domain/value_objects/validity.dart';
@@ -150,8 +151,26 @@ void main() {
       expect(visa.isValidOn(dateOf('2027-03-15')), isFalse);
     });
 
-    test('without a last day it always counts', () {
-      expect(passportOf('IND').isValidOn(dateOf('2099-01-01')), isTrue);
+    test('permanent residence does not end', () {
+      final permit = permanentPermitOf('CAN', issued: '2020-01-01');
+      expect(permit.issued, dateOf('2020-01-01'));
+      expect(permit.expiry, const None());
+      expect(permit.isValidOn(dateOf('2019-12-31')), isFalse);
+      expect(permit.isValidOn(dateOf('2999-01-01')), isTrue);
+    });
+
+    test('is listed by how long it lasts, without an end last', () {
+      final documents = [
+        permanentPermitOf('CAN'),
+        visaOf('USA', expiry: '2027-01-01'),
+        permanentPermitOf('USA'),
+        visaOf('GBR', expiry: '2030-01-01'),
+        passportOf('IND'),
+      ];
+      Iterable<String> issuers(Iterable<TravelDocument> documents) =>
+          documents.inOrder.map((document) => document.issuer.value);
+      expect(issuers(documents), ['IND', 'GBR', 'USA', 'CAN', 'USA']);
+      expect(issuers(documents.reversed), ['IND', 'GBR', 'USA', 'USA', 'CAN']);
     });
 
     test('counts from the day it was issued', () {
@@ -165,18 +184,18 @@ void main() {
     test('cannot end before it begins', () {
       expect(
         Validity.create(
-          issued: Some(dateOf('2027-03-02')),
-          expiry: Some(dateOf('2027-03-01')),
+          issued: dateOf('2027-03-02'),
+          expiry: dateOf('2027-03-01'),
         ).isLeft(),
         isTrue,
       );
       expect(
         validityOf(issued: '2027-03-01', expiry: '2027-03-01').issued,
-        Some(dateOf('2027-03-01')),
+        dateOf('2027-03-01'),
       );
     });
 
-    test('knows how much is left, with both days', () {
+    test('knows how much is left', () {
       final tenDays = validityOf(issued: '2027-03-01', expiry: '2027-03-10');
       for (final (day, share) in [
         ('2027-02-01', 1.0),
@@ -186,14 +205,7 @@ void main() {
         ('2027-03-11', 0.0),
         ('2027-04-01', 0.0),
       ]) {
-        expect(tenDays.shareLeftOn(dateOf(day)), Some(share), reason: day);
-      }
-      for (final half in [
-        Validity.unknown,
-        validityOf(issued: '2027-03-01'),
-        validityOf(expiry: '2027-03-01'),
-      ]) {
-        expect(half.shareLeftOn(dateOf('2027-03-01')), const None());
+        expect(tenDays.shareLeftOn(dateOf(day)), share, reason: day);
       }
     });
   });

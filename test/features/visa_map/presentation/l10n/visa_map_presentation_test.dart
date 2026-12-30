@@ -4,6 +4,7 @@ import 'package:fpdart/fpdart.dart' hide State;
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:visa_world_map/features/places/presentation/l10n/place_names.dart';
+import 'package:visa_world_map/features/travel_documents/domain/entities/travel_document.dart';
 import 'package:visa_world_map/features/travel_documents/domain/failures/travel_documents_failure.dart';
 import 'package:visa_world_map/features/travel_documents/domain/value_objects/calendar_date.dart';
 import 'package:visa_world_map/features/visa_map/domain/entities/place_access.dart';
@@ -249,6 +250,25 @@ void main() {
           .reason,
       AccessStatus.embassy.label(l10n),
     );
+  });
+
+  test('two passports of one country are named once', () {
+    final names = PlaceNames(const Locale('en'));
+    final first = passportOf('IND', expiry: '2027-06-30');
+    final second = Passport(
+      id: idOf('second passport'),
+      issuer: first.issuer,
+      validity: first.validity,
+    );
+    final entry = TimelineEntry.noPassport(
+      date: dateOf('2027-07-01'),
+      expired: NonEmptyList.of(first, [second]),
+    );
+
+    expect(entry.reasonLabels(l10n, names, isPast: false), [
+      'Your India passport is no longer valid',
+    ]);
+    expect(entry.linesFor(placeOf('MEX'), l10n, names), hasLength(1));
   });
 
   test('every status reads as a sentence of its own', () {

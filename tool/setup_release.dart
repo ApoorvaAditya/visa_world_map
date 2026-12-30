@@ -152,9 +152,7 @@ Future<void> _androidKeystore(List<String> args) async {
   final flags = _flags(args);
   final out = flags['out'] ?? 'android';
   final alias = validAlias(flags['alias'] ?? 'upload');
-  final dname = validDname(
-    flags['dname'] ?? 'CN=Android Upload, O=Template, C=US',
-  );
+  final dname = validDname(flags['dname'] ?? 'CN=Visado');
   final problems = [
     ?alias.getLeft().toNullable(),
     ?dname.getLeft().toNullable(),

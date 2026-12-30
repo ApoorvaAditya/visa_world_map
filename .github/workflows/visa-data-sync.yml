@@ -1,0 +1,110 @@
+name: Visa data sync
+
+# Weekly: checks the Wikipedia page behind each file in assets/data/passports/
+# and, when one has a new revision, rebuilds it with tool/data/build_passport.py
+# and opens a pull request. Nothing is pushed to main: every change waits for a
+# review. Free: GitHub's runner, Wikipedia's API and a small local model.
+on:
+  schedule:
+    - cron: "0 14 * * 1" # Mondays 14:00 UTC
+  workflow_dispatch:
+    inputs:
+      force:
+        description: Rebuild every passport, even if its page has not changed
+        type: boolean
+        default: false
+  # A pull request that changes the sync or the data runs it once against the
+  # live page, without opening a data pull request: the run is the check.
+  pull_request:
+    paths:
+      - .github/workflows/visa-data-sync.yml
+      - tool/data/**
+      - assets/data/countries.json
+      - assets/data/passports/**
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: visa-data-sync-${{ github.event_name }}
+  cancel-in-progress: false
+
+env:
+  OLLAMA_MODEL: qwen2.5:3b
+  FORCE: ${{ (inputs.force || github.event_name == 'pull_request') && '--force' || '' }}
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Script tests
+        run: python3 -I -m unittest discover -s tool/data -p "test_*.py"
+
+      - name: Check Wikipedia for new revisions
+        id: check
+        run: python3 -I tool/data/sync_passports.py check $FORCE
+
+      # The model is only set up when a page has a new revision.
+      - name: Restore the model
+        if: steps.check.outputs.changed == 'true'
+        uses: actions/cache@v4
+        with:
+          path: ~/.ollama/models
+          key: ollama-${{ env.OLLAMA_MODEL }}-v1
+
+      - name: Start Ollama
+        if: steps.check.outputs.changed == 'true'
+        run: |
+          curl -fsSL https://ollama.com/install.sh | sh
+          # Our own server, so that the cached ~/.ollama/models is used.
+          sudo systemctl stop ollama || true
+          nohup ollama serve > "$RUNNER_TEMP/ollama.log" 2>&1 &
+          for _ in $(seq 1 30); do
+            curl -sf http://127.0.0.1:11434/api/tags > /dev/null && break
+            sleep 2
+          done
+          ollama pull "$OLLAMA_MODEL"
+
+      - name: Rebuild the changed passports
+        id: update
+        if: steps.check.outputs.changed == 'true'
+        run: >-
+          python3 -I tool/data/sync_passports.py update $FORCE
+          --model "$OLLAMA_MODEL" --report "$RUNNER_TEMP/report.md"
+
+      - name: Open or update the pull request
+        if: steps.check.outputs.changed == 'true' && github.event_name != 'pull_request'
+        uses: peter-evans/create-pull-request@v7
+        with:
+          branch: visa-data-sync
+          base: main
+          delete-branch: true
+          add-paths: assets/data/passports/*.json
+          commit-message: "data: weekly Wikipedia sync of visa rules"
+          title: "data: weekly Wikipedia sync of visa rules"
+          body-path: ${{ runner.temp }}/report.md
+
+      - name: Keep what the test run made
+        if: steps.check.outputs.changed == 'true' && github.event_name == 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: visa-data-sync-test
+          path: |
+            ${{ runner.temp }}/report.md
+            assets/data/passports/*.json
+
+      # A page that the converter could not read keeps its old data; failing
+      # the run makes GitHub send an email about it.
+      - name: Fail if a page could not be converted
+        if: steps.update.outputs.failed != ''
+        run: |
+          echo "::error::Kept the old data for: ${{ steps.update.outputs.failed }}. See the run summary."
+          exit 1

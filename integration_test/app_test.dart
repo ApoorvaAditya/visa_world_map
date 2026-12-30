@@ -4,9 +4,9 @@ import '../test/e2e/app_flow.dart';
 
 /// End-to-end flow on a real device/desktop with real plugins.
 ///
-/// Run: `fvm flutter test integration_test -d macos` (or linux, windows,
-/// an emulator, a simulator). For a run without a window, see
-/// `test/e2e/app_flow_headless_test.dart`.
+/// Run: `fvm flutter test integration_test -d macos` (or an emulator or a
+/// simulator; Linux and Windows have no web view for the globe). For a run
+/// without a window, see `test/e2e/app_flow_headless_test.dart`.
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   defineAppFlowTest();

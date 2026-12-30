@@ -56,14 +56,14 @@ extension MapScenePatterns on MapScene {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( SceneToday value)?  today,TResult Function( SceneCountry value)?  country,TResult Function( SceneLater value)?  later,TResult Function( SceneWithVisa value)?  withVisa,TResult Function( SceneDocument value)?  document,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( SceneToday value)?  today,TResult Function( SceneCountry value)?  country,TResult Function( SceneLater value)?  later,TResult Function( SceneWithIdea value)?  withIdea,TResult Function( SceneDocument value)?  document,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case SceneToday() when today != null:
 return today(_that);case SceneCountry() when country != null:
 return country(_that);case SceneLater() when later != null:
-return later(_that);case SceneWithVisa() when withVisa != null:
-return withVisa(_that);case SceneDocument() when document != null:
+return later(_that);case SceneWithIdea() when withIdea != null:
+return withIdea(_that);case SceneDocument() when document != null:
 return document(_that);case _:
   return orElse();
 
@@ -82,14 +82,14 @@ return document(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( SceneToday value)  today,required TResult Function( SceneCountry value)  country,required TResult Function( SceneLater value)  later,required TResult Function( SceneWithVisa value)  withVisa,required TResult Function( SceneDocument value)  document,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( SceneToday value)  today,required TResult Function( SceneCountry value)  country,required TResult Function( SceneLater value)  later,required TResult Function( SceneWithIdea value)  withIdea,required TResult Function( SceneDocument value)  document,}){
 final _that = this;
 switch (_that) {
 case SceneToday():
 return today(_that);case SceneCountry():
 return country(_that);case SceneLater():
-return later(_that);case SceneWithVisa():
-return withVisa(_that);case SceneDocument():
+return later(_that);case SceneWithIdea():
+return withIdea(_that);case SceneDocument():
 return document(_that);}
 }
 /// A variant of `map` that fallback to returning `null`.
@@ -104,14 +104,14 @@ return document(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( SceneToday value)?  today,TResult? Function( SceneCountry value)?  country,TResult? Function( SceneLater value)?  later,TResult? Function( SceneWithVisa value)?  withVisa,TResult? Function( SceneDocument value)?  document,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( SceneToday value)?  today,TResult? Function( SceneCountry value)?  country,TResult? Function( SceneLater value)?  later,TResult? Function( SceneWithIdea value)?  withIdea,TResult? Function( SceneDocument value)?  document,}){
 final _that = this;
 switch (_that) {
 case SceneToday() when today != null:
 return today(_that);case SceneCountry() when country != null:
 return country(_that);case SceneLater() when later != null:
-return later(_that);case SceneWithVisa() when withVisa != null:
-return withVisa(_that);case SceneDocument() when document != null:
+return later(_that);case SceneWithIdea() when withIdea != null:
+return withIdea(_that);case SceneDocument() when document != null:
 return document(_that);case _:
   return null;
 
@@ -129,13 +129,13 @@ return document(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  today,TResult Function( PlaceCode code)?  country,TResult Function( CalendarDate date)?  later,TResult Function( Issuer issuer)?  withVisa,TResult Function( UniqueId id)?  document,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  today,TResult Function( PlaceCode code)?  country,TResult Function( CalendarDate date)?  later,TResult Function( IdeaKind kind,  Issuer issuer)?  withIdea,TResult Function( UniqueId id)?  document,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case SceneToday() when today != null:
 return today();case SceneCountry() when country != null:
 return country(_that.code);case SceneLater() when later != null:
-return later(_that.date);case SceneWithVisa() when withVisa != null:
-return withVisa(_that.issuer);case SceneDocument() when document != null:
+return later(_that.date);case SceneWithIdea() when withIdea != null:
+return withIdea(_that.kind,_that.issuer);case SceneDocument() when document != null:
 return document(_that.id);case _:
   return orElse();
 
@@ -154,13 +154,13 @@ return document(_that.id);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  today,required TResult Function( PlaceCode code)  country,required TResult Function( CalendarDate date)  later,required TResult Function( Issuer issuer)  withVisa,required TResult Function( UniqueId id)  document,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  today,required TResult Function( PlaceCode code)  country,required TResult Function( CalendarDate date)  later,required TResult Function( IdeaKind kind,  Issuer issuer)  withIdea,required TResult Function( UniqueId id)  document,}) {final _that = this;
 switch (_that) {
 case SceneToday():
 return today();case SceneCountry():
 return country(_that.code);case SceneLater():
-return later(_that.date);case SceneWithVisa():
-return withVisa(_that.issuer);case SceneDocument():
+return later(_that.date);case SceneWithIdea():
+return withIdea(_that.kind,_that.issuer);case SceneDocument():
 return document(_that.id);}
 }
 /// A variant of `when` that fallback to returning `null`
@@ -175,13 +175,13 @@ return document(_that.id);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  today,TResult? Function( PlaceCode code)?  country,TResult? Function( CalendarDate date)?  later,TResult? Function( Issuer issuer)?  withVisa,TResult? Function( UniqueId id)?  document,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  today,TResult? Function( PlaceCode code)?  country,TResult? Function( CalendarDate date)?  later,TResult? Function( IdeaKind kind,  Issuer issuer)?  withIdea,TResult? Function( UniqueId id)?  document,}) {final _that = this;
 switch (_that) {
 case SceneToday() when today != null:
 return today();case SceneCountry() when country != null:
 return country(_that.code);case SceneLater() when later != null:
-return later(_that.date);case SceneWithVisa() when withVisa != null:
-return withVisa(_that.issuer);case SceneDocument() when document != null:
+return later(_that.date);case SceneWithIdea() when withIdea != null:
+return withIdea(_that.kind,_that.issuer);case SceneDocument() when document != null:
 return document(_that.id);case _:
   return null;
 
@@ -361,45 +361,46 @@ as CalendarDate,
 /// @nodoc
 
 
-class SceneWithVisa implements MapScene {
-  const SceneWithVisa(this.issuer);
+class SceneWithIdea implements MapScene {
+  const SceneWithIdea(this.kind, this.issuer);
   
 
+ final  IdeaKind kind;
  final  Issuer issuer;
 
 /// Create a copy of MapScene
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
 @pragma('vm:prefer-inline')
-$SceneWithVisaCopyWith<SceneWithVisa> get copyWith => _$SceneWithVisaCopyWithImpl<SceneWithVisa>(this, _$identity);
+$SceneWithIdeaCopyWith<SceneWithIdea> get copyWith => _$SceneWithIdeaCopyWithImpl<SceneWithIdea>(this, _$identity);
 
 
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is SceneWithVisa&&(identical(other.issuer, issuer) || other.issuer == issuer));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is SceneWithIdea&&(identical(other.kind, kind) || other.kind == kind)&&(identical(other.issuer, issuer) || other.issuer == issuer));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,issuer);
+    return Object.hash(runtimeType,kind,issuer);
 }
 
 @override
 String toString() {
-    return 'MapScene.withVisa(issuer: $issuer)';
+    return 'MapScene.withIdea(kind: $kind, issuer: $issuer)';
 }
 
 
 }
 
 /// @nodoc
-abstract mixin class $SceneWithVisaCopyWith<$Res> implements $MapSceneCopyWith<$Res> {
-  factory $SceneWithVisaCopyWith(SceneWithVisa value, $Res Function(SceneWithVisa) _then) = _$SceneWithVisaCopyWithImpl;
+abstract mixin class $SceneWithIdeaCopyWith<$Res> implements $MapSceneCopyWith<$Res> {
+  factory $SceneWithIdeaCopyWith(SceneWithIdea value, $Res Function(SceneWithIdea) _then) = _$SceneWithIdeaCopyWithImpl;
 @useResult
 $Res call({
- Issuer issuer
+ IdeaKind kind, Issuer issuer
 });
 
 
@@ -407,18 +408,19 @@ $IssuerCopyWith<$Res> get issuer;
 
 }
 /// @nodoc
-class _$SceneWithVisaCopyWithImpl<$Res>
-    implements $SceneWithVisaCopyWith<$Res> {
-  _$SceneWithVisaCopyWithImpl(this._self, this._then);
+class _$SceneWithIdeaCopyWithImpl<$Res>
+    implements $SceneWithIdeaCopyWith<$Res> {
+  _$SceneWithIdeaCopyWithImpl(this._self, this._then);
 
-  final SceneWithVisa _self;
-  final $Res Function(SceneWithVisa) _then;
+  final SceneWithIdea _self;
+  final $Res Function(SceneWithIdea) _then;
 
 /// Create a copy of MapScene
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? issuer = null,}) {
-  return _then(SceneWithVisa(
-null == issuer ? _self.issuer : issuer // ignore: cast_nullable_to_non_nullable
+@pragma('vm:prefer-inline') $Res call({Object? kind = null,Object? issuer = null,}) {
+  return _then(SceneWithIdea(
+null == kind ? _self.kind : kind // ignore: cast_nullable_to_non_nullable
+as IdeaKind,null == issuer ? _self.issuer : issuer // ignore: cast_nullable_to_non_nullable
 as Issuer,
   ));
 }

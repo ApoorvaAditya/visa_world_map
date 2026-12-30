@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:visa_world_map/features/settings/domain/failures/settings_failure.dart';
 import 'package:visa_world_map/features/settings/domain/value_objects/app_language.dart';
+import 'package:visa_world_map/features/settings/domain/value_objects/haptics_preference.dart';
 import 'package:visa_world_map/features/settings/domain/value_objects/locale_preference.dart';
 import 'package:visa_world_map/features/settings/domain/value_objects/map_palette.dart';
 import 'package:visa_world_map/l10n/l10n.dart';
@@ -20,6 +21,15 @@ extension MapPalettePresentation on MapPalette {
     MapPalette.greenToBlue => l10n.settingsColorsGreenToBlue,
     MapPalette.greenToRed => l10n.settingsColorsGreenToRed,
     MapPalette.colorBlind => l10n.settingsColorsColorBlind,
+  };
+}
+
+/// Flutter-side mapping of [HapticsPreference].
+extension HapticsPreferencePresentation on HapticsPreference {
+  /// Localized label.
+  String label(AppLocalizations l10n) => switch (this) {
+    HapticsPreference.off => l10n.settingsHapticsOff,
+    HapticsPreference.system => l10n.settingsHapticsSystem,
   };
 }
 

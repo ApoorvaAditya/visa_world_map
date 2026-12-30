@@ -1,3 +1,5 @@
+import 'package:cupertino_native_better/cupertino_native_better.dart'
+    show PlatformVersion;
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -35,6 +37,17 @@ enum UiStyle {
       context.dependOnInheritedWidgetOfExactType<UiStyleOverride>()?.style ??
       forPlatform(Theme.of(context).platform);
 }
+
+/// Whether Apple's own controls are used: on iOS 26 and later, and on macOS.
+/// Otherwise the package draws flat ones, which need another size, and its tab
+/// bar does not fit where the floating one goes.
+bool get hasNativeControls =>
+    debugHasNativeControls ?? PlatformVersion.shouldUseNativeControls;
+
+/// Replaces [hasNativeControls] in tests, which would otherwise depend on the
+/// computer they run on.
+@visibleForTesting
+bool? debugHasNativeControls;
 
 /// Gives everything below it another style, such as the one of the web in a
 /// test.

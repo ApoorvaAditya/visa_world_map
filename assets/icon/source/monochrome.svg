@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+<defs><mask id="globe"><rect width="1024" height="1024" fill="#FFFFFF"/><g transform="rotate(-9 512 720)" fill="#000000"><path fill-rule="evenodd" d="M325 524a151 151 0 1 0 302 0a151 151 0 1 0 -302 0ZM363 524a113 113 0 1 0 226 0a113 113 0 1 0 -226 0Z"/><path fill-rule="evenodd" d="M397.6 524a78.4 151 0 1 0 156.8 0a78.4 151 0 1 0 -156.8 0ZM435.6 524a40.4 113 0 1 0 80.8 0a40.4 113 0 1 0 -80.8 0Z"/><path d="M344 505H608V543H344Z"/></g></mask><mask id="front"><rect width="1024" height="1024" fill="#FFFFFF"/><rect x="236" y="196" width="480" height="656" rx="84" transform="rotate(-9 512 720)" fill="#000000"/></mask></defs>
+<g transform="translate(-2 10)">
+<g opacity="0.5" mask="url(#front)"><rect x="318" y="168" width="480" height="656" rx="84" transform="rotate(13 512 720)" fill="#FFFFFF"/></g>
+<g mask="url(#globe)"><rect x="236" y="196" width="480" height="656" rx="84" transform="rotate(-9 512 720)" fill="#FFFFFF"/></g>
+</g>
+</svg>

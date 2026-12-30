@@ -1,21 +1,23 @@
-# App icons for every platform. PLACEHOLDER artwork (assets/icon/): replace
-# app_icon.png (1024x1024, opaque) and app_icon_foreground.png (1024x1024,
-# transparent, artwork inside the central 66%), then regenerate:
+# App icons of Android, web and Windows, from the pictures in assets/icon/.
+# iOS and macOS build theirs from assets/icon/AppIcon.icon (Icon Composer),
+# which has its own colours for dark, tinted and clear icons.
+# All of them are drawn from the SVG files in assets/icon/source/. After a
+# change, regenerate:
 #   fvm dart run flutter_launcher_icons
 # One icon set is shared by all flavors.
 flutter_launcher_icons:
   image_path: assets/icon/app_icon.png
   android: true
-  adaptive_icon_background: "#3F51B5"
+  adaptive_icon_background: assets/icon/app_icon_background.png
   adaptive_icon_foreground: assets/icon/app_icon_foreground.png
-  ios: true
-  remove_alpha_ios: true
+  adaptive_icon_monochrome: assets/icon/app_icon_monochrome.png
+  ios: false
   macos:
-    generate: true
+    generate: false
   windows:
     generate: true
     icon_size: 256
   web:
     generate: true
-    background_color: "#3F51B5"
-    theme_color: "#3F51B5"
+    background_color: "#000000"
+    theme_color: "#000000"

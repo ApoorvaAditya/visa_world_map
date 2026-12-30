@@ -49,16 +49,14 @@ abstract class MapView with _$MapView {
     required List<TravelDocument> documents,
     required CalendarDate today,
     Set<AccessStatus> filter = const {},
-  }) {
-    return MapView._internal(
-      data: data,
-      documents: documents,
-      today: today,
-      access: accessOn(today, documents, data.catalog),
-      timeline: buildTimeline(today, documents, data.catalog),
-      filter: _passportsOn(today, documents).isEmpty ? const {} : filter,
-    );
-  }
+  }) => MapView._internal(
+    data: data,
+    documents: documents,
+    today: today,
+    access: accessOn(today, documents, data.catalog),
+    timeline: buildTimeline(today, documents, data.catalog),
+    filter: _passportsOn(today, documents).isEmpty ? const {} : filter,
+  );
 
   static List<Passport> _passportsOn(
     CalendarDate date,
@@ -110,6 +108,18 @@ abstract class MapView with _$MapView {
         : {...filter, status},
   );
 
+  /// The same map with nothing filtered out.
+  MapView get unfiltered => filter.isEmpty
+      ? this
+      : MapView._internal(
+          data: data,
+          documents: documents,
+          today: today,
+          access: access,
+          timeline: timeline,
+          filter: const {},
+        );
+
   /// Everything known about places and rules.
   VisaCatalog get catalog => data.catalog;
 
@@ -122,8 +132,7 @@ abstract class MapView with _$MapView {
       ? const None()
       : [
               for (final passport in documents.whereType<Passport>())
-                if (passport.expiry case Some(value: final lastDay))
-                  (passport: passport, lastDay: lastDay),
+                (passport: passport, lastDay: passport.validity.expiry),
             ]
             .sortWith(
               (ended) => ended.lastDay,
@@ -134,6 +143,17 @@ abstract class MapView with _$MapView {
   /// Whether the filter lets [place] through.
   bool shows(PlaceCode place) =>
       filter.isEmpty || (access[place]?.groups.any(filter.contains) ?? false);
+
+  /// Whether the filter lets [entry] of the timeline through: whether it
+  /// changes a place in one of the groups, before or after.
+  bool showsEntry(TimelineEntry entry) =>
+      filter.isEmpty ||
+      entry.placeChanges.any(
+        (change) => {
+          ...change.before.groups,
+          ...change.after.groups,
+        }.any(filter.contains),
+      );
 
   /// How many places have an easiest way in that belongs to the group
   /// [status]. Every place counts once, so the numbers add up.
@@ -149,4 +169,7 @@ abstract class MapView with _$MapView {
   /// Places you can enter without an embassy visit.
   int get reachable =>
       access.values.where((answer) => answer.status.isReachable).length;
+
+  /// Which part of [total] is [reachable], from 0 to 1.
+  double get reachableShare => total == 0 ? 0 : reachable / total;
 }

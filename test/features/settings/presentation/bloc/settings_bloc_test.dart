@@ -4,10 +4,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:visa_world_map/features/settings/application/get_settings.dart';
+import 'package:visa_world_map/features/settings/application/update_haptics_preference.dart';
 import 'package:visa_world_map/features/settings/application/update_locale_preference.dart';
 import 'package:visa_world_map/features/settings/application/update_map_palette.dart';
 import 'package:visa_world_map/features/settings/domain/entities/app_settings.dart';
 import 'package:visa_world_map/features/settings/domain/failures/settings_failure.dart';
+import 'package:visa_world_map/features/settings/domain/value_objects/haptics_preference.dart';
 import 'package:visa_world_map/features/settings/domain/value_objects/map_palette.dart';
 import 'package:visa_world_map/features/settings/presentation/bloc/settings_bloc.dart';
 
@@ -17,12 +19,15 @@ class _MockGet extends Mock implements GetSettings;
 
 class _MockPalette extends Mock implements UpdateMapPalette;
 
+class _MockHaptics extends Mock implements UpdateHapticsPreference;
+
 class _MockLocale extends Mock implements UpdateLocalePreference;
 
 void main() {
   late _MockGet getSettings;
   late _MockLocale updateLocale;
   late _MockPalette updatePalette;
+  late _MockHaptics updateHaptics;
 
   final spanish = AppSettings.defaults.copyWith(locale: languageOf('es'));
 
@@ -30,10 +35,11 @@ void main() {
     getSettings = _MockGet();
     updateLocale = _MockLocale();
     updatePalette = _MockPalette();
+    updateHaptics = _MockHaptics();
   });
 
   SettingsBloc build() =>
-      SettingsBloc(getSettings, updateLocale, updatePalette);
+      SettingsBloc(getSettings, updateLocale, updatePalette, updateHaptics);
 
   blocTest<SettingsBloc, SettingsState>(
     'started emits the loaded settings',
@@ -79,6 +85,18 @@ void main() {
     seed: () => const SettingsState.ready(AppSettings.defaults),
     act: (bloc) =>
         bloc.add(const SettingsEvent.paletteChanged(MapPalette.colorBlind)),
+    expect: () => [SettingsState.ready(spanish)],
+  );
+
+  blocTest<SettingsBloc, SettingsState>(
+    'hapticsChanged emits the updated settings',
+    setUp: () =>
+        when(() => updateHaptics(HapticsPreference.system))
+            .thenAnswer((_) async => right(spanish)),
+    build: build,
+    seed: () => const SettingsState.ready(AppSettings.defaults),
+    act: (bloc) =>
+        bloc.add(const SettingsEvent.hapticsChanged(HapticsPreference.system)),
     expect: () => [SettingsState.ready(spanish)],
   );
 

@@ -9,8 +9,10 @@ import 'package:fpdart/fpdart.dart' hide State;
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:visa_world_map/app/app.dart';
+import 'package:visa_world_map/app/haptics_gate.dart';
 import 'package:visa_world_map/di/injection.dart';
 import 'package:visa_world_map/features/settings/domain/entities/app_settings.dart';
+import 'package:visa_world_map/features/settings/domain/value_objects/haptics_preference.dart';
 import 'package:visa_world_map/features/settings/domain/value_objects/map_palette.dart';
 import 'package:visa_world_map/features/settings/presentation/bloc/settings_bloc.dart';
 import 'package:visa_world_map/features/travel_documents/presentation/bloc/travel_documents_bloc.dart';
@@ -114,7 +116,10 @@ void main() {
   testWidgets('applies the saved language and colours', (tester) async {
     when(() => settingsBloc.state).thenReturn(
       SettingsState.ready(
-        AppSettings(locale: languageOf('es'), palette: MapPalette.colorBlind),
+        AppSettings.defaults.copyWith(
+          locale: languageOf('es'),
+          palette: MapPalette.colorBlind,
+        ),
       ),
     );
     await tester.pumpWidget(const App());
@@ -127,5 +132,28 @@ void main() {
     await tester.pumpAndSettle();
     expect(tabNamed('Países'), findsOneWidget);
     expect(find.byType(AccessBar), findsOneWidget);
+  });
+
+  testWidgets('vibrates only if the user wants it', (tester) async {
+    addTearDown(() => HapticsGate.isOpen = false);
+    final states = StreamController<SettingsState>();
+    addTearDown(states.close);
+    whenListen(
+      settingsBloc,
+      states.stream,
+      initialState: const SettingsState.ready(AppSettings.defaults),
+    );
+    await tester.pumpWidget(const App());
+    await tester.pump();
+    for (final (haptics, isOpen) in [
+      (HapticsPreference.system, true),
+      (HapticsPreference.off, false),
+    ]) {
+      states.add(
+        SettingsState.ready(AppSettings.defaults.copyWith(haptics: haptics)),
+      );
+      await tester.pumpAndSettle();
+      expect(HapticsGate.isOpen, isOpen);
+    }
   });
 }

@@ -26,6 +26,10 @@ Short records of the decisions this template is built on: what the situation was
 | 20 | [Visa advice is the map with one more visa](0020-visa-advice-is-the-map-with-one-more-visa.md) |
 | 21 | [Every page is a drawer over the map](0021-every-page-is-a-drawer-over-the-map.md) |
 | 22 | [Only the cross closes a page](0022-only-the-cross-closes-a-page.md) |
+| 23 | [Countries change colour together](0023-countries-change-colour-together.md) |
+| 24 | [Say what a visa is the best at](0024-say-what-a-visa-is-the-best-at.md) |
+| 25 | [Residence permits in the plan](0025-residence-permits-in-the-plan.md) |
+| 26 | [The visa data is checked every week](0026-the-visa-data-is-checked-every-week.md) |
 
 ## Adding one
 

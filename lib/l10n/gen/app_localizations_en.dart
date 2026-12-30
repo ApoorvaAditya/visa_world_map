@@ -10,7 +10,7 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appTitle => 'Visa World Map';
+  String get appTitle => 'Visado';
 
   @override
   String get loadingSemanticLabel => 'Loading';
@@ -109,6 +109,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsLanguageSystem => 'System Default';
 
   @override
+  String get settingsHapticsSection => 'Haptics';
+
+  @override
+  String get settingsHapticsOff => 'Off';
+
+  @override
+  String get settingsHapticsSystem => 'System Default';
+
+  @override
   String get settingsErrorStorage =>
       'Couldn\'t save your settings. Please try again.';
 
@@ -179,8 +188,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tabTimeline => 'Timeline';
 
   @override
-  String headlineReachable(int count, int total) {
-    return '$count of $total places are visa-free, on arrival or online';
+  String headlineReachable(int count, int total, double share) {
+    final intl.NumberFormat shareNumberFormat =
+        intl.NumberFormat.percentPattern(localeName);
+    final String shareString = shareNumberFormat.format(share);
+
+    return '$count of $total places, $shareString, are visa-free, on arrival or online';
   }
 
   @override
@@ -193,8 +206,12 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String headlineTotal(int total) {
-    return 'of $total places';
+  String headlineTotal(int total, double share) {
+    final intl.NumberFormat shareNumberFormat =
+        intl.NumberFormat.percentPattern(localeName);
+    final String shareString = shareNumberFormat.format(share);
+
+    return 'of $total places ($shareString)';
   }
 
   @override
@@ -342,6 +359,51 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get filterLabel => 'Filter by how you get in';
+
+  @override
+  String get filterClear => 'Show all places';
+
+  @override
+  String get scrubberLabel => 'Day on the map';
+
+  @override
+  String get scrubberToday => 'Back to today';
+
+  @override
+  String get scrubberIsToday => 'Today';
+
+  @override
+  String scrubberPlaces(int count, int total) {
+    return '$count of $total places';
+  }
+
+  @override
+  String scrubberMore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count more than today',
+      one: '1 more than today',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String scrubberFewer(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count fewer than today',
+      one: '1 fewer than today',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get scrubberSame => 'Same as today';
+
+  @override
   String listOr(String first, String last) {
     return '$first or $last';
   }
@@ -439,6 +501,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get changesTitle => 'What will change';
 
   @override
+  String get pastTitle => 'Past access';
+
+  @override
+  String pastPeriod(String from, String until) {
+    return '$from to $until';
+  }
+
+  @override
   String get closeButtonLabel => 'Close';
 
   @override
@@ -452,6 +522,17 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get documentsEmpty =>
       'Add your passports, visas and residence permits. They stay on this device.';
+
+  @override
+  String get documentsValid => 'Valid';
+
+  @override
+  String get documentsExpired => 'Expired';
+
+  @override
+  String documentEnded(String kind, String date) {
+    return '$kind, ended $date';
+  }
 
   @override
   String get addDocument => 'Add document';
@@ -617,7 +698,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get timelineEmpty =>
-      'Nothing changes from here. Add expiry dates to your documents to see what you will lose, and when.';
+      'Nothing changes from here. Add a valid passport to see what you will gain or lose, and when.';
 
   @override
   String timelineIn(int count) {
@@ -753,13 +834,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get visaWithoutChanges => 'This visa opens nothing new for you.';
 
   @override
+  String get permitWithoutChanges =>
+      'This residence permit opens nothing new for you.';
+
+  @override
+  String mapWithPermitCountry(String country) {
+    return 'With $country permit';
+  }
+
+  @override
+  String mapWithPermitZone(String zone) {
+    return 'With $zone permit';
+  }
+
+  @override
   String mapWithVisaCountry(String country) {
-    return 'If you had the $country visa';
+    return 'With $country visa';
   }
 
   @override
   String mapWithVisaZone(String zone) {
-    return 'If you had the $zone visa';
+    return 'With $zone visa';
   }
 
   @override
@@ -812,6 +907,16 @@ class AppLocalizationsEn extends AppLocalizations {
       'Borders are simplified and take no position on disputes.';
 
   @override
+  String get aboutReadingSection => 'Further reading';
+
+  @override
+  String get aboutCitizenship => 'Multiple citizenship';
+
+  @override
+  String get aboutCitizenshipSource =>
+      'Wikipedia: which countries let you hold more than one citizenship.';
+
+  @override
   String get linkError => 'The link couldn\'t be opened.';
 
   @override
@@ -822,19 +927,43 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tabPlan => 'Plan';
 
   @override
-  String get planTitle => 'Your next passport or visa';
+  String get planTitle => 'Plan';
+
+  @override
+  String get planSubtitle => 'Your next passport, visa or permit';
 
   @override
   String get planNoPassport =>
-      'Add your passport to see which visa would open the most places.';
+      'Add your passport to see which visa or residence permit would open the most places.';
 
   @override
   String get planEmpty =>
-      'No other visa opens more than the country it is for.';
+      'No other visa or residence permit opens more than the country it is for.';
 
   @override
   String get planAssumption =>
-      'This counts multiple-entry visas that are valid for long enough. It doesn\'t know what a visa costs, or whether you would get it.';
+      'This counts multiple-entry visas and temporary residence permits that are valid for long enough. It doesn\'t know what they cost, or whether you would get them.';
+
+  @override
+  String planPermitCountry(String country) {
+    return '$country permit';
+  }
+
+  @override
+  String planPermitZone(String zone) {
+    return '$zone permit';
+  }
+
+  @override
+  String planPermanent(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count new places with permanent residence',
+      one: '1 new place with permanent residence',
+    );
+    return '$_temp0';
+  }
 
   @override
   String planVisaCountry(String country) {
@@ -928,7 +1057,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get compareBest => 'Best choice';
+  String get compareEasiest => 'Easiest';
+
+  @override
+  String get compareOpensMost => 'Opens the most';
 
   @override
   String compareEntry(String entry) {
@@ -1001,6 +1133,53 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String impactBanner(String document) {
     return 'Where your $document helps';
+  }
+
+  @override
+  String impactPast(String date) {
+    return 'On $date, its last day, this is what it did for you.';
+  }
+
+  @override
+  String get impactPastNone =>
+      'Even on its last day, it made no difference to where you could go.';
+
+  @override
+  String impactOpened(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Opened $count places',
+      one: 'Opened 1 place',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String impactEased(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Made $count places easier',
+      one: 'Made 1 place easier',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String impactStayed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Changed how long you could stay in $count places',
+      one: 'Changed how long you could stay in 1 place',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String impactBannerPast(String document) {
+    return 'Where your $document helped';
   }
 
   @override
@@ -1153,7 +1332,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get wayHome => 'You are a passport holder';
+  String get wayHome => 'Passport holder';
 
   @override
   String timelineOpened(int count) {

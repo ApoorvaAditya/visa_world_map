@@ -56,13 +56,14 @@ extension VisaMapEventPatterns on VisaMapEvent {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( VisaMapStarted value)?  started,TResult Function( VisaMapDocumentsChanged value)?  documentsChanged,TResult Function( VisaMapFilterToggled value)?  filterToggled,TResult Function( VisaMapResumed value)?  resumed,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( VisaMapStarted value)?  started,TResult Function( VisaMapDocumentsChanged value)?  documentsChanged,TResult Function( VisaMapFilterToggled value)?  filterToggled,TResult Function( VisaMapFilterCleared value)?  filterCleared,TResult Function( VisaMapResumed value)?  resumed,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case VisaMapStarted() when started != null:
 return started(_that);case VisaMapDocumentsChanged() when documentsChanged != null:
 return documentsChanged(_that);case VisaMapFilterToggled() when filterToggled != null:
-return filterToggled(_that);case VisaMapResumed() when resumed != null:
+return filterToggled(_that);case VisaMapFilterCleared() when filterCleared != null:
+return filterCleared(_that);case VisaMapResumed() when resumed != null:
 return resumed(_that);case _:
   return orElse();
 
@@ -81,13 +82,14 @@ return resumed(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( VisaMapStarted value)  started,required TResult Function( VisaMapDocumentsChanged value)  documentsChanged,required TResult Function( VisaMapFilterToggled value)  filterToggled,required TResult Function( VisaMapResumed value)  resumed,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( VisaMapStarted value)  started,required TResult Function( VisaMapDocumentsChanged value)  documentsChanged,required TResult Function( VisaMapFilterToggled value)  filterToggled,required TResult Function( VisaMapFilterCleared value)  filterCleared,required TResult Function( VisaMapResumed value)  resumed,}){
 final _that = this;
 switch (_that) {
 case VisaMapStarted():
 return started(_that);case VisaMapDocumentsChanged():
 return documentsChanged(_that);case VisaMapFilterToggled():
-return filterToggled(_that);case VisaMapResumed():
+return filterToggled(_that);case VisaMapFilterCleared():
+return filterCleared(_that);case VisaMapResumed():
 return resumed(_that);}
 }
 /// A variant of `map` that fallback to returning `null`.
@@ -102,13 +104,14 @@ return resumed(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( VisaMapStarted value)?  started,TResult? Function( VisaMapDocumentsChanged value)?  documentsChanged,TResult? Function( VisaMapFilterToggled value)?  filterToggled,TResult? Function( VisaMapResumed value)?  resumed,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( VisaMapStarted value)?  started,TResult? Function( VisaMapDocumentsChanged value)?  documentsChanged,TResult? Function( VisaMapFilterToggled value)?  filterToggled,TResult? Function( VisaMapFilterCleared value)?  filterCleared,TResult? Function( VisaMapResumed value)?  resumed,}){
 final _that = this;
 switch (_that) {
 case VisaMapStarted() when started != null:
 return started(_that);case VisaMapDocumentsChanged() when documentsChanged != null:
 return documentsChanged(_that);case VisaMapFilterToggled() when filterToggled != null:
-return filterToggled(_that);case VisaMapResumed() when resumed != null:
+return filterToggled(_that);case VisaMapFilterCleared() when filterCleared != null:
+return filterCleared(_that);case VisaMapResumed() when resumed != null:
 return resumed(_that);case _:
   return null;
 
@@ -126,12 +129,13 @@ return resumed(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  started,TResult Function( List<TravelDocument> documents)?  documentsChanged,TResult Function( AccessStatus status)?  filterToggled,TResult Function()?  resumed,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  started,TResult Function( List<TravelDocument> documents)?  documentsChanged,TResult Function( AccessStatus status)?  filterToggled,TResult Function()?  filterCleared,TResult Function()?  resumed,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case VisaMapStarted() when started != null:
 return started();case VisaMapDocumentsChanged() when documentsChanged != null:
 return documentsChanged(_that.documents);case VisaMapFilterToggled() when filterToggled != null:
-return filterToggled(_that.status);case VisaMapResumed() when resumed != null:
+return filterToggled(_that.status);case VisaMapFilterCleared() when filterCleared != null:
+return filterCleared();case VisaMapResumed() when resumed != null:
 return resumed();case _:
   return orElse();
 
@@ -150,12 +154,13 @@ return resumed();case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  started,required TResult Function( List<TravelDocument> documents)  documentsChanged,required TResult Function( AccessStatus status)  filterToggled,required TResult Function()  resumed,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  started,required TResult Function( List<TravelDocument> documents)  documentsChanged,required TResult Function( AccessStatus status)  filterToggled,required TResult Function()  filterCleared,required TResult Function()  resumed,}) {final _that = this;
 switch (_that) {
 case VisaMapStarted():
 return started();case VisaMapDocumentsChanged():
 return documentsChanged(_that.documents);case VisaMapFilterToggled():
-return filterToggled(_that.status);case VisaMapResumed():
+return filterToggled(_that.status);case VisaMapFilterCleared():
+return filterCleared();case VisaMapResumed():
 return resumed();}
 }
 /// A variant of `when` that fallback to returning `null`
@@ -170,12 +175,13 @@ return resumed();}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  started,TResult? Function( List<TravelDocument> documents)?  documentsChanged,TResult? Function( AccessStatus status)?  filterToggled,TResult? Function()?  resumed,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  started,TResult? Function( List<TravelDocument> documents)?  documentsChanged,TResult? Function( AccessStatus status)?  filterToggled,TResult? Function()?  filterCleared,TResult? Function()?  resumed,}) {final _that = this;
 switch (_that) {
 case VisaMapStarted() when started != null:
 return started();case VisaMapDocumentsChanged() when documentsChanged != null:
 return documentsChanged(_that.documents);case VisaMapFilterToggled() when filterToggled != null:
-return filterToggled(_that.status);case VisaMapResumed() when resumed != null:
+return filterToggled(_that.status);case VisaMapFilterCleared() when filterCleared != null:
+return filterCleared();case VisaMapResumed() when resumed != null:
 return resumed();case _:
   return null;
 
@@ -357,6 +363,38 @@ as AccessStatus,
 
 
 }
+
+/// @nodoc
+
+
+class VisaMapFilterCleared implements VisaMapEvent {
+  const VisaMapFilterCleared();
+  
+
+
+
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is VisaMapFilterCleared);
+}
+
+
+@override
+int get hashCode => runtimeType.hashCode;
+
+@override
+String toString() {
+    return 'VisaMapEvent.filterCleared()';
+}
+
+
+}
+
+
+
 
 /// @nodoc
 

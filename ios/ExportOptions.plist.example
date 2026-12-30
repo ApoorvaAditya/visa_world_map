@@ -19,7 +19,7 @@
   <key>provisioningProfiles</key>
   <dict>
     <!-- bundle id of the production flavor -> name of its App Store profile -->
-    <key>com.template.template</key>
+    <key>com.apoorva.visaworldmap</key>
     <string>YOUR_APP_STORE_PROFILE_NAME</string>
   </dict>
   <key>uploadSymbols</key>

@@ -39,3 +39,8 @@ $DART analyze --fatal-infos || {
   echo "pre-commit: the analyzer found problems (see above)." >&2
   exit 1
 }
+
+$DART run bloc_tools:bloc lint . || {
+  echo "pre-commit: the bloc linter found problems (see above)." >&2
+  exit 1
+}

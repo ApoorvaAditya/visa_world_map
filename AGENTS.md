@@ -1,4 +1,4 @@
-# Visa World Map AI Agent Guidelines
+# Visado AI Agent Guidelines
 
 World map of where your passports, visas and residence permits let you go.
 Built from the Flutter template, following Domain-Driven Design (Resocoder style) with Clean
@@ -19,7 +19,8 @@ The repo is a **pub workspace**: the app at the root plus packages in
 ```
 ├── lib/                       # the app (see below)
 ├── packages/
-│   └── app_core/              # shared kernel: pure Dart interfaces & types
+│   ├── app_core/              # shared kernel: pure Dart interfaces & types
+│   └── world_globe/           # Apple's globe with coloured land (Swift, ADR 0023)
 ├── config/<env>.json          # build-time config per environment
 ├── flavorizr.yaml             # native flavors (Android, iOS, macOS)
 ├── integration_test/          # device entry point of the end-to-end flow
@@ -31,7 +32,7 @@ The repo is a **pub workspace**: the app at the root plus packages in
 ├── docs/                      # architecture.md (diagrams), adr/ (decisions)
 ├── .githooks/pre-commit       # format + analyze (opt in: tool/install_hooks.dart)
 ├── mason.yaml, flutter_native_splash.yaml, l10n.yaml
-└── .github/                   # workflows (ci, release) and dependabot.yml
+└── .github/                   # workflows (ci, release, visa-data-sync), dependabot.yml
 ```
 
 The app uses two optional capability packages in `packages/`: `app_responsive`
@@ -45,6 +46,10 @@ app-registered settings interface; each package's README says which), then run
 build_runner. Packages bundle no vendor backend for analytics or flags: the
 app supplies an adapter behind the interface. Each package has its own README
 and is held to 100% coverage by `tool/check_packages.dart`.
+
+`world_globe` is a Flutter plugin, not a micro-package. Only `apple_globe.dart`
+imports it. After changing how its Swift code paints, run
+`packages/world_globe/tool/check_painting.sh` (needs a Mac).
 
 ### `packages/app_core` (pure Dart, no Flutter)
 
@@ -90,8 +95,8 @@ Features: `visa_map` (map, countries, timeline, plan), `travel_documents` (the
 user's passports, visas and permits), `places` (codes, names and flags) and
 `settings` (map colours and language, consumed by the `App` root). Visa rules
 and map shapes are assets made by `tool/data/`; `accessOn` is the only code
-that decides how you get into a country (ADR 0017), also for a visa the user
-could get (`visa_advice.dart`, ADR 0020).
+that decides how you get into a country (ADR 0017), also for a visa
+or permit the user could get (`visa_advice.dart`, ADR 0020).
 
 ## Layers
 
@@ -469,7 +474,7 @@ in a browser); Android gets Material (ADR 0021).
   follow Reduce Transparency by themselves; Android and web get a lookalike
   (ADR 0019). The globe is `WorldMap`: `AppleGlobe` on
   Apple platforms, `WebGlobe` with the page in `assets/globe/` elsewhere
-  (ADR 0018). Buttons that lie on the drawer are plain
+  (ADR 0018, 0023). Buttons that lie on the drawer are plain
   `FilledButton`/`TextButton`: a native view would show its edge there.
 - Every page is a drawer over the map (ADR 0021). Routes return a
   `DrawerPage`; without a route of its own, use `showDrawer`. `DrawerTitleBar`
@@ -637,8 +642,10 @@ in a browser); Android gets Material (ADR 0021).
 
 ### 15. Doc comments, imports, analysis
 
-- Lints: `very_good_analysis` plus strict analyzer modes. `dart analyze
-  --fatal-infos` must be clean.
+- Lints: `very_good_analysis`, strict analyzer modes, and almost every other
+  rule of Dart (`analysis/strict.yaml` names the few that are off, and why).
+  `dart analyze --fatal-infos` and `dart run bloc_tools:bloc lint .` must be
+  clean.
 - Public APIs have `///` docs. Wrap generic types and code in backticks:
   `` `Either<Failure, T>` `` (bare angle brackets are parsed as HTML).
 - `package:` imports only. Sort pubspec dependencies alphabetically.
@@ -655,6 +662,7 @@ in a browser); Android gets Material (ADR 0021).
 fvm dart format lib test integration_test packages tool
 fvm dart fix --apply
 fvm dart analyze --fatal-infos
+fvm dart run bloc_tools:bloc lint .
 fvm flutter test
 (cd packages/app_core && fvm dart test)
 ```
@@ -699,8 +707,8 @@ cases in its UI.
 - The end-to-end flow is defined once (`defineAppFlowTest`) and run two ways:
   headless as part of `fvm flutter test` (no window, no device; the OS
   plugins are stubbed in `test/e2e/headless_platform.dart`), and on a device
-  with `fvm flutter test integration_test -d macos` (or linux, windows, a
-  simulator) for native Liquid Glass controls and real plugins. Both need the
+  with `fvm flutter test integration_test -d macos` (or a simulator or
+  emulator; Linux and Windows have no web view for the globe) for native Liquid Glass controls and real plugins. Both need the
   live `IntegrationTestWidgetsFlutterBinding` (real disk I/O). Real I/O isn't
   awaited by `pumpAndSettle`: use the `pumpUntil`/`pumpUntilFound` helpers;
   use `pumpAndSettle` after navigation. Web integration tests are not
@@ -750,11 +758,17 @@ a package that is still used. Update the package list above afterwards.
 
 **Native flavors**: `fvm dart run flutter_flavorizr --force` after editing
 `flavorizr.yaml` (only native steps are enabled). **Release builds**:
-`tool/build_release.dart` (see rule 7). **App icon**: replace the placeholder
-`assets/icon/app_icon*.png`, then `fvm dart run flutter_launcher_icons`.
+`tool/build_release.dart` (see rule 7).
 
-**Splash screen**: `flutter_native_splash.yaml` (black, like the
-space around the globe). Regenerate with
+**App icon**: two passports, drawn in `assets/icon/source/*.svg`. iOS and
+macOS build theirs from `assets/icon/AppIcon.icon` (open it with Icon Composer),
+which has colours for light, dark, tinted and clear icons. Its layers must have
+no strokes: iOS fills them. Android, web and Windows use
+`assets/icon/app_icon*.png`; after a change run
+`fvm dart run flutter_launcher_icons`.
+
+**Splash screen**: `flutter_native_splash.yaml` (the passports on
+black, like the space around the globe). Regenerate with
 `fvm dart run flutter_native_splash:create` after changing it.
 
 ## Releases (`.github/workflows/release.yml`, `docs/releasing.md`)
@@ -772,11 +786,18 @@ secrets. Keep the symbol artifacts of every shipped build.
 - **verify** (every push/PR): stale-codegen check, format, analyze,
   `tool/check_packages.dart` (`app_core` and every package at 100%), app tests
   incl. goldens and headless e2e, 100% coverage gate.
-- **integration**: Linux desktop under xvfb (the device run of the flow).
+- **integration**: an Android emulator (the device run of the flow).
   The headless run is part of **verify**.
 - **build** (main only): web, Android (debug APK: a release build needs the
   signing key), Linux, Windows, macOS, iOS (no codesign) with
   `config/production.json` and `--flavor production` where flavors exist.
+
+## Visa data sync (`.github/workflows/visa-data-sync.yml`)
+
+Mondays, and by hand: checks the Wikipedia revision of each passport, rebuilds
+a changed one with `tool/data/build_passport.py` and opens a pull request on
+`visa-data-sync` (never a push to `main`). A page the converter cannot read
+keeps its old data and fails the run. See `tool/data/README.md` and ADR 0026.
 
 ## References
 

@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
 import 'package:intl/intl.dart' as intl;
 
 import 'app_localizations_en.dart';
@@ -78,8 +78,7 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -87,9 +86,7 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -101,7 +98,7 @@ abstract class AppLocalizations {
   /// Application name shown in the OS task switcher and browser tab.
   ///
   /// In en, this message translates to:
-  /// **'Visa World Map'**
+  /// **'Visado'**
   String get appTitle;
 
   /// Screen reader label for loading indicators.
@@ -272,6 +269,24 @@ abstract class AppLocalizations {
   /// **'System Default'**
   String get settingsLanguageSystem;
 
+  /// Name of the setting for vibration when something is touched.
+  ///
+  /// In en, this message translates to:
+  /// **'Haptics'**
+  String get settingsHapticsSection;
+
+  /// Vibration option, the default: the app never vibrates.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get settingsHapticsOff;
+
+  /// Vibration option that follows the OS.
+  ///
+  /// In en, this message translates to:
+  /// **'System Default'**
+  String get settingsHapticsSystem;
+
   /// Shown when settings cannot be read or written.
   ///
   /// In en, this message translates to:
@@ -407,8 +422,8 @@ abstract class AppLocalizations {
   /// The most important number: places you can enter without going to an embassy first. For screen readers.
   ///
   /// In en, this message translates to:
-  /// **'{count} of {total} places are visa-free, on arrival or online'**
-  String headlineReachable(int count, int total);
+  /// **'{count} of {total} places, {share}, are visa-free, on arrival or online'**
+  String headlineReachable(int count, int total, double share);
 
   /// A number on its own, such as how many places there are.
   ///
@@ -416,11 +431,11 @@ abstract class AppLocalizations {
   /// **'{value}'**
   String number(int value);
 
-  /// Stands next to a large number, such as 154: how many places there are in all. The next line is headlineReachableCaption.
+  /// Stands next to a large number, such as 154: how many places there are in all, and which share of them that number is. The next line is headlineReachableCaption.
   ///
   /// In en, this message translates to:
-  /// **'of {total} places'**
-  String headlineTotal(int total);
+  /// **'of {total} places ({share})'**
+  String headlineTotal(int total, double share);
 
   /// Below headlineTotal, next to the number of places you can enter in one of these ways.
   ///
@@ -632,11 +647,65 @@ abstract class AppLocalizations {
   /// **'No country matches. Try another name.'**
   String get searchEmpty;
 
-  /// Screen reader label of a filter: its status and how many countries it has.
+  /// A status and how many countries it has. Screen readers say it for a filter, and it is a heading on the page about a passport.
   ///
   /// In en, this message translates to:
   /// **'{status}, {count}'**
   String filterWithCount(String status, int count);
+
+  /// Screen reader label of the row of filters that float above the drawer.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter by how you get in'**
+  String get filterLabel;
+
+  /// Button before the filters that turns them all off.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all places'**
+  String get filterClear;
+
+  /// Screen reader label of the slider that picks the day the map shows.
+  ///
+  /// In en, this message translates to:
+  /// **'Day on the map'**
+  String get scrubberLabel;
+
+  /// Icon button that moves the slider back to today.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to today'**
+  String get scrubberToday;
+
+  /// Next to the date on the slider when it is today.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get scrubberIsToday;
+
+  /// How many places you can enter without an embassy visa on the day of the slider.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} of {total} places'**
+  String scrubberPlaces(int count, int total);
+
+  /// On the slider: how many more places than today.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 more than today} other{{count} more than today}}'**
+  String scrubberMore(int count);
+
+  /// On the slider: how many fewer places than today.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 fewer than today} other{{count} fewer than today}}'**
+  String scrubberFewer(int count);
+
+  /// On the slider: as many places as today.
+  ///
+  /// In en, this message translates to:
+  /// **'Same as today'**
+  String get scrubberSame;
 
   /// Joins the end of a list of alternatives. "first" may hold several, separated by commas.
   ///
@@ -800,6 +869,18 @@ abstract class AppLocalizations {
   /// **'What will change'**
   String get changesTitle;
 
+  /// Heading above how you could enter one country before, with your documents of that time.
+  ///
+  /// In en, this message translates to:
+  /// **'Past access'**
+  String get pastTitle;
+
+  /// The first and the last day of a time that is over.
+  ///
+  /// In en, this message translates to:
+  /// **'{from} to {until}'**
+  String pastPeriod(String from, String until);
+
   /// Tooltip and screen reader label of the cross that closes a page
   ///
   /// In en, this message translates to:
@@ -823,6 +904,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add your passports, visas and residence permits. They stay on this device.'**
   String get documentsEmpty;
+
+  /// Above the stack of documents that count today or will count later.
+  ///
+  /// In en, this message translates to:
+  /// **'Valid'**
+  String get documentsValid;
+
+  /// Above the stack of documents whose last day has passed.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired'**
+  String get documentsExpired;
+
+  /// On the edge of an expired document in the stack: what it is and its last day.
+  ///
+  /// In en, this message translates to:
+  /// **'{kind}, ended {date}'**
+  String documentEnded(String kind, String date);
 
   /// Button and title of the form for a new document.
   ///
@@ -1028,10 +1127,10 @@ abstract class AppLocalizations {
   /// **'Your saved documents couldn\'t be read. Please add them again.'**
   String get documentsErrorCorrupted;
 
-  /// Shown when there are no future changes.
+  /// Shown when there are no future changes, which means that there is no valid passport.
   ///
   /// In en, this message translates to:
-  /// **'Nothing changes from here. Add expiry dates to your documents to see what you will lose, and when.'**
+  /// **'Nothing changes from here. Add a valid passport to see what you will gain or lose, and when.'**
   String get timelineEmpty;
 
   /// How far away a change is.
@@ -1136,16 +1235,34 @@ abstract class AppLocalizations {
   /// **'This visa opens nothing new for you.'**
   String get visaWithoutChanges;
 
+  /// On the page of a residence permit that would not change anything.
+  ///
+  /// In en, this message translates to:
+  /// **'This residence permit opens nothing new for you.'**
+  String get permitWithoutChanges;
+
+  /// Over the globe, which shows how all countries would look with a residence permit the user does not have.
+  ///
+  /// In en, this message translates to:
+  /// **'With {country} permit'**
+  String mapWithPermitCountry(String country);
+
+  /// Over the globe, which shows how all countries would look with a residence permit from a group of countries.
+  ///
+  /// In en, this message translates to:
+  /// **'With {zone} permit'**
+  String mapWithPermitZone(String zone);
+
   /// Over the globe, which shows how all countries would look with a visa the user does not have.
   ///
   /// In en, this message translates to:
-  /// **'If you had the {country} visa'**
+  /// **'With {country} visa'**
   String mapWithVisaCountry(String country);
 
   /// Over the globe, which shows how all countries would look with the visa of a group of countries.
   ///
   /// In en, this message translates to:
-  /// **'If you had the {zone} visa'**
+  /// **'With {zone} visa'**
   String mapWithVisaZone(String zone);
 
   /// Banner while the map shows a future day.
@@ -1226,6 +1343,24 @@ abstract class AppLocalizations {
   /// **'Borders are simplified and take no position on disputes.'**
   String get aboutBorders;
 
+  /// Header above links that explain more about travel documents.
+  ///
+  /// In en, this message translates to:
+  /// **'Further reading'**
+  String get aboutReadingSection;
+
+  /// A link to the Wikipedia article on holding more than one citizenship.
+  ///
+  /// In en, this message translates to:
+  /// **'Multiple citizenship'**
+  String get aboutCitizenship;
+
+  /// Under the link to the article on multiple citizenship.
+  ///
+  /// In en, this message translates to:
+  /// **'Wikipedia: which countries let you hold more than one citizenship.'**
+  String get aboutCitizenshipSource;
+
   /// Shown when a web page cannot be opened.
   ///
   /// In en, this message translates to:
@@ -1244,29 +1379,53 @@ abstract class AppLocalizations {
   /// **'Plan'**
   String get tabPlan;
 
-  /// Title of the section that recommends which visa to get next.
+  /// Title of the section that recommends which visa or residence permit to get next, and later passports.
   ///
   /// In en, this message translates to:
-  /// **'Your next passport or visa'**
+  /// **'Plan'**
   String get planTitle;
+
+  /// Under the title of the plan: what it suggests.
+  ///
+  /// In en, this message translates to:
+  /// **'Your next passport, visa or permit'**
+  String get planSubtitle;
 
   /// Stands in for recommendations before there is a passport.
   ///
   /// In en, this message translates to:
-  /// **'Add your passport to see which visa would open the most places.'**
+  /// **'Add your passport to see which visa or residence permit would open the most places.'**
   String get planNoPassport;
 
   /// Stands in for recommendations when there are none.
   ///
   /// In en, this message translates to:
-  /// **'No other visa opens more than the country it is for.'**
+  /// **'No other visa or residence permit opens more than the country it is for.'**
   String get planEmpty;
 
   /// Small print below the recommendations.
   ///
   /// In en, this message translates to:
-  /// **'This counts multiple-entry visas that are valid for long enough. It doesn\'t know what a visa costs, or whether you would get it.'**
+  /// **'This counts multiple-entry visas and temporary residence permits that are valid for long enough. It doesn\'t know what they cost, or whether you would get them.'**
   String get planAssumption;
+
+  /// A residence permit that you could get, as a title.
+  ///
+  /// In en, this message translates to:
+  /// **'{country} permit'**
+  String planPermitCountry(String country);
+
+  /// A residence permit that you could get, as a title. The zone is a group of countries, such as the Schengen area.
+  ///
+  /// In en, this message translates to:
+  /// **'{zone} permit'**
+  String planPermitZone(String zone);
+
+  /// On the page of a residence permit: how many places would be new if it were permanent, which is more than with one that has to be renewed.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 new place with permanent residence} other{{count} new places with permanent residence}}'**
+  String planPermanent(int count);
 
   /// A visa that you could get, as a title.
   ///
@@ -1340,13 +1499,19 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{The {country} visa also opens 1 other place} other{The {country} visa also opens {count} other places}}'**
   String compareOwnOnly(String country, int count);
 
-  /// Small mark next to the visa to get, in a list of several.
+  /// Small mark next to the visa that is the least trouble to apply for, in a list of several.
   ///
   /// In en, this message translates to:
-  /// **'Best choice'**
-  String get compareBest;
+  /// **'Easiest'**
+  String get compareEasiest;
 
-  /// How a visa of another country lets you into the country on the page, such as "No visa needed, Up to 90 days".
+  /// Small mark next to the visa that opens the most other places, in a list of several.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens the most'**
+  String get compareOpensMost;
+
+  /// How a visa that you could get lets you into the country on the page, such as "No visa needed, Up to 90 days".
   ///
   /// In en, this message translates to:
   /// **'With it: {entry}'**
@@ -1411,6 +1576,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Where your {document} helps'**
   String impactBanner(String document);
+
+  /// On the page about a document that has expired: the places below are what it changed on its last day.
+  ///
+  /// In en, this message translates to:
+  /// **'On {date}, its last day, this is what it did for you.'**
+  String impactPast(String date);
+
+  /// On the page about a document that has expired and never opened anything that your other documents did not.
+  ///
+  /// In en, this message translates to:
+  /// **'Even on its last day, it made no difference to where you could go.'**
+  String get impactPastNone;
+
+  /// Above the places that an expired document let you enter without an embassy visa.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Opened 1 place} other{Opened {count} places}}'**
+  String impactOpened(int count);
+
+  /// Above the places that an expired document made easier to enter.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Made 1 place easier} other{Made {count} places easier}}'**
+  String impactEased(int count);
+
+  /// Above the places where an expired document only changed the length of the stay.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Changed how long you could stay in 1 place} other{Changed how long you could stay in {count} places}}'**
+  String impactStayed(int count);
+
+  /// Over the globe, which shows only the places where one expired document made a difference on its last day. The document is a phrase such as "United States visa".
+  ///
+  /// In en, this message translates to:
+  /// **'Where your {document} helped'**
+  String impactBannerPast(String document);
 
   /// Why access changed: the first day of a document.
   ///
@@ -1523,7 +1724,7 @@ abstract class AppLocalizations {
   /// On the page of the user's own country: how they get in.
   ///
   /// In en, this message translates to:
-  /// **'You are a passport holder'**
+  /// **'Passport holder'**
   String get wayHome;
 
   /// What a first passport brings, on a day to come.
