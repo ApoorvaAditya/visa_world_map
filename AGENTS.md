@@ -799,6 +799,13 @@ a changed one with `tool/data/build_passport.py` and opens a pull request on
 `visa-data-sync` (never a push to `main`). A page the converter cannot read
 keeps its old data and fails the run. See `tool/data/README.md` and ADR 0026.
 
+## Changing visa rules through MCP (`tool/data/data_mcp.py`)
+
+An MCP server (registered in `.mcp.json`) whose tools read the rules and add
+or remove announced changes and conditions. Use it instead of editing
+`tool/data/curated/` and `assets/data/passports/` by hand: it checks each call
+and writes both files. Run its tests with the other data tests. See ADR 0027.
+
 ## References
 
 - [Resocoder DDD course](https://resocoder.com/flutter-firebase-ddd-course-1-domain-driven-design-principles/)
