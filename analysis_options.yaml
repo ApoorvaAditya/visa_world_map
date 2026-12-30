@@ -16,3 +16,16 @@ analyzer:
     - windows/**
     - macos/**
     - linux/**
+
+# Checked by `dart run bloc_tools:bloc lint .`, not by `dart analyze`, and by
+# the Bloc extension of VS Code and Cursor. All recommended rules, and Blocs
+# instead of Cubits (ADR 0008). The other rules contradict each other or
+# forbid `BlocBuilder`.
+bloc:
+  rules:
+    - avoid_flutter_imports
+    - avoid_public_bloc_methods
+    - avoid_public_fields
+    - prefer_bloc
+    - prefer_file_naming_conventions
+    - prefer_void_public_cubit_methods

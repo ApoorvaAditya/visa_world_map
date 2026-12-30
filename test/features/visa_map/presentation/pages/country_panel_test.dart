@@ -6,7 +6,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:visa_world_map/di/injection.dart';
 import 'package:visa_world_map/features/places/presentation/widgets/place_flag.dart';
 import 'package:visa_world_map/features/travel_documents/domain/entities/travel_document.dart';
-import 'package:visa_world_map/features/travel_documents/domain/value_objects/validity.dart';
 import 'package:visa_world_map/features/visa_map/domain/entities/visa_map_data.dart';
 import 'package:visa_world_map/features/visa_map/presentation/pages/country_panel.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/visa_comparison.dart';
@@ -60,6 +59,27 @@ void main() {
     }
   });
 
+  testWidgets('shows how you could get in before', (tester) async {
+    await open(tester, 'MEX', [
+      passportOf('IND', issued: '2020-03-01'),
+      visaOf('USA', issued: '2022-05-01', expiry: '2025-04-30'),
+    ]);
+    for (final text in [
+      'Past access',
+      'No visa needed',
+      'May 1, 2022 to Apr 30, 2025',
+      'With your India passport and your United States visa',
+      'Mar 1, 2020 to Apr 30, 2022',
+    ]) {
+      expect(find.text(text), findsOneWidget, reason: text);
+    }
+  });
+
+  testWidgets('leaves out the past when nothing has changed', (tester) async {
+    await open(tester, 'NPL', [india]);
+    expect(find.text('Past access'), findsNothing);
+  });
+
   group('compares visas', () {
     /// Every text of the comparison but the flags, in order.
     List<String> comparison(WidgetTester tester) => [
@@ -82,19 +102,20 @@ void main() {
         ?text.data,
     ];
 
-    testWidgets('with the best first, and everything about each', (
+    testWidgets('with the marked first, and everything about each', (
       tester,
     ) async {
       await open(tester, 'MEX', [india]);
       expect(comparison(tester), [
         'Which visa to get',
         'Schengen area visa',
-        'Best choice',
+        'Opens the most',
         'With it: No visa needed',
         'For tourism, transit or business.',
         'You apply at an embassy or consulate',
         'Also opens 59 other places',
         'Mexico visa',
+        'With it: Covered',
         'You apply at an embassy or consulate',
         'United States visa',
         'With it: No visa needed',
@@ -125,12 +146,13 @@ void main() {
       expect(texts.first, 'Qué visado pedir');
       expect(texts.skip(1).take(3), [
         'Visado de Reino Unido',
-        'Mejor opción',
+        'El que más abre',
         'Con él: No necesitas visado, Hasta 90 días',
       ]);
       expect(texts, contains('También abre 19 lugares más'));
-      expect(texts.skip(texts.length - 3), [
+      expect(texts.skip(texts.length - 4), [
         'Visado de Irlanda',
+        'Con él: Cubierto',
         'Se solicita en una embajada o un consulado',
         'También abre 12 lugares más',
       ]);
@@ -141,7 +163,9 @@ void main() {
       expect(comparison(tester), [
         'Which visa to get',
         'United Kingdom visa',
-        'Best choice',
+        'Easiest',
+        'Opens the most',
+        'With it: Covered',
         'You apply online',
         'Also opens 20 other places',
         'Ireland visa',
@@ -157,6 +181,7 @@ void main() {
       expect(comparison(tester), [
         'Which visa to get',
         'United States visa',
+        'With it: Covered',
         'You apply at an embassy or consulate',
         'Also opens 30 other places',
       ]);
@@ -241,24 +266,24 @@ void main() {
       }
     }
 
-    for (final endlessFirst in [false, true]) {
-      testWidgets('for a visa without a known end '
-          '(listed first: $endlessFirst)', (tester) async {
+    for (final renewedFirst in [false, true]) {
+      testWidgets('for a visa that has been renewed '
+          '(listed first: $renewedFirst)', (tester) async {
         final visas = [
           visaOf('USA', expiry: '2027-06-30'),
           Visa(
             id: idOf('renewed visa'),
             issuer: placeOf('USA'),
-            validity: Validity.unknown,
+            validity: validityOf(expiry: '2035-01-01'),
             entries: VisaEntries.multiple,
           ),
         ];
         await open(tester, 'MEX', [
           india,
-          ...endlessFirst ? visas.reversed : visas,
+          ...renewedFirst ? visas.reversed : visas,
         ]);
         expect(find.text('No visa needed'), findsOneWidget);
-        expect(find.textContaining('valid until'), findsNothing);
+        expect(find.textContaining('Jun 30, 2027'), findsNothing);
       });
     }
 
@@ -335,7 +360,7 @@ void main() {
       visaOf('USA'),
       permitOf('USA', expiry: '2027-03-14'),
     ]);
-    expect(find.text('What will change'), findsNothing);
+    expect(find.textContaining('Mar 15, 2027'), findsNothing);
   });
 
   testWidgets('says how long a document must still last', (tester) async {
@@ -394,7 +419,7 @@ void main() {
   });
 
   for (final (code, text) in [
-    ('IND', 'You are a passport holder'),
+    ('IND', 'Passport holder'),
     ('USA', 'Covered'),
     ('UMI', 'No data'),
   ]) {
@@ -409,6 +434,14 @@ void main() {
       );
     });
   }
+
+  testWidgets('your own country does not name the passport again', (
+    tester,
+  ) async {
+    await open(tester, 'IND', [india]);
+    expect(find.text('Passport holder'), findsOneWidget);
+    expect(find.textContaining('With your'), findsNothing);
+  });
 
   testWidgets('asks for a passport first', (tester) async {
     final app = await open(tester, 'MEX', []);

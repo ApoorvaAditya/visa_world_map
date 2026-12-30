@@ -17,15 +17,25 @@ void main() {
 
   final india = passportOf('IND');
 
+  /// Leaves out the days that a test did not ask for: those on which documents
+  /// without dates of their own begin and end, and the year before the end,
+  /// when they become too short for some countries.
+  List<TimelineEntry> askedFor(List<TimelineEntry> entries) => [
+    for (final entry in entries)
+      if (entry.date.isAfter(dateOf('2000-01-01')) &&
+          entry.date.isBefore(dateOf('2098-01-01')))
+        entry,
+  ];
+
   List<TimelineEntry> timeline(
     List<TravelDocument> documents, {
     String today = '2027-01-02',
-  }) => buildTimeline(dateOf(today), documents, catalog).upcoming;
+  }) => askedFor(buildTimeline(dateOf(today), documents, catalog).upcoming);
 
   List<TimelineEntry> history(
     List<TravelDocument> documents, {
     String today = '2027-01-02',
-  }) => buildTimeline(dateOf(today), documents, catalog).past;
+  }) => askedFor(buildTimeline(dateOf(today), documents, catalog).past);
 
   /// The day documents end. After it comes only Taiwan, ten years later: it
   /// takes visas that expired.
@@ -96,6 +106,42 @@ void main() {
       (c) => c.place.value == 'DMA',
     );
     expect(dominica.before.status, dominica.after.status);
+  });
+
+  test('the end of every passport is an event, whatever the others open', () {
+    final old = passportOf('IND', expiry: '2028-03-14');
+    final renewed = Passport(
+      id: idOf('renewed passport'),
+      issuer: placeOf('IND'),
+      validity: validityOf(expiry: '2036-03-14'),
+    );
+    final brazil = passportOf('BRA', expiry: '2032-03-14');
+    final entries = timeline([old, renewed, brazil]);
+
+    expect(
+      [for (final entry in entries) (entry.date, entry.reasons.single)],
+      [
+        (dateOf('2028-03-15'), TimelineCause.expired(old)),
+        (dateOf('2032-03-15'), TimelineCause.expired(brazil)),
+        (dateOf('2036-03-15'), TimelineCause.expired(renewed)),
+      ],
+    );
+    // The renewed one opens the same places.
+    expect(entries.first, isA<NothingChanged>());
+    expect(entries.last, isA<PassportsEnded>());
+  });
+
+  test('an expired passport has nothing to do with new rules', () {
+    final old = passportOf('IND', issued: '2014-01-01', expiry: '2024-01-01');
+    final renewed = Passport(
+      id: idOf('renewed passport'),
+      issuer: placeOf('IND'),
+      validity: validityOf(issued: '2023-10-01', expiry: '2033-09-30'),
+    );
+    final entry = timeline([old, renewed], today: '2026-12-27').first;
+
+    expect(entry.date, dateOf('2027-01-01'));
+    expect(entry.reasons, [TimelineCause.newRules(renewed)]);
   });
 
   group('without a passport', () {
@@ -292,8 +338,8 @@ void main() {
       final best = peak([passport, visa]).getOrElse(() => fail('no peak'));
       expect(best.date, dateOf('2024-05-01'));
       expect(best.places, greaterThan(alone.places));
-      // It was as good before the first day that is known.
-      expect(peak([india]), const None());
+      // Without a passport, no day is better than another.
+      expect(peak([visa]), const None());
       expect(peak([]), const None());
     });
 

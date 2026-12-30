@@ -29,15 +29,23 @@ Timeline buildTimeline(
     if (!known.contains(cause)) known.add(cause);
   }
 
-  void addFor(EntryDocument document, CalendarDate date, TimelineCause cause) {
+  // The rules of a passport do not matter while it is not valid.
+  void addRule(Passport passport, CalendarDate date, TimelineCause cause) {
+    if (passport.isValidOn(date)) add(date, cause);
+  }
+
+  void addFor(
+    Passport passport,
+    EntryDocument document,
+    CalendarDate date,
+    TimelineCause cause,
+  ) {
     // A short visa can have too little time left from the start.
-    if (document.validity.hasBegunOn(date)) add(date, cause);
+    if (document.hasBegunOn(date)) addRule(passport, date, cause);
   }
 
   for (final document in documents) {
-    if (document.issued case Some(value: final issued)) {
-      add(issued, TimelineCause.issued(document));
-    }
+    add(document.issued, TimelineCause.issued(document));
     if (document.expiry case Some(value: final expiry)) {
       add(expiry.addDays(1), TimelineCause.expired(document));
     }
@@ -48,7 +56,7 @@ Timeline buildTimeline(
     for (final requirements in rules.requirements.values) {
       for (final requirement in requirements.items) {
         if (requirement.from case Some(value: final from)) {
-          add(from, TimelineCause.newRules(passport));
+          addRule(passport, from, TimelineCause.newRules(passport));
         }
       }
     }
@@ -61,12 +69,14 @@ Timeline buildTimeline(
               break;
             case ValidStillFor(:final period):
               addFor(
+                passport,
                 document,
                 _lastDayWith(period, until: expiry).addDays(1),
                 TimelineCause.tooShort(document),
               );
             case ExpiredWithin(:final period):
               addFor(
+                passport,
                 document,
                 expiry.add(period).addDays(1),
                 TimelineCause.tooOld(document),

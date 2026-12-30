@@ -232,6 +232,14 @@ void main() {
       native.onValueChanged(2);
       expect(picked, _Choice.c);
     });
+
+    testWidgets('iOS: is higher where the package draws it', (tester) async {
+      await pumpOn(tester, TargetPlatform.iOS, control((_) {}));
+      final drawn = tester.widget<CNSegmentedControl>(
+        find.byType(CNSegmentedControl),
+      );
+      expect(drawn.height, 48);
+    });
   });
 
   group('AdaptivePopUpButton', () {
@@ -281,10 +289,5 @@ void main() {
         semantics.dispose();
       });
     }
-  });
-
-  test('the segmented control height depends on native vs fallback', () {
-    expect(AdaptiveSegmentedControl.appleHeight(nativeControls: true), 32);
-    expect(AdaptiveSegmentedControl.appleHeight(nativeControls: false), 48);
   });
 }

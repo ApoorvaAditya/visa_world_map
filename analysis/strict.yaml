@@ -37,13 +37,44 @@ analyzer:
     # Every public member is documented.
     public_member_api_docs: error
 
+# Every stable rule of Dart that `very_good_analysis` leaves out is here too,
+# except for:
+# - rules that contradict one we use: always_specify_types,
+#   omit_obvious_property_types, prefer_double_quotes, prefer_relative_imports,
+#   specify_nonobvious_local_variable_types, unnecessary_final;
+# - rules of taste that make code longer, not safer:
+#   always_put_control_body_on_new_line, diagnostic_describe_all_properties;
+# - avoid_classes_with_only_static_members and avoid_implementing_value_types:
+#   they forbid `abstract final class` for constants and sealed subgroups of a
+#   freezed union, which this project uses on purpose.
 linter:
   rules:
     - always_use_package_imports
+    - annotate_redeclares
+    - avoid_annotating_with_dynamic
     - avoid_dynamic_calls
+    - avoid_futureor_void
     - close_sinks
+    - do_not_use_environment
+    - future_sync_value
+    - implicit_reopen
+    - invalid_case_patterns
+    - library_names
+    - migrate_design_widgets
     - no_default_cases
+    - no_dynamic_casts
+    - no_raw_types
+    - no_runtimetype_tostring
+    - omit_obvious_local_variable_types
+    - package_prefixed_library_names
+    - prefer_expression_function_bodies
     - prefer_final_locals
+    - prefer_for_elements_to_map_fromiterable
+    - prefer_iterable_wheretype
+    - prefer_void_to_null
     - public_member_api_docs
     - unawaited_futures
     - unintended_html_in_doc_comment
+    - unnecessary_async
+    - unreachable_from_main
+    - use_decorated_box

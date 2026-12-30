@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:material_ui/material_ui.dart';
@@ -6,6 +7,7 @@ import 'package:visa_world_map/design_system/app_icon.dart';
 import 'package:visa_world_map/design_system/grouped_list.dart';
 import 'package:visa_world_map/features/settings/domain/failures/settings_failure.dart';
 import 'package:visa_world_map/features/settings/domain/value_objects/app_language.dart';
+import 'package:visa_world_map/features/settings/domain/value_objects/haptics_preference.dart';
 import 'package:visa_world_map/features/settings/domain/value_objects/locale_preference.dart';
 import 'package:visa_world_map/features/settings/domain/value_objects/map_palette.dart';
 import 'package:visa_world_map/features/settings/presentation/bloc/settings_bloc.dart';
@@ -17,8 +19,8 @@ import 'package:visa_world_map/l10n/l10n.dart';
 import 'package:visa_world_map/theme/map_colors.dart';
 import 'package:visa_world_map/theme/theme_context.dart';
 
-/// Map colours, language and the way to where the data comes from. Uses the
-/// app-wide [SettingsBloc] provided above `MaterialApp`.
+/// Map colours, language, vibration and the way to where the data comes from.
+/// Uses the app-wide [SettingsBloc] provided above `MaterialApp`.
 class SettingsPage extends StatelessWidget {
   /// Creates the settings page.
   const new({super.key});
@@ -44,12 +46,20 @@ class SettingsPage extends StatelessWidget {
             SettingsReady(:final settings) => [
               _Colors(chosen: settings.palette),
               _Language(chosen: settings.locale),
+              if (_isPhone(context)) _Haptics(chosen: settings.haptics),
               const _About(),
             ],
           },
         ),
       );
 }
+
+bool _isPhone(BuildContext context) =>
+    !kIsWeb &&
+    const {
+      TargetPlatform.iOS,
+      TargetPlatform.android,
+    }.contains(Theme.of(context).platform);
 
 /// The failure of the last operation, if the state carries one.
 Option<SettingsFailure> _failureOf(SettingsState state) => switch (state) {
@@ -93,56 +103,102 @@ class _Language extends StatelessWidget {
     final l10n = context.l10n;
     return GroupedSection(
       children: [
-        Padding(
-          padding: EdgeInsets.symmetric(horizontal: context.spacing.md),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 52),
-            // Large text puts the choice below its name.
-            child: Wrap(
-              alignment: WrapAlignment.spaceBetween,
-              runAlignment: WrapAlignment.center,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              spacing: context.spacing.md,
-              children: [
-                // The button says it too.
-                ExcludeSemantics(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 12),
-                    child: Text(
-                      l10n.settingsLanguageSection,
-                      style: context.textTheme.bodyLarge,
-                    ),
-                  ),
-                ),
-                AdaptivePopUpButton<LocalePreference>(
-                  semanticLabel: l10n.settingsLanguageSection,
-                  selected: chosen,
-                  options: [
-                    (
-                      value: const LocalePreference.system(),
-                      label: l10n.settingsLanguageSystem,
-                      locale: null,
-                    ),
-                    // One per shipped translation, named in itself.
-                    for (final language in AppLanguage.values)
-                      (
-                        value: LocalePreference.language(language),
-                        label: lookupAppLocalizations(language.locale)
-                            .languageName,
-                        locale: language.locale,
-                      ),
-                  ],
-                  onChanged: (locale) => context.read<SettingsBloc>().add(
-                    SettingsEvent.localeChanged(locale),
-                  ),
-                ),
-              ],
+        _PopUpRow<LocalePreference>(
+          title: l10n.settingsLanguageSection,
+          selected: chosen,
+          options: [
+            (
+              value: const LocalePreference.system(),
+              label: l10n.settingsLanguageSystem,
+              locale: null,
             ),
+            // One per shipped translation, named in itself.
+            for (final language in AppLanguage.values)
+              (
+                value: LocalePreference.language(language),
+                label: lookupAppLocalizations(language.locale).languageName,
+                locale: language.locale,
+              ),
+          ],
+          onChanged: (locale) => context.read<SettingsBloc>().add(
+            SettingsEvent.localeChanged(locale),
           ),
         ),
       ],
     );
   }
+}
+
+/// Only on phones: nothing else the app runs on vibrates.
+class _Haptics extends StatelessWidget {
+  const new({required this.chosen});
+
+  final HapticsPreference chosen;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return GroupedSection(
+      children: [
+        _PopUpRow<HapticsPreference>(
+          title: l10n.settingsHapticsSection,
+          selected: chosen,
+          options: [
+            for (final haptics in HapticsPreference.values)
+              (value: haptics, label: haptics.label(l10n), locale: null),
+          ],
+          onChanged: (haptics) => context.read<SettingsBloc>().add(
+            SettingsEvent.hapticsChanged(haptics),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// A row named [title] with a button that opens the [options].
+class _PopUpRow<T> extends StatelessWidget {
+  const new({
+    required this.title,
+    required this.selected,
+    required this.options,
+    required this.onChanged,
+  });
+
+  final String title;
+  final T selected;
+  final List<PopUpOption<T>> options;
+  final ValueChanged<T> onChanged;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: EdgeInsets.symmetric(horizontal: context.spacing.md),
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 52),
+      // Large text puts the choice below its name.
+      child: Wrap(
+        alignment: WrapAlignment.spaceBetween,
+        runAlignment: WrapAlignment.center,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: context.spacing.md,
+        children: [
+          // The button says it too.
+          ExcludeSemantics(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 12),
+              child: Text(title, style: context.textTheme.bodyLarge),
+            ),
+          ),
+          AdaptivePopUpButton<T>(
+            semanticLabel: title,
+            selected: selected,
+            options: options,
+            onChanged: onChanged,
+          ),
+        ],
+      ),
+    ),
+  );
 }
 
 /// Leads to where the data comes from.

@@ -35,19 +35,18 @@ class DayPage extends StatelessWidget {
       (entry) => entry.isPastOn(view.today),
     );
     // With one reason it is said at the top, with several next to each place.
-    final hasOneReason = entry.match(
-      () => false,
-      (entry) => entry.reasons.length == 1,
+    final reasons = entry.match(
+      () => const <String>[],
+      (entry) => entry.reasonLabels(l10n, names, isPast: isPast),
     );
+    final hasOneReason = reasons.length == 1;
     return ChangesPage(
       title: date.match(() => l10n.tabTimeline, (date) => date.label(l10n)),
       lines: entry.match(
         () => [l10n.dayWithoutChanges],
         (entry) => [
           entry.distance(l10n, view.today),
-          if (hasOneReason)
-            for (final reason in entry.reasons)
-              reason.label(l10n, names, isPast: isPast),
+          if (hasOneReason) ...reasons,
           ?entry.note(l10n, isPast: isPast),
         ],
       ),

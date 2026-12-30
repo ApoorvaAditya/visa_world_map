@@ -23,7 +23,7 @@ _TravelDocumentModel _$TravelDocumentModelFromJson(Map<String, dynamic> json) =>
       id: json['id'] as String,
       kind: json['kind'] as String,
       issuer: json['issuer'] as String,
-      issued: json['issued'] as String?,
+      issued: json['issued'] as String,
       expiry: json['expiry'] as String?,
       entries: json['entries'] as String?,
       duration: json['duration'] as String?,

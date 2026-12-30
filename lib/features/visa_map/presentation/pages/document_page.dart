@@ -10,6 +10,7 @@ import 'package:visa_world_map/features/places/presentation/widgets/place_flag.d
 import 'package:visa_world_map/features/visa_map/domain/entities/map_view.dart';
 import 'package:visa_world_map/features/visa_map/domain/entities/timeline_entry.dart';
 import 'package:visa_world_map/features/visa_map/domain/services/document_impact.dart';
+import 'package:visa_world_map/features/visa_map/domain/value_objects/access_status.dart';
 import 'package:visa_world_map/features/visa_map/presentation/bloc/visa_map_bloc.dart';
 import 'package:visa_world_map/features/visa_map/presentation/l10n/visa_map_presentation.dart';
 import 'package:visa_world_map/features/visa_map/presentation/routes/map_route.dart';
@@ -74,27 +75,53 @@ class _Content extends HookWidget {
       ),
       lines: [
         [document.kind(l10n), ?document.detail(l10n)].join(', '),
-        if (document.issued case Some(value: final date))
-          l10n.issuedOn(date.label(l10n)),
+        l10n.issuedOn(document.issued.label(l10n)),
         if (document.expiry case Some(value: final date))
           if (date.isBefore(view.today))
             l10n.expiredOn(date.label(l10n))
           else
             l10n.validUntil(date.label(l10n)),
         ...switch (impact) {
-          ImpactOnEverything() => [l10n.impactEverything],
+          ImpactOnEverything(:final changes) => [
+            l10n.impactEverything,
+            // Only its own country: the app has no rules for it.
+            if (changes.length <= 1) l10n.passportNoData,
+          ],
           ImpactOnPlaces(changes: []) => [l10n.impactNone],
           ImpactOnPlaces() => const <String>[],
+          ImpactInPast(changes: []) => [l10n.impactPastNone],
+          ImpactInPast(:final day) => [l10n.impactPast(day.label(l10n))],
         },
       ],
       sections: switch (impact) {
-        ImpactOnEverything() => const [],
-        ImpactOnPlaces(:final changes) => _sections(l10n, changes),
+        ImpactOnEverything(:final changes) => _byStatus(l10n, changes),
+        ImpactOnPlaces(:final changes) => _byKind(l10n, changes),
+        ImpactInPast(:final changes) => _byKind(l10n, changes, past: true),
       },
     );
   }
 
-  List<Widget> _sections(AppLocalizations l10n, List<PlaceChange> changes) {
+  /// How you get in, the easiest way first.
+  List<Widget> _byStatus(AppLocalizations l10n, List<PlaceChange> changes) => [
+    for (final status in AccessStatus.groups)
+      if ([
+            for (final change in changes)
+              if (change.after.status == status) change,
+          ]
+          case final group && [_, ...])
+        PlaceChangesSection(
+          title: l10n.filterWithCount(status.label(l10n), group.length),
+          changes: group,
+          catalog: view.catalog,
+        ),
+  ];
+
+  /// What it adds to your other documents, or added while it was valid.
+  List<Widget> _byKind(
+    AppLocalizations l10n,
+    List<PlaceChange> changes, {
+    bool past = false,
+  }) {
     final opened = changes.where((change) => change.isOpening).toList();
     final eased = [
       for (final change in changes)
@@ -106,9 +133,24 @@ class _Content extends HookWidget {
     ];
     return [
       for (final (title, changes) in [
-        (l10n.impactOpens(opened.length), opened),
-        (l10n.impactEases(eased.length), eased),
-        (l10n.impactStay(others.length), others),
+        (
+          past
+              ? l10n.impactOpened(opened.length)
+              : l10n.impactOpens(opened.length),
+          opened,
+        ),
+        (
+          past
+              ? l10n.impactEased(eased.length)
+              : l10n.impactEases(eased.length),
+          eased,
+        ),
+        (
+          past
+              ? l10n.impactStayed(others.length)
+              : l10n.impactStay(others.length),
+          others,
+        ),
       ])
         if (changes.isNotEmpty)
           PlaceChangesSection(

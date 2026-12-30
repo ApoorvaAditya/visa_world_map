@@ -175,12 +175,13 @@ void main() {
       VisaMapEvent.documentsChanged([india]),
     ]);
     expect(await ready([const VisaMapEvent.resumed()]), same(before));
-    expect(before.timeline.upcoming, isNotEmpty);
+    // New rules, then the end of the passport.
+    expect(before.timeline.upcoming, hasLength(2));
 
     clock.advance(const Duration(days: 10));
     final after = await ready([const VisaMapEvent.resumed()]);
     expect(after.today, dateOf('2027-01-06'));
-    expect(after.timeline.upcoming, isEmpty);
+    expect(after.timeline.upcoming, [before.timeline.upcoming.last]);
   });
 
   test('without a passport nothing can be reached', () async {

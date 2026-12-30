@@ -1,3 +1,6 @@
+// The one place that reads them; all others get an `AppConfig`.
+// ignore_for_file: do_not_use_environment
+
 import 'package:app_core/app_core.dart';
 import 'package:flutter/services.dart' show appFlavor;
 import 'package:fpdart/fpdart.dart';

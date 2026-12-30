@@ -1,6 +1,6 @@
 {
   "@@locale": "en",
-  "appTitle": "Visa World Map",
+  "appTitle": "Visado",
   "@appTitle": {
     "description": "Application name shown in the OS task switcher and browser tab."
   },
@@ -116,6 +116,18 @@
   "@settingsLanguageSystem": {
     "description": "Language option that follows the OS."
   },
+  "settingsHapticsSection": "Haptics",
+  "@settingsHapticsSection": {
+    "description": "Name of the setting for vibration when something is touched."
+  },
+  "settingsHapticsOff": "Off",
+  "@settingsHapticsOff": {
+    "description": "Vibration option, the default: the app never vibrates."
+  },
+  "settingsHapticsSystem": "System Default",
+  "@settingsHapticsSystem": {
+    "description": "Vibration option that follows the OS."
+  },
   "settingsErrorStorage": "Couldn't save your settings. Please try again.",
   "@settingsErrorStorage": {
     "description": "Shown when settings cannot be read or written."
@@ -204,7 +216,7 @@
   "@tabTimeline": {
     "description": "Section with future changes."
   },
-  "headlineReachable": "{count} of {total} places are visa-free, on arrival or online",
+  "headlineReachable": "{count} of {total} places, {share}, are visa-free, on arrival or online",
   "@headlineReachable": {
     "description": "The most important number: places you can enter without going to an embassy first. For screen readers.",
     "placeholders": {
@@ -213,6 +225,10 @@
       },
       "total": {
         "type": "int"
+      },
+      "share": {
+        "type": "double",
+        "format": "percentPattern"
       }
     }
   },
@@ -226,12 +242,16 @@
       }
     }
   },
-  "headlineTotal": "of {total} places",
+  "headlineTotal": "of {total} places ({share})",
   "@headlineTotal": {
-    "description": "Stands next to a large number, such as 154: how many places there are in all. The next line is headlineReachableCaption.",
+    "description": "Stands next to a large number, such as 154: how many places there are in all, and which share of them that number is. The next line is headlineReachableCaption.",
     "placeholders": {
       "total": {
         "type": "int"
+      },
+      "share": {
+        "type": "double",
+        "format": "percentPattern"
       }
     }
   },
@@ -402,7 +422,7 @@
   },
   "filterWithCount": "{status}, {count}",
   "@filterWithCount": {
-    "description": "Screen reader label of a filter: its status and how many countries it has.",
+    "description": "A status and how many countries it has. Screen readers say it for a filter, and it is a heading on the page about a passport.",
     "placeholders": {
       "status": {
         "type": "String"
@@ -411,6 +431,60 @@
         "type": "int"
       }
     }
+  },
+  "filterLabel": "Filter by how you get in",
+  "@filterLabel": {
+    "description": "Screen reader label of the row of filters that float above the drawer."
+  },
+  "filterClear": "Show all places",
+  "@filterClear": {
+    "description": "Button before the filters that turns them all off."
+  },
+  "scrubberLabel": "Day on the map",
+  "@scrubberLabel": {
+    "description": "Screen reader label of the slider that picks the day the map shows."
+  },
+  "scrubberToday": "Back to today",
+  "@scrubberToday": {
+    "description": "Icon button that moves the slider back to today."
+  },
+  "scrubberIsToday": "Today",
+  "@scrubberIsToday": {
+    "description": "Next to the date on the slider when it is today."
+  },
+  "scrubberPlaces": "{count} of {total} places",
+  "@scrubberPlaces": {
+    "description": "How many places you can enter without an embassy visa on the day of the slider.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "scrubberMore": "{count, plural, =1{1 more than today} other{{count} more than today}}",
+  "@scrubberMore": {
+    "description": "On the slider: how many more places than today.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "scrubberFewer": "{count, plural, =1{1 fewer than today} other{{count} fewer than today}}",
+  "@scrubberFewer": {
+    "description": "On the slider: how many fewer places than today.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "scrubberSame": "Same as today",
+  "@scrubberSame": {
+    "description": "On the slider: as many places as today."
   },
   "listOr": "{first} or {last}",
   "@listOr": {
@@ -569,6 +643,22 @@
   "@changesTitle": {
     "description": "Heading above future changes for one country."
   },
+  "pastTitle": "Past access",
+  "@pastTitle": {
+    "description": "Heading above how you could enter one country before, with your documents of that time."
+  },
+  "pastPeriod": "{from} to {until}",
+  "@pastPeriod": {
+    "description": "The first and the last day of a time that is over.",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "until": {
+        "type": "String"
+      }
+    }
+  },
   "closeButtonLabel": "Close",
   "@closeButtonLabel": {
     "description": "Tooltip and screen reader label of the cross that closes a page"
@@ -589,6 +679,26 @@
   "documentsEmpty": "Add your passports, visas and residence permits. They stay on this device.",
   "@documentsEmpty": {
     "description": "Shown when there are no documents."
+  },
+  "documentsValid": "Valid",
+  "@documentsValid": {
+    "description": "Above the stack of documents that count today or will count later."
+  },
+  "documentsExpired": "Expired",
+  "@documentsExpired": {
+    "description": "Above the stack of documents whose last day has passed."
+  },
+  "documentEnded": "{kind}, ended {date}",
+  "@documentEnded": {
+    "description": "On the edge of an expired document in the stack: what it is and its last day.",
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
   },
   "addDocument": "Add document",
   "@addDocument": {
@@ -815,9 +925,9 @@
   "@documentsErrorCorrupted": {
     "description": "Shown when stored documents are invalid."
   },
-  "timelineEmpty": "Nothing changes from here. Add expiry dates to your documents to see what you will lose, and when.",
+  "timelineEmpty": "Nothing changes from here. Add a valid passport to see what you will gain or lose, and when.",
   "@timelineEmpty": {
-    "description": "Shown when there are no future changes."
+    "description": "Shown when there are no future changes, which means that there is no valid passport."
   },
   "timelineIn": "{count, plural, =1{Tomorrow} other{In {count} days}}",
   "@timelineIn": {
@@ -958,7 +1068,29 @@
   "@visaWithoutChanges": {
     "description": "On the page of one visa, when it makes no place easier to enter."
   },
-  "mapWithVisaCountry": "If you had the {country} visa",
+  "permitWithoutChanges": "This residence permit opens nothing new for you.",
+  "@permitWithoutChanges": {
+    "description": "On the page of a residence permit that would not change anything."
+  },
+  "mapWithPermitCountry": "With {country} permit",
+  "@mapWithPermitCountry": {
+    "description": "Over the globe, which shows how all countries would look with a residence permit the user does not have.",
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "mapWithPermitZone": "With {zone} permit",
+  "@mapWithPermitZone": {
+    "description": "Over the globe, which shows how all countries would look with a residence permit from a group of countries.",
+    "placeholders": {
+      "zone": {
+        "type": "String"
+      }
+    }
+  },
+  "mapWithVisaCountry": "With {country} visa",
   "@mapWithVisaCountry": {
     "description": "Over the globe, which shows how all countries would look with a visa the user does not have.",
     "placeholders": {
@@ -967,7 +1099,7 @@
       }
     }
   },
-  "mapWithVisaZone": "If you had the {zone} visa",
+  "mapWithVisaZone": "With {zone} visa",
   "@mapWithVisaZone": {
     "description": "Over the globe, which shows how all countries would look with the visa of a group of countries.",
     "placeholders": {
@@ -1043,6 +1175,18 @@
   "@aboutBorders": {
     "description": "Below the sources of the map."
   },
+  "aboutReadingSection": "Further reading",
+  "@aboutReadingSection": {
+    "description": "Header above links that explain more about travel documents."
+  },
+  "aboutCitizenship": "Multiple citizenship",
+  "@aboutCitizenship": {
+    "description": "A link to the Wikipedia article on holding more than one citizenship."
+  },
+  "aboutCitizenshipSource": "Wikipedia: which countries let you hold more than one citizenship.",
+  "@aboutCitizenshipSource": {
+    "description": "Under the link to the article on multiple citizenship."
+  },
   "linkError": "The link couldn't be opened.",
   "@linkError": {
     "description": "Shown when a web page cannot be opened."
@@ -1055,21 +1199,52 @@
   "@tabPlan": {
     "description": "Section that recommends which visa to get next."
   },
-  "planTitle": "Your next passport or visa",
+  "planTitle": "Plan",
   "@planTitle": {
-    "description": "Title of the section that recommends which visa to get next."
+    "description": "Title of the section that recommends which visa or residence permit to get next, and later passports."
   },
-  "planNoPassport": "Add your passport to see which visa would open the most places.",
+  "planSubtitle": "Your next passport, visa or permit",
+  "@planSubtitle": {
+    "description": "Under the title of the plan: what it suggests."
+  },
+  "planNoPassport": "Add your passport to see which visa or residence permit would open the most places.",
   "@planNoPassport": {
     "description": "Stands in for recommendations before there is a passport."
   },
-  "planEmpty": "No other visa opens more than the country it is for.",
+  "planEmpty": "No other visa or residence permit opens more than the country it is for.",
   "@planEmpty": {
     "description": "Stands in for recommendations when there are none."
   },
-  "planAssumption": "This counts multiple-entry visas that are valid for long enough. It doesn't know what a visa costs, or whether you would get it.",
+  "planAssumption": "This counts multiple-entry visas and temporary residence permits that are valid for long enough. It doesn't know what they cost, or whether you would get them.",
   "@planAssumption": {
     "description": "Small print below the recommendations."
+  },
+  "planPermitCountry": "{country} permit",
+  "@planPermitCountry": {
+    "description": "A residence permit that you could get, as a title.",
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "planPermitZone": "{zone} permit",
+  "@planPermitZone": {
+    "description": "A residence permit that you could get, as a title. The zone is a group of countries, such as the Schengen area.",
+    "placeholders": {
+      "zone": {
+        "type": "String"
+      }
+    }
+  },
+  "planPermanent": "{count, plural, =1{1 new place with permanent residence} other{{count} new places with permanent residence}}",
+  "@planPermanent": {
+    "description": "On the page of a residence permit: how many places would be new if it were permanent, which is more than with one that has to be renewed.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "planVisaCountry": "{country} visa",
   "@planVisaCountry": {
@@ -1167,13 +1342,17 @@
       }
     }
   },
-  "compareBest": "Best choice",
-  "@compareBest": {
-    "description": "Small mark next to the visa to get, in a list of several."
+  "compareEasiest": "Easiest",
+  "@compareEasiest": {
+    "description": "Small mark next to the visa that is the least trouble to apply for, in a list of several."
+  },
+  "compareOpensMost": "Opens the most",
+  "@compareOpensMost": {
+    "description": "Small mark next to the visa that opens the most other places, in a list of several."
   },
   "compareEntry": "With it: {entry}",
   "@compareEntry": {
-    "description": "How a visa of another country lets you into the country on the page, such as \"No visa needed, Up to 90 days\".",
+    "description": "How a visa that you could get lets you into the country on the page, such as \"No visa needed, Up to 90 days\".",
     "placeholders": {
       "entry": {
         "type": "String"
@@ -1244,6 +1423,55 @@
   "impactBanner": "Where your {document} helps",
   "@impactBanner": {
     "description": "Over the globe, which shows only the places where one document makes a difference. The document is a phrase such as \"United States visa\".",
+    "placeholders": {
+      "document": {
+        "type": "String"
+      }
+    }
+  },
+  "impactPast": "On {date}, its last day, this is what it did for you.",
+  "@impactPast": {
+    "description": "On the page about a document that has expired: the places below are what it changed on its last day.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "impactPastNone": "Even on its last day, it made no difference to where you could go.",
+  "@impactPastNone": {
+    "description": "On the page about a document that has expired and never opened anything that your other documents did not."
+  },
+  "impactOpened": "{count, plural, =1{Opened 1 place} other{Opened {count} places}}",
+  "@impactOpened": {
+    "description": "Above the places that an expired document let you enter without an embassy visa.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "impactEased": "{count, plural, =1{Made 1 place easier} other{Made {count} places easier}}",
+  "@impactEased": {
+    "description": "Above the places that an expired document made easier to enter.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "impactStayed": "{count, plural, =1{Changed how long you could stay in 1 place} other{Changed how long you could stay in {count} places}}",
+  "@impactStayed": {
+    "description": "Above the places where an expired document only changed the length of the stay.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "impactBannerPast": "Where your {document} helped",
+  "@impactBannerPast": {
+    "description": "Over the globe, which shows only the places where one expired document made a difference on its last day. The document is a phrase such as \"United States visa\".",
     "placeholders": {
       "document": {
         "type": "String"
@@ -1405,7 +1633,7 @@
       }
     }
   },
-  "wayHome": "You are a passport holder",
+  "wayHome": "Passport holder",
   "@wayHome": {
     "description": "On the page of the user's own country: how they get in."
   },

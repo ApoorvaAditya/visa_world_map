@@ -2,6 +2,7 @@ import 'package:fpdart/fpdart.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:visa_world_map/features/settings/domain/entities/app_settings.dart';
 import 'package:visa_world_map/features/settings/domain/value_objects/app_language.dart';
+import 'package:visa_world_map/features/settings/domain/value_objects/haptics_preference.dart';
 import 'package:visa_world_map/features/settings/domain/value_objects/locale_preference.dart';
 import 'package:visa_world_map/features/settings/domain/value_objects/map_palette.dart';
 
@@ -12,8 +13,10 @@ part 'settings_model.g.dart';
 @freezed
 abstract class SettingsModel with _$SettingsModel {
   /// Creates a model from raw fields. A `null` [languageCode] means "follow
-  /// the system", a `null` [palette] the one of [AppSettings.defaults].
-  const factory({String? languageCode, String? palette}) = _SettingsModel;
+  /// the system", a `null` [palette] or [haptics] the one of
+  /// [AppSettings.defaults].
+  const factory({String? languageCode, String? palette, String? haptics}) =
+      _SettingsModel;
 
   const new _();
 
@@ -24,16 +27,19 @@ abstract class SettingsModel with _$SettingsModel {
       LocaleLanguage(:final language) => language.code,
     },
     palette: _paletteToWire(settings.palette),
+    haptics: _hapticsToWire(settings.haptics),
   );
 
   /// Decodes a model from JSON.
   factory fromJson(Map<String, dynamic> json) => _$SettingsModelFromJson(json);
 
   /// Validates the raw data. `None` when any field is invalid.
-  Option<AppSettings> toDomain() => _locale().flatMap(
-    (locale) =>
-        _paletteFromWire(palette)
-            .map((palette) => AppSettings(locale: locale, palette: palette)),
+  Option<AppSettings> toDomain() => Option.Do(
+    ($) => AppSettings(
+      locale: $(_locale()),
+      palette: $(_paletteFromWire(palette)),
+      haptics: $(_hapticsFromWire(haptics)),
+    ),
   );
 
   Option<LocalePreference> _locale() => switch (languageCode) {
@@ -59,5 +65,17 @@ Option<MapPalette> _paletteFromWire(String? wire) => switch (wire) {
   'standard' => const Some(MapPalette.greenToBlue),
   'green_to_red' => const Some(MapPalette.greenToRed),
   'color_blind' => const Some(MapPalette.colorBlind),
+  _ => const None(),
+};
+
+String _hapticsToWire(HapticsPreference haptics) => switch (haptics) {
+  HapticsPreference.off => 'off',
+  HapticsPreference.system => 'system',
+};
+
+Option<HapticsPreference> _hapticsFromWire(String? wire) => switch (wire) {
+  null => Some(AppSettings.defaults.haptics),
+  'off' => const Some(HapticsPreference.off),
+  'system' => const Some(HapticsPreference.system),
   _ => const None(),
 };

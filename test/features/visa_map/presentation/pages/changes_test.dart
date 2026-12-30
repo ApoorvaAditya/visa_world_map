@@ -7,7 +7,7 @@ import 'package:visa_world_map/features/visa_map/domain/value_objects/access_sta
 import 'package:visa_world_map/features/visa_map/presentation/l10n/visa_map_presentation.dart';
 import 'package:visa_world_map/features/visa_map/presentation/pages/day_page.dart';
 import 'package:visa_world_map/features/visa_map/presentation/pages/document_page.dart';
-import 'package:visa_world_map/features/visa_map/presentation/pages/visa_page.dart';
+import 'package:visa_world_map/features/visa_map/presentation/pages/idea_page.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/map_banner.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/place_changes.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/world_map.dart';
@@ -84,17 +84,63 @@ void main() {
       expect(colorOf(tester, 'NPL'), colorFor(tester, AccessStatus.noVisa));
     });
 
-    testWidgets('says when all depends on it', (tester) async {
+    testWidgets('that all depends on lists what it opens by itself', (
+      tester,
+    ) async {
       await open(tester, [india, visa], '/documents/${india.id.value}');
       expect(find.textContaining('your only valid passport'), findsOneWidget);
-      expect(find.byType(MapBanner), findsNothing);
+      expect(find.text('Where your India passport helps'), findsOneWidget);
+      expect(on(DocumentPage, find.textContaining('No visa, ')), findsOne);
       expect(colorOf(tester, 'NPL'), colorFor(tester, AccessStatus.noVisa));
+      // The visa opens it, not the passport.
+      expect(colorOf(tester, 'MEX'), isNull);
+      // The globe turns to where it is from.
+      final map = tester.widget<WorldMap>(find.byType(WorldMap));
+      expect(map.turnTo, {placeOf('IND')});
     });
 
-    testWidgets('says when it changes nothing', (tester) async {
+    testWidgets('says when there are no rules for it', (tester) async {
+      final brazil = passportOf('BRA');
+      await open(tester, [brazil], '/documents/${brazil.id.value}');
+      expect(on(DocumentPage, find.text('No visa rules yet')), findsOne);
+      expect(colorOf(tester, 'BRA'), colorFor(tester, AccessStatus.home));
+    });
+
+    testWidgets('that has expired shows where it helped', (tester) async {
       final old = visaOf('USA', expiry: '2015-01-01');
       await open(tester, [india, old], '/documents/${old.id.value}');
       expect(on(DocumentPage, find.text('Expired on Jan 1, 2015')), findsOne);
+      expect(find.textContaining('its last day, this is'), findsOneWidget);
+      expect(find.text('Where your United States visa helped'), findsOne);
+      expect(on(DocumentPage, find.textContaining('Opened ')), findsOne);
+      expect(colorOf(tester, 'MEX'), colorFor(tester, AccessStatus.noVisa));
+    });
+
+    testWidgets('that has expired may have done nothing', (tester) async {
+      final old = visaOf('USA', expiry: '2015-01-01');
+      final both = [
+        india,
+        old,
+        Visa(
+          id: idOf('renewed'),
+          issuer: old.issuer,
+          validity: validityOf(issued: '2010-01-01'),
+          entries: VisaEntries.multiple,
+        ),
+      ];
+      await open(tester, both, '/documents/${old.id.value}');
+      expect(find.textContaining('Even on its last day'), findsOneWidget);
+      expect(find.byType(MapBanner), findsNothing);
+    });
+
+    testWidgets('says when it changes nothing', (tester) async {
+      final twin = Visa(
+        id: idOf('twin'),
+        issuer: visa.issuer,
+        validity: validityOf(issued: '2017-02-15', expiry: '2027-02-14'),
+        entries: VisaEntries.multiple,
+      );
+      await open(tester, [india, visa, twin], '/documents/${visa.id.value}');
       expect(find.textContaining('makes no difference'), findsOneWidget);
       expect(find.byType(MapBanner), findsNothing);
     });
@@ -221,7 +267,7 @@ void main() {
   group('a visa', () {
     testWidgets('has a map as if you had it', (tester) async {
       final app = await open(tester, [india], '/plan/USA');
-      expect(find.text('If you had the United States visa'), findsOneWidget);
+      expect(find.text('With United States visa'), findsOneWidget);
       expect(colorOf(tester, 'MEX'), colorFor(tester, AccessStatus.noVisa));
       app.router.pop();
       await tester.pumpAndSettle();
@@ -240,9 +286,9 @@ void main() {
 
     testWidgets('of a zone tells the small print', (tester) async {
       await open(tester, [india], '/plan/schengen');
-      expect(find.text('If you had the Schengen area visa'), findsOneWidget);
-      expect(on(VisaPage, find.text('Schengen area visa')), findsOneWidget);
-      expect(on(VisaPage, find.text('60 new places')), findsOneWidget);
+      expect(find.text('With Schengen area visa'), findsOneWidget);
+      expect(on(IdeaPage, find.text('Schengen area visa')), findsOneWidget);
+      expect(on(IdeaPage, find.text('60 new places')), findsOneWidget);
       expect(
         find.text('Only 47 new places with a single-entry visa'),
         findsOneWidget,
@@ -255,16 +301,16 @@ void main() {
         findsOneWidget,
       );
       await tester.scrollUntilVisible(
-        on(VisaPage, find.text('10 more places get easier')),
+        on(IdeaPage, find.text('10 more places get easier')),
         400,
-        scrollable: on(VisaPage, find.byType(Scrollable)).first,
+        scrollable: on(IdeaPage, find.byType(Scrollable)).first,
       );
     });
 
     testWidgets('may only make places easier', (tester) async {
       await open(tester, [india], '/plan/ISR');
-      expect(on(VisaPage, find.text('2 countries get easier')), findsOneWidget);
-      expect(on(VisaPage, find.textContaining('more places')), findsNothing);
+      expect(on(IdeaPage, find.text('2 countries get easier')), findsOneWidget);
+      expect(on(IdeaPage, find.textContaining('more places')), findsNothing);
     });
 
     for (final address in ['/plan/IND', '/plan/nowhere', '/plan/gcc']) {
@@ -278,7 +324,52 @@ void main() {
     }
   });
 
-  for (final address in ['/timeline/2027-02-15', '/plan/schengen']) {
+  group('a residence permit', () {
+    testWidgets('has a map as if you had it', (tester) async {
+      await open(tester, [india], '/plan/USA/permit');
+      expect(find.text('With United States permit'), findsOneWidget);
+      expect(on(IdeaPage, find.text('United States permit')), findsOneWidget);
+      expect(on(IdeaPage, find.text('15 new places')), findsOneWidget);
+      expect(
+        find.text('24 new places with permanent residence'),
+        findsOneWidget,
+      );
+      expect(on(IdeaPage, find.textContaining('You apply')), findsNothing);
+      expect(colorOf(tester, 'MEX'), colorFor(tester, AccessStatus.embassy));
+      expect(colorOf(tester, 'USA'), colorFor(tester, AccessStatus.covered));
+    });
+
+    testWidgets('of a zone is the one of a member', (tester) async {
+      await open(tester, [india], '/plan/schengen/permit');
+      expect(find.text('With Schengen area permit'), findsOneWidget);
+      expect(on(IdeaPage, find.text('Schengen area permit')), findsOneWidget);
+      expect(find.textContaining('Fewer if it comes from'), findsOneWidget);
+    });
+
+    testWidgets('says no more when a permanent one is no better', (
+      tester,
+    ) async {
+      await open(tester, [india], '/plan/ARE/permit');
+      expect(on(IdeaPage, find.text('3 new places')), findsOneWidget);
+      expect(find.textContaining('permanent residence'), findsNothing);
+    });
+
+    for (final address in ['/plan/IND/permit', '/plan/nowhere/permit']) {
+      testWidgets('$address opens nothing', (tester) async {
+        await open(tester, [india], address);
+        expect(
+          find.text('This residence permit opens nothing new for you.'),
+          findsOneWidget,
+        );
+      });
+    }
+  });
+
+  for (final address in [
+    '/timeline/2027-02-15',
+    '/plan/schengen',
+    '/plan/schengen/permit',
+  ]) {
     testWidgets('$address meets accessibility guidelines', (tester) async {
       final semantics = tester.ensureSemantics();
       final documents = [india, visaOf('USA', expiry: '2027-02-14')];
@@ -299,7 +390,10 @@ void main() {
         locale: const Locale('es'),
       );
       expect(tester.takeException(), isNull);
-      expect(find.textContaining(RegExp('Mapa|Si tuvieras')), findsOneWidget);
+      expect(
+        find.textContaining(RegExp('Mapa|Con visado|Con permiso')),
+        findsOneWidget,
+      );
     });
   }
 }

@@ -36,14 +36,11 @@ final class SentryCrashReporter implements CrashReporter {
         ..tracesSampleRate = 0
         // Sentry captures uncaught errors itself, bypassing `AppLogger`, so
         // everything it sends is scrubbed here as well.
-        ..beforeSend = (event, hint) {
-          return scrubSentryEvent(event, const PiiScrubber());
-        }
-        ..beforeBreadcrumb = (crumb, hint) {
-          return crumb == null
-              ? null
-              : scrubSentryBreadcrumb(crumb, const PiiScrubber());
-        },
+        ..beforeSend = ((event, hint) =>
+            scrubSentryEvent(event, const PiiScrubber()))
+        ..beforeBreadcrumb = ((crumb, hint) => crumb == null
+            ? null
+            : scrubSentryBreadcrumb(crumb, const PiiScrubber())),
     );
     return SentryCrashReporter._(HubAdapter());
   }

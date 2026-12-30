@@ -5,10 +5,12 @@ import 'package:fpdart/fpdart.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:injectable/injectable.dart';
 import 'package:visa_world_map/features/settings/application/get_settings.dart';
+import 'package:visa_world_map/features/settings/application/update_haptics_preference.dart';
 import 'package:visa_world_map/features/settings/application/update_locale_preference.dart';
 import 'package:visa_world_map/features/settings/application/update_map_palette.dart';
 import 'package:visa_world_map/features/settings/domain/entities/app_settings.dart';
 import 'package:visa_world_map/features/settings/domain/failures/settings_failure.dart';
+import 'package:visa_world_map/features/settings/domain/value_objects/haptics_preference.dart';
 import 'package:visa_world_map/features/settings/domain/value_objects/locale_preference.dart';
 import 'package:visa_world_map/features/settings/domain/value_objects/map_palette.dart';
 
@@ -25,14 +27,19 @@ part 'settings_state.dart';
 @injectable
 class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
   /// Creates the bloc. Dispatch [SettingsEvent.started] to load settings.
-  new(this._getSettings, this._updateLocalePreference, this._updateMapPalette)
-    : super(const SettingsState.initial()) {
+  new(
+    this._getSettings,
+    this._updateLocalePreference,
+    this._updateMapPalette,
+    this._updateHapticsPreference,
+  ) : super(const SettingsState.initial()) {
     on<SettingsEvent>(_onEvent, transformer: sequential());
   }
 
   final GetSettings _getSettings;
   final UpdateLocalePreference _updateLocalePreference;
   final UpdateMapPalette _updateMapPalette;
+  final UpdateHapticsPreference _updateHapticsPreference;
 
   AppSettings get _current => switch (state) {
     SettingsInitial() => AppSettings.defaults,
@@ -48,6 +55,10 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
         ),
         SettingsLocaleChanged(:final locale) => _apply(
           _updateLocalePreference(locale),
+          emit,
+        ),
+        SettingsHapticsChanged(:final haptics) => _apply(
+          _updateHapticsPreference(haptics),
           emit,
         ),
       };

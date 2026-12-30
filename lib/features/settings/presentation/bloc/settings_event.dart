@@ -11,4 +11,8 @@ sealed class SettingsEvent with _$SettingsEvent {
 
   /// The user picked a [locale].
   const factory localeChanged(LocalePreference locale) = SettingsLocaleChanged;
+
+  /// The user picked [haptics].
+  const factory hapticsChanged(HapticsPreference haptics) =
+      SettingsHapticsChanged;
 }

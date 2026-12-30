@@ -50,7 +50,13 @@ abstract class GlobeAim with _$GlobeAim {
 
   /// One place with some of its neighbours.
   factory place(PlacePosition position) {
-    final PlacePosition(:center, :southWest, :northEast) = position;
+    final PlacePosition(:southWest, :northEast) = position;
+    // Not where its label goes: for Russia that is near Moscow, and the other
+    // half would be out of sight.
+    final center = (
+      lat: (southWest.lat + northEast.lat) / 2,
+      lng: (southWest.lng + northEast.lng) / 2,
+    );
     return GlobeAim._internal(
       center: center,
       span: Some(

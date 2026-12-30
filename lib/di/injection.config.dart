@@ -18,6 +18,8 @@ import 'package:injectable/injectable.dart' as _i526;
 import 'package:visa_world_map/config/app_config.dart' as _i1036;
 import 'package:visa_world_map/features/settings/application/get_settings.dart'
     as _i1012;
+import 'package:visa_world_map/features/settings/application/update_haptics_preference.dart'
+    as _i738;
 import 'package:visa_world_map/features/settings/application/update_locale_preference.dart'
     as _i936;
 import 'package:visa_world_map/features/settings/application/update_map_palette.dart'
@@ -274,21 +276,25 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i1012.GetSettings>(
       () => _i1012.GetSettings(gh<_i116.ISettingsRepository>()),
     );
+    gh.factory<_i738.UpdateHapticsPreference>(
+      () => _i738.UpdateHapticsPreference(gh<_i116.ISettingsRepository>()),
+    );
     gh.factory<_i936.UpdateLocalePreference>(
       () => _i936.UpdateLocalePreference(gh<_i116.ISettingsRepository>()),
     );
     gh.factory<_i915.UpdateMapPalette>(
       () => _i915.UpdateMapPalette(gh<_i116.ISettingsRepository>()),
     );
+    gh.factory<_i1043.VisaMapBloc>(
+      () => _i1043.VisaMapBloc(gh<_i277.LoadVisaMap>(), gh<_i130.Clock>()),
+    );
     gh.factory<_i685.SettingsBloc>(
       () => _i685.SettingsBloc(
         gh<_i1012.GetSettings>(),
         gh<_i936.UpdateLocalePreference>(),
         gh<_i915.UpdateMapPalette>(),
+        gh<_i738.UpdateHapticsPreference>(),
       ),
-    );
-    gh.factory<_i1043.VisaMapBloc>(
-      () => _i1043.VisaMapBloc(gh<_i277.LoadVisaMap>(), gh<_i130.Clock>()),
     );
     return this;
   }

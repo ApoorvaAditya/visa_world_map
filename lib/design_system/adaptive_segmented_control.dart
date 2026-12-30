@@ -1,8 +1,7 @@
 import 'package:cupertino_native_better/cupertino_native_better.dart'
-    show CNSegmentedControl, PlatformVersion;
+    show CNSegmentedControl;
 import 'package:cupertino_ui/cupertino_ui.dart'
     show CupertinoSlidingSegmentedControl;
-import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:visa_world_map/design_system/ui_style.dart';
 import 'package:visa_world_map/theme/theme_context.dart';
@@ -41,19 +40,8 @@ class AdaptiveSegmentedControl<T extends Enum> extends StatelessWidget {
   final ValueChanged<T> onChanged;
 
   /// Native controls are 32pt. The package's Cupertino fallback (iOS < 26)
-  /// needs 48pt or it overflows at the default height. Mirrors the
-  /// package's own native-vs-fallback decision.
-  static double get _appleHeight => appleHeight(
-    nativeControls:
-        PlatformVersion.shouldUseNativeControls &&
-        (defaultTargetPlatform == TargetPlatform.iOS ||
-            defaultTargetPlatform == TargetPlatform.macOS),
-  );
-
-  /// The control height for native glass ([nativeControls]) or the fallback.
-  @visibleForTesting
-  static double appleHeight({required bool nativeControls}) =>
-      nativeControls ? 32 : 48;
+  /// needs 48pt or it overflows at the default height.
+  static double get _appleHeight => hasNativeControls ? 32 : 48;
 
   @override
   Widget build(BuildContext context) => switch (UiStyle.of(context)) {
