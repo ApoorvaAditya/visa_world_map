@@ -73,7 +73,10 @@ void main() {
     String from = 'Add issue date',
   }) async {
     await tap(tester, from);
-    await tester.tap(find.text('1'));
+    // The day in the calendar, not a figure of the count behind it.
+    await tester.tap(
+      find.descendant(of: find.byType(Dialog), matching: find.text('1')),
+    );
     await tap(tester, 'OK');
   }
 

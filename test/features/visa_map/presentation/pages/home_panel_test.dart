@@ -17,6 +17,7 @@ import 'package:visa_world_map/features/visa_map/presentation/pages/search_page.
 import 'package:visa_world_map/features/visa_map/presentation/widgets/access_bar.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/document_icon.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/documents_tab.dart';
+import 'package:visa_world_map/features/visa_map/presentation/widgets/flap_number.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/status_filter.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/timeline_tab.dart';
 import 'package:visa_world_map/theme/app_theme.dart';
@@ -78,7 +79,13 @@ void main() {
 
       app.map.add(VisaMapEvent.documentsChanged([india].lock));
       await tester.pumpAndSettle();
-      expect(find.text('${viewOf(app).reachable}'), findsOneWidget);
+      expect(
+        find.byWidgetPredicate(
+          (widget) =>
+              widget is FlapNumber && widget.text == '${viewOf(app).reachable}',
+        ),
+        findsOneWidget,
+      );
       expect(viewOf(app).reachableShare, inExclusiveRange(0.49, 0.5));
       expect(find.text('of ${viewOf(app).total} places (50%)'), findsOneWidget);
       expect(find.text('visa-free, on arrival or online'), findsOneWidget);
