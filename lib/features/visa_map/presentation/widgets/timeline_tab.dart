@@ -235,34 +235,37 @@ class _Today extends StatelessWidget {
             ),
           ),
           if (earlier > 0)
-            InkWell(
-              onTap: onShowEarlier,
-              customBorder: const StadiumBorder(),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 48),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 4,
-                    vertical: padding,
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    spacing: 6,
-                    children: [
-                      Icon(
-                        AppIcons.up.of(context),
-                        size: 16,
-                        color: scheme.onSurfaceVariant,
-                      ),
-                      Flexible(
-                        child: Text(
-                          l10n.timelineEarlier(earlier),
-                          style: context.textTheme.bodyMedium?.copyWith(
-                            color: scheme.onSurfaceVariant,
+            Semantics(
+              button: true,
+              child: InkWell(
+                onTap: onShowEarlier,
+                customBorder: const StadiumBorder(),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 48),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 4,
+                      vertical: padding,
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      spacing: 6,
+                      children: [
+                        Icon(
+                          AppIcons.up.of(context),
+                          size: 16,
+                          color: scheme.onSurfaceVariant,
+                        ),
+                        Flexible(
+                          child: Text(
+                            l10n.timelineEarlier(earlier),
+                            style: context.textTheme.bodyMedium?.copyWith(
+                              color: scheme.onSurfaceVariant,
+                            ),
                           ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),
