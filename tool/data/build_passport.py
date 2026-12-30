@@ -165,6 +165,47 @@ def options(status, stays):
     ]
 
 
+def apply_curated(rules, curated, countries):
+    """The page's rules ({code: rule}) with the hand-written ones on them, in
+    the order of the file. Stops on a condition without its way in, or a perk
+    with an unknown code. Changes [rules] in place."""
+    for code, types in curated["options"].items():
+        rules[code]["options"] = [{"type": t} for t in types]
+    for code, by_type in curated["conditions"].items():
+        ways = {option["type"]: option for option in rules[code]["options"]}
+        for kind, text in by_type.items():
+            if kind not in ways:
+                sys.exit(f"{code} has no {kind} to put a condition on")
+            ways[kind]["condition"] = text
+
+    known = {p["code"] for p in countries["places"]}
+    issuers = known | set(countries["zones"])
+    for perk in curated["perks"]:
+        if unknown := (set(perk["places"]) - known) | (set(perk["issuers"]) - issuers):
+            sys.exit(f"Unknown code in a perk: {unknown}")
+    return [rules[code] for code in sorted(rules)] + curated["changes"]
+
+
+def write_passport(passport, head, requirements, perks):
+    """Writes `assets/data/passports/<passport>.json`, one rule a line."""
+
+    def block(items):
+        return ",\n".join(
+            "    " + json.dumps(item, ensure_ascii=False) for item in items
+        )
+
+    out = ROOT / f"assets/data/passports/{passport}.json"
+    out.write_text(
+        "{\n"
+        + "".join(
+            f'  "{k}": {json.dumps(v, ensure_ascii=False)},\n' for k, v in head.items()
+        )
+        + f'  "requirements": [\n{block(requirements)}\n  ],\n'
+        + f'  "perks": [\n{block(perks)}\n  ]\n}}\n'
+    )
+    return out
+
+
 def main(page, passport, revision, date):
     countries = json.loads((ROOT / "assets/data/countries.json").read_text())
     codes = {n: p["code"] for p in countries["places"] for n in p["names"]}
@@ -214,22 +255,7 @@ def main(page, passport, revision, date):
     for code, note in extra_notes:
         rules[code].setdefault("notes", []).append(note)
 
-    for code, types in curated["options"].items():
-        rules[code]["options"] = [{"type": t} for t in types]
-    for code, by_type in curated["conditions"].items():
-        ways = {option["type"]: option for option in rules[code]["options"]}
-        for kind, text in by_type.items():
-            if kind not in ways:
-                sys.exit(f"{code} has no {kind} to put a condition on")
-            ways[kind]["condition"] = text
-
-    known = {p["code"] for p in countries["places"]}
-    issuers = known | set(countries["zones"])
-    for perk in curated["perks"]:
-        if unknown := (set(perk["places"]) - known) | (set(perk["issuers"]) - issuers):
-            sys.exit(f"Unknown code in a perk: {unknown}")
-
-    requirements = [rules[code] for code in sorted(rules)] + curated["changes"]
+    requirements = apply_curated(rules, curated, countries)
     head = {
         "passport": passport,
         "source": {
@@ -238,21 +264,9 @@ def main(page, passport, revision, date):
         },
     }
 
-    def block(items):
-        return ",\n".join(
-            "    " + json.dumps(item, ensure_ascii=False) for item in items
-        )
-
-    out = ROOT / f"assets/data/passports/{passport}.json"
-    out.write_text(
-        "{\n"
-        + "".join(
-            f'  "{k}": {json.dumps(v, ensure_ascii=False)},\n' for k, v in head.items()
-        )
-        + f'  "requirements": [\n{block(requirements)}\n  ],\n'
-        + f'  "perks": [\n{block(curated["perks"])}\n  ]\n}}\n'
-    )
+    out = write_passport(passport, head, requirements, curated["perks"])
     print(f"{len(rules)} places, {len(curated['perks'])} perk rules -> {out}")
+    known = {p["code"] for p in countries["places"]}
     print("No data for:", " ".join(sorted(known - set(rules) - {passport})))
 
 
