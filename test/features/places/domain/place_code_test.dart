@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:visa_world_map/features/places/domain/value_objects/place_code.dart';
 
-import '../../helpers/fixtures.dart';
+import '../../../helpers/fixtures.dart';
 
 void main() {
   test('accepts three capital letters', () {
