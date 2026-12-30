@@ -7,12 +7,19 @@ import 'package:material_ui/material_ui.dart';
 @immutable
 final class AppMotion extends ThemeExtension<AppMotion> {
   /// Creates the motion tokens.
-  const new({required this.sheet, required this.shimmer});
+  const new({
+    required this.sheet,
+    required this.shimmer,
+    required this.flip,
+    required this.flipStagger,
+  });
 
   /// The template's default motion.
   static const AppMotion regular = AppMotion(
     sheet: Duration(milliseconds: 420),
     shimmer: Duration(milliseconds: 1500),
+    flip: Duration(milliseconds: 220),
+    flipStagger: Duration(milliseconds: 30),
   );
 
   /// A sheet coming or going.
@@ -21,9 +28,25 @@ final class AppMotion extends ThemeExtension<AppMotion> {
   /// One sweep of light across a loading placeholder.
   final Duration shimmer;
 
+  /// One tile of a split-flap number turning to its new figure.
+  final Duration flip;
+
+  /// How much later each tile of a split-flap number turns than the one
+  /// after it.
+  final Duration flipStagger;
+
   @override
-  AppMotion copyWith({Duration? sheet, Duration? shimmer}) =>
-      AppMotion(sheet: sheet ?? this.sheet, shimmer: shimmer ?? this.shimmer);
+  AppMotion copyWith({
+    Duration? sheet,
+    Duration? shimmer,
+    Duration? flip,
+    Duration? flipStagger,
+  }) => AppMotion(
+    sheet: sheet ?? this.sheet,
+    shimmer: shimmer ?? this.shimmer,
+    flip: flip ?? this.flip,
+    flipStagger: flipStagger ?? this.flipStagger,
+  );
 
   @override
   AppMotion lerp(covariant AppMotion? other, double progress) {

@@ -252,15 +252,26 @@ void main() {
     const b = AppMotion(
       sheet: Duration(milliseconds: 840),
       shimmer: Duration(milliseconds: 3000),
+      flip: Duration(milliseconds: 440),
+      flipStagger: Duration(milliseconds: 60),
     );
 
     test('copyWith keeps what is not given and replaces what is', () {
       final same = a.copyWith();
       expect(same.sheet, a.sheet);
       expect(same.shimmer, a.shimmer);
-      final changed = a.copyWith(sheet: b.sheet, shimmer: b.shimmer);
+      expect(same.flip, a.flip);
+      expect(same.flipStagger, a.flipStagger);
+      final changed = a.copyWith(
+        sheet: b.sheet,
+        shimmer: b.shimmer,
+        flip: b.flip,
+        flipStagger: b.flipStagger,
+      );
       expect(changed.sheet, b.sheet);
       expect(changed.shimmer, b.shimmer);
+      expect(changed.flip, b.flip);
+      expect(changed.flipStagger, b.flipStagger);
     });
 
     test('lerp', () {

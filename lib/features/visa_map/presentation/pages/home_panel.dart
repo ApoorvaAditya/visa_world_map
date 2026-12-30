@@ -12,6 +12,7 @@ import 'package:visa_world_map/features/visa_map/presentation/pages/map_overlay.
 import 'package:visa_world_map/features/visa_map/presentation/routes/map_route.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/countries_tab.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/documents_tab.dart';
+import 'package:visa_world_map/features/visa_map/presentation/widgets/flap_number.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/map_ready_builder.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/plan_tab.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/timeline_tab.dart';
@@ -254,12 +255,9 @@ class _Headline extends StatelessWidget {
             : CrossAxisAlignment.center,
         spacing: context.hasLargeText ? 0 : context.spacing.md,
         children: [
-          Text(
+          FlapNumber(
             l10n.number(view.reachable),
             style: context.textTheme.displaySmall,
-            // Large as it is. More would push the tabs out of sight.
-            textScaler: MediaQuery.textScalerOf(context)
-                .clamp(maxScaleFactor: 1.3),
           ),
           Flexible(
             // Each on a line of its own, so that neither ever breaks
