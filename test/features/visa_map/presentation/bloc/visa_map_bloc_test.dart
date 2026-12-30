@@ -1,4 +1,5 @@
 import 'package:app_core/testing.dart';
+import 'package:fast_immutable_collections/fast_immutable_collections.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:visa_world_map/features/visa_map/application/load_visa_map.dart';
@@ -46,9 +47,9 @@ void main() {
 
   test('documents that arrive before the data are not lost', () async {
     final waiting = await after([
-      VisaMapEvent.documentsChanged([india]),
+      VisaMapEvent.documentsChanged([india].lock),
     ]);
-    expect(waiting, VisaMapState.loading(documents: [india]));
+    expect(waiting, VisaMapState.loading(documents: [india].lock));
 
     final state = await ready([const VisaMapEvent.started()]);
     expect(state.documents, [india]);
@@ -62,9 +63,9 @@ void main() {
     expect(
       await after([
         const VisaMapEvent.started(),
-        VisaMapEvent.documentsChanged([india]),
+        VisaMapEvent.documentsChanged([india].lock),
       ]),
-      VisaMapState.failed(failure, documents: [india]),
+      VisaMapState.failed(failure, documents: [india].lock),
     );
     // Nothing to show or filter yet.
     expect(
@@ -84,9 +85,9 @@ void main() {
     () async {
       final state = await ready([
         const VisaMapEvent.started(),
-        VisaMapEvent.documentsChanged([india]),
+        VisaMapEvent.documentsChanged([india].lock),
         const VisaMapEvent.filterToggled(AccessStatus.noVisa),
-        VisaMapEvent.documentsChanged([india, visaOf('USA')]),
+        VisaMapEvent.documentsChanged([india, visaOf('USA')].lock),
       ]);
       expect(statusOf(state, 'MEX'), AccessStatus.noVisa);
       expect(state.filter, {AccessStatus.noVisa});
@@ -96,7 +97,7 @@ void main() {
   test('knows the map of another day, and with other answers', () async {
     final view = await ready([
       const VisaMapEvent.started(),
-      VisaMapEvent.documentsChanged([india]),
+      VisaMapEvent.documentsChanged([india].lock),
     ]);
     final malaysia = placeOf('MYS');
     expect(view.access[malaysia]?.status, AccessStatus.noVisa);
@@ -115,7 +116,7 @@ void main() {
     final passport = passportOf('IND', expiry: '2027-02-01');
     final filtered = await ready([
       const VisaMapEvent.started(),
-      VisaMapEvent.documentsChanged([passport]),
+      VisaMapEvent.documentsChanged([passport].lock),
       const VisaMapEvent.filterToggled(AccessStatus.noVisa),
     ]);
     expect(filtered.filter, {AccessStatus.noVisa});
@@ -128,7 +129,7 @@ void main() {
 
     final none = await ready([
       const VisaMapEvent.filterToggled(AccessStatus.noVisa),
-      const VisaMapEvent.documentsChanged([]),
+      const VisaMapEvent.documentsChanged(IListConst([])),
     ]);
     expect(none.filter, isEmpty);
     final ignored = await ready([
@@ -140,7 +141,7 @@ void main() {
   test('loading again keeps the documents', () async {
     await ready([
       const VisaMapEvent.started(),
-      VisaMapEvent.documentsChanged([india]),
+      VisaMapEvent.documentsChanged([india].lock),
     ]);
     expect((await ready([const VisaMapEvent.started()])).documents, [india]);
   });
@@ -148,7 +149,7 @@ void main() {
   test('filters add up and can be taken out', () async {
     final one = await ready([
       const VisaMapEvent.started(),
-      VisaMapEvent.documentsChanged([india]),
+      VisaMapEvent.documentsChanged([india].lock),
       const VisaMapEvent.filterToggled(AccessStatus.noVisa),
     ]);
     expect(one.shows(placeOf('THA')), isTrue);
@@ -172,7 +173,7 @@ void main() {
   test('coming back on another day moves the map along', () async {
     final before = await ready([
       const VisaMapEvent.started(),
-      VisaMapEvent.documentsChanged([india]),
+      VisaMapEvent.documentsChanged([india].lock),
     ]);
     expect(await ready([const VisaMapEvent.resumed()]), same(before));
     // New rules, then the end of the passport.
@@ -193,7 +194,7 @@ void main() {
   test('home counts as covered', () async {
     final state = await ready([
       const VisaMapEvent.started(),
-      VisaMapEvent.documentsChanged([passportOf('BRA')]),
+      VisaMapEvent.documentsChanged([passportOf('BRA')].lock),
     ]);
     expect(state.countOf(AccessStatus.covered), 1);
     expect(state.reachable, 1);

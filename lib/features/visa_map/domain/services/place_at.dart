@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'package:fast_immutable_collections/fast_immutable_collections.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:visa_world_map/features/places/domain/value_objects/place_code.dart';
 import 'package:visa_world_map/features/visa_map/domain/entities/world_outline.dart';
@@ -57,7 +58,7 @@ double _distance(GeoPoint a, GeoPoint b) {
 }
 
 /// Counts how often a line from [point] to the east crosses the [ring].
-bool _isInside(List<GeoPoint> ring, GeoPoint point) {
+bool _isInside(IList<GeoPoint> ring, GeoPoint point) {
   var inside = false;
   for (var i = 0, j = ring.length - 1; i < ring.length; j = i++) {
     final a = ring[i];

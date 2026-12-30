@@ -1,4 +1,5 @@
 import 'package:app_core/app_core.dart';
+import 'package:fast_immutable_collections/fast_immutable_collections.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:visa_world_map/features/travel_documents/domain/entities/travel_document.dart';
 import 'package:visa_world_map/features/travel_documents/domain/value_objects/calendar_date.dart';
@@ -20,7 +21,7 @@ import 'package:visa_world_map/features/visa_map/domain/services/access_on.dart'
 /// ago may have been different.
 Timeline buildTimeline(
   CalendarDate today,
-  List<TravelDocument> documents,
+  Iterable<TravelDocument> documents,
   VisaCatalog catalog,
 ) {
   final causes = <CalendarDate, List<TimelineCause>>{};
@@ -100,11 +101,11 @@ Timeline buildTimeline(
     past: [
       for (final entry in entries)
         if (entry.isPastOn(today)) entry,
-    ],
+    ].lock,
     upcoming: [
       for (final entry in entries)
         if (!entry.isPastOn(today) && entry is! NothingToCompare) entry,
-    ],
+    ].lock,
     peak: entries.firstOption.flatMap((first) {
       final before = reachableOn(first.date.addDays(-1));
       return [
@@ -127,7 +128,7 @@ Timeline buildTimeline(
 TimelineEntry? _entryOn(
   CalendarDate date,
   List<TimelineCause> causes,
-  List<TravelDocument> documents,
+  Iterable<TravelDocument> documents,
   VisaCatalog catalog,
 ) {
   bool hasPassportOn(CalendarDate date) =>

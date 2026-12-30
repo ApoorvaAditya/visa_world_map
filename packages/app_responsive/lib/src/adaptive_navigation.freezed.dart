@@ -84,7 +84,7 @@ String toString() {
 /// @nodoc
 mixin _$NavDestinations {
 
- List<NavDestination> get items;
+ IList<NavDestination> get items;
 
 
 
@@ -118,29 +118,23 @@ String toString() {
 
 
 class _NavDestinations extends NavDestinations {
-  const _NavDestinations( List<NavDestination> items): _items = items,super._();
+  const _NavDestinations(this.items): super._();
   
 
- final  List<NavDestination> _items;
-@override List<NavDestination> get items {
-  if (_items is EqualUnmodifiableListView) return _items;
-  // ignore: implicit_dynamic_type
-  return EqualUnmodifiableListView(_items);
-}
-
+@override final  IList<NavDestination> items;
 
 
 
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _NavDestinations&&const DeepCollectionEquality().equals(other.items, _items));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _NavDestinations&&const DeepCollectionEquality().equals(other.items, items));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_items));
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(items));
 }
 
 @override

@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$NonEmptyList<T> {
 
- List<T> get items;
+ IList<T> get items;
 
 
 
@@ -49,29 +49,23 @@ String toString() {
 
 
 class _NonEmptyList<T> extends NonEmptyList<T> {
-  const _NonEmptyList( List<T> items): _items = items,super._();
+  const _NonEmptyList(this.items): super._();
   
 
- final  List<T> _items;
-@override List<T> get items {
-  if (_items is EqualUnmodifiableListView) return _items;
-  // ignore: implicit_dynamic_type
-  return EqualUnmodifiableListView(_items);
-}
-
+@override final  IList<T> items;
 
 
 
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _NonEmptyList<T>&&const DeepCollectionEquality().equals(other.items, _items));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _NonEmptyList<T>&&const DeepCollectionEquality().equals(other.items, items));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_items));
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(items));
 }
 
 @override

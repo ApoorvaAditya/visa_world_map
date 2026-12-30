@@ -5,13 +5,13 @@ part of 'visa_map_bloc.dart';
 sealed class VisaMapState with _$VisaMapState {
   /// The bundled data is being read.
   const factory loading({
-    @Default(<TravelDocument>[]) List<TravelDocument> documents,
+    @Default(IListConst<TravelDocument>([])) IList<TravelDocument> documents,
   }) = VisaMapLoading;
 
   /// The bundled data could not be read.
   const factory failed(
     VisaMapFailure failure, {
-    required List<TravelDocument> documents,
+    required IList<TravelDocument> documents,
   }) = VisaMapFailed;
 
   /// Everything is known.

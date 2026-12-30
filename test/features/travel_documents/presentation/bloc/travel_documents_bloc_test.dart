@@ -1,4 +1,5 @@
 import 'package:bloc_test/bloc_test.dart';
+import 'package:fast_immutable_collections/fast_immutable_collections.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:mocktail/mocktail.dart';
@@ -41,7 +42,7 @@ void main() {
     build: build,
     act: (bloc) => bloc.add(const TravelDocumentsEvent.started()),
     expect: () => [
-      TravelDocumentsState.ready([passport, visa]),
+      TravelDocumentsState.ready([passport, visa].lock),
     ],
   );
 
@@ -50,7 +51,7 @@ void main() {
     build: build,
     act: (bloc) => bloc.add(TravelDocumentsEvent.saved(permitOf('FRA'))),
     expect: () => [
-      TravelDocumentsState.ready([passport, visa, permitOf('FRA')]),
+      TravelDocumentsState.ready([passport, visa, permitOf('FRA')].lock),
     ],
   );
 
@@ -61,10 +62,9 @@ void main() {
       TravelDocumentsEvent.saved(passportOf('IND', expiry: '2031-01-01')),
     ),
     expect: () => [
-      TravelDocumentsState.ready([
-        passportOf('IND', expiry: '2031-01-01'),
-        visa,
-      ]),
+      TravelDocumentsState.ready(
+        [passportOf('IND', expiry: '2031-01-01'), visa].lock,
+      ),
     ],
   );
 
@@ -73,7 +73,7 @@ void main() {
     build: build,
     act: (bloc) => bloc.add(TravelDocumentsEvent.deleted(visa.id)),
     expect: () => [
-      TravelDocumentsState.ready([passport]),
+      TravelDocumentsState.ready([passport].lock),
     ],
     verify: (_) => verify(() => repository.saveAll([passport])).called(1),
   );
@@ -83,13 +83,13 @@ void main() {
     setUp: () => when(() => repository.saveAll(any()))
         .thenAnswer((_) async => left(const TravelDocumentsFailure.storage())),
     build: build,
-    seed: () => TravelDocumentsState.ready([passport, visa]),
+    seed: () => TravelDocumentsState.ready([passport, visa].lock),
     act: (bloc) => bloc.add(TravelDocumentsEvent.deleted(visa.id)),
     expect: () => [
-      TravelDocumentsState.ready([
-        passport,
-        visa,
-      ], failure: const Some(TravelDocumentsFailure.storage())),
+      TravelDocumentsState.ready(
+        [passport, visa].lock,
+        failure: const Some(TravelDocumentsFailure.storage()),
+      ),
     ],
   );
 
@@ -106,7 +106,7 @@ void main() {
       const TravelDocumentsState.unavailable(
         TravelDocumentsFailure.corruptedData(),
       ),
-      TravelDocumentsState.ready([passport]),
+      TravelDocumentsState.ready([passport].lock),
     ],
     verify: (_) => verifyInOrder([
       () => repository.setAside(),

@@ -1,5 +1,6 @@
 import 'package:app_core/app_core.dart';
 import 'package:app_core/testing.dart';
+import 'package:fast_immutable_collections/fast_immutable_collections.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart' hide State;
 import 'package:material_ui/material_ui.dart';
@@ -75,7 +76,7 @@ void main() {
       expect(find.text('See where your passport takes you'), findsOneWidget);
       expect(viewOf(app).reachableShare, 0);
 
-      app.map.add(VisaMapEvent.documentsChanged([india]));
+      app.map.add(VisaMapEvent.documentsChanged([india].lock));
       await tester.pumpAndSettle();
       expect(find.text('${viewOf(app).reachable}'), findsOneWidget);
       expect(viewOf(app).reachableShare, inExclusiveRange(0.49, 0.5));

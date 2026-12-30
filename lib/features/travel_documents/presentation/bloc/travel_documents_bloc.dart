@@ -1,5 +1,6 @@
 import 'package:app_core/app_core.dart';
 import 'package:bloc_concurrency/bloc_concurrency.dart';
+import 'package:fast_immutable_collections/fast_immutable_collections.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
@@ -69,7 +70,7 @@ class TravelDocumentsBloc
             failure: Some(failure),
           ),
         },
-        TravelDocumentsState.ready,
+        (documents) => TravelDocumentsState.ready(documents.lock),
       ),
     );
   }

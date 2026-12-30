@@ -1,4 +1,5 @@
 import 'package:app_core/app_core.dart';
+import 'package:fast_immutable_collections/fast_immutable_collections.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:visa_world_map/features/travel_documents/domain/entities/travel_document.dart';
@@ -17,12 +18,12 @@ sealed class DocumentImpact with _$DocumentImpact {
   /// Everything: it is your only valid passport, and nothing counts without
   /// one. The [changes] are the places where it lets you in by itself, without
   /// a visit to an embassy, and its own country.
-  const factory everything(Passport passport, List<PlaceChange> changes) =
+  const factory everything(Passport passport, IList<PlaceChange> changes) =
       ImpactOnEverything;
 
   /// It makes a difference for the places in [changes], compared with your
   /// other documents alone. There may be none.
-  const factory places(TravelDocument document, List<PlaceChange> changes) =
+  const factory places(TravelDocument document, IList<PlaceChange> changes) =
       ImpactOnPlaces;
 
   /// It has expired. The [changes] are what it did on [day], its last day,
@@ -31,7 +32,7 @@ sealed class DocumentImpact with _$DocumentImpact {
   const factory past(
     TravelDocument document,
     CalendarDate day,
-    List<PlaceChange> changes,
+    IList<PlaceChange> changes,
   ) = ImpactInPast;
 
   /// Which document.
@@ -43,32 +44,35 @@ sealed class DocumentImpact with _$DocumentImpact {
 }
 
 /// The impact of the document with [id]. `None` when you have none like that.
-Option<DocumentImpact> documentImpact(
-  MapView view,
-  UniqueId id,
-) => view.documents.where((document) => document.id == id).firstOption.map((
-  document,
-) {
-  if (document.expiry case Some(value: final day)
-      when day.isBefore(view.today)) {
-    return DocumentImpact.past(
-      document,
-      day,
-      _differenceOn(day, view, document.id),
-    );
-  }
-  if (document case final Passport passport
-      when view.passports.length == 1 && view.passports.contains(passport)) {
-    final alone = accessOn(view.today, [passport], view.catalog);
-    return DocumentImpact.everything(passport, placesOpenedBy(alone));
-  }
-  return DocumentImpact.places(document, _differenceOn(view.today, view, id));
-});
+Option<DocumentImpact> documentImpact(MapView view, UniqueId id) => view
+    .documents
+    .where((document) => document.id == id)
+    .firstOption
+    .map((document) {
+      if (document.expiry case Some(value: final day)
+          when day.isBefore(view.today)) {
+        return DocumentImpact.past(
+          document,
+          day,
+          _differenceOn(day, view, document.id).lock,
+        );
+      }
+      if (document case final Passport passport
+          when view.passports.length == 1 &&
+              view.passports.contains(passport)) {
+        final alone = accessOn(view.today, [passport], view.catalog);
+        return DocumentImpact.everything(passport, placesOpenedBy(alone).lock);
+      }
+      return DocumentImpact.places(
+        document,
+        _differenceOn(view.today, view, id).lock,
+      );
+    });
 
 /// What the document with [id] changes on [day], next to the other ones.
 List<PlaceChange> _differenceOn(CalendarDate day, MapView view, UniqueId id) {
   final all = day == view.today
-      ? view.access
+      ? view.access.unlockView
       : accessOn(day, view.documents, view.catalog);
   final without = accessOn(day, [
     for (final other in view.documents)

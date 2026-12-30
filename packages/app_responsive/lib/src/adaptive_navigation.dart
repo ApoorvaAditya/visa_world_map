@@ -1,6 +1,7 @@
 import 'package:app_core/app_core.dart';
 import 'package:app_responsive/src/window_class.dart';
 import 'package:app_theme/app_theme.dart';
+import 'package:fast_immutable_collections/fast_immutable_collections.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:material_ui/material_ui.dart';
@@ -46,7 +47,7 @@ abstract class NavDestination with _$NavDestination {
 abstract class NavDestinations with _$NavDestinations {
   const new _();
 
-  const factory _internal(List<NavDestination> items) = _NavDestinations;
+  const factory _internal(IList<NavDestination> items) = _NavDestinations;
 
   /// Fewest destinations.
   static const int min = 2;
@@ -71,7 +72,7 @@ abstract class NavDestinations with _$NavDestinations {
     if (items.map((d) => d.label).toSet().length != items.length) {
       return left(ValueFailure.invalidFormat(failedValue: items.length));
     }
-    return right(NavDestinations._internal(List.unmodifiable(items)));
+    return right(NavDestinations._internal(items.lock));
   }
 
   /// How many destinations there are.

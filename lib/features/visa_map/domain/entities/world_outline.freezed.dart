@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$OutlinePolygon {
 
- List<GeoPoint> get border; List<List<GeoPoint>> get holes;
+ IList<GeoPoint> get border; IList<IList<GeoPoint>> get holes;
 /// Create a copy of OutlinePolygon
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -51,7 +51,7 @@ abstract mixin class $OutlinePolygonCopyWith<$Res>  {
   factory $OutlinePolygonCopyWith(OutlinePolygon value, $Res Function(OutlinePolygon) _then) = _$OutlinePolygonCopyWithImpl;
 @useResult
 $Res call({
- List<GeoPoint> border, List<List<GeoPoint>> holes
+ IList<GeoPoint> border, IList<IList<GeoPoint>> holes
 });
 
 
@@ -71,8 +71,8 @@ class _$OutlinePolygonCopyWithImpl<$Res>
 @pragma('vm:prefer-inline') @override $Res call({Object? border = null,Object? holes = null,}) {
   return _then(OutlinePolygon(
 border: null == border ? _self.border : border // ignore: cast_nullable_to_non_nullable
-as List<GeoPoint>,holes: null == holes ? _self.holes : holes // ignore: cast_nullable_to_non_nullable
-as List<List<GeoPoint>>,
+as IList<GeoPoint>,holes: null == holes ? _self.holes : holes // ignore: cast_nullable_to_non_nullable
+as IList<IList<GeoPoint>>,
   ));
 }
 
@@ -157,7 +157,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<GeoPoint> border,  List<List<GeoPoint>> holes)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( IList<GeoPoint> border,  IList<IList<GeoPoint>> holes)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _OutlinePolygon() when $default != null:
 return $default(_that.border,_that.holes);case _:
@@ -178,7 +178,7 @@ return $default(_that.border,_that.holes);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<GeoPoint> border,  List<List<GeoPoint>> holes)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( IList<GeoPoint> border,  IList<IList<GeoPoint>> holes)  $default,) {final _that = this;
 switch (_that) {
 case _OutlinePolygon():
 return $default(_that.border,_that.holes);case _:
@@ -198,7 +198,7 @@ return $default(_that.border,_that.holes);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<GeoPoint> border,  List<List<GeoPoint>> holes)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( IList<GeoPoint> border,  IList<IList<GeoPoint>> holes)?  $default,) {final _that = this;
 switch (_that) {
 case _OutlinePolygon() when $default != null:
 return $default(_that.border,_that.holes);case _:
@@ -213,23 +213,11 @@ return $default(_that.border,_that.holes);case _:
 
 
 class _OutlinePolygon implements OutlinePolygon {
-  const _OutlinePolygon({required  List<GeoPoint> border, required  List<List<GeoPoint>> holes}): _border = border,_holes = holes;
+  const _OutlinePolygon({required this.border, required this.holes});
   
 
- final  List<GeoPoint> _border;
-@override List<GeoPoint> get border {
-  if (_border is EqualUnmodifiableListView) return _border;
-  // ignore: implicit_dynamic_type
-  return EqualUnmodifiableListView(_border);
-}
-
- final  List<List<GeoPoint>> _holes;
-@override List<List<GeoPoint>> get holes {
-  if (_holes is EqualUnmodifiableListView) return _holes;
-  // ignore: implicit_dynamic_type
-  return EqualUnmodifiableListView(_holes);
-}
-
+@override final  IList<GeoPoint> border;
+@override final  IList<IList<GeoPoint>> holes;
 
 /// Create a copy of OutlinePolygon
 /// with the given fields replaced by the non-null parameter values.
@@ -241,13 +229,13 @@ _$OutlinePolygonCopyWith<_OutlinePolygon> get copyWith => __$OutlinePolygonCopyW
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _OutlinePolygon&&const DeepCollectionEquality().equals(other.border, _border)&&const DeepCollectionEquality().equals(other.holes, _holes));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _OutlinePolygon&&const DeepCollectionEquality().equals(other.border, border)&&const DeepCollectionEquality().equals(other.holes, holes));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_border),const DeepCollectionEquality().hash(_holes));
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(border),const DeepCollectionEquality().hash(holes));
 }
 
 @override
@@ -263,7 +251,7 @@ abstract mixin class _$OutlinePolygonCopyWith<$Res> implements $OutlinePolygonCo
   factory _$OutlinePolygonCopyWith(_OutlinePolygon value, $Res Function(_OutlinePolygon) _then) = __$OutlinePolygonCopyWithImpl;
 @override @useResult
 $Res call({
- List<GeoPoint> border, List<List<GeoPoint>> holes
+ IList<GeoPoint> border, IList<IList<GeoPoint>> holes
 });
 
 
@@ -282,9 +270,9 @@ class __$OutlinePolygonCopyWithImpl<$Res>
 /// with the given fields replaced by the non-null parameter values.
 @override @pragma('vm:prefer-inline') $Res call({Object? border = null,Object? holes = null,}) {
   return _then(_OutlinePolygon(
-border: null == border ? _self._border : border // ignore: cast_nullable_to_non_nullable
-as List<GeoPoint>,holes: null == holes ? _self._holes : holes // ignore: cast_nullable_to_non_nullable
-as List<List<GeoPoint>>,
+border: null == border ? _self.border : border // ignore: cast_nullable_to_non_nullable
+as IList<GeoPoint>,holes: null == holes ? _self.holes : holes // ignore: cast_nullable_to_non_nullable
+as IList<IList<GeoPoint>>,
   ));
 }
 
@@ -294,7 +282,7 @@ as List<List<GeoPoint>>,
 /// @nodoc
 mixin _$OutlineShape {
 
- Option<PlaceCode> get place; List<OutlinePolygon> get polygons;
+ Option<PlaceCode> get place; IList<OutlinePolygon> get polygons;
 /// Create a copy of OutlineShape
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -330,7 +318,7 @@ abstract mixin class $OutlineShapeCopyWith<$Res>  {
   factory $OutlineShapeCopyWith(OutlineShape value, $Res Function(OutlineShape) _then) = _$OutlineShapeCopyWithImpl;
 @useResult
 $Res call({
- Option<PlaceCode> place, List<OutlinePolygon> polygons
+ Option<PlaceCode> place, IList<OutlinePolygon> polygons
 });
 
 
@@ -351,7 +339,7 @@ class _$OutlineShapeCopyWithImpl<$Res>
   return _then(OutlineShape(
 place: null == place ? _self.place : place // ignore: cast_nullable_to_non_nullable
 as Option<PlaceCode>,polygons: null == polygons ? _self.polygons : polygons // ignore: cast_nullable_to_non_nullable
-as List<OutlinePolygon>,
+as IList<OutlinePolygon>,
   ));
 }
 
@@ -436,7 +424,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( Option<PlaceCode> place,  List<OutlinePolygon> polygons)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( Option<PlaceCode> place,  IList<OutlinePolygon> polygons)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _OutlineShape() when $default != null:
 return $default(_that.place,_that.polygons);case _:
@@ -457,7 +445,7 @@ return $default(_that.place,_that.polygons);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( Option<PlaceCode> place,  List<OutlinePolygon> polygons)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( Option<PlaceCode> place,  IList<OutlinePolygon> polygons)  $default,) {final _that = this;
 switch (_that) {
 case _OutlineShape():
 return $default(_that.place,_that.polygons);case _:
@@ -477,7 +465,7 @@ return $default(_that.place,_that.polygons);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( Option<PlaceCode> place,  List<OutlinePolygon> polygons)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( Option<PlaceCode> place,  IList<OutlinePolygon> polygons)?  $default,) {final _that = this;
 switch (_that) {
 case _OutlineShape() when $default != null:
 return $default(_that.place,_that.polygons);case _:
@@ -492,17 +480,11 @@ return $default(_that.place,_that.polygons);case _:
 
 
 class _OutlineShape implements OutlineShape {
-  const _OutlineShape({required this.place, required  List<OutlinePolygon> polygons}): _polygons = polygons;
+  const _OutlineShape({required this.place, required this.polygons});
   
 
 @override final  Option<PlaceCode> place;
- final  List<OutlinePolygon> _polygons;
-@override List<OutlinePolygon> get polygons {
-  if (_polygons is EqualUnmodifiableListView) return _polygons;
-  // ignore: implicit_dynamic_type
-  return EqualUnmodifiableListView(_polygons);
-}
-
+@override final  IList<OutlinePolygon> polygons;
 
 /// Create a copy of OutlineShape
 /// with the given fields replaced by the non-null parameter values.
@@ -514,13 +496,13 @@ _$OutlineShapeCopyWith<_OutlineShape> get copyWith => __$OutlineShapeCopyWithImp
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _OutlineShape&&(identical(other.place, place) || other.place == place)&&const DeepCollectionEquality().equals(other.polygons, _polygons));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _OutlineShape&&(identical(other.place, place) || other.place == place)&&const DeepCollectionEquality().equals(other.polygons, polygons));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,place,const DeepCollectionEquality().hash(_polygons));
+    return Object.hash(runtimeType,place,const DeepCollectionEquality().hash(polygons));
 }
 
 @override
@@ -536,7 +518,7 @@ abstract mixin class _$OutlineShapeCopyWith<$Res> implements $OutlineShapeCopyWi
   factory _$OutlineShapeCopyWith(_OutlineShape value, $Res Function(_OutlineShape) _then) = __$OutlineShapeCopyWithImpl;
 @override @useResult
 $Res call({
- Option<PlaceCode> place, List<OutlinePolygon> polygons
+ Option<PlaceCode> place, IList<OutlinePolygon> polygons
 });
 
 
@@ -556,8 +538,8 @@ class __$OutlineShapeCopyWithImpl<$Res>
 @override @pragma('vm:prefer-inline') $Res call({Object? place = null,Object? polygons = null,}) {
   return _then(_OutlineShape(
 place: null == place ? _self.place : place // ignore: cast_nullable_to_non_nullable
-as Option<PlaceCode>,polygons: null == polygons ? _self._polygons : polygons // ignore: cast_nullable_to_non_nullable
-as List<OutlinePolygon>,
+as Option<PlaceCode>,polygons: null == polygons ? _self.polygons : polygons // ignore: cast_nullable_to_non_nullable
+as IList<OutlinePolygon>,
   ));
 }
 
@@ -848,7 +830,7 @@ as bool,
 /// @nodoc
 mixin _$WorldOutline {
 
- List<OutlineShape> get shapes; Map<PlaceCode, PlacePosition> get positions;
+ IList<OutlineShape> get shapes; IMap<PlaceCode, PlacePosition> get positions;
 /// Create a copy of WorldOutline
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -860,14 +842,14 @@ $WorldOutlineCopyWith<WorldOutline> get copyWith => _$WorldOutlineCopyWithImpl<W
 @override
 bool operator ==(Object other) {
   final _this = this as WorldOutline;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is WorldOutline&&const DeepCollectionEquality().equals(other.shapes, _this.shapes)&&const DeepCollectionEquality().equals(other.positions, _this.positions));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is WorldOutline&&const DeepCollectionEquality().equals(other.shapes, _this.shapes)&&(identical(other.positions, _this.positions) || other.positions == _this.positions));
 }
 
 
 @override
 int get hashCode {
   final _this = this as WorldOutline;
-  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.shapes),const DeepCollectionEquality().hash(_this.positions));
+  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.shapes),_this.positions);
 }
 
 @override
@@ -884,7 +866,7 @@ abstract mixin class $WorldOutlineCopyWith<$Res>  {
   factory $WorldOutlineCopyWith(WorldOutline value, $Res Function(WorldOutline) _then) = _$WorldOutlineCopyWithImpl;
 @useResult
 $Res call({
- List<OutlineShape> shapes, Map<PlaceCode, PlacePosition> positions
+ IList<OutlineShape> shapes, IMap<PlaceCode, PlacePosition> positions
 });
 
 
@@ -904,8 +886,8 @@ class _$WorldOutlineCopyWithImpl<$Res>
 @pragma('vm:prefer-inline') @override $Res call({Object? shapes = null,Object? positions = null,}) {
   return _then(WorldOutline(
 shapes: null == shapes ? _self.shapes : shapes // ignore: cast_nullable_to_non_nullable
-as List<OutlineShape>,positions: null == positions ? _self.positions : positions // ignore: cast_nullable_to_non_nullable
-as Map<PlaceCode, PlacePosition>,
+as IList<OutlineShape>,positions: null == positions ? _self.positions : positions // ignore: cast_nullable_to_non_nullable
+as IMap<PlaceCode, PlacePosition>,
   ));
 }
 
@@ -990,7 +972,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<OutlineShape> shapes,  Map<PlaceCode, PlacePosition> positions)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( IList<OutlineShape> shapes,  IMap<PlaceCode, PlacePosition> positions)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _WorldOutline() when $default != null:
 return $default(_that.shapes,_that.positions);case _:
@@ -1011,7 +993,7 @@ return $default(_that.shapes,_that.positions);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<OutlineShape> shapes,  Map<PlaceCode, PlacePosition> positions)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( IList<OutlineShape> shapes,  IMap<PlaceCode, PlacePosition> positions)  $default,) {final _that = this;
 switch (_that) {
 case _WorldOutline():
 return $default(_that.shapes,_that.positions);case _:
@@ -1031,7 +1013,7 @@ return $default(_that.shapes,_that.positions);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<OutlineShape> shapes,  Map<PlaceCode, PlacePosition> positions)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( IList<OutlineShape> shapes,  IMap<PlaceCode, PlacePosition> positions)?  $default,) {final _that = this;
 switch (_that) {
 case _WorldOutline() when $default != null:
 return $default(_that.shapes,_that.positions);case _:
@@ -1046,23 +1028,11 @@ return $default(_that.shapes,_that.positions);case _:
 
 
 class _WorldOutline implements WorldOutline {
-  const _WorldOutline({required  List<OutlineShape> shapes, required  Map<PlaceCode, PlacePosition> positions}): _shapes = shapes,_positions = positions;
+  const _WorldOutline({required this.shapes, required this.positions});
   
 
- final  List<OutlineShape> _shapes;
-@override List<OutlineShape> get shapes {
-  if (_shapes is EqualUnmodifiableListView) return _shapes;
-  // ignore: implicit_dynamic_type
-  return EqualUnmodifiableListView(_shapes);
-}
-
- final  Map<PlaceCode, PlacePosition> _positions;
-@override Map<PlaceCode, PlacePosition> get positions {
-  if (_positions is EqualUnmodifiableMapView) return _positions;
-  // ignore: implicit_dynamic_type
-  return EqualUnmodifiableMapView(_positions);
-}
-
+@override final  IList<OutlineShape> shapes;
+@override final  IMap<PlaceCode, PlacePosition> positions;
 
 /// Create a copy of WorldOutline
 /// with the given fields replaced by the non-null parameter values.
@@ -1074,13 +1044,13 @@ _$WorldOutlineCopyWith<_WorldOutline> get copyWith => __$WorldOutlineCopyWithImp
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _WorldOutline&&const DeepCollectionEquality().equals(other.shapes, _shapes)&&const DeepCollectionEquality().equals(other.positions, _positions));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _WorldOutline&&const DeepCollectionEquality().equals(other.shapes, shapes)&&(identical(other.positions, positions) || other.positions == positions));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_shapes),const DeepCollectionEquality().hash(_positions));
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(shapes),positions);
 }
 
 @override
@@ -1096,7 +1066,7 @@ abstract mixin class _$WorldOutlineCopyWith<$Res> implements $WorldOutlineCopyWi
   factory _$WorldOutlineCopyWith(_WorldOutline value, $Res Function(_WorldOutline) _then) = __$WorldOutlineCopyWithImpl;
 @override @useResult
 $Res call({
- List<OutlineShape> shapes, Map<PlaceCode, PlacePosition> positions
+ IList<OutlineShape> shapes, IMap<PlaceCode, PlacePosition> positions
 });
 
 
@@ -1115,9 +1085,9 @@ class __$WorldOutlineCopyWithImpl<$Res>
 /// with the given fields replaced by the non-null parameter values.
 @override @pragma('vm:prefer-inline') $Res call({Object? shapes = null,Object? positions = null,}) {
   return _then(_WorldOutline(
-shapes: null == shapes ? _self._shapes : shapes // ignore: cast_nullable_to_non_nullable
-as List<OutlineShape>,positions: null == positions ? _self._positions : positions // ignore: cast_nullable_to_non_nullable
-as Map<PlaceCode, PlacePosition>,
+shapes: null == shapes ? _self.shapes : shapes // ignore: cast_nullable_to_non_nullable
+as IList<OutlineShape>,positions: null == positions ? _self.positions : positions // ignore: cast_nullable_to_non_nullable
+as IMap<PlaceCode, PlacePosition>,
   ));
 }
 

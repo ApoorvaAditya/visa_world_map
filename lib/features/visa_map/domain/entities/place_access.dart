@@ -1,4 +1,5 @@
 import 'package:app_core/app_core.dart';
+import 'package:fast_immutable_collections/fast_immutable_collections.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:visa_world_map/features/travel_documents/domain/entities/travel_document.dart';
@@ -66,19 +67,19 @@ abstract class PlaceAccess with _$PlaceAccess {
   const new _();
 
   /// [ways] go from easiest to hardest, and [status] is that of the first one.
-  const factory _internal(AccessStatus status, List<AccessWay> ways) =
+  const factory _internal(AccessStatus status, IList<AccessWay> ways) =
       _PlaceAccess;
 
   /// You have no valid passport, so nothing is known yet.
   static const PlaceAccess notSet = PlaceAccess._internal(
     AccessStatus.notSet,
-    [],
+    IListConst([]),
   );
 
   /// None of your passports has rules for the place.
   static const PlaceAccess noData = PlaceAccess._internal(
     AccessStatus.noData,
-    [],
+    IListConst([]),
   );
 
   /// The answer when there are [ways] in, in any order.
@@ -87,7 +88,7 @@ abstract class PlaceAccess with _$PlaceAccess {
     ways.items
         .map((way) => way.status)
         .reduce((a, b) => a.isEasierThan(b) ? a : b),
-    ways.items.sortWith((way) => way, _easiestFirst),
+    ways.items.sortWith((way) => way, _easiestFirst).lock,
   );
 
   /// The easiest way in, when there is any.

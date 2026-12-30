@@ -13,6 +13,7 @@ dependencies:
     path: ../app_core
   app_theme:
     path: ../app_theme
+  fast_immutable_collections: ^12.1.0
   flutter:
     sdk: flutter
   fpdart: ^1.2.0

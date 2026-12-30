@@ -86,9 +86,13 @@ class _Content extends HookWidget {
             // Only its own country: the app has no rules for it.
             if (changes.length <= 1) l10n.passportNoData,
           ],
-          ImpactOnPlaces(changes: []) => [l10n.impactNone],
+          ImpactOnPlaces(:final changes) when changes.isEmpty => [
+            l10n.impactNone,
+          ],
           ImpactOnPlaces() => const <String>[],
-          ImpactInPast(changes: []) => [l10n.impactPastNone],
+          ImpactInPast(:final changes) when changes.isEmpty => [
+            l10n.impactPastNone,
+          ],
           ImpactInPast(:final day) => [l10n.impactPast(day.label(l10n))],
         },
       ],
@@ -101,7 +105,10 @@ class _Content extends HookWidget {
   }
 
   /// How you get in, the easiest way first.
-  List<Widget> _byStatus(AppLocalizations l10n, List<PlaceChange> changes) => [
+  List<Widget> _byStatus(
+    AppLocalizations l10n,
+    Iterable<PlaceChange> changes,
+  ) => [
     for (final status in AccessStatus.groups)
       if ([
             for (final change in changes)
@@ -118,7 +125,7 @@ class _Content extends HookWidget {
   /// What it adds to your other documents, or added while it was valid.
   List<Widget> _byKind(
     AppLocalizations l10n,
-    List<PlaceChange> changes, {
+    Iterable<PlaceChange> changes, {
     bool past = false,
   }) {
     final opened = changes.where((change) => change.isOpening).toList();

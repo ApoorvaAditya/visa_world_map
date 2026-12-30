@@ -453,8 +453,11 @@ void main() {
       expect(dests().length, 3);
     });
 
-    test('the destinations are unmodifiable', () {
-      expect(() => dests().items.add(dest('X')), throwsUnsupportedError);
+    test('the destinations are immutable and compare by value', () {
+      final destinations = dests();
+      expect(destinations.items.add(dest('X')), hasLength(4));
+      expect(destinations.items, hasLength(3));
+      expect(destinations, dests());
     });
   });
 

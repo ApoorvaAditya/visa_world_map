@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$DocumentImpact {
 
- List<PlaceChange> get changes;
+ IList<PlaceChange> get changes;
 /// Create a copy of DocumentImpact
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -51,7 +51,7 @@ abstract mixin class $DocumentImpactCopyWith<$Res>  {
   factory $DocumentImpactCopyWith(DocumentImpact value, $Res Function(DocumentImpact) _then) = _$DocumentImpactCopyWithImpl;
 @useResult
 $Res call({
- List<PlaceChange> changes
+ IList<PlaceChange> changes
 });
 
 
@@ -71,7 +71,7 @@ class _$DocumentImpactCopyWithImpl<$Res>
 @pragma('vm:prefer-inline') @override $Res call({Object? changes = null,}) {
   return _then(_self.copyWith(
 changes: null == changes ? _self.changes : changes // ignore: cast_nullable_to_non_nullable
-as List<PlaceChange>,
+as IList<PlaceChange>,
   ));
 }
 
@@ -159,7 +159,7 @@ return past(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( Passport passport,  List<PlaceChange> changes)?  everything,TResult Function( TravelDocument document,  List<PlaceChange> changes)?  places,TResult Function( TravelDocument document,  CalendarDate day,  List<PlaceChange> changes)?  past,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( Passport passport,  IList<PlaceChange> changes)?  everything,TResult Function( TravelDocument document,  IList<PlaceChange> changes)?  places,TResult Function( TravelDocument document,  CalendarDate day,  IList<PlaceChange> changes)?  past,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case ImpactOnEverything() when everything != null:
 return everything(_that.passport,_that.changes);case ImpactOnPlaces() when places != null:
@@ -182,7 +182,7 @@ return past(_that.document,_that.day,_that.changes);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( Passport passport,  List<PlaceChange> changes)  everything,required TResult Function( TravelDocument document,  List<PlaceChange> changes)  places,required TResult Function( TravelDocument document,  CalendarDate day,  List<PlaceChange> changes)  past,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( Passport passport,  IList<PlaceChange> changes)  everything,required TResult Function( TravelDocument document,  IList<PlaceChange> changes)  places,required TResult Function( TravelDocument document,  CalendarDate day,  IList<PlaceChange> changes)  past,}) {final _that = this;
 switch (_that) {
 case ImpactOnEverything():
 return everything(_that.passport,_that.changes);case ImpactOnPlaces():
@@ -201,7 +201,7 @@ return past(_that.document,_that.day,_that.changes);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( Passport passport,  List<PlaceChange> changes)?  everything,TResult? Function( TravelDocument document,  List<PlaceChange> changes)?  places,TResult? Function( TravelDocument document,  CalendarDate day,  List<PlaceChange> changes)?  past,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( Passport passport,  IList<PlaceChange> changes)?  everything,TResult? Function( TravelDocument document,  IList<PlaceChange> changes)?  places,TResult? Function( TravelDocument document,  CalendarDate day,  IList<PlaceChange> changes)?  past,}) {final _that = this;
 switch (_that) {
 case ImpactOnEverything() when everything != null:
 return everything(_that.passport,_that.changes);case ImpactOnPlaces() when places != null:
@@ -218,17 +218,11 @@ return past(_that.document,_that.day,_that.changes);case _:
 
 
 class ImpactOnEverything extends DocumentImpact {
-  const ImpactOnEverything(this.passport,  List<PlaceChange> changes): _changes = changes,super._();
+  const ImpactOnEverything(this.passport, this.changes): super._();
   
 
  final  Passport passport;
- final  List<PlaceChange> _changes;
-@override List<PlaceChange> get changes {
-  if (_changes is EqualUnmodifiableListView) return _changes;
-  // ignore: implicit_dynamic_type
-  return EqualUnmodifiableListView(_changes);
-}
-
+@override final  IList<PlaceChange> changes;
 
 /// Create a copy of DocumentImpact
 /// with the given fields replaced by the non-null parameter values.
@@ -240,13 +234,13 @@ $ImpactOnEverythingCopyWith<ImpactOnEverything> get copyWith => _$ImpactOnEveryt
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is ImpactOnEverything&&const DeepCollectionEquality().equals(other.passport, passport)&&const DeepCollectionEquality().equals(other.changes, _changes));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is ImpactOnEverything&&const DeepCollectionEquality().equals(other.passport, passport)&&const DeepCollectionEquality().equals(other.changes, changes));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,const DeepCollectionEquality().hash(passport),const DeepCollectionEquality().hash(_changes));
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(passport),const DeepCollectionEquality().hash(changes));
 }
 
 @override
@@ -262,7 +256,7 @@ abstract mixin class $ImpactOnEverythingCopyWith<$Res> implements $DocumentImpac
   factory $ImpactOnEverythingCopyWith(ImpactOnEverything value, $Res Function(ImpactOnEverything) _then) = _$ImpactOnEverythingCopyWithImpl;
 @override @useResult
 $Res call({
- Passport passport, List<PlaceChange> changes
+ Passport passport, IList<PlaceChange> changes
 });
 
 
@@ -282,8 +276,8 @@ class _$ImpactOnEverythingCopyWithImpl<$Res>
 @override @pragma('vm:prefer-inline') $Res call({Object? passport = freezed,Object? changes = null,}) {
   return _then(ImpactOnEverything(
 freezed == passport ? _self.passport : passport // ignore: cast_nullable_to_non_nullable
-as Passport,null == changes ? _self._changes : changes // ignore: cast_nullable_to_non_nullable
-as List<PlaceChange>,
+as Passport,null == changes ? _self.changes : changes // ignore: cast_nullable_to_non_nullable
+as IList<PlaceChange>,
   ));
 }
 
@@ -294,17 +288,11 @@ as List<PlaceChange>,
 
 
 class ImpactOnPlaces extends DocumentImpact {
-  const ImpactOnPlaces(this.document,  List<PlaceChange> changes): _changes = changes,super._();
+  const ImpactOnPlaces(this.document, this.changes): super._();
   
 
  final  TravelDocument document;
- final  List<PlaceChange> _changes;
-@override List<PlaceChange> get changes {
-  if (_changes is EqualUnmodifiableListView) return _changes;
-  // ignore: implicit_dynamic_type
-  return EqualUnmodifiableListView(_changes);
-}
-
+@override final  IList<PlaceChange> changes;
 
 /// Create a copy of DocumentImpact
 /// with the given fields replaced by the non-null parameter values.
@@ -316,13 +304,13 @@ $ImpactOnPlacesCopyWith<ImpactOnPlaces> get copyWith => _$ImpactOnPlacesCopyWith
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is ImpactOnPlaces&&(identical(other.document, document) || other.document == document)&&const DeepCollectionEquality().equals(other.changes, _changes));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is ImpactOnPlaces&&(identical(other.document, document) || other.document == document)&&const DeepCollectionEquality().equals(other.changes, changes));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,document,const DeepCollectionEquality().hash(_changes));
+    return Object.hash(runtimeType,document,const DeepCollectionEquality().hash(changes));
 }
 
 @override
@@ -338,7 +326,7 @@ abstract mixin class $ImpactOnPlacesCopyWith<$Res> implements $DocumentImpactCop
   factory $ImpactOnPlacesCopyWith(ImpactOnPlaces value, $Res Function(ImpactOnPlaces) _then) = _$ImpactOnPlacesCopyWithImpl;
 @override @useResult
 $Res call({
- TravelDocument document, List<PlaceChange> changes
+ TravelDocument document, IList<PlaceChange> changes
 });
 
 
@@ -358,8 +346,8 @@ class _$ImpactOnPlacesCopyWithImpl<$Res>
 @override @pragma('vm:prefer-inline') $Res call({Object? document = null,Object? changes = null,}) {
   return _then(ImpactOnPlaces(
 null == document ? _self.document : document // ignore: cast_nullable_to_non_nullable
-as TravelDocument,null == changes ? _self._changes : changes // ignore: cast_nullable_to_non_nullable
-as List<PlaceChange>,
+as TravelDocument,null == changes ? _self.changes : changes // ignore: cast_nullable_to_non_nullable
+as IList<PlaceChange>,
   ));
 }
 
@@ -379,18 +367,12 @@ $TravelDocumentCopyWith<$Res> get document {
 
 
 class ImpactInPast extends DocumentImpact {
-  const ImpactInPast(this.document, this.day,  List<PlaceChange> changes): _changes = changes,super._();
+  const ImpactInPast(this.document, this.day, this.changes): super._();
   
 
  final  TravelDocument document;
  final  CalendarDate day;
- final  List<PlaceChange> _changes;
-@override List<PlaceChange> get changes {
-  if (_changes is EqualUnmodifiableListView) return _changes;
-  // ignore: implicit_dynamic_type
-  return EqualUnmodifiableListView(_changes);
-}
-
+@override final  IList<PlaceChange> changes;
 
 /// Create a copy of DocumentImpact
 /// with the given fields replaced by the non-null parameter values.
@@ -402,13 +384,13 @@ $ImpactInPastCopyWith<ImpactInPast> get copyWith => _$ImpactInPastCopyWithImpl<I
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is ImpactInPast&&(identical(other.document, document) || other.document == document)&&(identical(other.day, day) || other.day == day)&&const DeepCollectionEquality().equals(other.changes, _changes));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is ImpactInPast&&(identical(other.document, document) || other.document == document)&&(identical(other.day, day) || other.day == day)&&const DeepCollectionEquality().equals(other.changes, changes));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,document,day,const DeepCollectionEquality().hash(_changes));
+    return Object.hash(runtimeType,document,day,const DeepCollectionEquality().hash(changes));
 }
 
 @override
@@ -424,7 +406,7 @@ abstract mixin class $ImpactInPastCopyWith<$Res> implements $DocumentImpactCopyW
   factory $ImpactInPastCopyWith(ImpactInPast value, $Res Function(ImpactInPast) _then) = _$ImpactInPastCopyWithImpl;
 @override @useResult
 $Res call({
- TravelDocument document, CalendarDate day, List<PlaceChange> changes
+ TravelDocument document, CalendarDate day, IList<PlaceChange> changes
 });
 
 
@@ -445,8 +427,8 @@ class _$ImpactInPastCopyWithImpl<$Res>
   return _then(ImpactInPast(
 null == document ? _self.document : document // ignore: cast_nullable_to_non_nullable
 as TravelDocument,null == day ? _self.day : day // ignore: cast_nullable_to_non_nullable
-as CalendarDate,null == changes ? _self._changes : changes // ignore: cast_nullable_to_non_nullable
-as List<PlaceChange>,
+as CalendarDate,null == changes ? _self.changes : changes // ignore: cast_nullable_to_non_nullable
+as IList<PlaceChange>,
   ));
 }
 

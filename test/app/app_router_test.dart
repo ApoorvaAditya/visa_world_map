@@ -1,5 +1,6 @@
 import 'package:app_core/app_core.dart';
 import 'package:bloc_test/bloc_test.dart';
+import 'package:fast_immutable_collections/fast_immutable_collections.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
@@ -49,7 +50,7 @@ void main() {
             whenListen(
               bloc,
               const Stream<TravelDocumentsState>.empty(),
-              initialState: const TravelDocumentsState.ready([]),
+              initialState: const TravelDocumentsState.ready(IListConst([])),
             );
             return bloc;
           },

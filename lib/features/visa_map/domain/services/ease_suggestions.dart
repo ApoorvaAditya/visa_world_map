@@ -55,7 +55,7 @@ List<EaseSuggestion> easeSuggestions({
   required PlaceCode place,
   required AccessStatus current,
   required CalendarDate date,
-  required List<TravelDocument> documents,
+  required Iterable<TravelDocument> documents,
   required VisaCatalog catalog,
 }) {
   final passports = documents

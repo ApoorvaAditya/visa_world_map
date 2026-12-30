@@ -79,7 +79,7 @@ class DocumentFormPage extends StatelessWidget {
   Widget _formFor(
     BuildContext context,
     MapView view,
-    List<TravelDocument> documents,
+    Iterable<TravelDocument> documents,
   ) => switch (target) {
     NewDocument(:final kind) => _Form(view: view, start: left(kind)),
     ExistingDocument(:final id) =>

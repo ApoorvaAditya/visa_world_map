@@ -1,6 +1,7 @@
 import 'package:app_core/testing.dart';
 import 'package:app_url/app_url.dart';
 import 'package:bloc_test/bloc_test.dart';
+import 'package:fast_immutable_collections/fast_immutable_collections.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart' hide State;
@@ -62,11 +63,11 @@ class MapApp {
        clock = FakeClock(today ?? DateTime(2027, 1, 2, 12)) {
     map = VisaMapBloc(LoadVisaMap(repository), clock)
       ..add(const VisaMapEvent.started())
-      ..add(VisaMapEvent.documentsChanged(documents));
+      ..add(VisaMapEvent.documentsChanged(documents.lock));
     whenListen(
       this.documents,
       const Stream<TravelDocumentsState>.empty(),
-      initialState: TravelDocumentsState.ready(documents),
+      initialState: TravelDocumentsState.ready(documents.lock),
     );
     whenListen(
       settings,
@@ -78,7 +79,9 @@ class MapApp {
   /// Lets the stored documents go through [states].
   void answerDocuments(
     Stream<TravelDocumentsState> states, {
-    TravelDocumentsState initial = const TravelDocumentsState.ready([]),
+    TravelDocumentsState initial = const TravelDocumentsState.ready(
+      IListConst([]),
+    ),
   }) => whenListen(documents, states, initialState: initial);
 
   /// Where the map data comes from.

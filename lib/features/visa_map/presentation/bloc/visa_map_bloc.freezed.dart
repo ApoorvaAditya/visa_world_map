@@ -129,7 +129,7 @@ return resumed(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  started,TResult Function( List<TravelDocument> documents)?  documentsChanged,TResult Function( AccessStatus status)?  filterToggled,TResult Function()?  filterCleared,TResult Function()?  resumed,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  started,TResult Function( IList<TravelDocument> documents)?  documentsChanged,TResult Function( AccessStatus status)?  filterToggled,TResult Function()?  filterCleared,TResult Function()?  resumed,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case VisaMapStarted() when started != null:
 return started();case VisaMapDocumentsChanged() when documentsChanged != null:
@@ -154,7 +154,7 @@ return resumed();case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  started,required TResult Function( List<TravelDocument> documents)  documentsChanged,required TResult Function( AccessStatus status)  filterToggled,required TResult Function()  filterCleared,required TResult Function()  resumed,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  started,required TResult Function( IList<TravelDocument> documents)  documentsChanged,required TResult Function( AccessStatus status)  filterToggled,required TResult Function()  filterCleared,required TResult Function()  resumed,}) {final _that = this;
 switch (_that) {
 case VisaMapStarted():
 return started();case VisaMapDocumentsChanged():
@@ -175,7 +175,7 @@ return resumed();}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  started,TResult? Function( List<TravelDocument> documents)?  documentsChanged,TResult? Function( AccessStatus status)?  filterToggled,TResult? Function()?  filterCleared,TResult? Function()?  resumed,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  started,TResult? Function( IList<TravelDocument> documents)?  documentsChanged,TResult? Function( AccessStatus status)?  filterToggled,TResult? Function()?  filterCleared,TResult? Function()?  resumed,}) {final _that = this;
 switch (_that) {
 case VisaMapStarted() when started != null:
 return started();case VisaMapDocumentsChanged() when documentsChanged != null:
@@ -226,16 +226,10 @@ String toString() {
 
 
 class VisaMapDocumentsChanged implements VisaMapEvent {
-  const VisaMapDocumentsChanged( List<TravelDocument> documents): _documents = documents;
+  const VisaMapDocumentsChanged(this.documents);
   
 
- final  List<TravelDocument> _documents;
- List<TravelDocument> get documents {
-  if (_documents is EqualUnmodifiableListView) return _documents;
-  // ignore: implicit_dynamic_type
-  return EqualUnmodifiableListView(_documents);
-}
-
+ final  IList<TravelDocument> documents;
 
 /// Create a copy of VisaMapEvent
 /// with the given fields replaced by the non-null parameter values.
@@ -247,13 +241,13 @@ $VisaMapDocumentsChangedCopyWith<VisaMapDocumentsChanged> get copyWith => _$Visa
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is VisaMapDocumentsChanged&&const DeepCollectionEquality().equals(other.documents, _documents));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is VisaMapDocumentsChanged&&const DeepCollectionEquality().equals(other.documents, documents));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_documents));
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(documents));
 }
 
 @override
@@ -269,7 +263,7 @@ abstract mixin class $VisaMapDocumentsChangedCopyWith<$Res> implements $VisaMapE
   factory $VisaMapDocumentsChangedCopyWith(VisaMapDocumentsChanged value, $Res Function(VisaMapDocumentsChanged) _then) = _$VisaMapDocumentsChangedCopyWithImpl;
 @useResult
 $Res call({
- List<TravelDocument> documents
+ IList<TravelDocument> documents
 });
 
 
@@ -288,8 +282,8 @@ class _$VisaMapDocumentsChangedCopyWithImpl<$Res>
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') $Res call({Object? documents = null,}) {
   return _then(VisaMapDocumentsChanged(
-null == documents ? _self._documents : documents // ignore: cast_nullable_to_non_nullable
-as List<TravelDocument>,
+null == documents ? _self.documents : documents // ignore: cast_nullable_to_non_nullable
+as IList<TravelDocument>,
   ));
 }
 
@@ -539,7 +533,7 @@ return ready(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( List<TravelDocument> documents)?  loading,TResult Function( VisaMapFailure failure,  List<TravelDocument> documents)?  failed,TResult Function( MapView view)?  ready,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( IList<TravelDocument> documents)?  loading,TResult Function( VisaMapFailure failure,  IList<TravelDocument> documents)?  failed,TResult Function( MapView view)?  ready,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case VisaMapLoading() when loading != null:
 return loading(_that.documents);case VisaMapFailed() when failed != null:
@@ -562,7 +556,7 @@ return ready(_that.view);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( List<TravelDocument> documents)  loading,required TResult Function( VisaMapFailure failure,  List<TravelDocument> documents)  failed,required TResult Function( MapView view)  ready,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( IList<TravelDocument> documents)  loading,required TResult Function( VisaMapFailure failure,  IList<TravelDocument> documents)  failed,required TResult Function( MapView view)  ready,}) {final _that = this;
 switch (_that) {
 case VisaMapLoading():
 return loading(_that.documents);case VisaMapFailed():
@@ -581,7 +575,7 @@ return ready(_that.view);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( List<TravelDocument> documents)?  loading,TResult? Function( VisaMapFailure failure,  List<TravelDocument> documents)?  failed,TResult? Function( MapView view)?  ready,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( IList<TravelDocument> documents)?  loading,TResult? Function( VisaMapFailure failure,  IList<TravelDocument> documents)?  failed,TResult? Function( MapView view)?  ready,}) {final _that = this;
 switch (_that) {
 case VisaMapLoading() when loading != null:
 return loading(_that.documents);case VisaMapFailed() when failed != null:
@@ -598,16 +592,10 @@ return ready(_that.view);case _:
 
 
 class VisaMapLoading implements VisaMapState {
-  const VisaMapLoading({ List<TravelDocument> documents = const <TravelDocument>[]}): _documents = documents;
+  const VisaMapLoading({this.documents = const IListConst<TravelDocument>([])});
   
 
- final  List<TravelDocument> _documents;
-@JsonKey() List<TravelDocument> get documents {
-  if (_documents is EqualUnmodifiableListView) return _documents;
-  // ignore: implicit_dynamic_type
-  return EqualUnmodifiableListView(_documents);
-}
-
+@JsonKey() final  IList<TravelDocument> documents;
 
 /// Create a copy of VisaMapState
 /// with the given fields replaced by the non-null parameter values.
@@ -619,13 +607,13 @@ $VisaMapLoadingCopyWith<VisaMapLoading> get copyWith => _$VisaMapLoadingCopyWith
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is VisaMapLoading&&const DeepCollectionEquality().equals(other.documents, _documents));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is VisaMapLoading&&const DeepCollectionEquality().equals(other.documents, documents));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_documents));
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(documents));
 }
 
 @override
@@ -641,7 +629,7 @@ abstract mixin class $VisaMapLoadingCopyWith<$Res> implements $VisaMapStateCopyW
   factory $VisaMapLoadingCopyWith(VisaMapLoading value, $Res Function(VisaMapLoading) _then) = _$VisaMapLoadingCopyWithImpl;
 @useResult
 $Res call({
- List<TravelDocument> documents
+ IList<TravelDocument> documents
 });
 
 
@@ -660,8 +648,8 @@ class _$VisaMapLoadingCopyWithImpl<$Res>
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') $Res call({Object? documents = null,}) {
   return _then(VisaMapLoading(
-documents: null == documents ? _self._documents : documents // ignore: cast_nullable_to_non_nullable
-as List<TravelDocument>,
+documents: null == documents ? _self.documents : documents // ignore: cast_nullable_to_non_nullable
+as IList<TravelDocument>,
   ));
 }
 
@@ -672,17 +660,11 @@ as List<TravelDocument>,
 
 
 class VisaMapFailed implements VisaMapState {
-  const VisaMapFailed(this.failure, {required  List<TravelDocument> documents}): _documents = documents;
+  const VisaMapFailed(this.failure, {required this.documents});
   
 
  final  VisaMapFailure failure;
- final  List<TravelDocument> _documents;
- List<TravelDocument> get documents {
-  if (_documents is EqualUnmodifiableListView) return _documents;
-  // ignore: implicit_dynamic_type
-  return EqualUnmodifiableListView(_documents);
-}
-
+ final  IList<TravelDocument> documents;
 
 /// Create a copy of VisaMapState
 /// with the given fields replaced by the non-null parameter values.
@@ -694,13 +676,13 @@ $VisaMapFailedCopyWith<VisaMapFailed> get copyWith => _$VisaMapFailedCopyWithImp
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is VisaMapFailed&&(identical(other.failure, failure) || other.failure == failure)&&const DeepCollectionEquality().equals(other.documents, _documents));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is VisaMapFailed&&(identical(other.failure, failure) || other.failure == failure)&&const DeepCollectionEquality().equals(other.documents, documents));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,failure,const DeepCollectionEquality().hash(_documents));
+    return Object.hash(runtimeType,failure,const DeepCollectionEquality().hash(documents));
 }
 
 @override
@@ -716,7 +698,7 @@ abstract mixin class $VisaMapFailedCopyWith<$Res> implements $VisaMapStateCopyWi
   factory $VisaMapFailedCopyWith(VisaMapFailed value, $Res Function(VisaMapFailed) _then) = _$VisaMapFailedCopyWithImpl;
 @useResult
 $Res call({
- VisaMapFailure failure, List<TravelDocument> documents
+ VisaMapFailure failure, IList<TravelDocument> documents
 });
 
 
@@ -736,8 +718,8 @@ class _$VisaMapFailedCopyWithImpl<$Res>
 @pragma('vm:prefer-inline') $Res call({Object? failure = null,Object? documents = null,}) {
   return _then(VisaMapFailed(
 null == failure ? _self.failure : failure // ignore: cast_nullable_to_non_nullable
-as VisaMapFailure,documents: null == documents ? _self._documents : documents // ignore: cast_nullable_to_non_nullable
-as List<TravelDocument>,
+as VisaMapFailure,documents: null == documents ? _self.documents : documents // ignore: cast_nullable_to_non_nullable
+as IList<TravelDocument>,
   ));
 }
 

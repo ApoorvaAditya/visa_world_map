@@ -20,7 +20,7 @@ void main() {
   /// Leaves out the days that a test did not ask for: those on which documents
   /// without dates of their own begin and end, and the year before the end,
   /// when they become too short for some countries.
-  List<TimelineEntry> askedFor(List<TimelineEntry> entries) => [
+  List<TimelineEntry> askedFor(Iterable<TimelineEntry> entries) => [
     for (final entry in entries)
       if (entry.date.isAfter(dateOf('2000-01-01')) &&
           entry.date.isBefore(dateOf('2098-01-01')))

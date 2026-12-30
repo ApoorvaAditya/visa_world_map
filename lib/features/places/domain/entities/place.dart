@@ -1,3 +1,4 @@
+import 'package:fast_immutable_collections/fast_immutable_collections.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:visa_world_map/features/places/domain/value_objects/flag_code.dart';
@@ -16,7 +17,7 @@ abstract class Place with _$Place {
     required Option<FlagCode> flag,
 
     /// Extra names to find it by, besides its name in the app's language.
-    required List<String> searchNames,
+    required IList<String> searchNames,
 
     /// Whether it issues passports, visas and residence permits.
     required bool issuesDocuments,

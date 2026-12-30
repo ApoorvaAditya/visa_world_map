@@ -4,6 +4,7 @@ import 'package:app_core/app_core.dart';
 import 'package:app_core/testing.dart';
 import 'package:app_url/app_url.dart';
 import 'package:bloc_test/bloc_test.dart';
+import 'package:fast_immutable_collections/fast_immutable_collections.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -69,7 +70,7 @@ void main() {
         final bloc = MockTravelDocumentsBloc();
         whenListen(
           bloc,
-          Stream.value(TravelDocumentsState.ready([passportOf('IND')])),
+          Stream.value(TravelDocumentsState.ready([passportOf('IND')].lock)),
           initialState: const TravelDocumentsState.initial(),
         );
         return bloc;

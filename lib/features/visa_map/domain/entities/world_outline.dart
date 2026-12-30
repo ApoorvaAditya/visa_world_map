@@ -1,3 +1,4 @@
+import 'package:fast_immutable_collections/fast_immutable_collections.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:visa_world_map/features/places/domain/value_objects/place_code.dart';
@@ -12,8 +13,8 @@ typedef GeoPoint = ({double lat, double lng});
 abstract class OutlinePolygon with _$OutlinePolygon {
   /// Creates a polygon from its border and the [holes] in it.
   const factory({
-    required List<GeoPoint> border,
-    required List<List<GeoPoint>> holes,
+    required IList<GeoPoint> border,
+    required IList<IList<GeoPoint>> holes,
   }) = _OutlinePolygon;
 }
 
@@ -24,7 +25,7 @@ abstract class OutlineShape with _$OutlineShape {
   /// app knows.
   const factory({
     required Option<PlaceCode> place,
-    required List<OutlinePolygon> polygons,
+    required IList<OutlinePolygon> polygons,
   }) = _OutlineShape;
 }
 
@@ -52,7 +53,7 @@ abstract class PlacePosition with _$PlacePosition {
 abstract class WorldOutline with _$WorldOutline {
   /// Creates an outline.
   const factory({
-    required List<OutlineShape> shapes,
-    required Map<PlaceCode, PlacePosition> positions,
+    required IList<OutlineShape> shapes,
+    required IMap<PlaceCode, PlacePosition> positions,
   }) = _WorldOutline;
 }

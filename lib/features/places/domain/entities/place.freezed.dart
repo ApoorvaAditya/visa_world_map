@@ -17,7 +17,7 @@ mixin _$Place {
 
  PlaceCode get code;/// Its flag, when it has one of its own.
  Option<FlagCode> get flag;/// Extra names to find it by, besides its name in the app's language.
- List<String> get searchNames;/// Whether it issues passports, visas and residence permits.
+ IList<String> get searchNames;/// Whether it issues passports, visas and residence permits.
  bool get issuesDocuments;
 /// Create a copy of Place
 /// with the given fields replaced by the non-null parameter values.
@@ -54,7 +54,7 @@ abstract mixin class $PlaceCopyWith<$Res>  {
   factory $PlaceCopyWith(Place value, $Res Function(Place) _then) = _$PlaceCopyWithImpl;
 @useResult
 $Res call({
- PlaceCode code, Option<FlagCode> flag, List<String> searchNames, bool issuesDocuments
+ PlaceCode code, Option<FlagCode> flag, IList<String> searchNames, bool issuesDocuments
 });
 
 
@@ -76,7 +76,7 @@ class _$PlaceCopyWithImpl<$Res>
 code: null == code ? _self.code : code // ignore: cast_nullable_to_non_nullable
 as PlaceCode,flag: null == flag ? _self.flag : flag // ignore: cast_nullable_to_non_nullable
 as Option<FlagCode>,searchNames: null == searchNames ? _self.searchNames : searchNames // ignore: cast_nullable_to_non_nullable
-as List<String>,issuesDocuments: null == issuesDocuments ? _self.issuesDocuments : issuesDocuments // ignore: cast_nullable_to_non_nullable
+as IList<String>,issuesDocuments: null == issuesDocuments ? _self.issuesDocuments : issuesDocuments // ignore: cast_nullable_to_non_nullable
 as bool,
   ));
 }
@@ -162,7 +162,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( PlaceCode code,  Option<FlagCode> flag,  List<String> searchNames,  bool issuesDocuments)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( PlaceCode code,  Option<FlagCode> flag,  IList<String> searchNames,  bool issuesDocuments)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Place() when $default != null:
 return $default(_that.code,_that.flag,_that.searchNames,_that.issuesDocuments);case _:
@@ -183,7 +183,7 @@ return $default(_that.code,_that.flag,_that.searchNames,_that.issuesDocuments);c
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( PlaceCode code,  Option<FlagCode> flag,  List<String> searchNames,  bool issuesDocuments)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( PlaceCode code,  Option<FlagCode> flag,  IList<String> searchNames,  bool issuesDocuments)  $default,) {final _that = this;
 switch (_that) {
 case _Place():
 return $default(_that.code,_that.flag,_that.searchNames,_that.issuesDocuments);case _:
@@ -203,7 +203,7 @@ return $default(_that.code,_that.flag,_that.searchNames,_that.issuesDocuments);c
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( PlaceCode code,  Option<FlagCode> flag,  List<String> searchNames,  bool issuesDocuments)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( PlaceCode code,  Option<FlagCode> flag,  IList<String> searchNames,  bool issuesDocuments)?  $default,) {final _that = this;
 switch (_that) {
 case _Place() when $default != null:
 return $default(_that.code,_that.flag,_that.searchNames,_that.issuesDocuments);case _:
@@ -218,21 +218,14 @@ return $default(_that.code,_that.flag,_that.searchNames,_that.issuesDocuments);c
 
 
 class _Place implements Place {
-  const _Place({required this.code, required this.flag, required  List<String> searchNames, required this.issuesDocuments}): _searchNames = searchNames;
+  const _Place({required this.code, required this.flag, required this.searchNames, required this.issuesDocuments});
   
 
 @override final  PlaceCode code;
 /// Its flag, when it has one of its own.
 @override final  Option<FlagCode> flag;
 /// Extra names to find it by, besides its name in the app's language.
- final  List<String> _searchNames;
-/// Extra names to find it by, besides its name in the app's language.
-@override List<String> get searchNames {
-  if (_searchNames is EqualUnmodifiableListView) return _searchNames;
-  // ignore: implicit_dynamic_type
-  return EqualUnmodifiableListView(_searchNames);
-}
-
+@override final  IList<String> searchNames;
 /// Whether it issues passports, visas and residence permits.
 @override final  bool issuesDocuments;
 
@@ -246,13 +239,13 @@ _$PlaceCopyWith<_Place> get copyWith => __$PlaceCopyWithImpl<_Place>(this, _$ide
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Place&&(identical(other.code, code) || other.code == code)&&(identical(other.flag, flag) || other.flag == flag)&&const DeepCollectionEquality().equals(other.searchNames, _searchNames)&&(identical(other.issuesDocuments, issuesDocuments) || other.issuesDocuments == issuesDocuments));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Place&&(identical(other.code, code) || other.code == code)&&(identical(other.flag, flag) || other.flag == flag)&&const DeepCollectionEquality().equals(other.searchNames, searchNames)&&(identical(other.issuesDocuments, issuesDocuments) || other.issuesDocuments == issuesDocuments));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,code,flag,const DeepCollectionEquality().hash(_searchNames),issuesDocuments);
+    return Object.hash(runtimeType,code,flag,const DeepCollectionEquality().hash(searchNames),issuesDocuments);
 }
 
 @override
@@ -268,7 +261,7 @@ abstract mixin class _$PlaceCopyWith<$Res> implements $PlaceCopyWith<$Res> {
   factory _$PlaceCopyWith(_Place value, $Res Function(_Place) _then) = __$PlaceCopyWithImpl;
 @override @useResult
 $Res call({
- PlaceCode code, Option<FlagCode> flag, List<String> searchNames, bool issuesDocuments
+ PlaceCode code, Option<FlagCode> flag, IList<String> searchNames, bool issuesDocuments
 });
 
 
@@ -289,8 +282,8 @@ class __$PlaceCopyWithImpl<$Res>
   return _then(_Place(
 code: null == code ? _self.code : code // ignore: cast_nullable_to_non_nullable
 as PlaceCode,flag: null == flag ? _self.flag : flag // ignore: cast_nullable_to_non_nullable
-as Option<FlagCode>,searchNames: null == searchNames ? _self._searchNames : searchNames // ignore: cast_nullable_to_non_nullable
-as List<String>,issuesDocuments: null == issuesDocuments ? _self.issuesDocuments : issuesDocuments // ignore: cast_nullable_to_non_nullable
+as Option<FlagCode>,searchNames: null == searchNames ? _self.searchNames : searchNames // ignore: cast_nullable_to_non_nullable
+as IList<String>,issuesDocuments: null == issuesDocuments ? _self.issuesDocuments : issuesDocuments // ignore: cast_nullable_to_non_nullable
 as bool,
   ));
 }

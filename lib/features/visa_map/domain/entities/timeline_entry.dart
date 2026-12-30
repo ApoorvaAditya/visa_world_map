@@ -1,4 +1,5 @@
 import 'package:app_core/app_core.dart';
+import 'package:fast_immutable_collections/fast_immutable_collections.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:visa_world_map/features/places/domain/value_objects/place_code.dart';
@@ -157,7 +158,7 @@ sealed class TimelineEntry with _$TimelineEntry {
   bool isPastOn(CalendarDate today) => !date.isAfter(today);
 
   /// Why the day is listed.
-  List<TimelineCause> get reasons => switch (this) {
+  Iterable<TimelineCause> get reasons => switch (this) {
     AccessChanged(:final causes) => causes.items,
     AccessBegan(:final milestones) ||
     NothingChanged(:final milestones) ||
@@ -209,7 +210,7 @@ sealed class TimelineEntry with _$TimelineEntry {
   }
 
   /// Places with a different answer, if any.
-  List<PlaceChange> get placeChanges => switch (this) {
+  Iterable<PlaceChange> get placeChanges => switch (this) {
     AccessChanged(:final changes) => changes.items,
     AccessBegan(:final opened) => opened.items,
     NothingChanged() || NothingToCompare() || PassportsEnded() => const [],
@@ -227,10 +228,10 @@ abstract class Timeline with _$Timeline {
   /// Creates a timeline.
   const factory({
     /// Until today.
-    required List<TimelineEntry> past,
+    required IList<TimelineEntry> past,
 
     /// After today.
-    required List<TimelineEntry> upcoming,
+    required IList<TimelineEntry> upcoming,
 
     /// The best of these days. `None` when none of them brings more than you
     /// had before the first one.

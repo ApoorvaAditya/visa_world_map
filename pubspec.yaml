@@ -30,6 +30,7 @@ dependencies:
   cupertino_ui: ^1.1.8
   diacritic: ^0.1.6
   dio: ^5.12.0
+  fast_immutable_collections: ^12.1.0
   flutter:
     sdk: flutter
   flutter_bloc: ^9.1.4

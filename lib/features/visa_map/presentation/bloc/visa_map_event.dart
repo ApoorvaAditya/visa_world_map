@@ -7,7 +7,7 @@ sealed class VisaMapEvent with _$VisaMapEvent {
   const factory started() = VisaMapStarted;
 
   /// The user's documents are now [documents].
-  const factory documentsChanged(List<TravelDocument> documents) =
+  const factory documentsChanged(IList<TravelDocument> documents) =
       VisaMapDocumentsChanged;
 
   /// Add [status] to the filter, or take it out.

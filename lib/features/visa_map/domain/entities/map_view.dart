@@ -1,3 +1,4 @@
+import 'package:fast_immutable_collections/fast_immutable_collections.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:visa_world_map/features/places/domain/value_objects/place_code.dart';
@@ -26,17 +27,17 @@ abstract class MapView with _$MapView {
 
   const factory _internal({
     required VisaMapData data,
-    required List<TravelDocument> documents,
+    required IList<TravelDocument> documents,
     required CalendarDate today,
 
     /// Per place, today.
-    required Map<PlaceCode, PlaceAccess> access,
+    required IMap<PlaceCode, PlaceAccess> access,
 
     /// What has changed until today, and what will.
     required Timeline timeline,
 
     /// Only show these. Empty shows everything.
-    required Set<AccessStatus> filter,
+    required ISet<AccessStatus> filter,
   }) = _MapView;
 
   /// The map with [documents] on [today].
@@ -46,28 +47,30 @@ abstract class MapView with _$MapView {
   // ignore: prefer_constructors_over_static_methods (a public constructor with arguments would look like it takes any combination; this one derives what follows from the rest)
   static MapView of({
     required VisaMapData data,
-    required List<TravelDocument> documents,
+    required Iterable<TravelDocument> documents,
     required CalendarDate today,
-    Set<AccessStatus> filter = const {},
+    Iterable<AccessStatus> filter = const {},
   }) => MapView._internal(
     data: data,
-    documents: documents,
+    documents: IList(documents),
     today: today,
-    access: accessOn(today, documents, data.catalog),
+    access: accessOn(today, documents, data.catalog).lock,
     timeline: buildTimeline(today, documents, data.catalog),
-    filter: _passportsOn(today, documents).isEmpty ? const {} : filter,
+    filter: _passportsOn(today, documents).isEmpty
+        ? const ISetConst({})
+        : ISet(filter),
   );
 
   static List<Passport> _passportsOn(
     CalendarDate date,
-    List<TravelDocument> documents,
+    Iterable<TravelDocument> documents,
   ) => [
     for (final passport in documents.whereType<Passport>())
       if (passport.isValidOn(date)) passport,
   ];
 
   /// The same map with other [documents].
-  MapView withDocuments(List<TravelDocument> documents) => MapView.of(
+  MapView withDocuments(Iterable<TravelDocument> documents) => MapView.of(
     data: data,
     documents: documents,
     today: today,
@@ -85,14 +88,14 @@ abstract class MapView with _$MapView {
         );
 
   /// What [access] will be on [date], with the documents of today.
-  Map<PlaceCode, PlaceAccess> accessLater(CalendarDate date) =>
-      accessOn(date, documents, data.catalog);
+  IMap<PlaceCode, PlaceAccess> accessLater(CalendarDate date) =>
+      accessOn(date, documents, data.catalog).lock;
 
   /// What [access] becomes with [changes].
-  Map<PlaceCode, PlaceAccess> accessAfter(Iterable<PlaceChange> changes) => {
-    ...access,
-    for (final change in changes) change.place: change.after,
-  };
+  IMap<PlaceCode, PlaceAccess> accessAfter(Iterable<PlaceChange> changes) =>
+      access.addEntries([
+        for (final change in changes) MapEntry(change.place, change.after),
+      ]);
 
   /// The same map with [status] added to the filter, or taken out.
   MapView toggling(AccessStatus status) => MapView._internal(
@@ -102,10 +105,10 @@ abstract class MapView with _$MapView {
     access: access,
     timeline: timeline,
     filter: passports.isEmpty
-        ? const {}
+        ? const ISetConst({})
         : filter.contains(status)
-        ? filter.difference({status})
-        : {...filter, status},
+        ? filter.remove(status)
+        : filter.add(status),
   );
 
   /// The same map with nothing filtered out.
@@ -117,7 +120,7 @@ abstract class MapView with _$MapView {
           today: today,
           access: access,
           timeline: timeline,
-          filter: const {},
+          filter: const ISetConst({}),
         );
 
   /// Everything known about places and rules.

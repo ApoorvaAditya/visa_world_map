@@ -1,3 +1,4 @@
+import 'package:fast_immutable_collections/fast_immutable_collections.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:visa_world_map/features/places/domain/value_objects/place_code.dart';
@@ -25,11 +26,11 @@ abstract class WorldModel with _$WorldModel {
   /// Validates the raw data. `None` when anything is invalid.
   Option<WorldOutline> toDomain() => Option.Do(
     ($) => WorldOutline(
-      shapes: $(Option.traverseList(shapes, (model) => model.toDomain())),
+      shapes: $(Option.traverseList(shapes, (model) => model.toDomain())).lock,
       positions: {
         for (final MapEntry(key: code, value: model) in places.entries)
           $(PlaceCode.create(code).toOption()): $(model.toDomain()),
-      },
+      }.lock,
     ),
   );
 }
@@ -54,14 +55,18 @@ abstract class ShapeModel with _$ShapeModel {
   Option<OutlineShape> toDomain() =>
       optionalFromWire(code, (raw) => PlaceCode.create(raw).toOption()).map2(
         Option.traverseList(polygons, _polygon),
-        (place, polygons) => OutlineShape(place: place, polygons: polygons),
+        (place, polygons) =>
+            OutlineShape(place: place, polygons: polygons.lock),
       );
 
   static Option<OutlinePolygon> _polygon(List<List<int>> rings) =>
       switch (rings) {
         [final border, ...final holes] => _ring(border).map2(
           Option.traverseList(holes, _ring),
-          (border, holes) => OutlinePolygon(border: border, holes: holes),
+          (border, holes) => OutlinePolygon(
+            border: border.lock,
+            holes: [for (final hole in holes) hole.lock].lock,
+          ),
         ),
         _ => const None(),
       };

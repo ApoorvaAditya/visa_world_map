@@ -103,7 +103,7 @@ or permit the user could get (`visa_advice.dart`, ADR 0020).
 
 | Layer | Folder | May import | Notes |
 |-------|--------|------------|-------|
-| Domain | `features/<f>/domain/` | pure Dart, `app_core`, `fpdart`, `freezed_annotation`, `meta` | Entities, value objects, failures, repository interfaces. No Flutter. |
+| Domain | `features/<f>/domain/` | pure Dart, `app_core`, `fpdart`, `fast_immutable_collections`, `freezed_annotation`, `meta` | Entities, value objects, failures, repository interfaces. No Flutter. |
 | Application | `features/<f>/application/` | domain, `app_core`, `injectable` | Use cases. No Flutter, no storage/network packages. |
 | Data | `features/<f>/data/` | anything except presentation | Data sources, DTOs, repository implementations. **The adapter boundary:** third-party calls (that may throw) are wrapped here and returned as failures. |
 | Presentation | `features/<f>/presentation/` | application, domain, Flutter | Blocs, pages, widgets, routes, failure→text mapping. |
@@ -191,6 +191,21 @@ freezed leaves a hand-written `toString` alone. Do not recreate `==`,
 
 - **Never** add `.unsafe`, public unvalidated constructors, or `!` escapes.
 - Entities hold value objects, never raw primitives.
+- **Collections in value types are immutable types**, never `List`, `Set`
+  or `Map`: a Dart list compares by identity and can be changed in place, so
+  a value object holding one changes when whoever built it changes their
+  list, and its unmodifiable view throws on `add`. Keep an `IList`, `ISet`
+  or `IMap` (fast_immutable_collections) or a `NonEmptyList`, built with
+  `.lock` from what `create` was given (`create` may take a plain `List`).
+  They copy, have no method that changes them (`add` returns a new one) and
+  compare by their elements. `test/architecture/immutable_collections_test.dart`
+  fails on a `List`/`Set`/`Map`/`Iterable` field of a freezed class (JSON
+  DTOs with `fromJson` excepted: their shape is the wire format), on a
+  `final` one in an `@immutable` or `_internal` class, and on freezed's
+  `makeCollectionsUnmodifiable` turned off. There is no annotation that does
+  this: `@immutable` (meta) only checks that fields are `final`, not what is
+  inside them, and freezed's `makeCollectionsUnmodifiable` (on by default)
+  wraps the caller's list in a view, so it still changes with it.
 - Adding a `ValueFailure` variant is intentional churn: every exhaustive
   `switch` over it must handle the new case.
 - Tests get valid instances via `X.create(v).getOrElse((f) => fail('$f'))`
@@ -596,6 +611,7 @@ in a browser); Android gets Material (ADR 0021).
 | `void` hiding a result | `Either<F, Unit>` rule (footgun test) |
 | New variant silently ignored | `no_default_cases`, exhaustive `switch` |
 | Hard-coded colour, text, route | theme/l10n/typed-route scans (footgun test) |
+| Value object changed through a shared list | `IList`/`ISet`/`IMap` scan (`immutable_collections_test.dart`) |
 | Hard-coded gap, size, radius, duration | design-token scan (`design_tokens_test.dart`) |
 | Wall-clock in logic | injected `now` (footgun test) |
 | Concrete class injected | `as: Interface` registration scan (footgun test) |
