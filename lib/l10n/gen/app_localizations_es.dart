@@ -186,6 +186,15 @@ class AppLocalizationsEs extends AppLocalizations {
   String get tabTimeline => 'Cronología';
 
   @override
+  String get timelineSubtitle => 'Lo que ha cambiado y lo que cambiará';
+
+  @override
+  String get tabMore => 'Más';
+
+  @override
+  String get backToMore => 'Volver a Más';
+
+  @override
   String headlineReachable(int count, int total, double share) {
     final intl.NumberFormat shareNumberFormat =
         intl.NumberFormat.percentPattern(localeName);
@@ -940,9 +949,6 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get globeUnavailable =>
       'Este dispositivo no puede mostrar el globo. La lista dice lo mismo con palabras.';
-
-  @override
-  String get tabPlan => 'Plan';
 
   @override
   String get planTitle => 'Plan';

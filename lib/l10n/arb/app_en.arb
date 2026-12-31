@@ -216,6 +216,18 @@
   "@tabTimeline": {
     "description": "Section with future changes."
   },
+  "timelineSubtitle": "What has changed, and what will",
+  "@timelineSubtitle": {
+    "description": "Under the name of the timeline in the list of more sections: what it shows."
+  },
+  "tabMore": "More",
+  "@tabMore": {
+    "description": "Tab with a list of the sections that have no tab of their own: the timeline and the plan."
+  },
+  "backToMore": "Back to More",
+  "@backToMore": {
+    "description": "Button on the timeline and the plan that goes back to the list of the tab More."
+  },
   "headlineReachable": "{count} of {total} places, {share}, are visa-free, on arrival or online",
   "@headlineReachable": {
     "description": "The most important number: places you can enter without going to an embassy first. For screen readers.",
@@ -1202,10 +1214,6 @@
   "globeUnavailable": "The globe can't be shown on this device. The list says the same in words.",
   "@globeUnavailable": {
     "description": "Shown in place of the globe when the browser or device cannot draw it"
-  },
-  "tabPlan": "Plan",
-  "@tabPlan": {
-    "description": "Section that recommends which visa to get next."
   },
   "planTitle": "Plan",
   "@planTitle": {

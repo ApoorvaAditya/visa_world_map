@@ -181,6 +181,7 @@ class GroupedRow extends StatelessWidget {
     final isChosen = _isChosen;
     return MergeSemantics(
       child: Semantics(
+        button: isChosen == null && onTap != null ? true : null,
         inMutuallyExclusiveGroup: isChosen == null ? null : true,
         checked: isChosen,
         child: InkWell(

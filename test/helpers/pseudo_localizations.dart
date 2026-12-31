@@ -190,6 +190,15 @@ class PseudoAppLocalizations extends AppLocalizationsEn {
   String get tabTimeline => pseudoLocalize(super.tabTimeline);
 
   @override
+  String get timelineSubtitle => pseudoLocalize(super.timelineSubtitle);
+
+  @override
+  String get tabMore => pseudoLocalize(super.tabMore);
+
+  @override
+  String get backToMore => pseudoLocalize(super.backToMore);
+
+  @override
   String headlineReachable(int count, int total, double share) =>
       pseudoLocalize(super.headlineReachable(count, total, share));
 
@@ -720,9 +729,6 @@ class PseudoAppLocalizations extends AppLocalizationsEn {
 
   @override
   String get globeUnavailable => pseudoLocalize(super.globeUnavailable);
-
-  @override
-  String get tabPlan => pseudoLocalize(super.tabPlan);
 
   @override
   String get planTitle => pseudoLocalize(super.planTitle);

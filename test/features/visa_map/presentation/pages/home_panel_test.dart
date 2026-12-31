@@ -18,6 +18,8 @@ import 'package:visa_world_map/features/visa_map/presentation/widgets/access_bar
 import 'package:visa_world_map/features/visa_map/presentation/widgets/document_icon.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/documents_tab.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/flap_number.dart';
+import 'package:visa_world_map/features/visa_map/presentation/widgets/more_tab.dart';
+import 'package:visa_world_map/features/visa_map/presentation/widgets/plan_tab.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/status_filter.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/timeline_tab.dart';
 import 'package:visa_world_map/theme/app_theme.dart';
@@ -53,8 +55,7 @@ void main() {
       reduceMotion: reduceMotion,
     );
     if (tab != null) {
-      await tester.tap(tabNamed(tab));
-      await tester.pumpAndSettle();
+      await tester.openSection(tab);
     }
     return app;
   }
@@ -156,8 +157,7 @@ void main() {
 
     testWidgets('can be searched', (tester) async {
       final app = await open(tester, [india]);
-      await tester.tap(tabNamed('Timeline'));
-      await tester.pumpAndSettle();
+      await tester.openSection('Timeline');
       await tester.tap(find.byIcon(Icons.search));
       await tester.pumpAndSettle();
       expect(app.router.state.uri.path, '/search');
@@ -547,6 +547,42 @@ void main() {
     });
   });
 
+  group('more', () {
+    testWidgets('leads to the timeline and the plan, and back', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await open(tester, [india], tab: 'More');
+      expect(find.text('What has changed, and what will'), findsOneWidget);
+      expect(
+        tester.getSemantics(find.text('Your next passport, visa or permit')),
+        isSemantics(isButton: true, hasTapAction: true),
+      );
+      expect(find.byTooltip('Back to More'), findsNothing);
+
+      await tester.openSection('Timeline');
+      expect(find.byType(TimelineTab), findsOneWidget);
+      expect(find.byType(MoreTab), findsNothing);
+      await tester.tap(find.byTooltip('Back to More'));
+      await tester.pumpAndSettle();
+      expect(find.byType(MoreTab), findsOneWidget);
+
+      await tester.openSection('Plan');
+      expect(find.byType(PlanTab), findsOneWidget);
+      // The tab that shows leads back to its start.
+      await tester.tap(tabNamed('More'));
+      await tester.pumpAndSettle();
+      expect(find.byType(MoreTab), findsOneWidget);
+      semantics.dispose();
+    });
+
+    testWidgets("goes back with the system's way, too", (tester) async {
+      final app = await open(tester, [india], tab: 'Plan');
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.byType(MoreTab), findsOneWidget);
+      expect(app.router.state.uri.path, '/');
+    });
+  });
+
   group('plan', () {
     testWidgets('puts the visa that opens the most first', (tester) async {
       await open(tester, [india], tab: 'Plan');
@@ -662,7 +698,7 @@ void main() {
     ('standard', AppTheme.standard()),
     ('more contrast', AppTheme.highContrast()),
   ]) {
-    for (final tab in ['Countries', 'Documents', 'Timeline']) {
+    for (final tab in ['Countries', 'Documents', 'More', 'Timeline']) {
       testWidgets('$tab meets accessibility guidelines, $name', (tester) async {
         final semantics = tester.ensureSemantics();
         final app = MapApp(
@@ -674,8 +710,7 @@ void main() {
           ],
         );
         await app.pump(tester, size: size, theme: theme);
-        await tester.tap(tabNamed(tab));
-        await tester.pumpAndSettle();
+        await tester.openSection(tab);
         await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
         await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
         await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));

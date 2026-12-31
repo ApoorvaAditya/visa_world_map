@@ -36,8 +36,7 @@ void main() {
   }) async {
     final app = MapApp(right(data), documents: documents);
     await app.pump(tester, size: const Size(390, 1600));
-    await tester.tap(tabNamed(tab));
-    await tester.pumpAndSettle();
+    await tester.openSection(tab);
     return app;
   }
 

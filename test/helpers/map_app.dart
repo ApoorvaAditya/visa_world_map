@@ -21,6 +21,7 @@ import 'package:visa_world_map/features/visa_map/domain/failures/visa_map_failur
 import 'package:visa_world_map/features/visa_map/domain/repositories/i_visa_map_repository.dart';
 import 'package:visa_world_map/features/visa_map/presentation/bloc/visa_map_bloc.dart';
 import 'package:visa_world_map/features/visa_map/presentation/routes/map_route.dart';
+import 'package:visa_world_map/features/visa_map/presentation/widgets/more_tab.dart';
 import 'package:visa_world_map/l10n/l10n.dart';
 import 'package:visa_world_map/theme/app_theme.dart';
 
@@ -160,12 +161,30 @@ class MapApp {
 }
 
 /// The tab [label] in the bar, which may be next to a title that is the same.
-Finder tabNamed(String label) => find
-    .descendant(
-      of: find.byWidgetPredicate((widget) => widget is GlassTabs),
-      matching: find.text(label),
-    )
-    .first;
+Finder tabNamed(String label) => _inBar(label).first;
+
+Finder _inBar(String label) => find.descendant(
+  of: find.byWidgetPredicate((widget) => widget is GlassTabs),
+  matching: find.text(label),
+);
+
+/// Opens what the home panel has under a name.
+extension OpenSection on WidgetTester {
+  /// Opens [label]: a tab in the bar, or a row in the list of the tab
+  /// [more].
+  Future<void> openSection(String label, {String more = 'More'}) async {
+    if (_inBar(label).evaluate().isNotEmpty) {
+      await tap(tabNamed(label));
+    } else {
+      await tap(tabNamed(more));
+      await pumpAndSettle();
+      await tap(
+        find.descendant(of: find.byType(MoreTab), matching: find.text(label)),
+      );
+    }
+    await pumpAndSettle();
+  }
+}
 
 /// Provides [data] and [documents], as of 2 January 2027, to a [child] that
 /// is shown without the map.

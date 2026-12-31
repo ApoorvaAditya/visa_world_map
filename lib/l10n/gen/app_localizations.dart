@@ -419,6 +419,24 @@ abstract class AppLocalizations {
   /// **'Timeline'**
   String get tabTimeline;
 
+  /// Under the name of the timeline in the list of more sections: what it shows.
+  ///
+  /// In en, this message translates to:
+  /// **'What has changed, and what will'**
+  String get timelineSubtitle;
+
+  /// Tab with a list of the sections that have no tab of their own: the timeline and the plan.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get tabMore;
+
+  /// Button on the timeline and the plan that goes back to the list of the tab More.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to More'**
+  String get backToMore;
+
   /// The most important number: places you can enter without going to an embassy first. For screen readers.
   ///
   /// In en, this message translates to:
@@ -1378,12 +1396,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The globe can\'t be shown on this device. The list says the same in words.'**
   String get globeUnavailable;
-
-  /// Section that recommends which visa to get next.
-  ///
-  /// In en, this message translates to:
-  /// **'Plan'**
-  String get tabPlan;
 
   /// Title of the section that recommends which visa or residence permit to get next, and later passports.
   ///

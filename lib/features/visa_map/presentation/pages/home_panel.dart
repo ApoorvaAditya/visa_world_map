@@ -14,12 +14,39 @@ import 'package:visa_world_map/features/visa_map/presentation/widgets/countries_
 import 'package:visa_world_map/features/visa_map/presentation/widgets/documents_tab.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/flap_number.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/map_ready_builder.dart';
+import 'package:visa_world_map/features/visa_map/presentation/widgets/more_tab.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/plan_tab.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/timeline_tab.dart';
 import 'package:visa_world_map/l10n/l10n.dart';
 import 'package:visa_world_map/theme/theme_context.dart';
 
-enum _Tab { countries, documents, timeline, plan }
+/// The tabs of the bar.
+enum _Tab {
+  countries(_Section.countries),
+  documents(_Section.documents),
+  more(_Section.more);
+
+  new(this.first);
+
+  /// What it opens with.
+  final _Section first;
+}
+
+/// What the panel shows.
+enum _Section {
+  countries,
+  documents,
+  more,
+  timeline,
+  plan;
+
+  /// The tab it belongs to.
+  _Tab get tab => switch (this) {
+    countries => _Tab.countries,
+    documents => _Tab.documents,
+    more || timeline || plan => _Tab.more,
+  };
+}
 
 /// The panel over the map when no country is open.
 class HomePanel extends HookWidget {
@@ -28,39 +55,46 @@ class HomePanel extends HookWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tab = useState(_Tab.countries);
+    final section = useState(_Section.countries);
     final scroll = useScrollController();
     final l10n = context.l10n;
     useEffect(() {
-      final now = tab.value;
+      final now = section.value;
       changeMapOverlay(context, (overlay) {
         overlay.wantsFilter.value =
-            now == _Tab.countries || now == _Tab.timeline;
+            now == _Section.countries || now == _Section.timeline;
         // The day of the timeline goes with it.
-        if (now != _Tab.timeline) overlay.preview.value = const None();
+        if (now != _Section.timeline) overlay.preview.value = const None();
       });
       return null;
-    }, [tab.value]);
-    return MapReadyBuilder(
+    }, [section.value]);
+    void open(_Section next) {
+      section.value = next;
+      if (scroll.hasClients) scroll.jumpTo(0);
+    }
+
+    final tab = section.value.tab;
+    final back = section.value == tab.first ? null : () => open(tab.first);
+    final body = MapReadyBuilder(
       builder: (context, view) => Stack(
         children: [
           Positioned.fill(
-            child: switch (tab.value) {
+            child: switch (section.value) {
               // It scrolls both ways from today, so its title stays.
-              _Tab.timeline => Column(
+              _Section.timeline => Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   SizedBox(height: context.sizes.sheetGrip),
-                  _Top(_Title(l10n.tabTimeline)),
+                  _Top(_Title(l10n.tabTimeline, onBack: back)),
                   Expanded(child: TimelineTab(view: view)),
                 ],
               ),
-              _Tab.countries => _Page(
+              _Section.countries => _Page(
                 controller: scroll,
                 title: _Headline(view),
                 content: CountriesTab(view: view),
               ),
-              _Tab.documents => _Page(
+              _Section.documents => _Page(
                 controller: scroll,
                 title: _Title(
                   l10n.tabDocuments,
@@ -73,9 +107,21 @@ class HomePanel extends HookWidget {
                 ),
                 content: DocumentsTab(view: view),
               ),
-              _Tab.plan => _Page(
+              _Section.more => _Page(
                 controller: scroll,
-                title: _Title(l10n.planTitle, subtitle: l10n.planSubtitle),
+                title: _Title(l10n.tabMore),
+                content: MoreTab(
+                  onTimeline: () => open(_Section.timeline),
+                  onPlan: () => open(_Section.plan),
+                ),
+              ),
+              _Section.plan => _Page(
+                controller: scroll,
+                title: _Title(
+                  l10n.planTitle,
+                  subtitle: l10n.planSubtitle,
+                  onBack: back,
+                ),
                 content: PlanTab(view: view),
               ),
             },
@@ -84,23 +130,20 @@ class HomePanel extends HookWidget {
             alignment: Alignment.bottomCenter,
             child: GlassTabs<_Tab>(
               values: _Tab.values,
-              selected: tab.value,
+              selected: tab,
               labelOf: (value) => switch (value) {
                 _Tab.countries => l10n.tabCountries,
                 _Tab.documents => l10n.tabDocuments,
-                _Tab.timeline => l10n.tabTimeline,
-                _Tab.plan => l10n.tabPlan,
+                _Tab.more => l10n.tabMore,
               },
               iconOf: (value) => switch (value) {
                 _Tab.countries => AppIcons.places,
                 _Tab.documents => AppIcons.documents,
-                _Tab.timeline => AppIcons.timeline,
-                _Tab.plan => AppIcons.plan,
+                _Tab.more => AppIcons.more,
               },
-              onChanged: (value) {
-                tab.value = value;
-                if (scroll.hasClients) scroll.jumpTo(0);
-              },
+              // Also when it is the one that shows: that leads back to its
+              // start.
+              onChanged: (tab) => open(tab.first),
               action: AppIcons.search,
               actionLabel: l10n.searchPlaces,
               onAction: () => const SearchRoute().push<void>(context),
@@ -108,6 +151,13 @@ class HomePanel extends HookWidget {
           ),
         ],
       ),
+    );
+    return PopScope(
+      canPop: back == null,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) back?.call();
+      },
+      child: body,
     );
   }
 }
@@ -172,9 +222,12 @@ class _Top extends StatelessWidget {
 }
 
 class _Title extends StatelessWidget {
-  const new(this.text, {this.action, this.subtitle});
+  const new(this.text, {this.action, this.subtitle, this.onBack});
 
   final String text;
+
+  /// Goes back to the list that led here.
+  final VoidCallback? onBack;
   final Widget? action;
 
   /// A line under the title that says what the tab is for.
@@ -186,6 +239,12 @@ class _Title extends StatelessWidget {
     child: Row(
       spacing: context.spacing.md,
       children: [
+        if (onBack case final onBack?)
+          DrawerIconButton(
+            icon: AppIcons.back,
+            label: context.l10n.backToMore,
+            onPressed: onBack,
+          ),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,

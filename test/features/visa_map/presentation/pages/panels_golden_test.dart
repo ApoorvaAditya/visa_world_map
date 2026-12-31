@@ -7,6 +7,7 @@ import 'package:visa_world_map/features/visa_map/domain/value_objects/access_sta
 import 'package:visa_world_map/features/visa_map/presentation/pages/country_panel.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/countries_tab.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/documents_tab.dart';
+import 'package:visa_world_map/features/visa_map/presentation/widgets/more_tab.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/plan_tab.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/status_filter.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/timeline_scrubber.dart';
@@ -49,6 +50,7 @@ Future<void> main() async {
         child: StatusFilter(view: view.toggling(AccessStatus.noVisa)),
       ),
     ),
+    ('more', list(MoreTab(onTimeline: () {}, onPlan: () {}))),
     ('plan', list(PlanTab(view: view))),
     ('country', CountryPanel(code: Some(placeOf('MEX')))),
     // Compares visas.

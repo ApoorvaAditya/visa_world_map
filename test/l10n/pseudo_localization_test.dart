@@ -141,8 +141,9 @@ void main() {
         for (final (name, location, tab) in [
           ('countries', '/', null),
           ('documents', '/', (AppLocalizations l10n) => l10n.tabDocuments),
+          ('more', '/', (AppLocalizations l10n) => l10n.tabMore),
           ('timeline', '/', (AppLocalizations l10n) => l10n.tabTimeline),
-          ('plan', '/', (AppLocalizations l10n) => l10n.tabPlan),
+          ('plan', '/', (AppLocalizations l10n) => l10n.planTitle),
           ('country', '/country/MEX', null),
           ('country to visit', '/country/IRL', null),
           ('about the data', '/settings/about', null),
@@ -165,7 +166,7 @@ void main() {
               final l10n = AppLocalizations.of(
                 tester.element(find.byType(HomePanel)),
               );
-              await tester.tap(tabNamed(tab(l10n)));
+              await tester.openSection(tab(l10n), more: l10n.tabMore);
             }
             await tester.pumpAndSettle();
             expect(tester.takeException(), isNull, reason: 'no overflow');

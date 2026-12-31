@@ -106,8 +106,7 @@ void main() {
     tester,
   ) async {
     final app = await open(tester);
-    await tester.tap(tabNamed('Plan'));
-    await tester.pumpAndSettle();
+    await tester.openSection('Plan');
     await push(tester, app, '/country/MEX');
     expect(find.byType(CountryPanel), findsOneWidget);
     expect(find.byType(HomePanel), findsOneWidget);

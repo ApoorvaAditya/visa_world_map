@@ -169,6 +169,20 @@ abstract final class AppIcons {
     sfSymbol: 'arrow.up',
   );
 
+  /// What has no tab of its own.
+  static const AppIcon more = AppIcon._(
+    material: Icons.more_horiz,
+    cupertino: CupertinoIcons.ellipsis,
+    sfSymbol: 'ellipsis',
+  );
+
+  /// Leads back to the list before.
+  static const AppIcon back = AppIcon._(
+    material: Icons.arrow_back,
+    cupertino: CupertinoIcons.chevron_back,
+    sfSymbol: 'chevron.backward',
+  );
+
   /// Leads to another page.
   static const AppIcon forward = AppIcon._(
     material: Icons.chevron_right,
