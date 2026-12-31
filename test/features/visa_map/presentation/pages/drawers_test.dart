@@ -249,6 +249,25 @@ void main() {
     expect(biggestStep(back), lessThan(screen * 0.2));
   });
 
+  testWidgets('a low drawer can be seen to slide away', (tester) async {
+    final app = await open(tester);
+    await push(tester, app, '/country/MEX');
+    final rests = topOf(tester, CountryPanel);
+    app.router.pop();
+    await tester.pump();
+    var inSight = 0;
+    var last = rests;
+    for (; find.byType(CountryPanel).evaluate().isNotEmpty; inSight++) {
+      final top = topOf(tester, CountryPanel);
+      expect(top, inInclusiveRange(last - 1, last + screen * 0.1));
+      if (top >= screen - 1) break;
+      last = top;
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    // Of the 26 frames that it takes.
+    expect(inSight, greaterThan(18));
+  });
+
   testWidgets('a drawer waits behind one that is as high', (tester) async {
     final app = await open(tester);
     final before = topOf(tester, HomePanel);

@@ -29,10 +29,7 @@ List<PastAccess> pastAccess(MapView view, PlaceCode place) {
   }
 
   for (final entry in view.timeline.past) {
-    close((
-      date: entry.date,
-      access: view.accessLater(entry.date)[place] ?? PlaceAccess.noData,
-    ));
+    close((date: entry.date, access: view.placeLater(place, entry.date)));
   }
   return periods.reversed.toList();
 }

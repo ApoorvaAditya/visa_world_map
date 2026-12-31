@@ -91,6 +91,10 @@ abstract class MapView with _$MapView {
   IMap<PlaceCode, PlaceAccess> accessLater(CalendarDate date) =>
       accessOn(date, documents, data.catalog).lock;
 
+  /// The answer of [accessLater] for one [place].
+  PlaceAccess placeLater(PlaceCode place, CalendarDate date) =>
+      accessTo(place, date, documents, data.catalog);
+
   /// What [access] becomes with [changes].
   IMap<PlaceCode, PlaceAccess> accessAfter(Iterable<PlaceChange> changes) =>
       access.addEntries([

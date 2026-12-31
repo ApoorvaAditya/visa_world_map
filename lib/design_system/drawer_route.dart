@@ -103,7 +103,11 @@ class DrawerRoute<T> extends PageRoute<T> {
       navigator?.context.motion.sheet ?? AppMotion.regular.sheet;
 
   // The curve of Apple's sheets.
-  static const Curve _curve = Cubic(0.32, 0.72, 0, 1);
+  static const Curve _coming = Cubic(0.32, 0.72, 0, 1);
+
+  // Starts slow, so that it is seen to slide: what lies below often looks the
+  // same, and the first frames may be late.
+  static const Curve _going = Curves.fastOutSlowIn;
 
   DrawerPage<T>? get _page => switch (settings) {
     final DrawerPage<T> page => page,
@@ -233,6 +237,8 @@ class DrawerRoute<T> extends PageRoute<T> {
     Widget child,
   ) {
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final screen = MediaQuery.heightOf(context);
+    final isAside = drawersStandAside(context);
     return AnimatedBuilder(
       animation: Listenable.merge([
         animation,
@@ -241,27 +247,36 @@ class DrawerRoute<T> extends PageRoute<T> {
         _reach,
         _reachOver,
       ]),
-      builder: (context, child) => FractionalTranslation(
-        translation: Offset(
-          0,
-          (reduceMotion ? 0 : 1 - _eased(animation)) +
-              switch (_page?.kind) {
-                // It may be higher than the one that comes.
-                DrawerKind.page when !reduceMotion && !_isHidden => _eased(
-                  _covered,
-                ),
-                DrawerKind.map when !reduceMotion && !_isHidden && _sticksOut =>
-                  _sinking(_covered),
-                // Out of sight, but still there: native controls that leave
-                // the tree play their entrance again when they come back.
-                DrawerKind.page ||
-                DrawerKind.map ||
-                // not-a-token: a share of the drawer's own height, not a size
-                null => _covered.isCompleted || _isHidden ? 1 : 0,
-              },
-        ),
-        child: child,
-      ),
+      builder: (context, child) {
+        // No farther than it reaches: a low one would else be out of sight
+        // long before the animation ends.
+        final way = isAside || _reach.value <= 0 ? 1 : _reach.value / screen;
+        return FractionalTranslation(
+          translation: Offset(
+            0,
+            (reduceMotion ? 0 : (1 - _eased(animation)) * way) +
+                switch (_page?.kind) {
+                  // It may be higher than the one that comes.
+                  DrawerKind.page when !reduceMotion && !_isHidden => _eased(
+                    _covered,
+                  ),
+                  DrawerKind.map
+                      when !reduceMotion &&
+                          !_isHidden &&
+                          !_covered.isCompleted &&
+                          _sticksOut =>
+                    _sinking(_covered) * way,
+                  // Out of sight, but still there: native controls that leave
+                  // the tree play their entrance again when they come back.
+                  DrawerKind.page ||
+                  DrawerKind.map ||
+                  // not-a-token: a share of the drawer's height, not a size
+                  null => _covered.isCompleted || _isHidden ? 1 : 0,
+                },
+          ),
+          child: child,
+        );
+      },
       child: reduceMotion
           ? FadeTransition(opacity: animation, child: child)
           : child,
@@ -275,9 +290,9 @@ class DrawerRoute<T> extends PageRoute<T> {
       ? _eased(animation)
       : Curves.easeInOut.transform(animation.value);
 
-  /// Starts fast and slows down, in both directions.
+  /// Comes like Apple's sheets, and goes with a softer start.
   static double _eased(Animation<double> animation) =>
-      (animation.status == AnimationStatus.reverse ? _curve.flipped : _curve)
+      (animation.status == AnimationStatus.reverse ? _going.flipped : _coming)
           .transform(animation.value);
 }
 

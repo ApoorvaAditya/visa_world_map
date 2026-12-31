@@ -20,6 +20,14 @@ Map<PlaceCode, PlaceAccess> accessOn(
   return {for (final place in catalog.places.keys) place: at(place)};
 }
 
+/// The answer of [accessOn] for one [place]. Much faster than all of them.
+PlaceAccess accessTo(
+  PlaceCode place,
+  CalendarDate date,
+  Iterable<TravelDocument> documents,
+  VisaCatalog catalog,
+) => _answers(date, documents, catalog)(place);
+
 /// The answers of [accessOn] that [document] changes when it comes on top of
 /// [documents]. Much faster than all of them: a visa or a permit counts in few
 /// places.
