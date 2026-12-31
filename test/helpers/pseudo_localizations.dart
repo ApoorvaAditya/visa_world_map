@@ -340,6 +340,9 @@ class PseudoAppLocalizations extends AppLocalizationsEn {
   String get scrubberLabel => pseudoLocalize(super.scrubberLabel);
 
   @override
+  String get scrubberPick => pseudoLocalize(super.scrubberPick);
+
+  @override
   String get scrubberToday => pseudoLocalize(super.scrubberToday);
 
   @override

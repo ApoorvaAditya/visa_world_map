@@ -388,6 +388,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get scrubberLabel => 'Día en el mapa';
 
   @override
+  String get scrubberPick => 'Elegir un día';
+
+  @override
   String get scrubberToday => 'Volver a hoy';
 
   @override

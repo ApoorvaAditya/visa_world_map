@@ -476,6 +476,10 @@
   "@scrubberLabel": {
     "description": "Screen reader label of the slider that picks the day the map shows."
   },
+  "scrubberPick": "Choose a day",
+  "@scrubberPick": {
+    "description": "Accessibility label of the day over the timeline, which opens a date picker."
+  },
   "scrubberToday": "Back to today",
   "@scrubberToday": {
     "description": "Icon button that moves the slider back to today."

@@ -701,6 +701,12 @@ abstract class AppLocalizations {
   /// **'Day on the map'**
   String get scrubberLabel;
 
+  /// Accessibility label of the day over the timeline, which opens a date picker.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a day'**
+  String get scrubberPick;
+
   /// Icon button that moves the slider back to today.
   ///
   /// In en, this message translates to:

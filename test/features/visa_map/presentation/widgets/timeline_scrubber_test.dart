@@ -157,6 +157,35 @@ void main() {
     expect(find.byType(MapBanner), findsNothing);
   });
 
+  testWidgets('goes to a day picked by its date', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await open(tester, [
+      passportOf('IND', issued: '2014-05-01', expiry: '2034-03-31'),
+    ]);
+    final day = find.semantics.byLabel('Choose a day');
+
+    tester.semantics.performAction(day, SemanticsAction.tap);
+    await tester.pumpAndSettle();
+    // As far as the slider goes.
+    final dialog = tester.widget<DatePickerDialog>(
+      find.byType(DatePickerDialog),
+    );
+    expect(dialog.firstDate, DateTime(2014, 5));
+    expect(dialog.lastDate, DateTime(2034, 4));
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(find.byType(MapBanner), findsNothing);
+
+    await tester.tap(find.text('Jan 2, 2027'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('20'));
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    expect(find.text('Jan 20, 2027'), findsOneWidget);
+    expect(find.text('Map as of Jan 20, 2027'), findsOneWidget);
+    semantics.dispose();
+  });
+
   testWidgets('can show more places than today', (tester) async {
     await open(tester, [
       india,

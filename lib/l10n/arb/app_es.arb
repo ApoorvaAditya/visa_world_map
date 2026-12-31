@@ -101,6 +101,7 @@
   "filterLabel": "Filtrar por cómo entras",
   "filterClear": "Mostrar todos los lugares",
   "scrubberLabel": "Día en el mapa",
+  "scrubberPick": "Elegir un día",
   "scrubberToday": "Volver a hoy",
   "scrubberIsToday": "Hoy",
   "scrubberPlaces": "{count} de {total} lugares",

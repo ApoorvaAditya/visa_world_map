@@ -2,6 +2,7 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:fpdart/fpdart.dart' hide State;
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:visa_world_map/design_system/adaptive_date_picker.dart';
 import 'package:visa_world_map/design_system/app_icon.dart';
 import 'package:visa_world_map/design_system/drawer_scaffold.dart';
 import 'package:visa_world_map/design_system/glass.dart';
@@ -16,7 +17,7 @@ import 'package:visa_world_map/theme/theme_context.dart';
 
 /// The day of the timeline, and a slider along all of its days. The map is the
 /// answer: while the slider moves, the globe shows the day under it, and the
-/// bar and the filter count its places.
+/// bar and the filter count its places. A tap on the day picks one by its date.
 class TimelineScrubber extends HookWidget {
   /// Creates the slider.
   const new({required this.view, this.leading, this.onMoved, super.key});
@@ -114,17 +115,41 @@ class TimelineScrubber extends HookWidget {
       final day when day.isBefore(today) => day.timeUntil(today).ago(l10n),
       final day => today.timeUntil(day).ahead(l10n),
     };
+    Future<void> pick() async {
+      final picked = await pickDate(
+        context,
+        title: l10n.scrubberLabel,
+        initialDate: date.value.local,
+        firstDate: start.local,
+        lastDate: end.local,
+      );
+      if (picked != null && context.mounted) show(CalendarDate.of(picked));
+    }
+
     final heading = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Semantics(
-          header: true,
-          child: Text(
-            date.value.label(l10n),
-            style: context.textTheme.headlineMedium?.copyWith(
-              fontFeatures: const [FontFeature.tabularFigures()],
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          spacing: context.spacing.xs,
+          children: [
+            Flexible(
+              child: Semantics(
+                header: true,
+                child: Text(
+                  date.value.label(l10n),
+                  style: context.textTheme.headlineMedium?.copyWith(
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
+              ),
             ),
-          ),
+            Icon(
+              AppIcons.choose.of(context),
+              size: context.sizes.iconMd,
+              color: scheme.onSurfaceVariant,
+            ),
+          ],
         ),
         // Said again when the day changes, with what the filter over the globe
         // shows of it.
@@ -164,13 +189,33 @@ class TimelineScrubber extends HookWidget {
                 Expanded(
                   // On lines that keep their height, or the slider would jump
                   // from one day to the next.
-                  child: context.hasLargeText
-                      ? heading
-                      : FittedBox(
-                          fit: BoxFit.scaleDown,
-                          alignment: AlignmentDirectional.centerStart,
-                          child: heading,
+                  child: Semantics(
+                    container: true,
+                    explicitChildNodes: true,
+                    button: true,
+                    label: l10n.scrubberPick,
+                    onTap: pick,
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      excludeFromSemantics: true,
+                      onTap: pick,
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(
+                          minHeight: context.sizes.row,
                         ),
+                        child: Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          heightFactor: 1,
+                          child: context.hasLargeText
+                              ? heading
+                              : FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: heading,
+                                ),
+                        ),
+                      ),
+                    ),
+                  ),
                 ),
                 if (date.value != today)
                   DrawerIconButton(
