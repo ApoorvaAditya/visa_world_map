@@ -119,6 +119,28 @@ void main() {
     expect(find.text('Plan'), findsOneWidget);
   });
 
+  testWidgets('a drawer that is covered whole is not painted', (tester) async {
+    final app = await open(tester);
+    double lists() =>
+        tester.getTopLeft(find.byType(HomePanel, skipOffstage: false)).dy;
+    final before = lists();
+    app.router.push<void>('/search').ignore();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    // In sight while the page comes up.
+    expect(lists(), lessThan(screen));
+    await tester.pumpAndSettle();
+    expect(lists(), greaterThanOrEqualTo(screen));
+
+    app.router.pop();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 20));
+    // Back before the page has let go of it.
+    expect(lists(), lessThan(screen));
+    await tester.pumpAndSettle();
+    expect(lists(), before);
+  });
+
   testWidgets('a drawer opens as high as the one below, but not low', (
     tester,
   ) async {

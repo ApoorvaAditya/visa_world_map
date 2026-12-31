@@ -1,9 +1,13 @@
+import 'package:fast_immutable_collections/fast_immutable_collections.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:visa_world_map/design_system/app_icon.dart';
+import 'package:visa_world_map/design_system/fading_text.dart';
 import 'package:visa_world_map/design_system/glass.dart';
+import 'package:visa_world_map/features/places/domain/value_objects/place_code.dart';
 import 'package:visa_world_map/features/visa_map/domain/entities/map_view.dart';
+import 'package:visa_world_map/features/visa_map/domain/entities/place_access.dart';
 import 'package:visa_world_map/features/visa_map/domain/value_objects/access_status.dart';
 import 'package:visa_world_map/features/visa_map/presentation/bloc/visa_map_bloc.dart';
 import 'package:visa_world_map/features/visa_map/presentation/l10n/visa_map_presentation.dart';
@@ -16,10 +20,13 @@ import 'package:visa_world_map/theme/theme_context.dart';
 /// countries and on the timeline. Several can be on.
 class StatusFilter extends HookWidget {
   /// Creates the row.
-  const new({required this.view, super.key});
+  const new({required this.view, this.counted, super.key});
 
   /// What the globe shows.
   final MapView view;
+
+  /// What the numbers count instead of today, while the timeline picks a day.
+  final IMap<PlaceCode, PlaceAccess>? counted;
 
   @override
   Widget build(BuildContext context) {
@@ -37,8 +44,11 @@ class StatusFilter extends HookWidget {
 
     final parts = [
       for (final status in AccessStatus.shown)
-        if (view.countOf(status) case final count
-            when count > 0 || view.filter.contains(status))
+        if (view.countOf(status, on: counted) case final count
+            // One that has places today stays while the days go by.
+            when count > 0 ||
+                view.countOf(status) > 0 ||
+                view.filter.contains(status))
           (status, count),
     ];
     return Semantics(
@@ -97,7 +107,7 @@ class StatusFilter extends HookWidget {
                             spacing: context.spacing.sm,
                             children: [
                               StatusDot(status),
-                              Text(
+                              FadingText(
                                 l10n.number(count),
                                 style: context.textTheme.titleSmall?.copyWith(
                                   fontFeatures: const [

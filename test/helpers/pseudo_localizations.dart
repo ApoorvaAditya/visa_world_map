@@ -515,6 +515,10 @@ class PseudoAppLocalizations extends AppLocalizationsEn {
   String get addExpiry => pseudoLocalize(super.addExpiry);
 
   @override
+  String expiredOnCard(String date) =>
+      pseudoLocalize(super.expiredOnCard(date));
+
+  @override
   String expiredOn(String date) => pseudoLocalize(super.expiredOn(date));
 
   @override

@@ -1,9 +1,12 @@
+import 'dart:math' show max;
+
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:fpdart/fpdart.dart' hide State;
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:visa_world_map/design_system/app_icon.dart';
 import 'package:visa_world_map/design_system/drawer_scaffold.dart';
+import 'package:visa_world_map/design_system/fading_text.dart';
 import 'package:visa_world_map/design_system/glass.dart';
 import 'package:visa_world_map/features/places/presentation/l10n/place_names.dart';
 import 'package:visa_world_map/features/travel_documents/presentation/widgets/documents_notice.dart';
@@ -65,7 +68,10 @@ class HomePanel extends HookWidget {
         overlay.wantsFilter.value =
             now == _Section.countries || now == _Section.timeline;
         // The day of the timeline goes with it.
-        if (now != _Section.timeline) overlay.preview.value = const None();
+        if (now != _Section.timeline) {
+          overlay.preview.value = const None();
+          overlay.counted.value = const None();
+        }
       });
       return null;
     }, [section.value]);
@@ -303,6 +309,7 @@ class _Headline extends StatelessWidget {
           FlapNumber(
             // Always three tiles, so that the words next to it stay in place.
             NumberFormat('000', l10n.localeName).format(count),
+            padding: max(0, 3 - '$count'.length),
             style: context.textTheme.displaySmall,
           ),
           Flexible(
@@ -311,20 +318,11 @@ class _Headline extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _Fading(
-                  Text(
-                    total,
-                    key: ValueKey(total),
-                    style: context.textTheme.titleMedium,
-                  ),
-                ),
-                _Fading(
-                  Text(
-                    caption,
-                    key: ValueKey(caption),
-                    style: context.textTheme.titleMedium?.copyWith(
-                      color: context.colorScheme.onSurfaceVariant,
-                    ),
+                FadingText(total, style: context.textTheme.titleMedium),
+                FadingText(
+                  caption,
+                  style: context.textTheme.titleMedium?.copyWith(
+                    color: context.colorScheme.onSurfaceVariant,
                   ),
                 ),
               ],
@@ -334,24 +332,4 @@ class _Headline extends StatelessWidget {
       ),
     );
   }
-}
-
-/// A line that fades into its next words.
-class _Fading extends StatelessWidget {
-  const new(this.child);
-
-  /// Keyed by its words.
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => AnimatedSwitcher(
-    duration: MediaQuery.disableAnimationsOf(context)
-        ? Duration.zero
-        : context.mapTokens.fade,
-    layoutBuilder: (current, previous) => Stack(
-      alignment: AlignmentDirectional.centerStart,
-      children: [...previous, ?current],
-    ),
-    child: child,
-  );
 }

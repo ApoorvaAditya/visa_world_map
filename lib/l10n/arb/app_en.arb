@@ -817,6 +817,15 @@
   "@addExpiry": {
     "description": "On a document whose expiry date the user has not entered."
   },
+  "expiredOnCard": "Expired\n{date}",
+  "@expiredOnCard": {
+    "description": "The same as expiredOn on a card in the stack, with the day on a line of its own.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "expiredOn": "Expired on {date}",
   "@expiredOn": {
     "description": "The document no longer counts.",

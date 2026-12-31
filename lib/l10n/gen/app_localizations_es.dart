@@ -597,6 +597,11 @@ class AppLocalizationsEs extends AppLocalizations {
   String get addExpiry => 'Añadir fecha de caducidad';
 
   @override
+  String expiredOnCard(String date) {
+    return 'Caducó el\n$date';
+  }
+
+  @override
   String expiredOn(String date) {
     return 'Caducó el $date';
   }

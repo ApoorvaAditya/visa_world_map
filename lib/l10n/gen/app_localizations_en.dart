@@ -598,6 +598,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addExpiry => 'Add expiry date';
 
   @override
+  String expiredOnCard(String date) {
+    return 'Expired\n$date';
+  }
+
+  @override
   String expiredOn(String date) {
     return 'Expired on $date';
   }

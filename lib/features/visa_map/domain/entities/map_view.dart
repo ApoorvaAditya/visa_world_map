@@ -159,9 +159,12 @@ abstract class MapView with _$MapView {
       );
 
   /// How many places have an easiest way in that belongs to the group
-  /// [status]. Every place counts once, so the numbers add up.
-  int countOf(AccessStatus status) =>
-      access.values.where((answer) => answer.status.group == status).length;
+  /// [status]. Every place counts once, so the numbers add up. Counts [access]
+  /// unless [on] has the answers of another day.
+  int countOf(AccessStatus status, {IMap<PlaceCode, PlaceAccess>? on}) =>
+      (on ?? access).values
+          .where((answer) => answer.status.group == status)
+          .length;
 
   /// How many places the rules have an answer for.
   int get total =>

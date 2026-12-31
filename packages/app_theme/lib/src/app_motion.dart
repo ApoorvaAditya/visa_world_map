@@ -18,8 +18,8 @@ final class AppMotion extends ThemeExtension<AppMotion> {
   static const AppMotion regular = AppMotion(
     sheet: Duration(milliseconds: 420),
     shimmer: Duration(milliseconds: 1500),
-    flip: Duration(milliseconds: 220),
-    flipStagger: Duration(milliseconds: 30),
+    flip: Duration(milliseconds: 95),
+    flipStagger: Duration(milliseconds: 80),
   );
 
   /// A sheet coming or going.
@@ -28,11 +28,12 @@ final class AppMotion extends ThemeExtension<AppMotion> {
   /// One sweep of light across a loading placeholder.
   final Duration shimmer;
 
-  /// One tile of a split-flap number turning to its new figure.
+  /// One flap of a split-flap number falling. A tile that changes turns a few
+  /// of them, and takes twice as long for the last one.
   final Duration flip;
 
   /// How much later each tile of a split-flap number turns than the one
-  /// after it.
+  /// before it.
   final Duration flipStagger;
 
   @override

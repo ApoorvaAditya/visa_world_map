@@ -6,20 +6,22 @@ import 'package:material_ui/material_ui.dart';
 import 'package:visa_world_map/theme/map_colors.dart';
 import 'package:visa_world_map/theme/theme_context.dart';
 
+/// A figure on a tile, and whether it only fills the number up.
+typedef _Figure = ({String text, bool isPadding});
+
 /// A number on split-flap tiles, like a departures board. When it changes,
-/// each digit that changes flips once, straight to its new value, the last
-/// one first. Digits that stay the same stay still. With reduced motion, the
-/// changed digits fade instead.
+/// each tile that changes flips through a few figures up to its new one, the
+/// first tile a little ahead of the next. Tiles that stay the same stay still.
+/// With reduced motion, the changed figures fade instead.
+///
+/// A number that changes again before it has landed goes on from the flap that
+/// is falling: nothing jumps, and it lands once, on the latest number.
 ///
 /// It says nothing to screen readers: whatever shows it says the number in
 /// words.
 class FlapNumber extends HookWidget {
-  /// Shows [text], such as "157", in [style] on tiles.
-  const new(this.text, {required this.style, super.key});
-
-  /// At most how many tiles wait for the one after them, so that a long
-  /// number still turns in time.
-  static const int _steps = 2;
+  /// Shows [text], such as "057", in [style] on tiles.
+  const new(this.text, {required this.style, this.padding = 0, super.key});
 
   /// Its figures, as the language writes them.
   final String text;
@@ -27,47 +29,59 @@ class FlapNumber extends HookWidget {
   /// How the figures look. Its size sets the size of the tiles.
   final TextStyle? style;
 
+  /// How many figures at the start only fill it up to its length. They are
+  /// dimmer than the number itself.
+  final int padding;
+
   @override
   Widget build(BuildContext context) {
     final motion = context.motion;
-    final controller = useAnimationController(
-      duration: motion.flip + motion.flipStagger * _steps,
-      initialValue: 1,
-    );
-    final shown = useRef(text);
-    final from = useRef(text);
-    useEffect(() {
-      if (shown.value == text) return null;
-      from.value = shown.value;
-      shown.value = text;
-      controller
-          .forward(from: 0)
-          .then((_) => HapticFeedback.lightImpact().ignore())
-          .ignore();
-      return null;
-    }, [text]);
-    final progress = useAnimation(controller);
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final figures = [
+      for (final (index, figure) in text.characters.indexed)
+        (text: figure, isPadding: index < padding),
+    ];
+    final flips = useRef([for (final figure in figures) _Flips.still(figure)]);
+    final controller = useAnimationController();
+    useEffect(() {
+      final now = (controller.duration ?? Duration.zero) * controller.value;
+      final next = [
+        for (final (index, figure) in figures.indexed)
+          switch (flips.value.elementAtOrNull(index)) {
+            null => _Flips.still(figure),
+            final before => before.goingTo(
+              figure,
+              now: now,
+              flip: motion.flip,
+              wait: reduceMotion ? Duration.zero : motion.flipStagger * index,
+              isDirect: reduceMotion,
+            ),
+          },
+      ];
+      flips.value = next;
+      final end = next.fold(
+        Duration.zero,
+        (end, flips) => flips.end > end ? flips.end : end,
+      );
+      if (end == Duration.zero) return null;
+      controller
+        ..duration = end
+        // Not run for a flip that another number interrupts.
+        ..forward(from: 0)
+            .then((_) => HapticFeedback.lightImpact().ignore())
+            .ignore();
+      return null;
+    }, [text, padding]);
+    final elapsed =
+        (controller.duration ?? Duration.zero) * useAnimation(controller);
     // Large as it is. More would push the tabs out of sight.
     final scaler = MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.3);
     final fontSize = scaler.scale(style?.fontSize ?? 36);
-    final figures = (style ?? const TextStyle()).copyWith(
+    final look = (style ?? const TextStyle()).copyWith(
       fontSize: fontSize * 1.04,
       fontWeight: FontWeight.w800,
       fontFeatures: const [FontFeature.tabularFigures()],
     );
-    final isMoving = progress < 1;
-    final now = text.characters.toList();
-    final was = isMoving ? from.value.characters.toList() : now;
-    final count = math.max(now.length, was.length);
-    // A tile that was not there flips in from blank, and one that goes
-    // flips out to blank.
-    List<String> padded(List<String> figures) => [
-      for (var i = figures.length; i < count; i++) ' ',
-      ...figures,
-    ];
-    final after = padded(now);
-    final before = padded(was);
     return ExcludeSemantics(
       // Figures read left to right in every language.
       child: Directionality(
@@ -77,31 +91,127 @@ class FlapNumber extends HookWidget {
           spacing: fontSize * 0.1,
           runSpacing: fontSize * 0.1,
           children: [
-            for (var i = 0; i < count; i++)
-              _Tile(
-                from: before[i],
-                to: after[i],
-                progress: _progressOf(motion, progress, count - 1 - i),
-                reduceMotion: reduceMotion,
-                style: figures,
-                height: fontSize * 1.36,
-                width: fontSize * 0.8,
-              ),
+            for (final flips in flips.value)
+              if (flips.at(elapsed) case (
+                :final from,
+                :final to,
+                :final turned,
+              ))
+                _Tile(
+                  from: from,
+                  to: to,
+                  progress: turned,
+                  reduceMotion: reduceMotion,
+                  style: look,
+                  height: fontSize * 1.36,
+                  width: fontSize * 0.8,
+                ),
           ],
         ),
       ),
     );
   }
+}
 
-  /// How far the digit [fromEnd] places from the last one has flipped, from
-  /// 0 to 1, when the whole change is [progress] along.
-  static double _progressOf(AppMotion motion, double progress, int fromEnd) {
-    final stagger = motion.flipStagger.inMicroseconds;
-    final total = motion.flip.inMicroseconds + stagger * _steps;
-    final delay = stagger * math.min(fromEnd, _steps) / total;
-    final length = motion.flip.inMicroseconds / total;
-    return ((progress - delay) / length).clamp(0, 1);
+/// The figures one tile flips through, and when.
+class _Flips {
+  const new _({required this.path, required this.begin, required this.flip});
+
+  /// A tile that shows [figure] and does not move.
+  new still(_Figure figure)
+    : this._(path: [figure], begin: Duration.zero, flip: Duration.zero);
+
+  /// How many figures it goes past on its way to a new one.
+  static const int _between = 3;
+
+  /// What it shows, in order. The last one stays.
+  final List<_Figure> path;
+
+  /// When the first flap starts to fall. Before 0 for one that was falling
+  /// when the number changed.
+  final Duration begin;
+
+  /// How long one flap falls. The last one takes twice as long.
+  final Duration flip;
+
+  /// When the last flap has landed.
+  Duration get end =>
+      path.length < 2 ? Duration.zero : begin + flip * path.length;
+
+  /// How long the flap from figure [index] to the next one falls.
+  Duration _timeOf(int index) => index == path.length - 2 ? flip * 2 : flip;
+
+  /// The flap that falls at [time], and how far it has turned, from 0 to 1.
+  ({int index, double turned}) _flapAt(Duration time) {
+    var left = time - begin;
+    if (left <= Duration.zero) return (index: 0, turned: 0);
+    for (var index = 0; index < path.length - 1; index++) {
+      final length = _timeOf(index);
+      if (left < length) {
+        return (
+          index: index,
+          turned: left.inMicroseconds / length.inMicroseconds,
+        );
+      }
+      left -= length;
+    }
+    return (index: path.length - 1, turned: 0);
   }
+
+  /// What the tile shows at [time].
+  ({_Figure from, _Figure to, double turned}) at(Duration time) {
+    final (:index, :turned) = _flapAt(time);
+    return (
+      from: path[index],
+      to: path[math.min(index + 1, path.length - 1)],
+      turned: turned,
+    );
+  }
+
+  /// The same tile when it has to show [figure] from [now] on, which becomes
+  /// the new 0. One that stands still starts after [wait]; a flap that is
+  /// falling falls on.
+  _Flips goingTo(
+    _Figure figure, {
+    required Duration now,
+    required Duration flip,
+    required Duration wait,
+    required bool isDirect,
+  }) {
+    final (:index, :turned) = _flapAt(now);
+    final isFalling = turned > 0;
+    final shown = path[index];
+    if (!isFalling && shown.text == figure.text) return _Flips.still(figure);
+    final start = isFalling ? path[index + 1] : shown;
+    final next = _Flips._(
+      path: [
+        if (isFalling) shown,
+        start,
+        if (start.text != figure.text) ...[
+          if (!isDirect) ..._before(figure, after: start),
+          figure,
+        ],
+      ],
+      begin: Duration.zero,
+      flip: flip,
+    );
+    return _Flips._(
+      path: next.path,
+      begin: isFalling ? next._timeOf(0) * -turned : wait,
+      flip: flip,
+    );
+  }
+
+  /// The figures right before [figure] in counting order, as they come past on
+  /// a real board. None for a figure that is no digit from 0 to 9.
+  static Iterable<_Figure> _before(_Figure figure, {required _Figure after}) =>
+      switch (int.tryParse(figure.text)) {
+        null => const [],
+        final digit => [
+          for (var back = _between; back > 0; back--)
+            (text: '${(digit - back) % 10}', isPadding: figure.isPadding),
+        ].skipWhile((passed) => passed.text == after.text),
+      };
 }
 
 /// One figure on a tile with a split across its middle.
@@ -116,9 +226,11 @@ class _Tile extends StatelessWidget {
     required this.width,
   });
 
-  /// The figure before the change, or a space for a tile that was not there.
-  final String from;
-  final String to;
+  final _Figure from;
+  final _Figure to;
+
+  /// How far the flap has turned from [from] to [to], from 0 to 1. At 0 it
+  /// stands still.
   final double progress;
   final bool reduceMotion;
   final TextStyle style;
@@ -130,25 +242,20 @@ class _Tile extends StatelessWidget {
     final scheme = context.colorScheme;
     final radius = Radius.circular(context.radii.sm);
     final split = context.strokes.divider * 2;
-    // A separator, such as a comma, stands between the tiles on none.
-    if (!_isFigure(from) && !_isFigure(to)) {
-      return SizedBox(
-        height: height,
-        child: Center(
-          widthFactor: 1,
-          child: Text(to, style: style, textScaler: TextScaler.noScaling),
-        ),
-      );
-    }
-    final isFlipping = from != to && progress < 1;
-    Widget face(String figure) => SizedBox(
+    Widget face(_Figure figure) => SizedBox(
       width: width,
       height: height,
       child: Center(
-        child: Text(figure, style: style, textScaler: TextScaler.noScaling),
+        child: Text(
+          figure.text,
+          style: figure.isPadding
+              ? style.copyWith(color: scheme.onSurfaceVariant)
+              : style,
+          textScaler: TextScaler.noScaling,
+        ),
       ),
     );
-    Widget half(String figure, {required bool top}) => ClipRect(
+    Widget half(_Figure figure, {required bool top}) => ClipRect(
       child: Align(
         alignment: top ? Alignment.topCenter : Alignment.bottomCenter,
         heightFactor: 0.5,
@@ -156,8 +263,8 @@ class _Tile extends StatelessWidget {
       ),
     );
     final Widget figures;
-    if (!isFlipping) {
-      figures = face(to);
+    if (progress == 0) {
+      figures = face(from);
     } else if (reduceMotion) {
       figures = Stack(
         children: [
@@ -244,11 +351,6 @@ class _Tile extends StatelessWidget {
     );
   }
 }
-
-/// A digit, in any script.
-final _figure = RegExp(r'^\p{Nd}$', unicode: true);
-
-bool _isFigure(String character) => _figure.hasMatch(character);
 
 /// Half a tile turned [angle] radians about its edge on the split.
 class _Flap extends StatelessWidget {

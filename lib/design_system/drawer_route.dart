@@ -114,6 +114,27 @@ class DrawerRoute<T> extends PageRoute<T> {
   /// [DrawerKind.page] lies between them.
   final ProxyAnimation _covered = ProxyAnimation();
 
+  /// How far a [DrawerKind.page] has come up right over this one.
+  final ProxyAnimation _under = ProxyAnimation();
+
+  /// How high the drawer rests, in pixels. 0 until it says.
+  final ProxyAnimation _reach = ProxyAnimation();
+
+  /// The [_reach] of the [DrawerKind.page] right over this one.
+  final ProxyAnimation _reachOver = ProxyAnimation();
+
+  /// Tells how high the drawer rests: [pixels] from the bottom of the window.
+  /// One that lies all behind a page then gets out of the way.
+  void restsAt(double pixels) => _reach.parent = AlwaysStoppedAnimation(pixels);
+
+  /// Whether a page hides all of this drawer. Painting it costs as much as if
+  /// it were in sight, and each native control in it splits what is painted
+  /// over it into more layers: lists on the page would lag.
+  bool get _isHidden =>
+      _under.isCompleted &&
+      _reach.value > 0 &&
+      _reachOver.value >= _reach.value;
+
   @override
   void didChangeNext(Route<dynamic>? nextRoute) {
     super.didChangeNext(nextRoute);
@@ -126,11 +147,23 @@ class DrawerRoute<T> extends PageRoute<T> {
     _follow(null);
   }
 
-  void _follow(Route<dynamic>? next) => _covered.parent = switch (next) {
-    DrawerRoute(_page: DrawerPage(kind: DrawerKind.page), :final _covered) =>
-      _covered,
-    _ => secondaryAnimation,
-  };
+  void _follow(Route<dynamic>? next) {
+    switch (next) {
+      case DrawerRoute(
+        _page: DrawerPage(kind: DrawerKind.page),
+        :final _covered,
+        :final _reach,
+        :final animation,
+      ):
+        this._covered.parent = _covered;
+        _under.parent = animation;
+        _reachOver.parent = _reach;
+      case _:
+        _covered.parent = secondaryAnimation;
+        _under.parent = null;
+        _reachOver.parent = null;
+    }
+  }
 
   @override
   bool get opaque => false;
@@ -187,20 +220,28 @@ class DrawerRoute<T> extends PageRoute<T> {
   ) {
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
     return AnimatedBuilder(
-      animation: Listenable.merge([animation, _covered]),
+      animation: Listenable.merge([
+        animation,
+        _covered,
+        _under,
+        _reach,
+        _reachOver,
+      ]),
       builder: (context, child) => FractionalTranslation(
         translation: Offset(
           0,
           (reduceMotion ? 0 : 1 - _eased(animation)) +
               switch (_page?.kind) {
                 // It may be higher than the one that comes.
-                DrawerKind.page when !reduceMotion => _eased(_covered),
+                DrawerKind.page when !reduceMotion && !_isHidden => _eased(
+                  _covered,
+                ),
                 // Out of sight, but still there: native controls that leave
                 // the tree play their entrance again when they come back.
                 DrawerKind.page ||
                 DrawerKind.map ||
                 // not-a-token: a share of the drawer's own height, not a size
-                null => _covered.isCompleted ? 1 : 0,
+                null => _covered.isCompleted || _isHidden ? 1 : 0,
               },
         ),
         child: child,

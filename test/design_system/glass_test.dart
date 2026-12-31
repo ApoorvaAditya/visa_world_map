@@ -1,6 +1,6 @@
 import 'package:app_theme/app_theme.dart';
 import 'package:cupertino_native_better/cupertino_native_better.dart'
-    show CNButton, CNTabBar, PlatformVersion;
+    show CNButton, CNTabBar, CNTabBarItem, PlatformVersion;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -554,7 +554,7 @@ void main() {
       await pumpTabs(tester);
       final bar = tester.widget<CNTabBar>(find.byType(CNTabBar));
       final isPhone = defaultTargetPlatform == TargetPlatform.iOS;
-      expect(bar.items.map((item) => item.label), [
+      expect(bar.items.map((item) => item.label?.trim()), [
         'first',
         'second',
         // On iPhones it is a button of its own, as round as the bar is high.
@@ -572,6 +572,29 @@ void main() {
       }
       expect(searches, 1);
     }, variant: platform);
+
+    testWidgets('fill the width that iOS would leave free', (tester) async {
+      debugHasNativeControls = true;
+      Future<CNTabBarItem> firstAt(double width) async {
+        tester.view
+          ..devicePixelRatio = 1
+          ..physicalSize = Size(width, 800);
+        addTearDown(tester.view.reset);
+        await pumpTabs(tester);
+        return tester.widget<CNTabBar>(find.byType(CNTabBar)).items.first;
+      }
+
+      int spaceOf(CNTabBarItem item) =>
+          '\u00a0'.allMatches(item.label ?? '').length;
+
+      final narrow = await firstAt(390);
+      final wide = await firstAt(440);
+      expect(spaceOf(wide), greaterThan(spaceOf(narrow)));
+      // Screen readers get the name alone.
+      expect(wide.semanticLabel, 'first');
+      // Where there is no room to spare, nothing is cut off.
+      expect((await firstAt(200)).label, 'first');
+    }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
     testWidgets('are drawn on an iPhone from before iOS 26', (tester) async {
       debugHasNativeControls = null;

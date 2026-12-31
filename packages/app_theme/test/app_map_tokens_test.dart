@@ -31,11 +31,7 @@ void main() {
     capsTracking: 1.2,
     headlineCapsTracking: 1,
     roundedCard: 48,
-    documentElevation: 4,
-    stackShadowBlur: 24,
-    stackShadowLift: 8,
     timeLeftBar: 8,
-    stackShadowOpacity: 0.24,
     timeLeftTrackOpacity: 0.3,
     factCardRadius: 44,
     tintOpacity: 0.4,
@@ -95,11 +91,7 @@ void main() {
       capsTracking: b.capsTracking,
       headlineCapsTracking: b.headlineCapsTracking,
       roundedCard: b.roundedCard,
-      documentElevation: b.documentElevation,
-      stackShadowBlur: b.stackShadowBlur,
-      stackShadowLift: b.stackShadowLift,
       timeLeftBar: b.timeLeftBar,
-      stackShadowOpacity: b.stackShadowOpacity,
       timeLeftTrackOpacity: b.timeLeftTrackOpacity,
       factCardRadius: b.factCardRadius,
       tintOpacity: b.tintOpacity,
@@ -181,16 +173,8 @@ void main() {
     expect(changed.headlineCapsTracking, b.headlineCapsTracking);
     expect(same.roundedCard, a.roundedCard);
     expect(changed.roundedCard, b.roundedCard);
-    expect(same.documentElevation, a.documentElevation);
-    expect(changed.documentElevation, b.documentElevation);
-    expect(same.stackShadowBlur, a.stackShadowBlur);
-    expect(changed.stackShadowBlur, b.stackShadowBlur);
-    expect(same.stackShadowLift, a.stackShadowLift);
-    expect(changed.stackShadowLift, b.stackShadowLift);
     expect(same.timeLeftBar, a.timeLeftBar);
     expect(changed.timeLeftBar, b.timeLeftBar);
-    expect(same.stackShadowOpacity, a.stackShadowOpacity);
-    expect(changed.stackShadowOpacity, b.stackShadowOpacity);
     expect(same.timeLeftTrackOpacity, a.timeLeftTrackOpacity);
     expect(changed.timeLeftTrackOpacity, b.timeLeftTrackOpacity);
     expect(same.factCardRadius, a.factCardRadius);
@@ -287,11 +271,7 @@ void main() {
       closeTo(a.headlineCapsTracking * 1.5, 1e-9),
     );
     expect(half.roundedCard, closeTo(a.roundedCard * 1.5, 1e-9));
-    expect(half.documentElevation, closeTo(a.documentElevation * 1.5, 1e-9));
-    expect(half.stackShadowBlur, closeTo(a.stackShadowBlur * 1.5, 1e-9));
-    expect(half.stackShadowLift, closeTo(a.stackShadowLift * 1.5, 1e-9));
     expect(half.timeLeftBar, closeTo(a.timeLeftBar * 1.5, 1e-9));
-    expect(half.stackShadowOpacity, closeTo(a.stackShadowOpacity * 1.5, 1e-9));
     expect(
       half.timeLeftTrackOpacity,
       closeTo(a.timeLeftTrackOpacity * 1.5, 1e-9),

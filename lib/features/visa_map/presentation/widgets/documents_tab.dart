@@ -104,7 +104,7 @@ class _Stack extends StatelessWidget {
               ),
             ),
           ),
-          for (final (index, document) in documents.skip(1).indexed)
+          for (final document in documents.skip(1))
             _Tucked(
               by: behind,
               child: _Peek(
@@ -112,14 +112,12 @@ class _Stack extends StatelessWidget {
                 catalog: view.catalog,
                 today: view.today,
                 room: behind,
-                isOverAnother: index > 0,
               ),
             ),
           DocumentCard(
             document: documents.first,
             catalog: view.catalog,
             today: view.today,
-            isOverAnother: documents.length > 1,
           ),
         ],
       ),
@@ -190,7 +188,6 @@ class _Peek extends StatelessWidget {
     required this.catalog,
     required this.today,
     required this.room,
-    required this.isOverAnother,
   });
 
   final TravelDocument document;
@@ -199,9 +196,6 @@ class _Peek extends StatelessWidget {
 
   /// What the next card covers at the bottom.
   final double room;
-
-  /// Whether it lies over another card, and so casts a shadow on it.
-  final bool isOverAnother;
 
   @override
   Widget build(BuildContext context) {
@@ -215,7 +209,8 @@ class _Peek extends StatelessWidget {
     );
     final trailing = switch ((document.expiry, share)) {
       (Some(value: final last), _) when last.isBefore(today) => Text(
-        l10n.expiredOn(last.label(l10n)),
+        l10n.expiredOnCard(last.label(l10n)),
+        semanticsLabel: l10n.expiredOn(last.label(l10n)),
         style: style,
         textAlign: TextAlign.end,
       ),
@@ -234,7 +229,6 @@ class _Peek extends StatelessWidget {
       onTap: () => _open(context, document),
       color: scheme.surfaceContainer,
       isTucked: true,
-      isOverAnother: isOverAnother,
       child: Padding(
         padding: EdgeInsets.fromLTRB(
           context.spacing.md + 4,
@@ -242,25 +236,32 @@ class _Peek extends StatelessWidget {
           context.spacing.md + 4,
           context.spacing.md + room,
         ),
-        child: Row(
-          spacing: context.spacing.md,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: context.spacing.smPlus,
           children: [
-            if (flag != null)
-              PlaceFlag(flag, size: context.mapTokens.flagSmall),
-            Expanded(
-              child: Text(
-                context.placeNames.nameOf(document.issuer).toUpperCase(),
-                style: context.textTheme.titleSmall?.copyWith(
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: context.mapTokens.capsTracking,
+            Row(
+              spacing: context.spacing.md,
+              children: [
+                if (flag != null)
+                  PlaceFlag(flag, size: context.mapTokens.flagSmall),
+                Expanded(
+                  child: Text(
+                    context.placeNames.nameOf(document.issuer).toUpperCase(),
+                    style: context.textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: context.mapTokens.capsTracking,
+                    ),
+                    semanticsLabel:
+                        '${context.placeNames.nameOf(document.issuer)}, '
+                        '${document.kind(l10n)}',
+                  ),
                 ),
-                semanticsLabel:
-                    '${context.placeNames.nameOf(document.issuer)}, '
-                    '${document.kind(l10n)}',
-              ),
+                Flexible(child: trailing),
+                DocumentIcon(document, size: context.mapTokens.flagSmall),
+              ],
             ),
-            Flexible(child: trailing),
-            DocumentIcon(document, size: context.mapTokens.flagSmall),
+            if (!document.hasExpiredOn(today)) _TimeLeftBar(share: share),
           ],
         ),
       ),
@@ -275,7 +276,6 @@ class DocumentCard extends StatelessWidget {
     required this.document,
     required this.catalog,
     required this.today,
-    this.isOverAnother = false,
     super.key,
   });
 
@@ -287,9 +287,6 @@ class DocumentCard extends StatelessWidget {
 
   /// The first day that counts.
   final CalendarDate today;
-
-  /// Whether it lies over other cards, and so casts a shadow on them.
-  final bool isOverAnother;
 
   @override
   Widget build(BuildContext context) {
@@ -310,7 +307,6 @@ class DocumentCard extends StatelessWidget {
     return _Face(
       onTap: () => _open(context, document),
       color: hasExpired ? scheme.surfaceContainer : scheme.surfaceContainerHigh,
-      isOverAnother: isOverAnother,
       gradient: hasExpired
           ? null
           : LinearGradient(
@@ -369,7 +365,8 @@ class DocumentCard extends StatelessWidget {
             switch (document.expiry) {
               None() => Text(l10n.noExpiry, style: small),
               Some(value: final last) when hasExpired => Text(
-                l10n.expiredOn(last.label(l10n)),
+                l10n.expiredOnCard(last.label(l10n)),
+                semanticsLabel: l10n.expiredOn(last.label(l10n)),
                 style: small?.copyWith(
                   color: scheme.error,
                   fontWeight: FontWeight.w600,
@@ -389,7 +386,7 @@ class DocumentCard extends StatelessWidget {
                 ],
               ),
             },
-            if (share case final share? when !hasExpired) ...[
+            if (!hasExpired) ...[
               SizedBox(height: context.spacing.sm),
               _TimeLeftBar(share: share),
             ],
@@ -414,7 +411,6 @@ class _Face extends StatelessWidget {
     required this.child,
     this.gradient,
     this.isTucked = false,
-    this.isOverAnother = false,
   });
 
   final VoidCallback onTap;
@@ -425,50 +421,29 @@ class _Face extends StatelessWidget {
   /// Whether its bottom goes on behind the next card, and so is not round.
   final bool isTucked;
 
-  /// Whether it lies over another card and casts a light shadow up on it.
-  final bool isOverAnother;
-
   @override
   Widget build(BuildContext context) {
-    final tokens = context.mapTokens;
-    final corner = Radius.circular(tokens.roundedCard);
+    final corner = Radius.circular(context.mapTokens.roundedCard);
     final shape = RoundedSuperellipseBorder(
       borderRadius: isTucked
           ? BorderRadius.vertical(top: corner)
           : BorderRadius.all(corner),
       side: BorderSide(color: context.colorScheme.outlineVariant),
     );
-    final face = Material(
-      color: color,
-      shape: shape,
-      elevation: tokens.documentElevation,
-      shadowColor: context.colorScheme.shadow,
-      clipBehavior: Clip.antiAlias,
-      child: Ink(
-        decoration: ShapeDecoration(gradient: gradient, shape: shape),
-        child: InkWell(onTap: onTap, child: child),
-      ),
-    );
     return MergeSemantics(
       child: Semantics(
         button: true,
-        child: isOverAnother
-            ? DecoratedBox(
-                decoration: ShapeDecoration(
-                  shape: shape,
-                  shadows: [
-                    BoxShadow(
-                      color: context.colorScheme.shadow.withValues(
-                        alpha: tokens.stackShadowOpacity,
-                      ),
-                      blurRadius: tokens.stackShadowBlur,
-                      offset: Offset(0, -tokens.stackShadowLift),
-                    ),
-                  ],
-                ),
-                child: face,
-              )
-            : face,
+        // No shadow, only an edge: soft shadows of a whole stack take longer
+        // to draw than a frame lasts, and the page would lag.
+        child: Material(
+          color: color,
+          shape: shape,
+          clipBehavior: Clip.antiAlias,
+          child: Ink(
+            decoration: ShapeDecoration(gradient: gradient, shape: shape),
+            child: InkWell(onTap: onTap, child: child),
+          ),
+        ),
       ),
     );
   }
@@ -478,11 +453,13 @@ class _Face extends StatelessWidget {
 class _TimeLeftBar extends StatelessWidget {
   const new({required this.share});
 
-  final double share;
+  /// From 1 down to 0. `null` for one that never ends, whose bar stays full.
+  final double? share;
 
   @override
   Widget build(BuildContext context) {
     final tokens = context.mapTokens;
+    final share = this.share ?? 1;
     return ExcludeSemantics(
       child: ClipRRect(
         borderRadius: BorderRadius.circular(tokens.timeLeftBar / 2),

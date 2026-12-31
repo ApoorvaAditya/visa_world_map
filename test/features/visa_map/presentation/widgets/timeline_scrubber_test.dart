@@ -172,6 +172,42 @@ void main() {
     expect(find.byType(StatusFilter), findsOneWidget);
   });
 
+  testWidgets('counts in the filter for the day under the finger', (
+    tester,
+  ) async {
+    await open(tester, [india, visa]);
+    Map<AccessStatus, int> counts() {
+      final filter = tester.widget<StatusFilter>(find.byType(StatusFilter));
+      return {
+        for (final status in AccessStatus.shown)
+          status: filter.view.countOf(status, on: filter.counted),
+      };
+    }
+
+    final today = counts();
+    final slider = tester.getRect(find.byType(Slider));
+    final gesture = await tester.startGesture(slider.center);
+    await gesture.moveTo(slider.centerRight - const Offset(14, 0));
+    await tester.pumpAndSettle();
+    // The finger is still down: the globe waits, the numbers do not.
+    final later = counts();
+    expect(later, isNot(today));
+    expect(
+      find.descendant(
+        of: find.byType(StatusFilter),
+        matching: find.text('${later[AccessStatus.noVisa]}'),
+      ),
+      findsOneWidget,
+    );
+    await gesture.up();
+    await tester.pumpAndSettle();
+    expect(counts(), later);
+    // Another tab is about today again.
+    await tester.tap(tabNamed('Countries'));
+    await tester.pumpAndSettle();
+    expect(counts(), today);
+  });
+
   testWidgets('is not there without a passport, nor the filter', (
     tester,
   ) async {
@@ -225,6 +261,57 @@ void main() {
         box.left + 12 + (box.width - 24) * (now + days / slider.max),
         box.center.dy,
       );
+    }
+
+    for (final (name, drag) in [
+      ('today', 0.0),
+      ('the future', -260.0),
+      ('the past', 420.0),
+    ]) {
+      testWidgets('stays where it is when a filter changes, in $name', (
+        tester,
+      ) async {
+        final app = await open(tester, documents);
+        if (drag != 0) {
+          await tester.drag(find.byType(CustomScrollView), Offset(0, drag));
+          await tester.pumpAndSettle();
+        }
+        final view = tester.getRect(find.byType(CustomScrollView));
+        final dates = find.descendant(
+          of: find.byType(CustomScrollView),
+          matching: find.textContaining(RegExp(r'\b20\d\d$')),
+        );
+
+        /// Where every day in sight is.
+        Map<String, double> places() => {
+          for (final element in dates.evaluate())
+            if (tester.getTopLeft(find.byWidget(element.widget)).dy
+                case final top when top > view.top && top < view.bottom)
+              (element.widget as Text).data ?? '': top,
+        };
+        final before = places();
+        final first = before.entries.reduce(
+          (a, b) => a.value < b.value ? a : b,
+        );
+        for (final status in AccessStatus.shown) {
+          for (final isOn in [true, false]) {
+            app.map.add(VisaMapEvent.filterToggled(status));
+            // At once, and also when all has settled.
+            await tester.pump();
+            await tester.pump();
+            final now = places();
+            await tester.pumpAndSettle();
+            expect(places(), now, reason: '${status.name} moves the list');
+            if (isOn) {
+              if (now[first.key] case final top?) {
+                expect(top, closeTo(first.value, 0.5), reason: status.name);
+              }
+            } else {
+              expect(now, before, reason: '${status.name} off again');
+            }
+          }
+        }
+      });
     }
 
     for (final reduceMotion in [false, true]) {

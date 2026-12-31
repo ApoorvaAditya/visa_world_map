@@ -1,7 +1,5 @@
 import 'package:cupertino_native_better/cupertino_native_better.dart'
     show CNSegmentedControl;
-import 'package:cupertino_ui/cupertino_ui.dart'
-    show CupertinoSlidingSegmentedControl;
 import 'package:material_ui/material_ui.dart';
 import 'package:visa_world_map/design_system/ui_style.dart';
 import 'package:visa_world_map/theme/theme_context.dart';
@@ -56,25 +54,10 @@ class AdaptiveSegmentedControl<T extends Enum> extends StatelessWidget {
     UiStyle.appleDrawn => Semantics(
       label: semanticLabel,
       container: true,
-      child: CupertinoSlidingSegmentedControl<T>(
-        groupValue: selected,
-        backgroundColor: context.colorScheme.surfaceContainerHigh,
-        thumbColor: context.colorScheme.surfaceContainerHighest,
-        children: {
-          for (final value in values)
-            value: Padding(
-              padding: EdgeInsets.symmetric(vertical: context.spacing.sm),
-              child: Text(
-                labelOf(value),
-                style: context.textTheme.labelLarge?.copyWith(
-                  color: context.colorScheme.onSurface,
-                ),
-              ),
-            ),
-        },
-        onValueChanged: (value) {
-          if (value != null) onChanged(value);
-        },
+      child: _DrawnSegments(
+        labels: [for (final value in values) labelOf(value)],
+        selected: values.indexOf(selected),
+        onChanged: (index) => onChanged(values[index]),
       ),
     ),
     UiStyle.material => Semantics(
@@ -91,4 +74,124 @@ class AdaptiveSegmentedControl<T extends Enum> extends StatelessWidget {
       ),
     ),
   };
+}
+
+/// Segments in Apple's style with a thumb that slides to the chosen one, as
+/// round as the cards of a form. Flutter's own is always almost square.
+class _DrawnSegments extends StatelessWidget {
+  const new({
+    required this.labels,
+    required this.selected,
+    required this.onChanged,
+  });
+
+  final List<String> labels;
+
+  /// Which of the [labels] is on.
+  final int selected;
+  final ValueChanged<int> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = context.colorScheme;
+    final gap = context.spacing.xs;
+    ShapeDecoration round(Color color, double radius) => ShapeDecoration(
+      color: color,
+      shape: RoundedSuperellipseBorder(
+        borderRadius: BorderRadius.circular(radius),
+      ),
+    );
+    void choose(int index) {
+      if (index != selected) onChanged(index);
+    }
+
+    return LayoutBuilder(
+      builder: (context, constraints) => GestureDetector(
+        // The thumb goes with a finger that slides along.
+        onHorizontalDragUpdate: (details) {
+          final along = (details.localPosition.dx / constraints.maxWidth).clamp(
+            0.0,
+            1.0,
+          );
+          final index = (along * labels.length).floor().clamp(
+            0,
+            labels.length - 1,
+          );
+          choose(
+            Directionality.of(context) == TextDirection.rtl
+                ? labels.length - 1 - index
+                : index,
+          );
+        },
+        child: DecoratedBox(
+          decoration: round(scheme.surfaceContainerHigh, context.radii.card),
+          child: Padding(
+            padding: EdgeInsets.all(gap),
+            child: Stack(
+              children: [
+                Positioned.fill(
+                  child: AnimatedAlign(
+                    duration: MediaQuery.disableAnimationsOf(context)
+                        ? Duration.zero
+                        : context.mapTokens.fade,
+                    curve: Curves.easeOutCubic,
+                    alignment: AlignmentDirectional(
+                      labels.length < 2
+                          ? 0
+                          : selected / (labels.length - 1) * 2 - 1,
+                      0,
+                    ),
+                    child: FractionallySizedBox(
+                      widthFactor: 1 / labels.length,
+                      heightFactor: 1,
+                      child: DecoratedBox(
+                        decoration: round(
+                          scheme.surfaceContainerHighest,
+                          context.radii.card - gap,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                Row(
+                  children: [
+                    for (final (index, label) in labels.indexed)
+                      Expanded(
+                        child: Semantics(
+                          container: true,
+                          button: true,
+                          inMutuallyExclusiveGroup: true,
+                          selected: index == selected,
+                          child: GestureDetector(
+                            behavior: HitTestBehavior.opaque,
+                            onTap: () => choose(index),
+                            child: ConstrainedBox(
+                              constraints: BoxConstraints(
+                                minHeight: context.sizes.control - gap,
+                              ),
+                              child: Padding(
+                                padding: EdgeInsets.all(gap),
+                                child: Center(
+                                  heightFactor: 1,
+                                  child: Text(
+                                    label,
+                                    textAlign: TextAlign.center,
+                                    style: context.textTheme.labelLarge
+                                        ?.copyWith(color: scheme.onSurface),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }

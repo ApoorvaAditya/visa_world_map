@@ -51,6 +51,14 @@ class TimelineScrubber extends HookWidget {
       () => date.value == today ? view.access : view.accessLater(date.value),
       [view, date.value],
     );
+    // After this frame: the filter was built before the drawer.
+    useEffect(() {
+      changeMapOverlay(
+        context,
+        (overlay) => overlay.counted.value = Some(later),
+      );
+      return null;
+    }, [later]);
     final reachable = later.values
         .where((answer) => answer.status.isReachable)
         .length;

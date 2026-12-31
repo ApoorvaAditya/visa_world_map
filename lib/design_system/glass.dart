@@ -324,6 +324,21 @@ class GlassSheet extends HookWidget {
       });
       return () => moves?.removeListener(follow);
     }, [isOnTop, screen]);
+    // How high it rests, for the drawer below it.
+    final rests = switch (height.value) {
+      SheetHeight.peek => peek,
+      SheetHeight.half => low,
+      SheetHeight.full => full,
+    };
+    useEffect(() {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!context.mounted) return;
+        if (ModalRoute.of(context) case final DrawerRoute<dynamic> route) {
+          route.restsAt(rests);
+        }
+      });
+      return null;
+    }, [rests]);
     final wasCovered = useRef(false);
     useEffect(() {
       if (!isOnTop) {
@@ -342,7 +357,7 @@ class GlassSheet extends HookWidget {
       });
       return null;
     }, [isOnTop]);
-    return Stack(
+    final sheet = Stack(
       clipBehavior: Clip.none,
       children: [
         GlassModalSheet(
@@ -461,6 +476,12 @@ class GlassSheet extends HookWidget {
         ),
       ],
     );
+    return switch (kind) {
+      DrawerKind.map => _HoldsFloating(
+        child: Overlay.wrap(clipBehavior: Clip.none, child: sheet),
+      ),
+      DrawerKind.page => sheet,
+    };
   }
 
   static GlassSheetState _stateOf(SheetHeight height) => switch (height) {
@@ -468,6 +489,54 @@ class GlassSheet extends HookWidget {
     SheetHeight.half => GlassSheetState.half,
     SheetHeight.full => GlassSheetState.full,
   };
+}
+
+/// Says that there is a [GlassSheet] for [FloatsOverSheet] to float over.
+class _HoldsFloating extends InheritedWidget {
+  const new({required super.child});
+
+  @override
+  bool updateShouldNotify(_HoldsFloating oldWidget) => false;
+}
+
+/// Keeps [child] at the bottom of the window, over the [GlassSheet] around it
+/// and not on it. Without such a sheet, it stays where it is.
+///
+/// For native controls: iOS cuts one that lies on the sheet to the sheet's
+/// round corners, and draws that cut again, as large as the screen and without
+/// the graphics chip, for every frame in which the sheet moves.
+class FloatsOverSheet extends HookWidget {
+  /// Wraps [child].
+  const new({required this.child, super.key});
+
+  /// What floats.
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final portal = useMemoized(() => OverlayPortalController()..show());
+    if (context.getInheritedWidgetOfExactType<_HoldsFloating>() == null) {
+      return child;
+    }
+    return OverlayPortal(
+      controller: portal,
+      overlayChildBuilder: (context) => Align(
+        alignment: Alignment.bottomCenter,
+        // As far from the edges as half a sheet.
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(
+            context.spacing.sm,
+            0,
+            context.spacing.sm,
+            context.spacing.sm,
+          ),
+          child: OverGlobe(
+            child: Material(type: MaterialType.transparency, child: child),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 /// Draws Apple's controls with Flutter in a page that slides over the globe.
@@ -807,6 +876,13 @@ class GlassTabs<T extends Enum> extends StatelessWidget {
   // not-a-token: the symbol size iOS's own tab bar uses
   static const double _nativeIconSize = 15;
 
+  // not-a-token: the size of the titles in iOS's own tab bar
+  static const double _nativeTitleSize = 10;
+
+  /// What iOS keeps free at the ends of the glass, and around a title.
+  // not-a-token: the room iOS leaves in its own tab bar
+  static const double _nativeTitleInset = 16;
+
   /// Height that iOS gives its tab bar, and the glass in it. It leaves
   /// [_nativeInsetOf] free at the sides and below.
   // not-a-token: the height iOS gives its own tab bar
@@ -850,10 +926,13 @@ class GlassTabs<T extends Enum> extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = context.colorScheme;
     return Stack(
+      alignment: Alignment.bottomCenter,
       children: [
         // What scrolls below fades out, so it does not compete with the
         // labels. It can still be tapped.
-        Positioned.fill(
+        SizedBox(
+          height: context.mapTokens.tabBarHeight,
+          width: double.infinity,
           child: IgnorePointer(
             child: DecoratedBox(
               decoration: BoxDecoration(
@@ -870,20 +949,22 @@ class GlassTabs<T extends Enum> extends StatelessWidget {
             ),
           ),
         ),
-        switch (UiStyle.of(context)) {
-          UiStyle.apple when hasNativeControls => Padding(
-            // The native bar brings its own space.
-            padding: EdgeInsets.symmetric(vertical: context.spacing.sm),
-            child: _native(context, scheme),
-          ),
-          UiStyle.apple ||
-          UiStyle.appleDrawn ||
-          UiStyle.material => MediaQuery.withClampedTextScaling(
-            // As in Apple's tab bars, the bar does not grow with the text.
-            maxScaleFactor: 1.2,
-            child: _drawn(context, scheme),
-          ),
-        },
+        FloatsOverSheet(
+          child: switch (UiStyle.of(context)) {
+            UiStyle.apple when hasNativeControls => Padding(
+              // The native bar brings its own space.
+              padding: EdgeInsets.symmetric(vertical: context.spacing.sm),
+              child: _native(context, scheme),
+            ),
+            UiStyle.apple ||
+            UiStyle.appleDrawn ||
+            UiStyle.material => MediaQuery.withClampedTextScaling(
+              // As in Apple's tab bars, the bar does not grow with the text.
+              maxScaleFactor: 1.2,
+              child: _drawn(context, scheme),
+            ),
+          },
+        ),
       ],
     );
   }
@@ -892,16 +973,17 @@ class GlassTabs<T extends Enum> extends StatelessWidget {
   Widget _native(BuildContext context, ColorScheme scheme) {
     final margin = context.spacing.smPlus;
     final gap = context.spacing.sm;
-    final tabs = [
+    List<CNTabBarItem> tabs({String space = ''}) => [
       for (final value in values)
         CNTabBarItem(
-          label: labelOf(value),
+          label: '$space${labelOf(value)}$space',
+          semanticLabel: labelOf(value),
           icon: CNSymbol(iconOf(value).sfSymbol, size: _nativeIconSize),
         ),
     ];
-    Widget bar({required bool withAction}) => CNTabBar(
+    Widget bar({required bool withAction, String space = ''}) => CNTabBar(
       items: [
-        ...tabs,
+        ...tabs(space: space),
         if (withAction)
           CNTabBarItem(
             semanticLabel: actionLabel,
@@ -939,7 +1021,12 @@ class GlassTabs<T extends Enum> extends StatelessWidget {
               // Sticks out, so that touches above the glass go to the list.
               top: -free,
               bottom: 0,
-              child: bar(withAction: false),
+              child: LayoutBuilder(
+                builder: (context, constraints) => bar(
+                  withAction: false,
+                  space: _spaceFor(context, constraints.maxWidth - 2 * inset),
+                ),
+              ),
             ),
             Positioned(
               right: margin,
@@ -964,6 +1051,38 @@ class GlassTabs<T extends Enum> extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  /// What to put on both sides of every title so that the glass gets [width].
+  ///
+  /// iOS makes the glass only as wide as the titles need, and has no setting
+  /// for it. Titles that need more than there is are cut off, so this stops
+  /// just before.
+  String _spaceFor(BuildContext context, double width) {
+    const space = '\u00a0';
+    double widthOf(String text) {
+      final painter = TextPainter(
+        text: TextSpan(
+          text: text,
+          // Bold, as the titles are with that accessibility setting.
+          style: context.textTheme.labelSmall?.copyWith(
+            fontSize: _nativeTitleSize,
+            fontWeight: FontWeight.w700,
+            letterSpacing: 0,
+          ),
+        ),
+        textDirection: TextDirection.ltr,
+      )..layout();
+      final width = painter.width;
+      painter.dispose();
+      return width;
+    }
+
+    final longest = values.map(labelOf).map(widthOf).fold<double>(0, max);
+    final room =
+        (width - _nativeTitleInset) / values.length - _nativeTitleInset;
+    final free = (room - longest) / 2;
+    return space * max(0, (free / widthOf(space)).floor());
   }
 
   Widget _drawn(BuildContext context, ColorScheme scheme) {

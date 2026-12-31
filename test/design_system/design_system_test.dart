@@ -218,6 +218,42 @@ void main() {
       semantics.dispose();
     });
 
+    for (final direction in TextDirection.values) {
+      testWidgets('web: a finger slides over the drawn control in '
+          '${direction.name}', (tester) async {
+        final semantics = tester.ensureSemantics();
+        final picked = <_Choice>[];
+        await tester.pumpApp(
+          Directionality(
+            textDirection: direction,
+            child: Center(
+              child: UiStyleOverride(
+                style: UiStyle.appleDrawn,
+                child: control(picked.add),
+              ),
+            ),
+          ),
+        );
+        // The one that is on says so, and does not report itself again.
+        expect(
+          tester.getSemantics(find.text('B')),
+          isSemantics(isSelected: true, isButton: true, label: 'B'),
+        );
+        await tester.tap(find.text('B'));
+        expect(picked, isEmpty);
+        final gesture = await tester.startGesture(
+          tester.getCenter(find.text('B')),
+        );
+        await gesture.moveTo(tester.getCenter(find.text('C')));
+        await gesture.moveBy(const Offset(1, 0));
+        await gesture.up();
+        await tester.pumpAndSettle();
+        expect(picked, isNotEmpty);
+        expect(picked.toSet(), {_Choice.c});
+        semantics.dispose();
+      });
+    }
+
     testWidgets('iOS: native control with labels and selection', (
       tester,
     ) async {

@@ -1,5 +1,6 @@
-import 'dart:math' show max;
+import 'dart:math' show max, min;
 
+import 'package:flutter/rendering.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:fpdart/fpdart.dart' hide State;
 import 'package:material_ui/material_ui.dart';
@@ -57,6 +58,13 @@ class TimelineTab extends HookWidget {
       past: view.timeline.past.where(view.showsEntry).toList(),
       upcoming: view.timeline.upcoming.where(view.showsEntry).toList(),
     );
+    final keepPlace = _useKeptPlace(scroll, view.filter, [
+      for (final entry in past)
+        (date: entry.date, row: _keyOf(days, entry.date), isAbove: true),
+      (date: view.today, row: today, isAbove: false),
+      for (final entry in upcoming)
+        (date: entry.date, row: _keyOf(days, entry.date), isAbove: false),
+    ]);
     final duration = MediaQuery.disableAnimationsOf(context)
         ? Duration.zero
         : context.mapTokens.scrollToPast;
@@ -98,7 +106,7 @@ class TimelineTab extends HookWidget {
       bool startsLine = false,
       bool endsLine = false,
     }) => _Entry(
-      key: days.putIfAbsent(entry.date, GlobalKey.new),
+      key: _keyOf(days, entry.date),
       entry: entry,
       today: view.today,
       peak: view.timeline.peak,
@@ -128,7 +136,8 @@ class TimelineTab extends HookWidget {
       center: center,
       slivers: [
         // None of the lists is lazy: one would only guess where a day is.
-        SliverToBoxAdapter(
+        _KeepsPlace(
+          onLayout: (rows) => keepPlace(rows, isAbove: true),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -137,51 +146,56 @@ class TimelineTab extends HookWidget {
             ],
           ),
         ),
-        SliverToBoxAdapter(
+        _KeepsPlace(
           key: center,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (hasScrubber && !isPinned) scrubber,
-              _Today(
-                key: today,
-                date: view.today,
-                earlier: past.length,
-                onShowEarlier: showPast,
-                endsLine: upcoming.isEmpty,
-              ),
-              if (upcoming.isEmpty)
-                Padding(
-                  padding: EdgeInsets.fromLTRB(
-                    context.spacing.lg,
-                    context.spacing.sm,
-                    context.spacing.lg,
-                    0,
-                  ),
-                  child: Text(
-                    view.endedPassport.match(
-                      () => context.l10n.timelineEmpty,
-                      (_) => context.l10n.timelineNoPassport,
-                    ),
-                  ),
+          onLayout: (rows) => keepPlace(rows, isAbove: false),
+          // Today can always come to the top, however little follows it.
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: height),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (hasScrubber && !isPinned) scrubber,
+                _Today(
+                  key: today,
+                  date: view.today,
+                  earlier: past.length,
+                  onShowEarlier: showPast,
+                  endsLine: upcoming.isEmpty,
                 ),
-              for (final (index, entry) in upcoming.indexed)
-                if (index < upcoming.length - 1)
-                  entryOf(entry)
-                else
-                  ConstrainedBox(
-                    // Room below the last one, so that it can come to the top,
-                    // too.
-                    constraints: BoxConstraints(
-                      minHeight: isPinned ? max(0, height - bottom) : 0,
+                if (upcoming.isEmpty)
+                  Padding(
+                    padding: EdgeInsets.fromLTRB(
+                      context.spacing.lg,
+                      context.spacing.sm,
+                      context.spacing.lg,
+                      0,
                     ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [entryOf(entry, endsLine: true)],
+                    child: Text(
+                      view.endedPassport.match(
+                        () => context.l10n.timelineEmpty,
+                        (_) => context.l10n.timelineNoPassport,
+                      ),
                     ),
                   ),
-              SizedBox(height: bottom),
-            ],
+                for (final (index, entry) in upcoming.indexed)
+                  if (index < upcoming.length - 1)
+                    entryOf(entry)
+                  else
+                    ConstrainedBox(
+                      // Room below the last one, so that it can come to the
+                      // top, too.
+                      constraints: BoxConstraints(
+                        minHeight: isPinned ? max(0, height - bottom) : 0,
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [entryOf(entry, endsLine: true)],
+                      ),
+                    ),
+                SizedBox(height: bottom),
+              ],
+            ),
           ),
         ),
       ],
@@ -223,6 +237,139 @@ class TimelineTab extends HookWidget {
         ],
       ),
     );
+  }
+}
+
+GlobalKey _keyOf(Map<CalendarDate, GlobalKey> days, CalendarDate day) =>
+    days.putIfAbsent(day, GlobalKey.new);
+
+/// A row of the line. Those above today grow upwards from it.
+typedef _Stop = ({CalendarDate date, GlobalKey row, bool isAbove});
+
+/// A row, and how far below the top of the list it is.
+typedef _Place = ({_Stop stop, double below});
+
+/// Keeps what is in sight in its place when [filter] takes rows away around
+/// it, or brings them back. The rows left are [stops], in order.
+///
+/// The first row in sight that is left stays where it is. When none is, the
+/// next day comes to the top. Until someone scrolls, the rows that were in
+/// sight at first count, so that a filter that is turned on and off again
+/// changes nothing. Returns what each half of the list calls once its rows are
+/// laid out, and what it answers is how far to move.
+double Function(RenderBox rows, {required bool isAbove}) _useKeptPlace(
+  ScrollController scroll,
+  Object filter,
+  List<_Stop> stops,
+) {
+  final known = useRef<List<_Stop>>(const []);
+  // What was in sight at first, and where that left the list.
+  final kept = useRef<({List<_Place> places, double pixels})?>(null);
+  final pending = useRef<_Place?>(null);
+  final above = useRef<double>(0);
+  useEffect(() {
+    if (!scroll.hasClients) return null;
+    // Rows are still where they were before the filter changed.
+    final places = switch (kept.value) {
+      final kept? when (kept.pixels - scroll.offset).abs() < 0.5 => kept.places,
+      _ => _inSight(known.value, height: scroll.position.viewportDimension),
+    };
+    final first = places.firstOrNull;
+    if (first == null) return null;
+    pending.value = places.firstWhere(
+      (place) => stops.any((stop) => stop.row == place.stop.row),
+      orElse: () => (
+        stop: stops.firstWhere(
+          (stop) => !stop.date.isBefore(first.stop.date),
+          orElse: () => stops.last,
+        ),
+        below: 0,
+      ),
+    );
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      pending.value = null;
+      if (scroll.hasClients) {
+        kept.value = (places: places, pixels: scroll.offset);
+      }
+    });
+    return null;
+  }, [filter]);
+  known.value = stops;
+  return (rows, {required isAbove}) {
+    // The half above today is laid out first.
+    if (isAbove) above.value = rows.size.height;
+    final wanted = pending.value;
+    if (wanted == null || wanted.stop.isAbove != isAbove) return 0;
+    final top = _topOf(wanted.stop, inside: rows);
+    if (top == null) return 0;
+    pending.value = null;
+    final start = isAbove ? top - rows.size.height : top;
+    // Not past either end, or the list would spring back.
+    final end = isAbove
+        ? 0
+        : max<double>(0, rows.size.height - scroll.position.viewportDimension);
+    final target = max(-above.value, min(start - wanted.below, end));
+    final move = target - scroll.offset;
+    // The half above today is laid out upside down.
+    return isAbove ? -move : move;
+  };
+}
+
+/// Those of [stops] that are in sight in a list of this [height].
+List<_Place> _inSight(List<_Stop> stops, {required double height}) => [
+  for (final stop in stops)
+    if (stop.row.currentContext?.findRenderObject() case final RenderBox row)
+      if (row
+              .localToGlobal(
+                Offset.zero,
+                ancestor: RenderAbstractViewport.of(row),
+              )
+              .dy
+          case final below when below < height && below + row.size.height > 0.5)
+        (stop: stop, below: below),
+];
+
+/// How far below the top of [inside] the row of [stop] starts.
+double? _topOf(_Stop stop, {required RenderBox inside}) =>
+    switch (stop.row.currentContext?.findRenderObject()) {
+      final RenderBox row => MatrixUtils.transformPoint(
+        row.getTransformTo(inside),
+        Offset.zero,
+      ).dy,
+      _ => null,
+    };
+
+/// A box in the list that can move the list while it is laid out, before
+/// anyone sees it in the wrong place.
+class _KeepsPlace extends SliverToBoxAdapter {
+  const new({required this.onLayout, super.child, super.key});
+
+  /// Gets the box when it has been laid out and says how far to move the list.
+  final double Function(RenderBox rows) onLayout;
+
+  @override
+  RenderSliverToBoxAdapter createRenderObject(BuildContext context) =>
+      _RenderKeepsPlace(onLayout);
+
+  @override
+  void updateRenderObject(
+    BuildContext context,
+    _RenderKeepsPlace renderObject,
+  ) => renderObject.onLayout = onLayout;
+}
+
+class _RenderKeepsPlace extends RenderSliverToBoxAdapter {
+  new(this.onLayout);
+
+  double Function(RenderBox rows) onLayout;
+
+  @override
+  void performLayout() {
+    super.performLayout();
+    if (child case final rows?) {
+      final move = onLayout(rows);
+      if (move != 0) geometry = SliverGeometry(scrollOffsetCorrection: move);
+    }
   }
 }
 

@@ -1013,6 +1013,12 @@ abstract class AppLocalizations {
   /// **'Add expiry date'**
   String get addExpiry;
 
+  /// The same as expiredOn on a card in the stack, with the day on a line of its own.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired\n{date}'**
+  String expiredOnCard(String date);
+
   /// The document no longer counts.
   ///
   /// In en, this message translates to:

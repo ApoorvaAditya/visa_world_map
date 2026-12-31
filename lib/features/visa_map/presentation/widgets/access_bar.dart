@@ -103,16 +103,11 @@ class AccessBar extends StatelessWidget {
 
   /// How long the part of [status] is next to the others. 0 when it has none:
   /// one without places is only there when the filter asks for it.
-  int _weightOf(AccessStatus status) => switch (_countOf(status)) {
-    0 when !view.filter.contains(status) => 0,
-    final count => count + _least,
-  };
-
-  int _countOf(AccessStatus status) => switch (access) {
-    null => view.countOf(status),
-    final access =>
-      access.values.where((answer) => answer.status.group == status).length,
-  };
+  int _weightOf(AccessStatus status) =>
+      switch (view.countOf(status, on: access)) {
+        0 when !view.filter.contains(status) => 0,
+        final count => count + _least,
+      };
 
   bool _isShown(AccessStatus status) =>
       view.filter.isEmpty || view.filter.contains(status);

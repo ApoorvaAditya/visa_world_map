@@ -9,13 +9,18 @@ void main() {
   Future<void> show(
     WidgetTester tester,
     String text, {
+    int padding = 0,
     bool reduceMotion = false,
   }) => tester.pumpApp(
     MediaQuery(
       data: MediaQueryData(disableAnimations: reduceMotion),
       child: Scaffold(
         body: Center(
-          child: FlapNumber(text, style: const TextStyle(fontSize: 36)),
+          child: FlapNumber(
+            text,
+            padding: padding,
+            style: const TextStyle(fontSize: 36),
+          ),
         ),
       ),
     ),
@@ -59,11 +64,12 @@ void main() {
     );
     await show(tester, '157');
     await show(tester, '160');
-    await tester.pump(const Duration(milliseconds: 60));
-    // The first figure stays; the other two are falling.
+    await tester.pump(const Duration(milliseconds: 120));
+    // The first figure stays, and each of the others starts a little later.
+    expect(flaps(), findsOneWidget);
+    await tester.pump(const Duration(milliseconds: 80));
     expect(flaps(), findsNWidgets(2));
-    await tester.pump(const Duration(milliseconds: 130));
-    // The last one is landing, the middle one may still fall.
+    await tester.pump(const Duration(milliseconds: 300));
     expect(flaps(), findsWidgets);
     expect(vibrations, isEmpty);
     await tester.pumpAndSettle();
@@ -88,32 +94,79 @@ void main() {
     expect(figures(tester), ['1', '5', '8']);
   });
 
+  testWidgets('flips past a few figures on the way', (tester) async {
+    await show(tester, '150');
+    await show(tester, '158');
+    final seen = <String>{};
+    for (var step = 0; step < 80; step++) {
+      await tester.pump(const Duration(milliseconds: 10));
+      seen.addAll(figures(tester));
+    }
+    expect(seen, containsAll(['0', '5', '6', '7', '8']));
+    expect(figures(tester), ['1', '5', '8']);
+  });
+
+  testWidgets('goes on from the falling flap when it changes again', (
+    tester,
+  ) async {
+    final vibrations = <MethodCall>[];
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async {
+        if (call.method == 'HapticFeedback.vibrate') vibrations.add(call);
+        return null;
+      },
+    );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        null,
+      ),
+    );
+    await show(tester, '128');
+    for (final next in ['035', '199', '064', '128', '071']) {
+      final before = figures(tester);
+      await show(tester, next);
+      // What was in sight is still there: nothing jumps.
+      expect(figures(tester), before);
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    await tester.pumpAndSettle();
+    expect(figures(tester), ['0', '7', '1']);
+    expect(flaps(), findsNothing);
+    expect(vibrations, hasLength(1));
+  });
+
   testWidgets('grows and shrinks by a tile', (tester) async {
     await show(tester, '99');
     await show(tester, '100');
-    await tester.pump(const Duration(milliseconds: 100));
-    // The new tile comes in from blank.
-    expect(figures(tester), containsAllInOrder(['1', '9', '9']));
     await tester.pumpAndSettle();
     expect(figures(tester), ['1', '0', '0']);
-
     await show(tester, '99');
-    await tester.pump(const Duration(milliseconds: 100));
-    expect(figures(tester), contains(' '));
     await tester.pumpAndSettle();
     expect(figures(tester), ['9', '9']);
   });
 
-  testWidgets('puts a separator between the tiles, on none', (tester) async {
-    await show(tester, '1,234');
-    expect(figures(tester), ['1', ',', '2', '3', '4']);
-    expect(
-      find.descendant(
-        of: find.byType(FlapNumber),
-        matching: find.byType(DecoratedBox),
-      ),
-      findsNWidgets(4),
-    );
+  testWidgets('dims only the figures that fill it up', (tester) async {
+    Future<List<bool>> dimmed(String text, int padding) async {
+      await tester.pumpWidget(const SizedBox.shrink());
+      await show(tester, text, padding: padding);
+      final scheme = Theme.of(tester.element(find.byType(FlapNumber)));
+      return [
+        for (final figure in tester.widgetList<Text>(
+          find.descendant(
+            of: find.byType(FlapNumber),
+            matching: find.byType(Text),
+          ),
+        ))
+          figure.style?.color == scheme.colorScheme.onSurfaceVariant,
+      ];
+    }
+
+    expect(await dimmed('057', 1), [true, false, false]);
+    // A number of zero still has one figure of its own.
+    expect(await dimmed('000', 2), [true, true, false]);
+    expect(await dimmed('100', 0), [false, false, false]);
   });
 
   testWidgets('says nothing itself to screen readers', (tester) async {

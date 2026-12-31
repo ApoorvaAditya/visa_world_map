@@ -36,11 +36,7 @@ final class AppMapTokens extends ThemeExtension<AppMapTokens> {
     required this.capsTracking,
     required this.headlineCapsTracking,
     required this.roundedCard,
-    required this.documentElevation,
-    required this.stackShadowBlur,
-    required this.stackShadowLift,
     required this.timeLeftBar,
-    required this.stackShadowOpacity,
     required this.timeLeftTrackOpacity,
     required this.factCardRadius,
     required this.tintOpacity,
@@ -99,11 +95,7 @@ final class AppMapTokens extends ThemeExtension<AppMapTokens> {
     capsTracking: 0.6,
     headlineCapsTracking: 0.5,
     roundedCard: 24,
-    documentElevation: 2,
-    stackShadowBlur: 12,
-    stackShadowLift: 4,
     timeLeftBar: 4,
-    stackShadowOpacity: 0.12,
     timeLeftTrackOpacity: 0.15,
     factCardRadius: 22,
     tintOpacity: 0.2,
@@ -221,20 +213,8 @@ final class AppMapTokens extends ThemeExtension<AppMapTokens> {
   /// The corners of a document card and of the timeline scrubber.
   final double roundedCard;
 
-  /// How high a document card stands off the page.
-  final double documentElevation;
-
-  /// How soft the shadow is that a card in a stack casts on the one behind.
-  final double stackShadowBlur;
-
-  /// How far up that shadow falls.
-  final double stackShadowLift;
-
   /// How thick the bar of time left is, at the bottom of a card.
   final double timeLeftBar;
-
-  /// How dark that shadow is.
-  final double stackShadowOpacity;
 
   /// The ink of the part of the bar of time left that is used up.
   final double timeLeftTrackOpacity;
@@ -352,11 +332,7 @@ final class AppMapTokens extends ThemeExtension<AppMapTokens> {
     double? capsTracking,
     double? headlineCapsTracking,
     double? roundedCard,
-    double? documentElevation,
-    double? stackShadowBlur,
-    double? stackShadowLift,
     double? timeLeftBar,
-    double? stackShadowOpacity,
     double? timeLeftTrackOpacity,
     double? factCardRadius,
     double? tintOpacity,
@@ -412,11 +388,7 @@ final class AppMapTokens extends ThemeExtension<AppMapTokens> {
     capsTracking: capsTracking ?? this.capsTracking,
     headlineCapsTracking: headlineCapsTracking ?? this.headlineCapsTracking,
     roundedCard: roundedCard ?? this.roundedCard,
-    documentElevation: documentElevation ?? this.documentElevation,
-    stackShadowBlur: stackShadowBlur ?? this.stackShadowBlur,
-    stackShadowLift: stackShadowLift ?? this.stackShadowLift,
     timeLeftBar: timeLeftBar ?? this.timeLeftBar,
-    stackShadowOpacity: stackShadowOpacity ?? this.stackShadowOpacity,
     timeLeftTrackOpacity: timeLeftTrackOpacity ?? this.timeLeftTrackOpacity,
     factCardRadius: factCardRadius ?? this.factCardRadius,
     tintOpacity: tintOpacity ?? this.tintOpacity,
@@ -495,16 +467,7 @@ final class AppMapTokens extends ThemeExtension<AppMapTokens> {
           headlineCapsTracking +
           (other.headlineCapsTracking - headlineCapsTracking) * t,
       roundedCard: roundedCard + (other.roundedCard - roundedCard) * t,
-      documentElevation:
-          documentElevation + (other.documentElevation - documentElevation) * t,
-      stackShadowBlur:
-          stackShadowBlur + (other.stackShadowBlur - stackShadowBlur) * t,
-      stackShadowLift:
-          stackShadowLift + (other.stackShadowLift - stackShadowLift) * t,
       timeLeftBar: timeLeftBar + (other.timeLeftBar - timeLeftBar) * t,
-      stackShadowOpacity:
-          stackShadowOpacity +
-          (other.stackShadowOpacity - stackShadowOpacity) * t,
       timeLeftTrackOpacity:
           timeLeftTrackOpacity +
           (other.timeLeftTrackOpacity - timeLeftTrackOpacity) * t,

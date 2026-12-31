@@ -1,3 +1,4 @@
+import 'package:fast_immutable_collections/fast_immutable_collections.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -13,6 +14,7 @@ import 'package:visa_world_map/features/travel_documents/domain/entities/travel_
 import 'package:visa_world_map/features/travel_documents/domain/value_objects/calendar_date.dart';
 import 'package:visa_world_map/features/travel_documents/presentation/bloc/travel_documents_bloc.dart';
 import 'package:visa_world_map/features/visa_map/domain/entities/map_view.dart';
+import 'package:visa_world_map/features/visa_map/domain/entities/place_access.dart';
 import 'package:visa_world_map/features/visa_map/domain/entities/visa_catalog.dart';
 import 'package:visa_world_map/features/visa_map/domain/services/document_impact.dart';
 import 'package:visa_world_map/features/visa_map/domain/services/visa_advice.dart';
@@ -56,6 +58,9 @@ class MapPage extends HookWidget {
     final covered = useValueNotifier<double?>(null);
     final top = useValueNotifier<double?>(null);
     final preview = useValueNotifier<Option<CalendarDate>>(const None());
+    final counted = useValueNotifier<Option<IMap<PlaceCode, PlaceAccess>>>(
+      const None(),
+    );
     final wantsFilter = useValueNotifier(true);
     useOnAppLifecycleStateChange((_, state) {
       if (state == AppLifecycleState.resumed) {
@@ -93,6 +98,7 @@ class MapPage extends HookWidget {
               ),
               VisaMapReady(:final view) => MapOverlay(
                 preview: preview,
+                counted: counted,
                 wantsFilter: wantsFilter,
                 child: Stack(
                   children: [
@@ -126,9 +132,11 @@ class MapPage extends HookWidget {
                           covered,
                           top,
                           wantsFilter,
+                          counted,
                         ]),
                         builder: (context, _) => _FloatingFilter(
                           view: view,
+                          counted: counted.value.toNullable(),
                           isShown:
                               wantsFilter.value &&
                               height.value != SheetHeight.full,
@@ -152,12 +160,16 @@ class MapPage extends HookWidget {
 class _FloatingFilter extends StatelessWidget {
   const new({
     required this.view,
+    required this.counted,
     required this.isShown,
     required this.covered,
     required this.top,
   });
 
   final MapView view;
+
+  /// What to count instead of today.
+  final IMap<PlaceCode, PlaceAccess>? counted;
 
   /// Whether it is in sight: it goes away while the drawer is full.
   final bool isShown;
@@ -207,7 +219,7 @@ class _FloatingFilter extends StatelessWidget {
             duration: reduceMotion ? Duration.zero : context.mapTokens.fade,
             child: ExcludeSemantics(
               excluding: !isInSight,
-              child: StatusFilter(view: view),
+              child: StatusFilter(view: view, counted: counted),
             ),
           ),
         ),

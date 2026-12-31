@@ -23,6 +23,7 @@ import 'package:visa_world_map/features/visa_map/presentation/widgets/plan_tab.d
 import 'package:visa_world_map/features/visa_map/presentation/widgets/status_filter.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/timeline_tab.dart';
 import 'package:visa_world_map/theme/app_theme.dart';
+import 'package:visa_world_map/theme/map_colors.dart';
 
 import '../../../../helpers/fixtures.dart';
 import '../../../../helpers/map_app.dart';
@@ -288,8 +289,8 @@ void main() {
         '43 days left',
         'Last day',
         'NEPAL',
-        'Expired on May 1, 2020',
-        'Expired on Jan 1, 2027',
+        'Expired\nMay 1, 2020',
+        'Expired\nJan 1, 2027',
         // Only permanent residence does not end.
         'No expiry date',
       ]) {
@@ -307,7 +308,7 @@ void main() {
         permitOf('DEU', expiry: '2026-11-30'),
       ], tab: 'Documents');
       expect(find.text('GERMANY'), findsOneWidget);
-      expect(find.text('Expired on Nov 30, 2026'), findsOneWidget);
+      expect(find.text('Expired\nNov 30, 2026'), findsOneWidget);
       expect(
         find.bySemanticsLabel(RegExp('Germany, Residence permit')),
         findsOne,
@@ -386,12 +387,22 @@ void main() {
         // It does not run out.
         permanentPermitOf('JPN'),
       ], tab: 'Documents');
-      // As a bar along the bottom of the card in front.
-      final bar = tester.widget<LinearProgressIndicator>(
+      // As a bar on every valid card, from the front one to those behind.
+      final bars = tester.widgetList<LinearProgressIndicator>(
         find.byType(LinearProgressIndicator),
       );
-      expect(bar.color, AppTheme.standard().colorScheme.primary);
-      expect(bar.value, closeTo(0.5, 0.01));
+      expect(bars, hasLength(4));
+      final colors = AppTheme.standard().colorScheme;
+      final front = bars.singleWhere(
+        (bar) => ((bar.value ?? 0) - 0.5).abs() < 0.01,
+      );
+      expect(front.color, colors.primary);
+      // Red for the one that ends soon, and full for the one that never does.
+      expect(
+        bars.where((bar) => bar.color == MapColors.almostExpired),
+        hasLength(1),
+      );
+      expect(bars.where((bar) => bar.value == 1), hasLength(1));
       // Behind it, in words, and red when little is left.
       final left = tester.widget<Text>(find.textContaining('days left'));
       expect(left.style?.color, AppTheme.standard().colorScheme.error);

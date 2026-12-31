@@ -472,7 +472,7 @@ fvm dart run build_runner watch --workspace
   - `context.mapTokens` Visado's own: the tab bar (`tabBarHeight`,
     `tabIconSize`, `tabLabelSize`, ...), flags (`flag`, `flagSmall`,
     `flagLarge`, `flagHero`), rows (`placeRow`, `rowPadding`, `rowLeading`),
-    the document stack (`tuckedCard`, `timeLeftBar`, `stackShadowBlur`, ...), the
+    the document stack (`tuckedCard`, `timeLeftBar`, ...), the
     timeline (`timelineDot`, `statusDot`, `eventDot`, `todayMark`), opacities
     and the fades and scrolls (`fade`, `scrollToPast`, `globeReveal`, ...)
 
