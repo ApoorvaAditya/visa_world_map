@@ -680,6 +680,15 @@ in a browser); Android gets Material (ADR 0021).
   `fvm dart run tool/pseudo_localizations.dart` after changing the ARB files; a
   test fails when it is stale.
 
+- **Contracts** (`tool/check_contracts.sh`, the `contracts` CI job,
+  ADR 0030): small rules in `lib/features/*/domain` carry `/// @ensures`
+  lines (`AccessStatus.group` and `isReachable`, `PeriodUnit.approximateDays`)
+  and pur checks them for every input. Only `int`, `bool` and same-file enum
+  code qualifies, bounds are written as numbers (pur reads no constants or
+  `.index` of a named value), and a long clause may wrap only after `&&`.
+  Advisory: findings are warnings, the job never fails, and pur's
+  build_runner builder is off in `build.yaml`.
+
 ### 14h. Repository workflow
 
 - Decisions and the diagrams are in `docs/adr/` and `docs/architecture.md`.
@@ -835,6 +844,9 @@ secrets. Keep the symbol artifacts of every shipped build.
 - **verify** (every push/PR): stale-codegen check, format, analyze,
   `tool/check_packages.dart` (`app_core` and every package at 100%), app tests
   incl. goldens and headless e2e, 100% coverage gate.
+- **contracts** (every push/PR, advisory): pur checks the `@ensures` rules
+  in the domain layer; findings are warnings and never fail the run
+  (ADR 0030).
 - **integration**: an Android emulator (the device run of the flow).
   The headless run is part of **verify**.
 - **build** (main only): web, Android (debug APK: a release build needs the

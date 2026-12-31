@@ -33,6 +33,7 @@ Short records of the decisions this template is built on: what the situation was
 | 27 | [An AI assistant changes the rules through MCP](0027-an-ai-assistant-changes-the-rules-through-mcp.md) |
 | 28 | [Every design value is a theme token](0028-every-design-value-is-a-theme-token.md) |
 | 29 | [Collections in value types are immutable types](0029-collections-in-value-types-are-immutable-types.md) |
+| 30 | [Contracts on domain rules, checked by pur (advisory)](0030-contracts-on-domain-rules-checked-by-pur-advisory.md) |
 
 ## Adding one
 

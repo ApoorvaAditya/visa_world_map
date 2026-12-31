@@ -82,6 +82,7 @@ dev_dependencies:
   json_serializable: ^6.15.2
   leak_tracker_flutter_testing: ^3.0.10
   mocktail: ^1.0.5
+  pur: 0.20.0
   retrofit_generator: ^10.3.4
   sentry_dart_plugin: ^3.9.0
   very_good_analysis: ^11.1.0

@@ -1,0 +1,9 @@
+# pur (ADR 0030) adds a build_runner builder to every package that depends
+# on it, and that builder fails the build on a broken contract. Contracts are
+# advisory for now, so the builder is off and CI runs the pur CLI in its own
+# step that never fails.
+targets:
+  $default:
+    builders:
+      pur:pur:
+        enabled: false

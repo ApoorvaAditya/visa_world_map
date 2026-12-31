@@ -86,6 +86,33 @@ jobs:
           path: test/**/failures/
           if-no-files-found: ignore
 
+  # Design-by-contract checks with pur (ADR 0030): `/// @ensures` rules on
+  # plain int, bool and enum code in the domain layer. Advisory while pur is
+  # new: findings appear as warnings and in the job summary, and this job
+  # never fails.
+  contracts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Read Flutter version from .fvmrc
+        id: fvm
+        run: echo "version=$(jq -r .flutter .fvmrc)" >> "$GITHUB_OUTPUT"
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ steps.fvm.outputs.version }}
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Check contracts (advisory, never fails)
+        continue-on-error: true
+        run: tool/check_contracts.sh
+
   # End-to-end test of the real app (real storage, real DI) on an Android
   # emulator. Not on Linux: the globe needs a web view, which has none there.
   integration:
