@@ -106,10 +106,13 @@ void main() {
       expect(viewOf(app).shownCount, count);
       expect(
         find.byWidgetPredicate(
-          (widget) => widget is FlapNumber && widget.text == '$count',
+          (widget) =>
+              widget is FlapNumber && widget.text == '$count'.padLeft(3, '0'),
         ),
         findsOneWidget,
       );
+      // Three tiles, also for a small number.
+      expect(count, lessThan(100));
       expect(find.text('visa-free, on arrival or online'), findsNothing);
       expect(find.text('in your filter'), findsOneWidget);
       final share = (count / total * 100).round();

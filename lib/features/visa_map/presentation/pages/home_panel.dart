@@ -1,5 +1,6 @@
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:fpdart/fpdart.dart' hide State;
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:visa_world_map/design_system/app_icon.dart';
 import 'package:visa_world_map/design_system/drawer_scaffold.dart';
@@ -299,7 +300,11 @@ class _Headline extends StatelessWidget {
             : CrossAxisAlignment.center,
         spacing: context.hasLargeText ? 0 : context.spacing.md,
         children: [
-          FlapNumber(l10n.number(count), style: context.textTheme.displaySmall),
+          FlapNumber(
+            // Always three tiles, so that the words next to it stay in place.
+            NumberFormat('000', l10n.localeName).format(count),
+            style: context.textTheme.displaySmall,
+          ),
           Flexible(
             // Each on a line of its own, so that neither ever breaks
             // elsewhere.
