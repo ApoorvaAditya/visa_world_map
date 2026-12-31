@@ -47,16 +47,18 @@ class DataMcpTest(unittest.TestCase):
         return json.loads(self.file("assets/data/passports/IND.json"))
 
     def test_rebuilding_without_a_change_changes_nothing(self):
-        before = (self.file("assets/data/passports/IND.json"), self.file("tool/data/curated/IND.json"))
-        mcp.rebuild("IND", mcp._read_curated("IND"))
-        after = (self.file("assets/data/passports/IND.json"), self.file("tool/data/curated/IND.json"))
-        self.assertEqual(before, after)
+        for passport in mcp._passports():
+            with self.subTest(passport=passport):
+                files = (f"assets/data/passports/{passport}.json", f"tool/data/curated/{passport}.json")
+                before = [self.file(path) for path in files]
+                mcp.rebuild(passport, mcp._read_curated(passport))
+                self.assertEqual([self.file(path) for path in files], before)
 
     def test_lists_and_reads(self):
         passports, failed = self.call("list_passports")
         self.assertFalse(failed)
-        self.assertEqual(passports[0]["passport"], "IND")
-        self.assertIn("MYS", [c["code"] for c in passports[0]["changes"]])
+        india = next(p for p in passports if p["passport"] == "IND")
+        self.assertIn("MYS", [c["code"] for c in india["changes"]])
 
         rules, _ = self.call("get_rules", passport="ind", place="malaysia")
         self.assertEqual(rules["place"], "MYS")
@@ -114,7 +116,7 @@ class DataMcpTest(unittest.TestCase):
 
     def test_refuses_what_does_not_fit(self):
         cases = [
-            ("get_rules", {"passport": "USA", "place": "MEX"}, "No rules for the passport USA"),
+            ("get_rules", {"passport": "BRA", "place": "MEX"}, "No rules for the passport BRA"),
             ("get_rules", {"passport": "IND", "place": "Atlantis"}, "No place is called Atlantis"),
             ("add_change", {"passport": "IND", "place": "THA", "from": "1 June", "options": [{"type": "eVisa"}], "note": "x"}, "YYYY-MM-DD"),
             ("add_change", {"passport": "IND", "place": "THA", "from": "2027-06-01", "options": [{"type": "magic"}], "note": "x"}, "Unknown type"),

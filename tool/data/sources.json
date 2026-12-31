@@ -1,3 +1,8 @@
 {
-  "IND": "Visa requirements for Indian citizens"
+  "AUS": "Visa requirements for Australian citizens",
+  "CAN": "Visa requirements for Canadian citizens",
+  "CHE": "Visa requirements for Swiss citizens",
+  "DZA": "Visa requirements for Algerian citizens",
+  "IND": "Visa requirements for Indian citizens",
+  "USA": "Visa requirements for United States citizens"
 }

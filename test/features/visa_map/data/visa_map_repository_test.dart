@@ -46,7 +46,14 @@ void main() {
 
   test('loads the bundled files', () async {
     final data = (await load()).getOrElse((f) => fail('$f'));
-    expect(data.catalog.passports.keys, [placeOf('IND')]);
+    expect(data.catalog.passports.keys, [
+      for (final code in ['DZA', 'AUS', 'CAN', 'IND', 'CHE', 'USA'])
+        placeOf(code),
+    ]);
+    // Few places are missing on any of the pages.
+    for (final MapEntry(:key, :value) in data.catalog.passports.entries) {
+      expect(value.requirements.length, greaterThan(240), reason: '$key');
+    }
     expect(data.outline.shapes, isNotEmpty);
   });
 

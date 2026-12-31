@@ -9,6 +9,7 @@ import 'package:visa_world_map/features/visa_map/presentation/bloc/visa_map_bloc
 import 'package:visa_world_map/features/visa_map/presentation/pages/about_data_page.dart';
 import 'package:visa_world_map/theme/app_theme.dart';
 
+import '../../../../helpers/fixtures.dart';
 import '../../../../helpers/map_app.dart';
 import '../../../../helpers/pump_app.dart';
 import '../../../../helpers/visa_data.dart';
@@ -42,15 +43,21 @@ void main() {
       'Apple Maps',
       'take no position on disputes',
     ]) {
-      expect(find.textContaining(text), findsOneWidget, reason: text);
+      expect(
+        find.textContaining(text, skipOffstage: false),
+        findsOneWidget,
+        reason: text,
+      );
     }
   });
 
   testWidgets('opens the source of the rules for a passport', (tester) async {
     final links = MockUrlService();
-    final url = data.catalog.passports.values.single.source.url;
+    final url = data.catalog.passports[placeOf('IND')]!.source.url;
     when(() => links.openWebLink(url)).thenAnswer((_) async => right(unit));
     await pump(tester, links: links);
+    await tester.ensureVisible(find.text('Passport from India'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Passport from India'));
     await tester.pumpAndSettle();
     verify(() => links.openWebLink(url)).called(1);
@@ -61,7 +68,7 @@ void main() {
     final url = multipleCitizenship.toNullable()!;
     when(() => links.openWebLink(url)).thenAnswer((_) async => right(unit));
     await pump(tester, links: links);
-    await tester.ensureVisible(find.text('Multiple citizenship'));
+    await tester.scrollUntilVisible(find.text('Multiple citizenship'), 200);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Multiple citizenship'));
     await tester.pumpAndSettle();

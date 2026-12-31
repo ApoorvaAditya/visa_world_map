@@ -10,6 +10,7 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 HERE = Path(__file__).resolve().parent
 spec = importlib.util.spec_from_file_location("sync_passports", HERE / "sync_passports.py")
@@ -37,6 +38,19 @@ def api(revisions, normalized=(), redirects=()):
 
 
 class Revisions(unittest.TestCase):
+    def setUp(self):
+        # Only India, whatever other passports have rules.
+        root = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, root)
+        shutil.copytree(sync.PASSPORTS, root / "passports")
+        (root / "tool/data").mkdir(parents=True)
+        (root / "tool/data/sources.json").write_text(json.dumps({"IND": INDIA}))
+        (root / "passports/index.json").write_text('{"passports": ["IND"]}')
+        for name, value in (("ROOT", root), ("PASSPORTS", root / "passports")):
+            patch = mock.patch.object(sync, name, value)
+            patch.start()
+            self.addCleanup(patch.stop)
+
     def test_follows_normalised_titles_and_redirects(self):
         fetch = api(
             {"Visa requirements for Indian nationals": 5},

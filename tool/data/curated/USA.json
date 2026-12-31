@@ -1,0 +1,27 @@
+{
+  "options": {},
+  "conditions": {
+    "AGO": {"visaFree": {"en": "You need a return or onward ticket and a confirmed hotel.", "es": "Necesitas un billete de vuelta o de salida y un hotel confirmado."}},
+    "ARG": {"visaFree": {"en": "You need health insurance.", "es": "Necesitas un seguro médico."}},
+    "BGD": {"visaOnArrival": {"en": "Only at the airports of Dhaka, Chittagong and Sylhet.", "es": "Solo en los aeropuertos de Daca, Chittagong y Sylhet."}},
+    "CPV": {"visaFree": {"en": "Register online (EASE) at least five days before you arrive and pay the airport security fee.", "es": "Regístrate en línea (EASE) al menos cinco días antes de llegar y paga la tasa de seguridad aeroportuaria."}},
+    "ETH": {"visaOnArrival": {"en": "Only at Addis Ababa Bole airport.", "es": "Solo en el aeropuerto Bole de Adís Abeba."}},
+    "JOR": {"visaOnArrival": {"en": "Not at the King Hussein (Allenby) Bridge.", "es": "No en el puente Rey Hussein (Allenby)."}},
+    "KWT": {"visaOnArrival": {"en": "Costs 10 KWD.", "es": "Cuesta 10 KWD."}},
+    "LAO": {"visaOnArrival": {"en": "18 of the 33 border crossings do not offer it.", "es": "18 de los 33 pasos fronterizos no lo ofrecen."}},
+    "LBN": {"visaOnArrival": {"en": "You need a phone number and an address in Lebanon and a non-refundable return ticket, and no Israeli stamp or visa in your passport.", "es": "Necesitas un teléfono y una dirección en el Líbano, un billete de vuelta no reembolsable y ningún sello ni visado israelí en el pasaporte."}},
+    "NAM": {"visaOnArrival": {"en": "Costs 1,600 NAD.", "es": "Cuesta 1600 NAD."}},
+    "NIC": {"visaFree": {"en": "Buy a tourist card when you arrive.", "es": "Compra una tarjeta de turista al llegar."}},
+    "SUR": {"visaFree": {"en": "Pay an entrance fee of 50 USD or 50 EUR online before you arrive.", "es": "Paga en línea una tasa de entrada de 50 USD o 50 EUR antes de llegar."}},
+    "SYR": {"eVisa": {"en": "The website is closed for now.", "es": "La web está cerrada por ahora."}},
+    "THA": {"visaFree": {"en": "Fill in the digital arrival card up to three days before you arrive.", "es": "Rellena la tarjeta de llegada digital hasta tres días antes de llegar."}},
+    "TLS": {"visaOnArrival": {"en": "Only if you arrive by air.", "es": "Solo si llegas en avión."}},
+    "TUR": {"visaFree": {"en": "Only for tourism and business.", "es": "Solo para turismo y negocios."}},
+    "ZWE": {"visaOnArrival": {"en": "Only for tourism.", "es": "Solo para turismo."}}
+  },
+  "changes": [
+    {"code": "ABW", "from": "2027-01-01", "options": [{"type": "eta", "stay": "P30D"}], "notes": ["TRIP Aruba, an electronic travel authorization, replaces the ED card for all visitors from 1 January 2027."]},
+    {"code": "KOR", "from": "2028-01-01", "options": [{"type": "eta", "stay": "P90D"}], "notes": ["South Korea does not ask U.S. citizens for a K-ETA until 31 December 2027."]}
+  ],
+  "perks": []
+}

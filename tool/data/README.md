@@ -46,7 +46,7 @@ python3 -I tool/data/build_passport.py /tmp/ind.html IND 1391489597 2026-12-14
 | File | Written by | Holds |
 |---|---|---|
 | `assets/data/countries.json` | hand | places, search names (including Wikipedia's spelling), who issues documents, zones, which places another country's visa also covers |
-| `tool/data/curated/<passport>.json` | hand | rules that sit in Wikipedia's prose: what other visas and permits unlock (`perks`), what a way in asks for besides the passport (`conditions`), where a note corrects its own row (`options`), and announced changes with a date (`changes`) |
+| `tool/data/curated/<passport>.json` | hand | rules that sit in Wikipedia's prose: what other visas and permits unlock (`perks`), what a way in asks for besides the passport (`conditions`), where a note corrects its own row (`options`), and announced changes with a date (`changes`), and whole rules for places the page names only in a sentence (`rows`, optional) |
 | `assets/data/passports/<passport>.json` | script | the page's tables plus the curated rules |
 | `assets/data/passports/index.json` | hand | passports that have data |
 | `tool/data/sources.json` | hand | the Wikipedia page of each passport |
@@ -107,6 +107,23 @@ Choices made for the Indian passport:
 - Schengen has 29 members. Cyprus is not one yet (checked December 2026):
   update `zones` when it joins.
 - Malaysia changes from visa-free to visa required on 1 January 2027.
+
+Choices made for the passports of Algeria, Australia, Canada, Switzerland and
+the United States:
+
+- Canada's page names the territories only in a list of sentences. They are in
+  `rows` of its curated file, whole rules written by hand. The script stops when
+  the page gets a table row for one of them.
+- Parts of a country with a way in of their own (Hainan, Crimea, Jeju, ...) are
+  left out: the map colours whole countries.
+- One way in with two stays counts with the shorter one; the note keeps both.
+- Aruba asks every visitor for an authorization (TRIP Aruba) from 1 January
+  2027: a change for the four passports that need no visa there.
+- South Korea does not ask citizens of the United States, Australia and Canada
+  for its K-ETA until 31 December 2027. For Swiss citizens the sources
+  disagree, so a condition says to check.
+- Perks were read from the notes of Algeria's page only. The other four are let
+  in nearly everywhere without one.
 
 ## Changing the rules with an AI assistant
 

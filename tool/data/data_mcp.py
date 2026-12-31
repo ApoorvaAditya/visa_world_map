@@ -98,6 +98,8 @@ def rebuild(passport, curated):
     for rule in built["requirements"]:
         if "from" in rule:
             continue  # A change written by hand: it comes back from [curated].
+        if any(row["code"] == rule["code"] for row in curated.get("rows", [])):
+            continue  # So does a whole rule written by hand.
         rule = copy.deepcopy(rule)
         for option in rule["options"]:
             # Conditions only ever come from the hand-written file.
