@@ -432,7 +432,10 @@ class GlassSheet extends HookWidget {
                             },
                             child: _SheetDrags(
                               height: height.value,
-                              child: child,
+                              child: switch (kind) {
+                                DrawerKind.page => _DrawnControls(child: child),
+                                DrawerKind.map => child,
+                              },
                             ),
                           ),
                         ),
@@ -464,6 +467,25 @@ class GlassSheet extends HookWidget {
     SheetHeight.peek => GlassSheetState.peek,
     SheetHeight.half => GlassSheetState.half,
     SheetHeight.full => GlassSheetState.full,
+  };
+}
+
+/// Draws Apple's controls with Flutter in a page that slides over the globe.
+///
+/// On iPhone each native control is a view of its own, laid over the app.
+/// While a page slides, scrolls or brings up the keyboard, every one of them
+/// is moved in step with the frame, which makes the page lag; and one that is
+/// replaced, as when a form switches from a visa to a permit, is empty for a
+/// moment. Drawn ones have neither problem.
+class _DrawnControls extends StatelessWidget {
+  const new({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => switch (UiStyle.of(context)) {
+    UiStyle.apple => UiStyleOverride(style: UiStyle.appleDrawn, child: child),
+    UiStyle.appleDrawn || UiStyle.material => child,
   };
 }
 
