@@ -32,11 +32,11 @@ void main() {
     headlineCapsTracking: 1,
     roundedCard: 48,
     documentElevation: 4,
-    ringSmall: 44,
-    ringLarge: 96,
-    ringStroke: 6,
-    ringStrokeLarge: 8,
-    ringTrackOpacity: 0.3,
+    stackShadowBlur: 24,
+    stackShadowLift: 8,
+    timeLeftBar: 8,
+    stackShadowOpacity: 0.24,
+    timeLeftTrackOpacity: 0.3,
     factCardRadius: 44,
     tintOpacity: 0.4,
     fillOpacity: 0.14,
@@ -96,11 +96,11 @@ void main() {
       headlineCapsTracking: b.headlineCapsTracking,
       roundedCard: b.roundedCard,
       documentElevation: b.documentElevation,
-      ringSmall: b.ringSmall,
-      ringLarge: b.ringLarge,
-      ringStroke: b.ringStroke,
-      ringStrokeLarge: b.ringStrokeLarge,
-      ringTrackOpacity: b.ringTrackOpacity,
+      stackShadowBlur: b.stackShadowBlur,
+      stackShadowLift: b.stackShadowLift,
+      timeLeftBar: b.timeLeftBar,
+      stackShadowOpacity: b.stackShadowOpacity,
+      timeLeftTrackOpacity: b.timeLeftTrackOpacity,
       factCardRadius: b.factCardRadius,
       tintOpacity: b.tintOpacity,
       fillOpacity: b.fillOpacity,
@@ -183,16 +183,16 @@ void main() {
     expect(changed.roundedCard, b.roundedCard);
     expect(same.documentElevation, a.documentElevation);
     expect(changed.documentElevation, b.documentElevation);
-    expect(same.ringSmall, a.ringSmall);
-    expect(changed.ringSmall, b.ringSmall);
-    expect(same.ringLarge, a.ringLarge);
-    expect(changed.ringLarge, b.ringLarge);
-    expect(same.ringStroke, a.ringStroke);
-    expect(changed.ringStroke, b.ringStroke);
-    expect(same.ringStrokeLarge, a.ringStrokeLarge);
-    expect(changed.ringStrokeLarge, b.ringStrokeLarge);
-    expect(same.ringTrackOpacity, a.ringTrackOpacity);
-    expect(changed.ringTrackOpacity, b.ringTrackOpacity);
+    expect(same.stackShadowBlur, a.stackShadowBlur);
+    expect(changed.stackShadowBlur, b.stackShadowBlur);
+    expect(same.stackShadowLift, a.stackShadowLift);
+    expect(changed.stackShadowLift, b.stackShadowLift);
+    expect(same.timeLeftBar, a.timeLeftBar);
+    expect(changed.timeLeftBar, b.timeLeftBar);
+    expect(same.stackShadowOpacity, a.stackShadowOpacity);
+    expect(changed.stackShadowOpacity, b.stackShadowOpacity);
+    expect(same.timeLeftTrackOpacity, a.timeLeftTrackOpacity);
+    expect(changed.timeLeftTrackOpacity, b.timeLeftTrackOpacity);
     expect(same.factCardRadius, a.factCardRadius);
     expect(changed.factCardRadius, b.factCardRadius);
     expect(same.tintOpacity, a.tintOpacity);
@@ -288,11 +288,14 @@ void main() {
     );
     expect(half.roundedCard, closeTo(a.roundedCard * 1.5, 1e-9));
     expect(half.documentElevation, closeTo(a.documentElevation * 1.5, 1e-9));
-    expect(half.ringSmall, closeTo(a.ringSmall * 1.5, 1e-9));
-    expect(half.ringLarge, closeTo(a.ringLarge * 1.5, 1e-9));
-    expect(half.ringStroke, closeTo(a.ringStroke * 1.5, 1e-9));
-    expect(half.ringStrokeLarge, closeTo(a.ringStrokeLarge * 1.5, 1e-9));
-    expect(half.ringTrackOpacity, closeTo(a.ringTrackOpacity * 1.5, 1e-9));
+    expect(half.stackShadowBlur, closeTo(a.stackShadowBlur * 1.5, 1e-9));
+    expect(half.stackShadowLift, closeTo(a.stackShadowLift * 1.5, 1e-9));
+    expect(half.timeLeftBar, closeTo(a.timeLeftBar * 1.5, 1e-9));
+    expect(half.stackShadowOpacity, closeTo(a.stackShadowOpacity * 1.5, 1e-9));
+    expect(
+      half.timeLeftTrackOpacity,
+      closeTo(a.timeLeftTrackOpacity * 1.5, 1e-9),
+    );
     expect(half.factCardRadius, closeTo(a.factCardRadius * 1.5, 1e-9));
     expect(half.tintOpacity, closeTo(a.tintOpacity * 1.5, 1e-9));
     expect(half.fillOpacity, closeTo(a.fillOpacity * 1.5, 1e-9));

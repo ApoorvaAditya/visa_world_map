@@ -708,18 +708,6 @@
   "@documentsExpired": {
     "description": "Above the stack of documents whose last day has passed."
   },
-  "documentEnded": "{kind}, ended {date}",
-  "@documentEnded": {
-    "description": "On the edge of an expired document in the stack: what it is and its last day.",
-    "placeholders": {
-      "kind": {
-        "type": "String"
-      },
-      "date": {
-        "type": "String"
-      }
-    }
-  },
   "addDocument": "Add document",
   "@addDocument": {
     "description": "Button and title of the form for a new document."

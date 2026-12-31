@@ -467,10 +467,6 @@ class PseudoAppLocalizations extends AppLocalizationsEn {
   String get documentsExpired => pseudoLocalize(super.documentsExpired);
 
   @override
-  String documentEnded(String kind, String date) =>
-      pseudoLocalize(super.documentEnded(kind, date));
-
-  @override
   String get addDocument => pseudoLocalize(super.addDocument);
 
   @override
