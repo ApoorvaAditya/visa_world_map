@@ -74,11 +74,11 @@ Then, for the round-2 list below:
 | `0b12b37` (PR 18) | Items 5 and 6 |
 | `71d3400` | Items 7–11 and 15, from `claude/document-wallet` |
 | `f7d7197` | Item 12 |
+| `cf6398a` | Item 14 |
+| the commit after it | Item 13 |
 
-All local checks passed on `71d3400` and `f7d7197`. CI on
-`main` had not finished for either when this was written: a new push cancels
-the run before it, so look at the newest run, including its iOS and macOS
-builds.
+A new push cancels the CI run before it, so look at the newest run,
+including its iOS and macOS builds.
 
 ## Open branches
 
@@ -101,9 +101,9 @@ or cherry-picked, so git does not show them as merged) and can be deleted.
 | 9 | No cross in a circle on the expired card | Done (main) |
 | 10 | Bar for time left instead of the ring; icons on cards behind | Done (main) |
 | 11 | Expired cards: icon for the kind, one line "Expired on x" | Done (main) |
-| 12 | Bottom bar: Countries, Documents, More (Timeline, Plan in More) | Done (main), not seen on a device |
-| 13 | Timeline: scrubber pinned under the title; list scrolls to the event before its date | Not started |
-| 14 | Colour bar slides between amounts while scrubbing | Not started |
+| 12 | Bottom bar: Countries, Documents, More (Timeline, Plan in More) | Done (main) |
+| 13 | Timeline: scrubber pinned under the title; list scrolls to the event before its date | Done (main) |
+| 14 | Colour bar slides between amounts while scrubbing | Done (main) |
 | 15 | Very light shadow on cards that sit under others | Done (main) |
 | 16 | Filters follow the drawer up and are gone before the top | Done (main) |
 
@@ -140,56 +140,36 @@ or cherry-picked, so git does not show them as merged) and can be deleted.
   `more_tab.dart` is the list. `PopScope` and the `backToMore` button go back
   to it, and so does another tap on More. In tests, `tester.openSection(...)`
   (`test/helpers/map_app.dart`) opens a tab or a row of More by its name.
+  Apoorva picked the filled grid as its icon and kept the label "More"; Plan
+  has no line under its title, because the list of More says it.
 
-### Ideas for the items not started
-
-Neither has any code on a branch. These are plans, not tested.
-
-- **13 (pinned scrubber, list follows):**
-  - *Pinning:* `TimelineScrubber` is now in the scroll view of
-    `timeline_tab.dart`, in the sliver of today. Pinned, it stands between the
-    title and the list. By adding up its paddings and tokens it is about 205
-    px high, and the tab bar covers the lowest 94 px, so at half height on a
-    390×844 phone little of the list is left in sight. Check that on a device
-    first. On a small phone, a phone on its side or with 2× text it won't
-    fit: leave it in the scroll view there. Decide that from the window's
-    height and text size, not the panel's current height, or it will jump
-    while the panel is dragged. At `peek` the panel is lower than the
-    scrubber, so it has to clip instead of overflow.
-  - *Following:* the day under the finger is local to the scrubber (`date`),
-    and `MapOverlay.preview` only changes when it is let go, so the scrubber
-    needs a callback. The target is the last entry *that shows* on or before
-    the day (the list is filtered by `view.showsEntry`, the scrubber's dots
-    are not), with today's row as a stop. Scroll only when the target changes,
-    and jump under Reduce Motion.
-  - *Reaching entries:* `upcoming` is a lazy `SliverList.builder`, so entries
-    out of sight have no context to scroll to. Build them eagerly like `past`,
-    then use keys with `Scrollable.ensureVisible`. The last entry needs room
-    below it to reach the top. Test days before and after today: the past has
-    negative scroll offsets.
-- **14 (sliding colour bar):** `AccessBar` leaves out parts with a count of 0,
-  so animating `flex` alone would still make them pop. Animate one weight per
-  `AccessStatus.shown` (0 when the part is not there, else count + 3) with a
-  `TweenAnimationBuilder`, and let the gap behind a part grow with it. At rest
-  the layout should be what it is now, so no golden should change. Zero
-  duration under Reduce Motion.
+- **13:** in `timeline_tab.dart`, `_pinsScrubber` decides from the window's
+  height and the text size, not the panel's current height, whether
+  `TimelineScrubber` stays above the list; on a small phone, on its side or
+  with large text it stays in the scroll view. The scrubber calls `onMoved`
+  with every day under the finger, and `follow` brings the last entry shown on
+  or before it to the top, with today as a stop. It scrolls only when that
+  entry changes, and jumps with Reduce Motion. The list is not lazy, because
+  `Scrollable.ensureVisible` needs every row built. The scrubber was made
+  lower (years beside the slider) so that at half height an entry's date shows
+  between it and the tab bar.
+- **14:** `access_bar.dart` animates one weight per `AccessStatus.shown` with a
+  `TweenAnimationBuilder`, so a part that comes or goes grows or shrinks. At
+  rest it looks as before.
 
 ## Known issues and open questions
 
-- **Not checked on a device:** nothing has been run on an iPhone, iPad, Mac
-  or simulator. That includes the globe fade (item 3), the real lag gain
-  (items 5 and 16), how the drawn controls look next to native ones, the
-  wallet stack, and the native bar with three tabs and the native back button
-  (item 12). A simulator can show the looks, but not the lag.
+- **Seen only in the simulator** (iPhone 17, iOS 26.5, debug build): the
+  three-tab bar, More, Timeline with its scrubber at each panel height, Plan,
+  one document card and the document form.
+- **Not checked at all:** nothing has been run on a real iPhone, iPad or Mac.
+  Not seen anywhere: the globe fade (item 3), several cards in a stack
+  (items 7, 10, 11 and 15) and Reduce Motion. The lag (items 5 and 16) can
+  only be judged on a device.
 - **Lag findings:** in the debug VM, Dart's time from a filter tap to the
   new globe colours is about 36–85 ms. The roughly 1 s delay is the Swift
   side, which paints up to 64 overlay tiles before swapping. On pages,
   the lag came from native platform views moving with the drawer.
-- **Repo rename:** GitHub now shows the repo as `ApoorvaAditya/visado`.
-  `tool/data/README.md` still says `/path/to/visa_world_map` in the MCP
-  config example, and should say `/path/to/visado`.
-- **Stale token names:** rule 11 in `AGENTS.md` still names `ringSmall` and
-  `ringLarge`, which the wallet commit removed.
 - **Merged branches:** these sessions can't delete branches (403), so old
   `claude/*` branches stay until they are deleted by hand, or until the
   repo setting "Automatically delete head branches" is turned on.
@@ -197,6 +177,4 @@ Neither has any code on a branch. These are plans, not tested.
 ## Next step
 
 1. Check that CI on `main` is green, including the iOS and macOS builds.
-2. Do item 13, then item 14.
-3. Fix the two stale mentions above (`tool/data/README.md`, `AGENTS.md`).
-4. Try everything on an iPhone.
+2. Try everything on an iPhone, starting with what is not checked above.

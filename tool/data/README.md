@@ -116,7 +116,7 @@ this repo (`.mcp.json`); it asks once whether to use it. For Claude Desktop, add
 it under Settings > Developer > Edit Config, with the full path:
 
 ```json
-{"mcpServers": {"visado-data": {"command": "python3", "args": ["-I", "/path/to/visa_world_map/tool/data/data_mcp.py"]}}}
+{"mcpServers": {"visado-data": {"command": "python3", "args": ["-I", "/path/to/visado/tool/data/data_mcp.py"]}}}
 ```
 
 | Tool | Does |
