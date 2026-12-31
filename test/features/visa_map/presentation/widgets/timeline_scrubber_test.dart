@@ -4,6 +4,8 @@ import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart' hide State;
 import 'package:material_ui/material_ui.dart';
+import 'package:visa_world_map/design_system/drawer_route.dart';
+import 'package:visa_world_map/design_system/show_drawer.dart';
 import 'package:visa_world_map/di/injection.dart';
 import 'package:visa_world_map/features/travel_documents/domain/entities/travel_document.dart';
 import 'package:visa_world_map/features/visa_map/domain/entities/visa_map_data.dart';
@@ -184,6 +186,24 @@ void main() {
     expect(find.text('Jan 20, 2027'), findsOneWidget);
     expect(find.text('Map as of Jan 20, 2027'), findsOneWidget);
     semantics.dispose();
+  });
+
+  testWidgets('asks for the day over the bar with the tabs', (tester) async {
+    await open(tester, [india]);
+    final page = tester.element(find.byType(TimelineScrubber));
+    showDrawer<void>(page, child: const Text('question')).ignore();
+    await tester.pumpAndSettle();
+    expect(
+      Navigator.of(tester.element(find.text('question'))),
+      isNot(same(Navigator.of(page))),
+    );
+    // Within the map, which knows how high the drawer is.
+    expect(
+      tester
+          .element(find.text('question'))
+          .findAncestorWidgetOfExactType<DrawerHeights>(),
+      isNotNull,
+    );
   });
 
   testWidgets('can show more places than today', (tester) async {
