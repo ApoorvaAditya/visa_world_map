@@ -281,9 +281,8 @@ void main() {
       for (final text in [
         'Valid',
         'Expired',
-        // The country on the front, what it is above it.
+        // The country on the front. The picture says what it is.
         'INDIA',
-        'Passport',
         'Valid until Dec 31, 2099',
         'BRAZIL',
         '43 days left',
@@ -296,7 +295,8 @@ void main() {
       ]) {
         expect(find.text(text), findsOneWidget, reason: text);
       }
-      expect(find.text('PASSPORT'), findsNothing);
+      expect(find.text('Passport'), findsNothing);
+      expect(find.bySemanticsLabel(RegExp('India, Passport')), findsOne);
       expect(find.bySemanticsLabel(RegExp('United States, Visa')), findsOne);
       // Every card shows what it is, also those behind.
       expect(find.byType(DocumentIcon), findsNWidgets(7));
@@ -803,7 +803,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('ESTADOS UNIDOS'), findsOneWidget);
     expect(find.text('INDIA'), findsOneWidget);
-    expect(find.text('Pasaporte'), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('India, Pasaporte')), findsOne);
     expect(find.textContaining('2099'), findsOneWidget);
   });
 }

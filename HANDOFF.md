@@ -231,6 +231,8 @@ there: they uninstall the app afterwards, with the documents in it.
   stop a system sound, so `AppDelegate.swift` lets at most two ticks wait: more
   were still heard after leaving the page. **The limit has not been checked on
   the iPhone**; the simulator does not pile them up.
+- **Document cards:** the front card no longer says "Passport" above the
+  country; the icon does, and a screen reader still hears it.
 - **Rules for five more passports:** Algeria, Australia, Canada, Switzerland and
   the United States. See "Choices made" in `tool/data/README.md`.
 

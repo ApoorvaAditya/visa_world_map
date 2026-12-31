@@ -335,19 +335,10 @@ class DocumentCard extends StatelessWidget {
               ],
             ),
             SizedBox(height: context.spacing.sm),
-            // An expired card says only where it is from and when it ended.
-            if (!hasExpired)
-              Text(
-                document.kind(l10n),
-                style: context.textTheme.bodyLarge?.copyWith(
-                  color: scheme.onSurfaceVariant,
-                ),
-              ),
+            // The picture says what kind of document it is.
             Text(
               name.toUpperCase(),
-              semanticsLabel: hasExpired
-                  ? '$name, ${document.kind(l10n)}'
-                  : name,
+              semanticsLabel: '$name, ${document.kind(l10n)}',
               style: context.textTheme.headlineMedium?.copyWith(
                 fontWeight: FontWeight.w800,
                 letterSpacing: context.mapTokens.headlineCapsTracking,
