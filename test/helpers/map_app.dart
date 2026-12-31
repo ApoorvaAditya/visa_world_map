@@ -9,6 +9,13 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:visa_world_map/design_system/glass.dart';
+import 'package:visa_world_map/features/favorites/application/get_favorites.dart';
+import 'package:visa_world_map/features/favorites/application/toggle_favorite.dart';
+import 'package:visa_world_map/features/favorites/domain/entities/favorites.dart';
+import 'package:visa_world_map/features/favorites/domain/failures/favorites_failure.dart';
+import 'package:visa_world_map/features/favorites/domain/repositories/i_favorites_repository.dart';
+import 'package:visa_world_map/features/favorites/presentation/bloc/favorites_bloc.dart';
+import 'package:visa_world_map/features/places/domain/value_objects/place_code.dart';
 import 'package:visa_world_map/features/settings/domain/entities/app_settings.dart';
 import 'package:visa_world_map/features/settings/presentation/bloc/settings_bloc.dart';
 import 'package:visa_world_map/features/travel_documents/domain/entities/travel_document.dart';
@@ -38,6 +45,52 @@ class MockVisaMapBloc extends MockBloc<VisaMapEvent, VisaMapState>
 class MockSettingsBloc extends MockBloc<SettingsEvent, SettingsState>
     implements SettingsBloc;
 
+/// Shows fixed favorites.
+class MockFavoritesBloc extends MockBloc<FavoritesEvent, FavoritesState>
+    implements FavoritesBloc;
+
+/// A mock of the favorites that has none.
+MockFavoritesBloc noFavorites() {
+  final bloc = MockFavoritesBloc();
+  whenListen(
+    bloc,
+    const Stream<FavoritesState>.empty(),
+    initialState: const FavoritesState.ready(Favorites.none),
+  );
+  return bloc;
+}
+
+/// The favorites [codes].
+Favorites favoritesOf(Iterable<String> codes) => Favorites(
+  {
+    for (final code in codes)
+      PlaceCode.create(code).getOrElse((f) => fail('$f')),
+  }.lock,
+);
+
+/// Keeps favorites in memory.
+base class MemoryFavoritesRepository implements IFavoritesRepository {
+  /// Creates the repository holding [favorites].
+  new(this.favorites);
+
+  /// What is stored.
+  Favorites favorites;
+
+  /// Set it to make every save fail.
+  Option<FavoritesFailure> saveFailure = const None();
+
+  @override
+  Future<Either<FavoritesFailure, Favorites>> getFavorites() async =>
+      right(favorites);
+
+  @override
+  Future<Either<FavoritesFailure, Unit>> saveFavorites(Favorites next) async {
+    if (saveFailure case Some(value: final failure)) return left(failure);
+    favorites = next;
+    return right(unit);
+  }
+}
+
 /// Records which links are opened.
 class MockUrlService extends Mock implements UrlService;
 
@@ -60,8 +113,14 @@ class MapApp {
     Either<VisaMapFailure, VisaMapData> data, {
     List<TravelDocument> documents = const [],
     DateTime? today,
+    List<String> favorites = const [],
   }) : repository = FixedVisaMapRepository(data),
+       favoritesStore = MemoryFavoritesRepository(favoritesOf(favorites)),
        clock = FakeClock(today ?? DateTime(2027, 1, 2, 12)) {
+    this.favorites = FavoritesBloc(
+      GetFavorites(favoritesStore),
+      ToggleFavorite(favoritesStore),
+    )..add(const FavoritesEvent.started());
     map = VisaMapBloc(LoadVisaMap(repository), clock)
       ..add(const VisaMapEvent.started())
       ..add(VisaMapEvent.documentsChanged(documents.lock));
@@ -87,6 +146,12 @@ class MapApp {
 
   /// Where the map data comes from.
   final FixedVisaMapRepository repository;
+
+  /// Where the favorites are kept.
+  final MemoryFavoritesRepository favoritesStore;
+
+  /// The real bloc of the favorites.
+  late final FavoritesBloc favorites;
 
   /// The time.
   final FakeClock clock;
@@ -125,12 +190,14 @@ class MapApp {
     router = GoRouter(initialLocation: location, routes: [$mapShellRoute]);
     addTearDown(router.dispose);
     addTearDown(map.close);
+    addTearDown(favorites.close);
     await tester.pumpWidget(
       MultiBlocProvider(
         providers: [
           BlocProvider<VisaMapBloc>.value(value: map),
           BlocProvider<TravelDocumentsBloc>.value(value: documents),
           BlocProvider<SettingsBloc>.value(value: settings),
+          BlocProvider<FavoritesBloc>.value(value: favorites),
           RepositoryProvider<UrlService>.value(value: links),
         ],
         child: GlassScope(
@@ -203,6 +270,7 @@ Widget withMapData(
   return MultiBlocProvider(
     providers: [
       BlocProvider<VisaMapBloc>.value(value: bloc),
+      BlocProvider<FavoritesBloc>.value(value: noFavorites()),
       RepositoryProvider<UrlService>.value(value: links ?? MockUrlService()),
     ],
     child: child,

@@ -13,8 +13,7 @@ one is built, take it off this list; a choice worth explaining becomes an
    already knows the days.
 2. **Check a trip.** Pick dates on the page of a country: are your documents
    good for all of them, and does the allowed stay cover them?
-3. **Places you want to go.** Save a country. The plan then favours the
-   documents that open the saved ones.
+3. **The plan favours the documents that open your favorites.**
 4. **Save plans.** Star a visa, permit or passport, and keep the starred ones
    at the top of the plan. Same gesture as saving a country.
 5. **Trips.** Save a checked trip, with the days you enter and leave. It is

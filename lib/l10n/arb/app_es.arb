@@ -305,5 +305,11 @@
   "changeEffect": "Desde el {date} {status, select, home{tienes pasaporte de este país} noVisa{no necesitas visado} covered{entras con tu visado o permiso} onArrival{recibes el visado al llegar} online{tienes que solicitarlo en línea} embassy{necesitas un visado de una embajada} restricted{la entrada está restringida} other{no hay datos}}",
   "changeStay": "Desde el {date}: {stay}",
   "stayUnknown": "Duración de la estancia desconocida",
-  "fieldRequired": "Este campo es obligatorio"
+  "fieldRequired": "Este campo es obligatorio",
+  "addFavorite": "Añadir a favoritos",
+  "removeFavorite": "Quitar de favoritos",
+  "favoritesTitle": "Favoritos",
+  "allCountriesTitle": "Todos los países",
+  "favoritesErrorStorage": "No se pudieron guardar tus favoritos. Inténtalo de nuevo.",
+  "favoritesErrorCorruptedData": "No se pudieron leer tus favoritos guardados."
 }

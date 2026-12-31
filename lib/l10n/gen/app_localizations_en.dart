@@ -1486,4 +1486,24 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get fieldRequired => 'This field is required';
+
+  @override
+  String get addFavorite => 'Add to favorites';
+
+  @override
+  String get removeFavorite => 'Remove from favorites';
+
+  @override
+  String get favoritesTitle => 'Favorites';
+
+  @override
+  String get allCountriesTitle => 'All countries';
+
+  @override
+  String get favoritesErrorStorage =>
+      'Couldn\'t save your favorites. Please try again.';
+
+  @override
+  String get favoritesErrorCorruptedData =>
+      'Your saved favorites couldn\'t be read.';
 }

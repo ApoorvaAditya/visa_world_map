@@ -1930,6 +1930,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This field is required'**
   String get fieldRequired;
+
+  /// Star button on the page of a country that is not a favorite.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to favorites'**
+  String get addFavorite;
+
+  /// Star button on the page of a favorite country.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from favorites'**
+  String get removeFavorite;
+
+  /// Above the favorite countries at the top of the list of countries.
+  ///
+  /// In en, this message translates to:
+  /// **'Favorites'**
+  String get favoritesTitle;
+
+  /// Above the other countries, below the favorite ones.
+  ///
+  /// In en, this message translates to:
+  /// **'All countries'**
+  String get allCountriesTitle;
+
+  /// Shown when favorites cannot be read or written.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save your favorites. Please try again.'**
+  String get favoritesErrorStorage;
+
+  /// Shown when stored favorites are invalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Your saved favorites couldn\'t be read.'**
+  String get favoritesErrorCorruptedData;
 }
 
 class _AppLocalizationsDelegate

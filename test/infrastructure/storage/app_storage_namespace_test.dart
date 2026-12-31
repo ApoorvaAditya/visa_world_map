@@ -11,6 +11,7 @@ void main() {
       {
         AppStorageNamespace.settings: 'settings',
         AppStorageNamespace.travelDocuments: 'travel_documents',
+        AppStorageNamespace.favorites: 'favorites',
         AppStorageNamespace.offlineCache: 'offline_cache',
       },
     );
@@ -34,6 +35,7 @@ void main() {
       {
         AppStorageNamespace.settings: StorageScope.device,
         AppStorageNamespace.travelDocuments: StorageScope.device,
+        AppStorageNamespace.favorites: StorageScope.device,
         AppStorageNamespace.offlineCache: StorageScope.user,
       },
     );

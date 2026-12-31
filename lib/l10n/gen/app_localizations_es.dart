@@ -1494,4 +1494,24 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get fieldRequired => 'Este campo es obligatorio';
+
+  @override
+  String get addFavorite => 'Añadir a favoritos';
+
+  @override
+  String get removeFavorite => 'Quitar de favoritos';
+
+  @override
+  String get favoritesTitle => 'Favoritos';
+
+  @override
+  String get allCountriesTitle => 'Todos los países';
+
+  @override
+  String get favoritesErrorStorage =>
+      'No se pudieron guardar tus favoritos. Inténtalo de nuevo.';
+
+  @override
+  String get favoritesErrorCorruptedData =>
+      'No se pudieron leer tus favoritos guardados.';
 }

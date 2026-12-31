@@ -1,5 +1,6 @@
 import 'dart:math' show max;
 
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:fpdart/fpdart.dart' hide State;
 import 'package:material_ui/material_ui.dart';
@@ -8,6 +9,8 @@ import 'package:visa_world_map/design_system/drawer_scaffold.dart';
 import 'package:visa_world_map/design_system/glass.dart';
 import 'package:visa_world_map/design_system/grouped_list.dart';
 import 'package:visa_world_map/design_system/scroll_ink.dart';
+import 'package:visa_world_map/features/favorites/presentation/bloc/favorites_bloc.dart';
+import 'package:visa_world_map/features/favorites/presentation/l10n/favorites_presentation.dart';
 import 'package:visa_world_map/features/places/domain/entities/place.dart';
 import 'package:visa_world_map/features/places/domain/value_objects/place_code.dart';
 import 'package:visa_world_map/features/places/presentation/l10n/place_names.dart';
@@ -49,7 +52,10 @@ class CountryPanel extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          DrawerBar(child: _Title(place: place)),
+          DrawerBar(
+            action: place == null ? null : _FavoriteButton(place.code),
+            child: _Title(place: place),
+          ),
           Flexible(
             child: ScrollInk(
               child: ListView(
@@ -78,6 +84,39 @@ class CountryPanel extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The star of the country with [code]. Reports when it cannot be saved.
+class _FavoriteButton extends StatelessWidget {
+  const new(this.code);
+
+  final PlaceCode code;
+
+  @override
+  Widget build(BuildContext context) =>
+      BlocConsumer<FavoritesBloc, FavoritesState>(
+        listenWhen: (previous, current) => previous != current,
+        listener: (context, state) {
+          if (state case FavoritesReady(failure: Some(value: final failure))) {
+            ScaffoldMessenger.of(context)
+              ..hideCurrentSnackBar()
+              ..showSnackBar(
+                SnackBar(content: Text(failure.message(context.l10n))),
+              );
+          }
+        },
+        builder: (context, state) {
+          final isFavorite = state.inEffect.contains(code);
+          return DrawerIconButton(
+            icon: isFavorite ? AppIcons.favorited : AppIcons.favorite,
+            label: isFavorite
+                ? context.l10n.removeFavorite
+                : context.l10n.addFavorite,
+            onPressed: () =>
+                context.read<FavoritesBloc>().add(FavoritesEvent.toggled(code)),
+          );
+        },
+      );
 }
 
 class _Title extends StatelessWidget {
