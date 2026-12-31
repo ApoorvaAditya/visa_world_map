@@ -109,14 +109,24 @@ final class TileLog: @unchecked Sendable {
     _ = lock.withLock { tiles.insert(tile) }
   }
 
-  /// The tiles of `level` that are closest to `center`.
-  func around(_ center: MKMapPoint, level: Int) -> [Tile] {
+  /// The tiles of `level` that are closest to `center`, of those near
+  /// `seen`. Fewer tiles are painted sooner, and those out of sight can wait.
+  func around(_ center: MKMapPoint, level: Int, within seen: MKMapRect = .world) -> [Tile] {
     let world = MKMapSize.world.width
     func distance(_ tile: Tile) -> Double {
       let across = abs(tile.area.midX - center.x)
       return hypot(min(across, world - across), tile.area.midY - center.y)
     }
-    let candidates = lock.withLock { tiles.filter { $0.level == level } }
+    // A globe bends away from what MapKit says is in sight, so with room.
+    let near = seen.insetBy(dx: -seen.width / 2, dy: -seen.height / 2)
+    func isNear(_ tile: Tile) -> Bool {
+      guard !near.isNull, near.width < world else { return true }
+      let area = MKMapRect(
+        x: tile.area.minX, y: tile.area.minY, width: tile.area.width, height: tile.area.height)
+      // The world goes round, so the tile may be one world to either side.
+      return [-world, 0, world].contains { near.intersects(area.offsetBy(dx: $0, dy: 0)) }
+    }
+    let candidates = lock.withLock { tiles.filter { $0.level == level && isNear($0) } }
     return Array(candidates.sorted { distance($0) < distance($1) }.prefix(Self.most))
   }
 }

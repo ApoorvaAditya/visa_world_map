@@ -91,6 +91,38 @@ void main() {
       expect(find.text('visa-free, on arrival or online'), findsOneWidget);
     });
 
+    testWidgets('counts what the filter shows', (tester) async {
+      final semantics = tester.ensureSemantics();
+      final app = await open(tester, [india]);
+      final count = viewOf(app).countOf(AccessStatus.restricted);
+      final total = viewOf(app).total;
+      tester.semantics.tap(find.semantics.byLabel('Restricted, $count'));
+      await tester.pump();
+      // The words fade into the new ones; the number flips.
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(find.text('visa-free, on arrival or online'), findsOneWidget);
+      expect(find.text('in your filter'), findsOneWidget);
+      await tester.pumpAndSettle();
+      expect(viewOf(app).shownCount, count);
+      expect(
+        find.byWidgetPredicate(
+          (widget) => widget is FlapNumber && widget.text == '$count',
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('visa-free, on arrival or online'), findsNothing);
+      expect(find.text('in your filter'), findsOneWidget);
+      final share = (count / total * 100).round();
+      expect(find.text('of $total places ($share%)'), findsOneWidget);
+      expect(
+        find.bySemanticsLabel(
+          '$count of $total places, $share%, are in your filter',
+        ),
+        findsOneWidget,
+      );
+      semantics.dispose();
+    });
+
     testWidgets('says when the last passport has expired', (tester) async {
       await open(tester, [passportOf('IND', expiry: '2027-01-01')]);
       expect(

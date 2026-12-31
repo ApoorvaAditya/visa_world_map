@@ -232,6 +232,22 @@
       }
     }
   },
+  "headlineFiltered": "{count} of {total} places, {share}, are in your filter",
+  "@headlineFiltered": {
+    "description": "Like headlineReachable, while the filter is on: how many places it lets through. For screen readers.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "share": {
+        "type": "double",
+        "format": "percentPattern"
+      }
+    }
+  },
   "number": "{value}",
   "@number": {
     "description": "A number on its own, such as how many places there are.",
@@ -258,6 +274,10 @@
   "headlineReachableCaption": "visa-free, on arrival or online",
   "@headlineReachableCaption": {
     "description": "Below headlineTotal, next to the number of places you can enter in one of these ways."
+  },
+  "headlineFilteredCaption": "in your filter",
+  "@headlineFilteredCaption": {
+    "description": "Below headlineTotal while the filter is on, next to the number of places it lets through."
   },
   "headlineWelcome": "See where your passport takes you",
   "@headlineWelcome": {

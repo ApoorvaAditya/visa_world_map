@@ -54,6 +54,7 @@ class MapPage extends HookWidget {
     shown.value = scene.getOrElse(() => shown.value);
     final height = useValueNotifier(SheetHeight.half);
     final covered = useValueNotifier<double?>(null);
+    final top = useValueNotifier<double?>(null);
     final preview = useValueNotifier<Option<CalendarDate>>(const None());
     final wantsFilter = useValueNotifier(true);
     useOnAppLifecycleStateChange((_, state) {
@@ -114,6 +115,7 @@ class MapPage extends HookWidget {
                       child: DrawerHeights(
                         notifier: height,
                         covered: covered,
+                        top: top,
                         child: drawers,
                       ),
                     ),
@@ -122,6 +124,7 @@ class MapPage extends HookWidget {
                         listenable: Listenable.merge([
                           height,
                           covered,
+                          top,
                           wantsFilter,
                         ]),
                         builder: (context, _) => _FloatingFilter(
@@ -130,6 +133,7 @@ class MapPage extends HookWidget {
                               wantsFilter.value &&
                               height.value != SheetHeight.full,
                           covered: covered.value,
+                          top: top.value,
                         ),
                       ),
                   ],
@@ -143,9 +147,15 @@ class MapPage extends HookWidget {
   }
 }
 
-/// The [StatusFilter] just above the drawer.
+/// The [StatusFilter] just above the drawer. It rises with the drawer and
+/// fades as it goes, so that it is gone before the drawer is full.
 class _FloatingFilter extends StatelessWidget {
-  const new({required this.view, required this.isShown, required this.covered});
+  const new({
+    required this.view,
+    required this.isShown,
+    required this.covered,
+    required this.top,
+  });
 
   final MapView view;
 
@@ -155,27 +165,50 @@ class _FloatingFilter extends StatelessWidget {
   /// How much of the map the drawer covers. `null` until there is one.
   final double? covered;
 
+  /// Where the top of the drawer is right now. `null` until it says.
+  final double? top;
+
+  /// Part of the way from half to full after which it is out of sight.
+  // not-a-token: a part of the drawer's rise, not a size
+  static const double _goneAt = 0.6;
+
   @override
   Widget build(BuildContext context) {
     final isAside = drawersStandAside(context);
-    final bottom = isAside
-        ? MediaQuery.paddingOf(context).bottom + context.spacing.md
-        : (covered ??
-                  MediaQuery.sizeOf(context).height * GlassSheet.halfFraction) +
-              context.spacing.sm;
+    final screen = MediaQuery.sizeOf(context).height;
+    final half = covered ?? screen * GlassSheet.halfFraction;
+    final edge = isAside ? null : top ?? half;
+    final bottom = switch (edge) {
+      null => MediaQuery.paddingOf(context).bottom + context.spacing.md,
+      final edge => edge + context.spacing.sm,
+    };
+    // How far the drawer is on its way from half to full.
+    final rise = switch (edge) {
+      final edge? when edge > half =>
+        ((edge - half) / (screen * GlassSheet.fullFraction - half)).clamp(
+          0.0,
+          1.0,
+        ),
+      _ => 0.0,
+    };
+    final followed = (1 - rise / _goneAt).clamp(0.0, 1.0);
+    final isInSight = isShown && followed > 0;
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
     return PositionedDirectional(
       start: isAside ? context.layout.sheetAsideWidth : 0,
       end: 0,
       bottom: bottom,
       child: IgnorePointer(
-        ignoring: !isShown,
-        child: AnimatedOpacity(
-          opacity: isShown ? 1 : 0,
-          duration: reduceMotion ? Duration.zero : context.mapTokens.fade,
-          child: ExcludeSemantics(
-            excluding: !isShown,
-            child: StatusFilter(view: view),
+        ignoring: !isInSight,
+        child: Opacity(
+          opacity: followed,
+          child: AnimatedOpacity(
+            opacity: isShown ? 1 : 0,
+            duration: reduceMotion ? Duration.zero : context.mapTokens.fade,
+            child: ExcludeSemantics(
+              excluding: !isInSight,
+              child: StatusFilter(view: view),
+            ),
           ),
         ),
       ),

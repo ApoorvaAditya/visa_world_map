@@ -45,6 +45,14 @@ final class GlobeView: PlatformView {
   private var waiting: Look?
   private var isPreparing = false
 
+  #if os(iOS)
+    /// The old colours, fading out over the new ones.
+    private var fading: UIView?
+
+    /// How long the old colours take to fade out.
+    private static let fade = 0.25
+  #endif
+
   init(id: Int64, arguments: Any?, messenger: FlutterBinaryMessenger) {
     let arguments = arguments as? [String: Any] ?? [:]
     channel = FlutterMethodChannel(name: "\(Self.type)/\(id)", binaryMessenger: messenger)
@@ -100,11 +108,13 @@ final class GlobeView: PlatformView {
     guard look != shown?.look else { return }
     isPreparing = true
     let overlay = LandOverlay(land: land, look: look, tiles: tiles)
-    let inSight = tiles.around(MKMapPoint(map.camera.centerCoordinate), level: level)
+    let inSight = tiles.around(
+      MKMapPoint(map.camera.centerCoordinate), level: level, within: map.visibleMapRect)
     let scale = pixelsPerPoint
     DispatchQueue.global(qos: .userInteractive).async {
       overlay.prepare(inSight, scale: scale)
       DispatchQueue.main.async { [weak self] in
+        self?.fadeOut()
         self?.show(overlay)
         self?.isPreparing = false
         self?.paintWaiting()
@@ -116,6 +126,38 @@ final class GlobeView: PlatformView {
     map.addOverlay(overlay, level: .aboveRoads)
     if let shown { map.removeOverlay(shown) }
     shown = overlay
+  }
+
+  /// Lays a picture of the map as it is over it, and fades that out, so that
+  /// new colours fade in instead of appearing all at once.
+  private func fadeOut() {
+    #if os(iOS)
+      fading?.removeFromSuperview()
+      fading = nil
+      guard !UIAccessibility.isReduceMotionEnabled, window != nil,
+        let picture = snapshotView(afterScreenUpdates: false)
+      else { return }
+      picture.isUserInteractionEnabled = false
+      picture.frame = bounds
+      addSubview(picture)
+      fading = picture
+      UIView.animate(
+        withDuration: Self.fade, delay: 0, options: [.curveEaseOut, .allowUserInteraction],
+        animations: { picture.alpha = 0 },
+        completion: { [weak self] _ in
+          picture.removeFromSuperview()
+          if self?.fading === picture { self?.fading = nil }
+        })
+    #endif
+  }
+
+  /// The picture no longer matches the map once it moves.
+  private func stopFading() {
+    #if os(iOS)
+      fading?.layer.removeAllAnimations()
+      fading?.removeFromSuperview()
+      fading = nil
+    #endif
   }
 
   private var pixelsPerPoint: Double {
@@ -362,6 +404,10 @@ final class GlobeView: PlatformView {
 extension GlobeView: MKMapViewDelegate {
   func mapView(_ mapView: MKMapView, rendererFor overlay: MKOverlay) -> MKOverlayRenderer {
     LandRenderer(overlay: overlay)
+  }
+
+  func mapView(_ mapView: MKMapView, regionWillChangeAnimated animated: Bool) {
+    stopFading()
   }
 
   func mapView(_ mapView: MKMapView, regionDidChangeAnimated animated: Bool) {

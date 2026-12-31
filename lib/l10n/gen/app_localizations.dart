@@ -425,6 +425,12 @@ abstract class AppLocalizations {
   /// **'{count} of {total} places, {share}, are visa-free, on arrival or online'**
   String headlineReachable(int count, int total, double share);
 
+  /// Like headlineReachable, while the filter is on: how many places it lets through. For screen readers.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} of {total} places, {share}, are in your filter'**
+  String headlineFiltered(int count, int total, double share);
+
   /// A number on its own, such as how many places there are.
   ///
   /// In en, this message translates to:
@@ -442,6 +448,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'visa-free, on arrival or online'**
   String get headlineReachableCaption;
+
+  /// Below headlineTotal while the filter is on, next to the number of places it lets through.
+  ///
+  /// In en, this message translates to:
+  /// **'in your filter'**
+  String get headlineFilteredCaption;
 
   /// Headline before the user has added a passport.
   ///

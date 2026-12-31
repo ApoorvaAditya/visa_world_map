@@ -239,13 +239,18 @@ class _Headline extends StatelessWidget {
         ),
       );
     }
+    final isFiltered = view.filter.isNotEmpty;
+    final count = view.shownCount;
+    final share = view.shownShare;
+    final total = l10n.headlineTotal(view.total, share);
+    final caption = isFiltered
+        ? l10n.headlineFilteredCaption
+        : l10n.headlineReachableCaption;
     return Semantics(
       header: true,
-      label: l10n.headlineReachable(
-        view.reachable,
-        view.total,
-        view.reachableShare,
-      ),
+      label: isFiltered
+          ? l10n.headlineFiltered(count, view.total, share)
+          : l10n.headlineReachable(count, view.total, share),
       excludeSemantics: true,
       child: Flex(
         direction: context.hasLargeText ? Axis.vertical : Axis.horizontal,
@@ -255,24 +260,27 @@ class _Headline extends StatelessWidget {
             : CrossAxisAlignment.center,
         spacing: context.hasLargeText ? 0 : context.spacing.md,
         children: [
-          FlapNumber(
-            l10n.number(view.reachable),
-            style: context.textTheme.displaySmall,
-          ),
+          FlapNumber(l10n.number(count), style: context.textTheme.displaySmall),
           Flexible(
             // Each on a line of its own, so that neither ever breaks
             // elsewhere.
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  l10n.headlineTotal(view.total, view.reachableShare),
-                  style: context.textTheme.titleMedium,
+                _Fading(
+                  Text(
+                    total,
+                    key: ValueKey(total),
+                    style: context.textTheme.titleMedium,
+                  ),
                 ),
-                Text(
-                  l10n.headlineReachableCaption,
-                  style: context.textTheme.titleMedium?.copyWith(
-                    color: context.colorScheme.onSurfaceVariant,
+                _Fading(
+                  Text(
+                    caption,
+                    key: ValueKey(caption),
+                    style: context.textTheme.titleMedium?.copyWith(
+                      color: context.colorScheme.onSurfaceVariant,
+                    ),
                   ),
                 ),
               ],
@@ -282,4 +290,24 @@ class _Headline extends StatelessWidget {
       ),
     );
   }
+}
+
+/// A line that fades into its next words.
+class _Fading extends StatelessWidget {
+  const new(this.child);
+
+  /// Keyed by its words.
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => AnimatedSwitcher(
+    duration: MediaQuery.disableAnimationsOf(context)
+        ? Duration.zero
+        : context.mapTokens.fade,
+    layoutBuilder: (current, previous) => Stack(
+      alignment: AlignmentDirectional.centerStart,
+      children: [...previous, ?current],
+    ),
+    child: child,
+  );
 }

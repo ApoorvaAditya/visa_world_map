@@ -58,6 +58,8 @@
   "number": "{value}",
   "headlineTotal": "de {total} lugares ({share})",
   "headlineReachableCaption": "sin visado, a la llegada o en línea",
+  "headlineFiltered": "{count} de {total} lugares, {share}, están en tu filtro",
+  "headlineFilteredCaption": "en tu filtro",
   "headlineWelcome": "Descubre adónde te lleva tu pasaporte",
   "headlineNoRules": "Aún no hay reglas de visado para tu pasaporte",
   "addPassportButton": "Añade tu pasaporte",
