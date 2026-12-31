@@ -58,6 +58,7 @@ abstract class TravelDocumentModel with _$TravelDocumentModel {
     kind: switch (document) {
       Passport() => 'passport',
       Visa() => 'visa',
+      TransitVisa() => 'transit_visa',
       ResidencePermit() || PermanentResidence() => 'residence_permit',
     },
     issuer: document.issuer.value,
@@ -66,12 +67,15 @@ abstract class TravelDocumentModel with _$TravelDocumentModel {
     entries: switch (document) {
       Visa(entries: VisaEntries.single) => 'single',
       Visa(entries: VisaEntries.multiple) => 'multiple',
-      Passport() || ResidencePermit() || PermanentResidence() => null,
+      Passport() ||
+      TransitVisa() ||
+      ResidencePermit() ||
+      PermanentResidence() => null,
     },
     duration: switch (document) {
       ResidencePermit() => 'temporary',
       PermanentResidence() => 'permanent',
-      Passport() || Visa() => null,
+      Passport() || Visa() || TransitVisa() => null,
     },
   );
 
@@ -110,6 +114,13 @@ abstract class TravelDocumentModel with _$TravelDocumentModel {
           issuer: issuer,
           validity: validity(),
           entries: VisaEntries.multiple,
+        ),
+      ),
+      ('transit_visa', _, _) => Some(
+        TravelDocument.transitVisa(
+          id: id,
+          issuer: issuer,
+          validity: validity(),
         ),
       ),
       ('residence_permit', _, 'temporary') => Some(

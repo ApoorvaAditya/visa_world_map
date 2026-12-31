@@ -131,7 +131,7 @@ void main() {
   testWidgets('adds a visa with an expiry date and one entry', (tester) async {
     final app = await open(tester, '/documents/new');
     await pick(tester, 'usa', 'United States');
-    await tester.tap(find.text('Single entry'));
+    await tester.tap(find.text('Single'));
     await pickDates(tester);
     expect(find.text('Jan 28, 2027'), findsOneWidget);
 
@@ -147,6 +147,82 @@ void main() {
       ),
     );
   });
+
+  const hint =
+      'For changing planes or passing through. It opens no country on the map.';
+
+  testWidgets('adds a transit visa, and says what it is for', (tester) async {
+    final app = await open(tester, '/documents/new');
+    await pick(tester, 'usa', 'United States');
+    expect(find.text(hint), findsNothing);
+    await tap(tester, 'Transit');
+    expect(find.text(hint), findsOneWidget);
+    await pickDates(tester);
+    await tap(tester, 'Save');
+
+    final saved = savedBy(app);
+    expect(
+      saved,
+      TravelDocument.transitVisa(
+        id: saved.id,
+        issuer: placeOf('USA'),
+        validity: validityOf(issued: '2027-01-01', expiry: '2027-01-28'),
+      ),
+    );
+  });
+
+  for (final (choice, matcher) in <(String?, Matcher)>[
+    (null, isA<TransitVisa>()),
+    ('Single', isA<Visa>()),
+    ('Multiple', isA<Visa>()),
+  ]) {
+    testWidgets('opens a transit visa as one, saved as ${choice ?? 'it is'}', (
+      tester,
+    ) async {
+      final visa = transitVisaOf('CHN', expiry: '2027-03-14');
+      final app = await open(
+        tester,
+        '/documents/edit/${visa.id.value}',
+        documents: [visa],
+      );
+      expect(find.text(hint), findsOneWidget);
+      if (choice != null) await tap(tester, choice);
+      await tap(tester, 'Save');
+
+      final saved = savedBy(app);
+      expect(saved, matcher);
+      expect(saved.id, visa.id);
+    });
+  }
+
+  for (final locale in const [Locale('en'), Locale('es')]) {
+    for (final platform in [TargetPlatform.android, TargetPlatform.iOS]) {
+      testWidgets(
+        'the three choices fit a phone at 2x text, $locale, ${platform.name}',
+        (tester) async {
+          final visa = transitVisaOf('CHN');
+          final app = MapApp(right(data), documents: [visa]);
+          await app.pump(
+            tester,
+            location: '/documents/edit/${visa.id.value}',
+            locale: locale,
+            textScale: 2,
+            theme: ThemeData(platform: platform),
+          );
+          // Native controls start timers.
+          await tester.pump(const Duration(seconds: 1));
+          await tester.pumpAndSettle();
+          expect(
+            find.textContaining(
+              locale.languageCode == 'en' ? 'changing planes' : 'escala',
+            ),
+            findsOneWidget,
+          );
+          expect(tester.takeException(), isNull);
+        },
+      );
+    }
+  }
 
   testWidgets('adds permanent residence', (tester) async {
     final app = await open(tester, '/documents/new');

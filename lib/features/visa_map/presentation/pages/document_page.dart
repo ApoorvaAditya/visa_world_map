@@ -6,6 +6,7 @@ import 'package:visa_world_map/design_system/app_icon.dart';
 import 'package:visa_world_map/design_system/drawer_scaffold.dart';
 import 'package:visa_world_map/features/places/presentation/l10n/place_names.dart';
 import 'package:visa_world_map/features/places/presentation/widgets/place_flag.dart';
+import 'package:visa_world_map/features/travel_documents/domain/entities/travel_document.dart';
 import 'package:visa_world_map/features/visa_map/domain/entities/map_view.dart';
 import 'package:visa_world_map/features/visa_map/domain/entities/timeline_entry.dart';
 import 'package:visa_world_map/features/visa_map/domain/services/document_impact.dart';
@@ -80,20 +81,22 @@ class _Content extends HookWidget {
             l10n.expiredOn(date.label(l10n))
           else
             l10n.validUntil(date.label(l10n)),
-        ...switch (impact) {
-          ImpactOnEverything(:final changes) => [
+        ...switch ((document, impact)) {
+          // It never changes anything, so say why, not that nothing does.
+          (TransitVisa(), _) => [l10n.transitVisaHint],
+          (_, ImpactOnEverything(:final changes)) => [
             l10n.impactEverything,
             // Only its own country: the app has no rules for it.
             if (changes.length <= 1) l10n.passportNoData,
           ],
-          ImpactOnPlaces(:final changes) when changes.isEmpty => [
+          (_, ImpactOnPlaces(:final changes)) when changes.isEmpty => [
             l10n.impactNone,
           ],
-          ImpactOnPlaces() => const <String>[],
-          ImpactInPast(:final changes) when changes.isEmpty => [
+          (_, ImpactOnPlaces()) => const <String>[],
+          (_, ImpactInPast(:final changes)) when changes.isEmpty => [
             l10n.impactPastNone,
           ],
-          ImpactInPast(:final day) => [l10n.impactPast(day.label(l10n))],
+          (_, ImpactInPast(:final day)) => [l10n.impactPast(day.label(l10n))],
         },
       ],
       sections: switch (impact) {

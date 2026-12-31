@@ -99,6 +99,9 @@ class DocumentFormPage extends StatelessWidget {
   };
 }
 
+/// What a visa is good for. A transit visa is a document of its own kind.
+enum _VisaChoice { single, multiple, transit }
+
 /// Whether a residence permit has to be renewed.
 enum _PermitDuration { temporary, permanent }
 
@@ -120,7 +123,7 @@ class _Form extends HookWidget {
         (kind) => kind,
         (document) => switch (document) {
           Passport() => DocumentKind.passport,
-          Visa() => DocumentKind.visa,
+          Visa() || TransitVisa() => DocumentKind.visa,
           ResidencePermit() || PermanentResidence() => DocumentKind.permit,
         },
       ),
@@ -128,9 +131,10 @@ class _Form extends HookWidget {
     final issuer = useState<PlaceCode?>(old?.issuer);
     final issued = useState(Option.fromNullable(old?.issued));
     final expiry = useState(old?.expiry ?? const None());
-    final entries = useState(switch (old) {
-      Visa(:final entries) => entries,
-      _ => VisaEntries.multiple,
+    final visa = useState(switch (old) {
+      Visa(entries: VisaEntries.single) => _VisaChoice.single,
+      TransitVisa() => _VisaChoice.transit,
+      _ => _VisaChoice.multiple,
     });
     final duration = useState(switch (old) {
       PermanentResidence() => _PermitDuration.permanent,
@@ -162,12 +166,25 @@ class _Form extends HookWidget {
           issuer: from,
           validity: validity(),
         ),
-        DocumentKind.visa => TravelDocument.visa(
-          id: id,
-          issuer: from,
-          validity: validity(),
-          entries: entries.value,
-        ),
+        DocumentKind.visa => switch (visa.value) {
+          _VisaChoice.single => TravelDocument.visa(
+            id: id,
+            issuer: from,
+            validity: validity(),
+            entries: VisaEntries.single,
+          ),
+          _VisaChoice.multiple => TravelDocument.visa(
+            id: id,
+            issuer: from,
+            validity: validity(),
+            entries: VisaEntries.multiple,
+          ),
+          _VisaChoice.transit => TravelDocument.transitVisa(
+            id: id,
+            issuer: from,
+            validity: validity(),
+          ),
+        },
         DocumentKind.permit => switch (duration.value) {
           _PermitDuration.temporary => TravelDocument.residencePermit(
             id: id,
@@ -270,12 +287,34 @@ class _Form extends HookWidget {
               DocumentKind.passport => const SizedBox(width: double.infinity),
               DocumentKind.visa => _Labelled(
                 label: l10n.fieldEntries,
-                child: AdaptiveSegmentedControl<VisaEntries>(
-                  values: VisaEntries.values,
-                  selected: entries.value,
-                  semanticLabel: l10n.fieldEntries,
-                  labelOf: (value) => value.label(l10n),
-                  onChanged: (value) => entries.value = value,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: context.spacing.sm,
+                  children: [
+                    AdaptiveSegmentedControl<_VisaChoice>(
+                      values: _VisaChoice.values,
+                      selected: visa.value,
+                      semanticLabel: l10n.fieldEntries,
+                      labelOf: (value) => switch (value) {
+                        _VisaChoice.single => l10n.visaChoiceSingle,
+                        _VisaChoice.multiple => l10n.visaChoiceMultiple,
+                        _VisaChoice.transit => l10n.visaChoiceTransit,
+                      },
+                      onChanged: (value) => visa.value = value,
+                    ),
+                    if (visa.value == _VisaChoice.transit)
+                      Padding(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: context.spacing.md,
+                        ),
+                        child: Text(
+                          l10n.transitVisaHint,
+                          style: context.textTheme.bodySmall?.copyWith(
+                            color: context.colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ),
+                  ],
                 ),
               ),
               DocumentKind.permit => _Labelled(

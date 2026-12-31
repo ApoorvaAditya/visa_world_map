@@ -173,6 +173,33 @@ void main() {
       expect(issuers(documents.reversed), ['IND', 'GBR', 'USA', 'USA', 'CAN']);
     });
 
+    test('lists transit visas after visas and permits', () {
+      final documents = [
+        transitVisaOf('CHN', expiry: '2040-01-01'),
+        permanentPermitOf('CAN'),
+        passportOf('IND'),
+      ];
+      expect(documents.inOrder.map((document) => document.issuer.value), [
+        'IND',
+        'CAN',
+        'CHN',
+      ]);
+    });
+
+    test('a transit visa lasts like a visa, but lets you into no country', () {
+      final visa = transitVisaOf(
+        'CHN',
+        issued: '2027-03-01',
+        expiry: '2027-03-14',
+      );
+      expect(visa, isNot(isA<EntryDocument>()));
+      expect(visa.issued, dateOf('2027-03-01'));
+      expect(visa.expiry, Some(dateOf('2027-03-14')));
+      expect(visa.isValidOn(dateOf('2027-02-28')), isFalse);
+      expect(visa.isValidOn(dateOf('2027-03-14')), isTrue);
+      expect(visa.hasExpiredOn(dateOf('2027-03-15')), isTrue);
+    });
+
     test('counts from the day it was issued', () {
       final visa = visaOf('USA', issued: '2027-03-01', expiry: '2027-03-14');
       expect(visa.isValidOn(dateOf('2027-02-28')), isFalse);

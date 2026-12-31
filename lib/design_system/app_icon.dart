@@ -142,6 +142,14 @@ abstract final class AppIcons {
   );
 
   /// Somebody.
+  /// Passing through: changing planes.
+  static const AppIcon transit = AppIcon._(
+    material: Icons.swap_horiz,
+    cupertino: CupertinoIcons.arrow_right_arrow_left,
+    sfSymbol: 'arrow.left.arrow.right',
+  );
+
+  /// A person.
   static const AppIcon person = AppIcon._(
     material: Icons.person,
     cupertino: CupertinoIcons.person_fill,

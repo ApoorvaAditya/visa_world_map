@@ -169,6 +169,7 @@ extension on TravelDocument {
   double? shareLeftOn(CalendarDate today) => switch (this) {
     Passport(:final validity) ||
     Visa(:final validity) ||
+    TransitVisa(:final validity) ||
     ResidencePermit(:final validity) => validity.shareLeftOn(today),
     PermanentResidence() => null,
   };
@@ -305,7 +306,10 @@ class DocumentCard extends StatelessWidget {
     // Only a passport can lack rules.
     final hasRules = switch (document) {
       Passport() => catalog.passports.containsKey(document.issuer),
-      Visa() || ResidencePermit() || PermanentResidence() => true,
+      Visa() ||
+      TransitVisa() ||
+      ResidencePermit() ||
+      PermanentResidence() => true,
     };
     final small = context.textTheme.bodyMedium?.copyWith(
       fontFeatures: const [FontFeature.tabularFigures()],
@@ -351,7 +355,10 @@ class DocumentCard extends StatelessWidget {
               ),
             ),
             if (!hasExpired)
-              if ([?document.detail(l10n), if (!hasRules) l10n.passportNoData]
+              if ([
+                    ?document.cardDetail(l10n),
+                    if (!hasRules) l10n.passportNoData,
+                  ]
                   case final details when details.isNotEmpty)
                 Text(
                   details.join(', '),

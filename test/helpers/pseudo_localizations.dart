@@ -373,6 +373,10 @@ class PseudoAppLocalizations extends AppLocalizationsEn {
       pseudoLocalize(super.documentVisa(country));
 
   @override
+  String documentTransitVisa(String country) =>
+      pseudoLocalize(super.documentTransitVisa(country));
+
+  @override
   String documentPermit(String country) =>
       pseudoLocalize(super.documentPermit(country));
 
@@ -381,6 +385,9 @@ class PseudoAppLocalizations extends AppLocalizationsEn {
 
   @override
   String get kindVisa => pseudoLocalize(super.kindVisa);
+
+  @override
+  String get kindTransitVisa => pseudoLocalize(super.kindTransitVisa);
 
   @override
   String get kindPermit => pseudoLocalize(super.kindPermit);
@@ -393,6 +400,18 @@ class PseudoAppLocalizations extends AppLocalizationsEn {
 
   @override
   String get entriesMultiple => pseudoLocalize(super.entriesMultiple);
+
+  @override
+  String get visaChoiceSingle => pseudoLocalize(super.visaChoiceSingle);
+
+  @override
+  String get visaChoiceMultiple => pseudoLocalize(super.visaChoiceMultiple);
+
+  @override
+  String get visaChoiceTransit => pseudoLocalize(super.visaChoiceTransit);
+
+  @override
+  String get transitVisaHint => pseudoLocalize(super.transitVisaHint);
 
   @override
   String get permitTemporary => pseudoLocalize(super.permitTemporary);

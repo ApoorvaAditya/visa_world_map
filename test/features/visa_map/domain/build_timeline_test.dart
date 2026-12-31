@@ -271,6 +271,29 @@ void main() {
     expect(entry.placeChanges, isEmpty);
   });
 
+  test('a transit visa begins and ends without changing a place', () {
+    final visa = transitVisaOf('USA', expiry: '2027-03-14');
+    final entry = timeline([india, visa]).single;
+
+    expect(entry, isA<NothingChanged>());
+    expect(entry.date, dateOf('2027-03-15'));
+    expect(entry.reasons, [TimelineCause.expired(visa)]);
+  });
+
+  test('a transit visa does not explain what a visa changes', () {
+    final visa = visaOf('USA', expiry: '2027-03-14');
+    final transit = transitVisaOf('USA', expiry: '2027-03-14');
+    final entry = ending(timeline([india, transit, visa]));
+
+    expect(entry.placeChanges, isNotEmpty);
+    for (final change in entry.placeChanges) {
+      expect(
+        entry.reasonFor(change),
+        isNot(Some(TimelineCause.expired(transit))),
+      );
+    }
+  });
+
   group('the past', () {
     test('has what was issued and what expired, oldest first', () {
       final visa = visaOf('USA', issued: '2024-05-01', expiry: '2026-04-30');

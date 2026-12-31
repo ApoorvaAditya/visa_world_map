@@ -34,6 +34,7 @@ void main() {
     visaOf('GBR', entries: VisaEntries.single),
     permitOf('FRA', expiry: '2028-06-30'),
     permanentPermitOf('CAN'),
+    transitVisaOf('CHN', expiry: '2027-03-14'),
   ];
 
   test('nothing stored is no documents', () async {
@@ -99,6 +100,7 @@ void main() {
           expiry: null,
           duration: 'permanent',
         ),
+        entry(documents[6], 'transit_visa', 'CHN', expiry: '2027-03-14'),
       ],
     });
   });

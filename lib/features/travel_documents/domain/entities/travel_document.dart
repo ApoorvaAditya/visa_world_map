@@ -40,6 +40,17 @@ sealed class TravelDocument with _$TravelDocument {
     required VisaEntries entries,
   }) = Visa;
 
+  /// A transit visa of [issuer]: you may change planes or pass through, and
+  /// nothing else.
+  ///
+  /// It is not an [EntryDocument], so by its type it opens no place, unlocks
+  /// no perk and covers no other country.
+  const factory transitVisa({
+    required UniqueId id,
+    required PlaceCode issuer,
+    required Validity validity,
+  }) = TransitVisa;
+
   /// Permission to live in [issuer] for some time.
   @Implements<EntryDocument>()
   const factory residencePermit({
@@ -63,6 +74,7 @@ sealed class TravelDocument with _$TravelDocument {
   CalendarDate get issued => switch (this) {
     Passport(:final validity) ||
     Visa(:final validity) ||
+    TransitVisa(:final validity) ||
     ResidencePermit(:final validity) => validity.issued,
     PermanentResidence(:final since) => since,
   };
@@ -71,6 +83,7 @@ sealed class TravelDocument with _$TravelDocument {
   Option<CalendarDate> get expiry => switch (this) {
     Passport(:final validity) ||
     Visa(:final validity) ||
+    TransitVisa(:final validity) ||
     ResidencePermit(:final validity) => Some(validity.expiry),
     PermanentResidence() => const None(),
   };
@@ -88,19 +101,21 @@ sealed class TravelDocument with _$TravelDocument {
   bool isValidOn(CalendarDate date) => switch (this) {
     Passport(:final validity) ||
     Visa(:final validity) ||
+    TransitVisa(:final validity) ||
     ResidencePermit(:final validity) => validity.includes(date),
     PermanentResidence() => hasBegunOn(date),
   };
 }
 
 /// A [Visa], a [ResidencePermit] or [PermanentResidence]: what lets you into a
-/// country that is not your own. A [Passport] is not one.
+/// country that is not your own. A [Passport] is not one, and neither is a
+/// [TransitVisa].
 sealed class EntryDocument implements TravelDocument;
 
 /// How a list of documents is shown.
 extension DocumentOrder on Iterable<TravelDocument> {
-  /// Passports first, then the other documents. In both groups those that last
-  /// longest come first, and those that do not end at the end.
+  /// Passports first, then visas and permits, then transit visas. In each group
+  /// those that last longest come first, and those that do not end at the end.
   List<TravelDocument> get inOrder => toList().sortBy(
     Order.from<TravelDocument>((a, b) {
       final byKind = _rank(a) - _rank(b);
@@ -118,5 +133,6 @@ extension DocumentOrder on Iterable<TravelDocument> {
   static int _rank(TravelDocument document) => switch (document) {
     Passport() => 0,
     Visa() || ResidencePermit() || PermanentResidence() => 1,
+    TransitVisa() => 2,
   };
 }

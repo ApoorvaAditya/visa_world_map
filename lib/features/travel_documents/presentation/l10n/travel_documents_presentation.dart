@@ -70,15 +70,27 @@ extension TravelDocumentPresentation on TravelDocument {
   String kind(AppLocalizations l10n) => switch (this) {
     Passport() => l10n.kindPassport,
     Visa() => l10n.kindVisa,
+    TransitVisa() => l10n.kindTransitVisa,
     ResidencePermit() || PermanentResidence() => l10n.kindPermit,
   };
 
-  /// What makes it different from others of its kind. `null` for a passport.
+  /// What makes it different from others of its kind. `null` for a passport
+  /// and a transit visa.
   String? detail(AppLocalizations l10n) => switch (this) {
-    Passport() => null,
+    Passport() || TransitVisa() => null,
     Visa(:final entries) => entries.label(l10n),
     ResidencePermit() => l10n.permitTemporary,
     PermanentResidence() => l10n.permitPermanent,
+  };
+
+  /// What a card says below the country: the [detail], or for a transit visa
+  /// its [kind], as its stamp looks much like that of a visa.
+  String? cardDetail(AppLocalizations l10n) => switch (this) {
+    TransitVisa() => kind(l10n),
+    Passport() ||
+    Visa() ||
+    ResidencePermit() ||
+    PermanentResidence() => detail(l10n),
   };
 
   /// Its name inside a sentence.
@@ -87,6 +99,7 @@ extension TravelDocumentPresentation on TravelDocument {
     return switch (this) {
       Passport() => l10n.documentPassport(country),
       Visa() => l10n.documentVisa(country),
+      TransitVisa() => l10n.documentTransitVisa(country),
       ResidencePermit() || PermanentResidence() => l10n.documentPermit(country),
     };
   }
