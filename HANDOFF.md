@@ -35,6 +35,10 @@ Flutter-drawn Apple look, and Android, Windows and Linux use Material.
   own: the scrubber previews a day on the globe and uses the filter over it,
   and a `DrawerKind.page` would cover both.
 
+- **Contracts (Dec 31):** pur 0.20.0 checks `@ensures` rules on
+  `AccessStatus` and `PeriodUnit` in the `contracts` CI job. Advisory: it
+  only warns and never fails (ADR 0030, `tool/check_contracts.sh`).
+
 ## Local checks (what CI runs)
 
 ```sh

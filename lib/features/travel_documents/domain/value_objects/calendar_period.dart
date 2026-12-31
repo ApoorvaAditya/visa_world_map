@@ -16,7 +16,19 @@ enum PeriodUnit {
   months,
 
   /// Calendar years.
-  years,
+  years;
+
+  /// About how many days one of this unit lasts. Each unit is longer than
+  /// the one before it, so comparing stays by days keeps their order.
+  ///
+  /// @increasing
+  /// @ensures result >= 1
+  int get approximateDays => switch (this) {
+    .days => 1,
+    .weeks => 7,
+    .months => 30,
+    .years => 365,
+  };
 }
 
 /// A length of time on the calendar, such as 30 days or 6 months.
@@ -51,10 +63,5 @@ abstract class CalendarPeriod with _$CalendarPeriod {
 
   /// Rough length, to compare two periods.
   // `this.`: a bare `unit` is fpdart's.
-  int get approximateDays => switch (this.unit) {
-    PeriodUnit.days => count,
-    PeriodUnit.weeks => count * 7,
-    PeriodUnit.months => count * 30,
-    PeriodUnit.years => count * 365,
-  };
+  int get approximateDays => count * this.unit.approximateDays;
 }

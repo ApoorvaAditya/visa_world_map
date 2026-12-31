@@ -1236,6 +1236,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.7.0"
+  pur:
+    dependency: "direct dev"
+    description:
+      name: pur
+      sha256: b4c41eee0f75cd34c44223ea3bdcd830e678ac0d738dbd3225c9aa37e754544d
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.20.0"
   recase:
     dependency: transitive
     description:
@@ -1329,6 +1337,14 @@ packages:
     description: flutter
     source: sdk
     version: "0.0.0"
+  smtlib:
+    dependency: transitive
+    description:
+      name: smtlib
+      sha256: "4682699660005a0730d0ba129cfa5f953e258254342f8f0a59233e41ef3dc1eb"
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.1.0"
   source_gen:
     dependency: transitive
     description:
