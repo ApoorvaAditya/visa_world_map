@@ -310,34 +310,16 @@ class _Form extends HookWidget {
               DocumentKind.passport => const SizedBox(width: double.infinity),
               DocumentKind.visa => _Labelled(
                 label: l10n.fieldEntries,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: context.spacing.sm,
-                  children: [
-                    AdaptiveSegmentedControl<_VisaChoice>(
-                      values: _VisaChoice.values,
-                      selected: visa.value,
-                      semanticLabel: l10n.fieldEntries,
-                      labelOf: (value) => switch (value) {
-                        _VisaChoice.single => l10n.visaChoiceSingle,
-                        _VisaChoice.multiple => l10n.visaChoiceMultiple,
-                        _VisaChoice.transit => l10n.visaChoiceTransit,
-                      },
-                      onChanged: (value) => visa.value = value,
-                    ),
-                    if (visa.value == _VisaChoice.transit)
-                      Padding(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: context.spacing.md,
-                        ),
-                        child: Text(
-                          l10n.transitVisaHint,
-                          style: context.textTheme.bodySmall?.copyWith(
-                            color: context.colorScheme.onSurfaceVariant,
-                          ),
-                        ),
-                      ),
-                  ],
+                child: AdaptiveSegmentedControl<_VisaChoice>(
+                  values: _VisaChoice.values,
+                  selected: visa.value,
+                  semanticLabel: l10n.fieldEntries,
+                  labelOf: (value) => switch (value) {
+                    _VisaChoice.single => l10n.visaChoiceSingle,
+                    _VisaChoice.multiple => l10n.visaChoiceMultiple,
+                    _VisaChoice.transit => l10n.visaChoiceTransit,
+                  },
+                  onChanged: (value) => visa.value = value,
                 ),
               ),
               DocumentKind.permit => _Labelled(

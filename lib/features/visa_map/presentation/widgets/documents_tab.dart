@@ -46,7 +46,13 @@ class DocumentsTab extends StatelessWidget {
         children: [
           if (view.documents.isEmpty)
             Padding(
-              padding: EdgeInsets.only(bottom: context.spacing.md),
+              // As far in as the title above it.
+              padding: EdgeInsets.fromLTRB(
+                context.spacing.md,
+                0,
+                context.spacing.md,
+                context.spacing.md,
+              ),
               child: Text(l10n.documentsEmpty, textAlign: TextAlign.center),
             ),
           if (valid.isNotEmpty)

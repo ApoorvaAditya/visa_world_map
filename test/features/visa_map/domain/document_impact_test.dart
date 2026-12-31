@@ -32,6 +32,20 @@ void main() {
     final other => fail('$other'),
   };
 
+  test('is worked out once, also when the filter changes', () {
+    final visa = visaOf('USA');
+    final view = MapView.of(
+      data: data,
+      documents: [india, visa],
+      today: dateOf('2027-01-02'),
+    );
+    final first = documentImpact(view, visa.id);
+    expect(first.isSome(), isTrue);
+    expect(documentImpact(view, visa.id), same(first));
+    final filtered = view.toggling(AccessStatus.noVisa);
+    expect(documentImpact(filtered, visa.id), same(first));
+  });
+
   test('a visa changes what only it opens', () {
     final visa = visaOf('USA');
     final alone = changesBy(visa, among: [india, visa]);

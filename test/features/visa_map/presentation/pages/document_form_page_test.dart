@@ -148,15 +148,10 @@ void main() {
     );
   });
 
-  const hint =
-      'For changing planes or passing through. It opens no country on the map.';
-
-  testWidgets('adds a transit visa, and says what it is for', (tester) async {
+  testWidgets('adds a transit visa', (tester) async {
     final app = await open(tester, '/documents/new');
     await pick(tester, 'usa', 'United States');
-    expect(find.text(hint), findsNothing);
     await tap(tester, 'Transit');
-    expect(find.text(hint), findsOneWidget);
     await pickDates(tester);
     await tap(tester, 'Save');
 
@@ -185,7 +180,6 @@ void main() {
         '/documents/edit/${visa.id.value}',
         documents: [visa],
       );
-      expect(find.text(hint), findsOneWidget);
       if (choice != null) await tap(tester, choice);
       await tap(tester, 'Save');
 
@@ -213,10 +207,8 @@ void main() {
           await tester.pump(const Duration(seconds: 1));
           await tester.pumpAndSettle();
           expect(
-            find.textContaining(
-              locale.languageCode == 'en' ? 'changing planes' : 'escala',
-            ),
-            findsOneWidget,
+            find.text(locale.languageCode == 'en' ? 'Transit' : 'Tránsito'),
+            findsWidgets,
           );
           expect(tester.takeException(), isNull);
         },

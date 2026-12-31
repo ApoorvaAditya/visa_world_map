@@ -42,6 +42,25 @@ void main() {
     }
   });
 
+  test('one more document changes just what is asked for apart', () {
+    final today = dateOf('2026-12-27');
+    final held = [india, passportOf('CHE'), visaOf('GBR')];
+    final before = access(held);
+    for (final code in catalog.issuersThatOpenMore([india])) {
+      for (final document in <EntryDocument>[
+        visaOf(code.value),
+        permitOf(code.value),
+      ]) {
+        final after = access([...held, document]);
+        final changed = accessAdding(document, today, held, catalog);
+        expect({...before, ...changed}, after, reason: '$document');
+      }
+    }
+    expect(accessAdding(visaOf('USA'), today, [], catalog).values.toSet(), {
+      PlaceAccess.notSet,
+    });
+  });
+
   test('a transit visa opens nothing, not even its own country', () {
     final transit = [india, transitVisaOf('USA'), transitVisaOf('CHN')];
     expect(access(transit), access([india]));

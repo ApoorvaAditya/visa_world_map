@@ -154,17 +154,27 @@ abstract class PermitIdea extends DocumentIdea with _$PermitIdea {
 ///
 /// It counts on visas that are valid for long enough. Whether you would get
 /// one, and what it costs, is not in the rules.
-List<VisaIdea> visaIdeas(MapView view) => _ideas(view, _visaIdeaFor);
+List<VisaIdea> visaIdeas(MapView view) =>
+    _visaIdeas[view.access] ??= _ideas(view, _visaIdeaFor);
 
 /// The same for residence permits.
-List<PermitIdea> permitIdeas(MapView view) => _ideas(
-  view,
-  (view, issuer, members) => _bestOf([
-    for (final member in members)
-      if (_permitIdeaFrom(view, issuer, member) case Some(value: final idea))
-        (member: member, idea: idea),
-  ], (idea, less) => idea._withLessFrom(less)),
-);
+List<PermitIdea> permitIdeas(MapView view) =>
+    _permitIdeas[view.access] ??= _ideas(
+      view,
+      (view, issuer, members) => _bestOf([
+        for (final member in members)
+          if (_permitIdeaFrom(view, issuer, member) case Some(
+            value: final idea,
+          ))
+            (member: member, idea: idea),
+      ], (idea, less) => idea._withLessFrom(less)),
+    );
+
+// Several pages and the globe ask for the same ones. The answers of a map stay
+// the same object while only its filter changes, and take these along when they
+// are gone.
+final Expando<List<VisaIdea>> _visaIdeas = Expando();
+final Expando<List<PermitIdea>> _permitIdeas = Expando();
 
 List<I> _ideas<I extends DocumentIdea>(
   MapView view,
@@ -338,8 +348,9 @@ Option<I> _bestOf<I extends DocumentIdea>(
 /// rule asks for.
 const int _longEnough = 3650;
 
-/// How you would get into every place if you also had what [document] makes
-/// for the id and the validity that it is given. `None` without a passport.
+/// How you would get into the places where it counts if you also had what
+/// [document] makes for the id and the validity that it is given. `None`
+/// without a passport.
 Option<Map<PlaceCode, PlaceAccess>> _accessWith(
   MapView view,
   EntryDocument Function(UniqueId id, Validity validity) document,
@@ -352,10 +363,12 @@ Option<Map<PlaceCode, PlaceAccess>> _accessWith(
       expiry: view.today.addDays(_longEnough),
     ).toOption(),
   );
-  return accessOn(view.today, [
-    ...view.documents,
+  return accessAdding(
     document(passport.id, validity),
-  ], view.catalog);
+    view.today,
+    view.documents,
+    view.catalog,
+  );
 });
 
 /// The places that get easier with [access]. `None` when there are none.
@@ -373,9 +386,13 @@ Option<NonEmptyList<PlaceChange>> _easierWith(
 ]);
 
 /// How many more places than today you can enter with [access].
-int _newWith(MapView view, Map<PlaceCode, PlaceAccess> access) =>
-    access.values.where((access) => access.status.isReachable).length -
-    view.reachable;
+int _newWith(MapView view, Map<PlaceCode, PlaceAccess> access) => access.entries
+    .where(
+      (entry) =>
+          entry.value.status.isReachable &&
+          !(view.access[entry.key]?.status.isReachable ?? false),
+    )
+    .length;
 
 /// What a visa of [issuer] would change when [member] issues it.
 Option<VisaIdea> _visaIdeaFrom(MapView view, Issuer issuer, PlaceCode member) =>

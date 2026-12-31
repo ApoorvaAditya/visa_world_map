@@ -120,7 +120,7 @@ class DrawerRoute<T> extends PageRoute<T> {
   /// How high the drawer reaches, in pixels. 0 until it says.
   final ProxyAnimation _reach = ProxyAnimation();
 
-  /// The [_reach] of the [DrawerKind.page] right over this one.
+  /// The [_reach] of the drawer right over this one, or the last that was.
   final ProxyAnimation _reachOver = ProxyAnimation();
 
   /// Tells how high the drawer reaches: [pixels] from the bottom of the window.
@@ -136,6 +136,14 @@ class DrawerRoute<T> extends PageRoute<T> {
       _under.isCompleted &&
       _reach.value > 0 &&
       _reachOver.value >= _reach.value;
+
+  /// Whether the drawer that comes up over this one ends below its top. This
+  /// one then slides away: it would vanish from above the other otherwise.
+  bool get _sticksOut =>
+      _reachOver.value > 0 && _reach.value > _reachOver.value + _tolerance;
+
+  // not-a-token: when two heights are the same, not something anyone sees
+  static const double _tolerance = 1;
 
   @override
   void didChangeNext(Route<dynamic>? nextRoute) {
@@ -160,10 +168,14 @@ class DrawerRoute<T> extends PageRoute<T> {
         this._covered.parent = _covered;
         _under.parent = animation;
         _reachOver.parent = _reach;
-      case _:
+      case DrawerRoute(:final _reach):
         _covered.parent = secondaryAnimation;
         _under.parent = null;
-        _reachOver.parent = null;
+        _reachOver.parent = _reach;
+      case _:
+        // The one that goes away still says how high it reaches.
+        _covered.parent = secondaryAnimation;
+        _under.parent = null;
     }
   }
 
@@ -238,6 +250,8 @@ class DrawerRoute<T> extends PageRoute<T> {
                 DrawerKind.page when !reduceMotion && !_isHidden => _eased(
                   _covered,
                 ),
+                DrawerKind.map when !reduceMotion && !_isHidden && _sticksOut =>
+                  _sinking(_covered),
                 // Out of sight, but still there: native controls that leave
                 // the tree play their entrance again when they come back.
                 DrawerKind.page ||
@@ -253,6 +267,13 @@ class DrawerRoute<T> extends PageRoute<T> {
           : child,
     );
   }
+
+  /// Starts slow when it goes: how high the other one is, is only known a few
+  /// frames after that one has set off. Comes back as fast as the other goes.
+  static double _sinking(Animation<double> animation) =>
+      animation.status == AnimationStatus.reverse
+      ? _eased(animation)
+      : Curves.easeInOut.transform(animation.value);
 
   /// Starts fast and slows down, in both directions.
   static double _eased(Animation<double> animation) =>

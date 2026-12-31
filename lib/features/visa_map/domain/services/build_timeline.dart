@@ -1,6 +1,7 @@
 import 'package:app_core/app_core.dart';
 import 'package:fast_immutable_collections/fast_immutable_collections.dart';
 import 'package:fpdart/fpdart.dart';
+import 'package:visa_world_map/features/places/domain/value_objects/place_code.dart';
 import 'package:visa_world_map/features/travel_documents/domain/entities/travel_document.dart';
 import 'package:visa_world_map/features/travel_documents/domain/value_objects/calendar_date.dart';
 import 'package:visa_world_map/features/travel_documents/domain/value_objects/calendar_period.dart';
@@ -90,18 +91,20 @@ Timeline buildTimeline(
     }
   }
 
+  // A day is asked for up to three times.
+  final known = <CalendarDate, Map<PlaceCode, PlaceAccess>>{};
+  Map<PlaceCode, PlaceAccess> accessAt(CalendarDate date) =>
+      known.putIfAbsent(date, () => accessOn(date, documents, catalog));
+
   final entries = [
     for (final date in causes.keys.toList()..sort())
-      ?_entryOn(date, causes[date] ?? const [], documents, catalog),
+      ?_entryOn(date, causes[date] ?? const [], documents, accessAt),
   ];
   final hasPassport = documents.whereType<Passport>().any(
     (passport) => passport.isValidOn(today),
   );
-  int reachableOn(CalendarDate date) => accessOn(
-    date,
-    documents,
-    catalog,
-  ).values.where((access) => access.status.isReachable).length;
+  int reachableOn(CalendarDate date) =>
+      accessAt(date).values.where((access) => access.status.isReachable).length;
   return Timeline(
     past: [
       for (final entry in entries)
@@ -136,7 +139,7 @@ TimelineEntry? _entryOn(
   CalendarDate date,
   List<TimelineCause> causes,
   Iterable<TravelDocument> documents,
-  VisaCatalog catalog,
+  Map<PlaceCode, PlaceAccess> Function(CalendarDate date) accessAt,
 ) {
   bool hasPassportOn(CalendarDate date) =>
       documents.whereType<Passport>().any((p) => p.isValidOn(date));
@@ -145,9 +148,7 @@ TimelineEntry? _entryOn(
   );
   if (!hasPassportOn(date.addDays(-1))) {
     // Without a passport on [date], there are none.
-    final opened = NonEmptyList.fromList(
-      placesOpenedBy(accessOn(date, documents, catalog)),
-    );
+    final opened = NonEmptyList.fromList(placesOpenedBy(accessAt(date)));
     return milestones
         .map(
           (milestones) => opened.match(
@@ -174,8 +175,8 @@ TimelineEntry? _entryOn(
         )
         .toNullable();
   }
-  final before = accessOn(date.addDays(-1), documents, catalog);
-  final after = accessOn(date, documents, catalog);
+  final before = accessAt(date.addDays(-1));
+  final after = accessAt(date);
   final changes = [
     for (final MapEntry(key: place, value: old) in before.entries)
       if (after[place] case final PlaceAccess now)

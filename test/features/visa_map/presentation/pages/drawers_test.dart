@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:cupertino_ui/cupertino_ui.dart'
     show CupertinoIcons, CupertinoSearchTextField;
 import 'package:flutter/services.dart';
@@ -207,6 +209,57 @@ void main() {
     await tester.pumpAndSettle();
     expect(topOf(tester, HomePanel), closeTo(home, 1));
     expect(covered(), closeTo(screen / 2, 1));
+  });
+
+  testWidgets('a high drawer slides away from above a lower one', (
+    tester,
+  ) async {
+    final app = await open(tester);
+    await drag(tester, HomePanel, -700);
+    double lists() =>
+        tester.getTopLeft(find.byType(HomePanel, skipOffstage: false)).dy;
+    final high = lists();
+
+    /// Where the lists are at each frame, until all is still.
+    Future<List<double>> frames() async {
+      final tops = <double>[];
+      await tester.pump();
+      for (var frame = 0; frame < 60; frame++) {
+        tops.add(lists());
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      return tops;
+    }
+
+    double biggestStep(List<double> tops) => [
+      for (final (index, top) in tops.indexed.skip(1))
+        (top - tops[index - 1]).abs(),
+    ].reduce(math.max);
+
+    // A visa for where you are at home changes nothing: a short page.
+    app.router.push<void>('/plan/IND').ignore();
+    final away = await frames();
+    expect(away.first, closeTo(high, 1));
+    expect(away.last, greaterThanOrEqualTo(screen));
+    expect(biggestStep(away), lessThan(screen * 0.2));
+
+    app.router.pop();
+    final back = await frames();
+    expect(back.last, closeTo(high, 1));
+    expect(biggestStep(back), lessThan(screen * 0.2));
+  });
+
+  testWidgets('a drawer waits behind one that is as high', (tester) async {
+    final app = await open(tester);
+    final before = topOf(tester, HomePanel);
+    app.router.push<void>('/country/MEX').ignore();
+    await tester.pump();
+    for (var frame = 0; frame < 12; frame++) {
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    expect(topOf(tester, HomePanel), before);
+    await tester.pumpAndSettle();
+    expect(topOf(tester, HomePanel), greaterThanOrEqualTo(screen));
   });
 
   testWidgets('a drawer that comes back is no higher than what covered it', (

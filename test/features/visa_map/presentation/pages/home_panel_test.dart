@@ -428,6 +428,18 @@ void main() {
     });
   });
 
+  testWidgets('without documents, the words stay below the title', (
+    tester,
+  ) async {
+    await open(tester, [], tab: 'Documents');
+    final words = tester.getRect(find.textContaining('Add your passports'));
+    // The first is the title, before the bar.
+    final title = tester.getRect(find.text('Documents').first);
+    final add = tester.getRect(find.byTooltip('Add document'));
+    expect(words.left, greaterThanOrEqualTo(title.left));
+    expect(words.right, lessThanOrEqualTo(add.right));
+  });
+
   group('timeline', () {
     testWidgets('can be empty', (tester) async {
       // A visa counts for nothing without a passport.

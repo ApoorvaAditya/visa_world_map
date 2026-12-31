@@ -44,8 +44,15 @@ sealed class DocumentImpact with _$DocumentImpact {
 }
 
 /// The impact of the document with [id]. `None` when you have none like that.
-Option<DocumentImpact> documentImpact(MapView view, UniqueId id) => view
-    .documents
+Option<DocumentImpact> documentImpact(MapView view, UniqueId id) =>
+    (_impacts[view.access] ??= {}).putIfAbsent(id, () => _impactOf(view, id));
+
+// The page of a document, the globe and its banner all ask for the same one.
+// The answers of a map stay the same object while only its filter changes, and
+// take these along when they are gone.
+final Expando<Map<UniqueId, Option<DocumentImpact>>> _impacts = Expando();
+
+Option<DocumentImpact> _impactOf(MapView view, UniqueId id) => view.documents
     .where((document) => document.id == id)
     .firstOption
     .map((document) {
