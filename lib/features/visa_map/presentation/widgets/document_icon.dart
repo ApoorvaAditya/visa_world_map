@@ -6,8 +6,8 @@ import 'package:visa_world_map/features/travel_documents/domain/entities/travel_
 import 'package:visa_world_map/theme/theme_context.dart';
 
 /// A small picture of [document]: a passport with a globe on its cover, a
-/// visa like a stamp, a permit like a card with a face. No icon font has a
-/// passport.
+/// visa like a stamp (with two arrows for a transit visa), a permit like a
+/// card with a face. No icon font has a passport.
 class DocumentIcon extends StatelessWidget {
   /// Creates the picture.
   const new(this.document, {this.size, super.key});
@@ -27,7 +27,8 @@ class DocumentIcon extends StatelessWidget {
         alignment: AlignmentDirectional.centerEnd,
         child: switch (document) {
           Passport() => const _Cover(),
-          Visa() => const _Stamp(),
+          Visa() => const _Stamp(AppIcons.flight),
+          TransitVisa() => const _Stamp(AppIcons.transit),
           ResidencePermit() || PermanentResidence() => const _Card(),
         },
       ),
@@ -78,7 +79,9 @@ class _Cover extends StatelessWidget {
 }
 
 class _Stamp extends StatelessWidget {
-  const new();
+  const new(this.icon);
+
+  final AppIcon icon;
 
   @override
   Widget build(BuildContext context) {
@@ -92,7 +95,7 @@ class _Stamp extends StatelessWidget {
           border: Border.all(color: color, width: 2),
           borderRadius: BorderRadius.circular(5),
         ),
-        child: Icon(AppIcons.flight.of(context), size: 16, color: color),
+        child: Icon(icon.of(context), size: 16, color: color),
       ),
     );
   }

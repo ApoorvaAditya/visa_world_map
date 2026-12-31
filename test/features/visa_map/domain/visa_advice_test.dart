@@ -132,6 +132,13 @@ void main() {
       });
     }
 
+    test('do not take a transit visa for a visa you hold', () {
+      final view = holding([india, transitVisaOf('USA')]);
+
+      expect(visaIdeas(view), visaIdeas(holding([india])));
+      expect(visaIdeaOf(view, country('USA')).newPlaces, isNotEmpty);
+    });
+
     test('come back once a visa has expired', () {
       final view = holding([india, visaOf('USA', expiry: '2027-02-14')]);
       final later = MapView.of(

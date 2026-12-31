@@ -133,6 +133,41 @@ void main() {
       expect(find.byType(MapBanner), findsNothing);
     });
 
+    for (final (locale, kind, text) in const [
+      (
+        Locale('en'),
+        'Transit visa',
+        'For changing planes or passing through. It opens no country on the '
+            'map.',
+      ),
+      (
+        Locale('es'),
+        'Visado de tránsito',
+        'Para hacer escala o ir de paso. No te abre ningún país en el mapa.',
+      ),
+    ]) {
+      for (final (name, expiry) in const [
+        ('', '2027-02-14'),
+        (' that has expired', '2015-01-01'),
+      ]) {
+        testWidgets('for transit$name says what it is for, $locale', (
+          tester,
+        ) async {
+          final transit = transitVisaOf('USA', expiry: expiry);
+          await open(
+            tester,
+            [india, transit],
+            '/documents/${transit.id.value}',
+            locale: locale,
+          );
+          expect(on(DocumentPage, find.text(kind)), findsWidgets);
+          expect(on(DocumentPage, find.text(text)), findsOneWidget);
+          expect(find.byType(PlaceChangesSection), findsNothing);
+          expect(find.byType(MapBanner), findsNothing);
+        });
+      }
+    }
+
     testWidgets('says when it changes nothing', (tester) async {
       final twin = Visa(
         id: idOf('twin'),

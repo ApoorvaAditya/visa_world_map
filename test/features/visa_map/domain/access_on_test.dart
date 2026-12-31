@@ -42,6 +42,15 @@ void main() {
     }
   });
 
+  test('a transit visa opens nothing, not even its own country', () {
+    final transit = [india, transitVisaOf('USA'), transitVisaOf('CHN')];
+    expect(access(transit), access([india]));
+    // A visa would.
+    expect(status('MEX', [india, visaOf('USA')]), AccessStatus.noVisa);
+    expect(status('MEX', transit), AccessStatus.embassy);
+    expect(status('USA', transit), AccessStatus.embassy);
+  });
+
   test('an Indian passport alone', () {
     expect(status('IND', [india]), AccessStatus.home);
     expect(status('THA', [india]), AccessStatus.noVisa);

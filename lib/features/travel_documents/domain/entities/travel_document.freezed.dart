@@ -93,12 +93,13 @@ extension TravelDocumentPatterns on TravelDocument {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( Passport value)?  passport,TResult Function( Visa value)?  visa,TResult Function( ResidencePermit value)?  residencePermit,TResult Function( PermanentResidence value)?  permanentResidence,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( Passport value)?  passport,TResult Function( Visa value)?  visa,TResult Function( TransitVisa value)?  transitVisa,TResult Function( ResidencePermit value)?  residencePermit,TResult Function( PermanentResidence value)?  permanentResidence,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case Passport() when passport != null:
 return passport(_that);case Visa() when visa != null:
-return visa(_that);case ResidencePermit() when residencePermit != null:
+return visa(_that);case TransitVisa() when transitVisa != null:
+return transitVisa(_that);case ResidencePermit() when residencePermit != null:
 return residencePermit(_that);case PermanentResidence() when permanentResidence != null:
 return permanentResidence(_that);case _:
   return orElse();
@@ -118,12 +119,13 @@ return permanentResidence(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( Passport value)  passport,required TResult Function( Visa value)  visa,required TResult Function( ResidencePermit value)  residencePermit,required TResult Function( PermanentResidence value)  permanentResidence,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( Passport value)  passport,required TResult Function( Visa value)  visa,required TResult Function( TransitVisa value)  transitVisa,required TResult Function( ResidencePermit value)  residencePermit,required TResult Function( PermanentResidence value)  permanentResidence,}){
 final _that = this;
 switch (_that) {
 case Passport():
 return passport(_that);case Visa():
-return visa(_that);case ResidencePermit():
+return visa(_that);case TransitVisa():
+return transitVisa(_that);case ResidencePermit():
 return residencePermit(_that);case PermanentResidence():
 return permanentResidence(_that);}
 }
@@ -139,12 +141,13 @@ return permanentResidence(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( Passport value)?  passport,TResult? Function( Visa value)?  visa,TResult? Function( ResidencePermit value)?  residencePermit,TResult? Function( PermanentResidence value)?  permanentResidence,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( Passport value)?  passport,TResult? Function( Visa value)?  visa,TResult? Function( TransitVisa value)?  transitVisa,TResult? Function( ResidencePermit value)?  residencePermit,TResult? Function( PermanentResidence value)?  permanentResidence,}){
 final _that = this;
 switch (_that) {
 case Passport() when passport != null:
 return passport(_that);case Visa() when visa != null:
-return visa(_that);case ResidencePermit() when residencePermit != null:
+return visa(_that);case TransitVisa() when transitVisa != null:
+return transitVisa(_that);case ResidencePermit() when residencePermit != null:
 return residencePermit(_that);case PermanentResidence() when permanentResidence != null:
 return permanentResidence(_that);case _:
   return null;
@@ -163,11 +166,12 @@ return permanentResidence(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( UniqueId id,  PlaceCode issuer,  Validity validity)?  passport,TResult Function( UniqueId id,  PlaceCode issuer,  Validity validity,  VisaEntries entries)?  visa,TResult Function( UniqueId id,  PlaceCode issuer,  Validity validity)?  residencePermit,TResult Function( UniqueId id,  PlaceCode issuer,  CalendarDate since)?  permanentResidence,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( UniqueId id,  PlaceCode issuer,  Validity validity)?  passport,TResult Function( UniqueId id,  PlaceCode issuer,  Validity validity,  VisaEntries entries)?  visa,TResult Function( UniqueId id,  PlaceCode issuer,  Validity validity)?  transitVisa,TResult Function( UniqueId id,  PlaceCode issuer,  Validity validity)?  residencePermit,TResult Function( UniqueId id,  PlaceCode issuer,  CalendarDate since)?  permanentResidence,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case Passport() when passport != null:
 return passport(_that.id,_that.issuer,_that.validity);case Visa() when visa != null:
-return visa(_that.id,_that.issuer,_that.validity,_that.entries);case ResidencePermit() when residencePermit != null:
+return visa(_that.id,_that.issuer,_that.validity,_that.entries);case TransitVisa() when transitVisa != null:
+return transitVisa(_that.id,_that.issuer,_that.validity);case ResidencePermit() when residencePermit != null:
 return residencePermit(_that.id,_that.issuer,_that.validity);case PermanentResidence() when permanentResidence != null:
 return permanentResidence(_that.id,_that.issuer,_that.since);case _:
   return orElse();
@@ -187,11 +191,12 @@ return permanentResidence(_that.id,_that.issuer,_that.since);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( UniqueId id,  PlaceCode issuer,  Validity validity)  passport,required TResult Function( UniqueId id,  PlaceCode issuer,  Validity validity,  VisaEntries entries)  visa,required TResult Function( UniqueId id,  PlaceCode issuer,  Validity validity)  residencePermit,required TResult Function( UniqueId id,  PlaceCode issuer,  CalendarDate since)  permanentResidence,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( UniqueId id,  PlaceCode issuer,  Validity validity)  passport,required TResult Function( UniqueId id,  PlaceCode issuer,  Validity validity,  VisaEntries entries)  visa,required TResult Function( UniqueId id,  PlaceCode issuer,  Validity validity)  transitVisa,required TResult Function( UniqueId id,  PlaceCode issuer,  Validity validity)  residencePermit,required TResult Function( UniqueId id,  PlaceCode issuer,  CalendarDate since)  permanentResidence,}) {final _that = this;
 switch (_that) {
 case Passport():
 return passport(_that.id,_that.issuer,_that.validity);case Visa():
-return visa(_that.id,_that.issuer,_that.validity,_that.entries);case ResidencePermit():
+return visa(_that.id,_that.issuer,_that.validity,_that.entries);case TransitVisa():
+return transitVisa(_that.id,_that.issuer,_that.validity);case ResidencePermit():
 return residencePermit(_that.id,_that.issuer,_that.validity);case PermanentResidence():
 return permanentResidence(_that.id,_that.issuer,_that.since);}
 }
@@ -207,11 +212,12 @@ return permanentResidence(_that.id,_that.issuer,_that.since);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( UniqueId id,  PlaceCode issuer,  Validity validity)?  passport,TResult? Function( UniqueId id,  PlaceCode issuer,  Validity validity,  VisaEntries entries)?  visa,TResult? Function( UniqueId id,  PlaceCode issuer,  Validity validity)?  residencePermit,TResult? Function( UniqueId id,  PlaceCode issuer,  CalendarDate since)?  permanentResidence,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( UniqueId id,  PlaceCode issuer,  Validity validity)?  passport,TResult? Function( UniqueId id,  PlaceCode issuer,  Validity validity,  VisaEntries entries)?  visa,TResult? Function( UniqueId id,  PlaceCode issuer,  Validity validity)?  transitVisa,TResult? Function( UniqueId id,  PlaceCode issuer,  Validity validity)?  residencePermit,TResult? Function( UniqueId id,  PlaceCode issuer,  CalendarDate since)?  permanentResidence,}) {final _that = this;
 switch (_that) {
 case Passport() when passport != null:
 return passport(_that.id,_that.issuer,_that.validity);case Visa() when visa != null:
-return visa(_that.id,_that.issuer,_that.validity,_that.entries);case ResidencePermit() when residencePermit != null:
+return visa(_that.id,_that.issuer,_that.validity,_that.entries);case TransitVisa() when transitVisa != null:
+return transitVisa(_that.id,_that.issuer,_that.validity);case ResidencePermit() when residencePermit != null:
 return residencePermit(_that.id,_that.issuer,_that.validity);case PermanentResidence() when permanentResidence != null:
 return permanentResidence(_that.id,_that.issuer,_that.since);case _:
   return null;
@@ -361,6 +367,78 @@ as UniqueId,issuer: null == issuer ? _self.issuer : issuer // ignore: cast_nulla
 as PlaceCode,validity: null == validity ? _self.validity : validity // ignore: cast_nullable_to_non_nullable
 as Validity,entries: null == entries ? _self.entries : entries // ignore: cast_nullable_to_non_nullable
 as VisaEntries,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
+class TransitVisa extends TravelDocument {
+  const TransitVisa({required this.id, required this.issuer, required this.validity}): super._();
+  
+
+@override final  UniqueId id;
+@override final  PlaceCode issuer;
+ final  Validity validity;
+
+/// Create a copy of TravelDocument
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$TransitVisaCopyWith<TransitVisa> get copyWith => _$TransitVisaCopyWithImpl<TransitVisa>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is TransitVisa&&(identical(other.id, id) || other.id == id)&&(identical(other.issuer, issuer) || other.issuer == issuer)&&(identical(other.validity, validity) || other.validity == validity));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,id,issuer,validity);
+}
+
+@override
+String toString() {
+    return 'TravelDocument.transitVisa(id: $id, issuer: $issuer, validity: $validity)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $TransitVisaCopyWith<$Res> implements $TravelDocumentCopyWith<$Res> {
+  factory $TransitVisaCopyWith(TransitVisa value, $Res Function(TransitVisa) _then) = _$TransitVisaCopyWithImpl;
+@override @useResult
+$Res call({
+ UniqueId id, PlaceCode issuer, Validity validity
+});
+
+
+
+
+}
+/// @nodoc
+class _$TransitVisaCopyWithImpl<$Res>
+    implements $TransitVisaCopyWith<$Res> {
+  _$TransitVisaCopyWithImpl(this._self, this._then);
+
+  final TransitVisa _self;
+  final $Res Function(TransitVisa) _then;
+
+/// Create a copy of TravelDocument
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? issuer = null,Object? validity = null,}) {
+  return _then(TransitVisa(
+id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as UniqueId,issuer: null == issuer ? _self.issuer : issuer // ignore: cast_nullable_to_non_nullable
+as PlaceCode,validity: null == validity ? _self.validity : validity // ignore: cast_nullable_to_non_nullable
+as Validity,
   ));
 }
 

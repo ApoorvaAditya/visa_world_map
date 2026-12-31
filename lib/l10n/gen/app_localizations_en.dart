@@ -425,6 +425,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String documentTransitVisa(String country) {
+    return '$country transit visa';
+  }
+
+  @override
   String documentPermit(String country) {
     return '$country residence permit';
   }
@@ -434,6 +439,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get kindVisa => 'Visa';
+
+  @override
+  String get kindTransitVisa => 'Transit visa';
 
   @override
   String get kindPermit => 'Residence permit';
@@ -446,6 +454,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get entriesMultiple => 'Multiple entries';
+
+  @override
+  String get visaChoiceSingle => 'Single';
+
+  @override
+  String get visaChoiceMultiple => 'Multiple';
+
+  @override
+  String get visaChoiceTransit => 'Transit';
+
+  @override
+  String get transitVisaHint =>
+      'For changing planes or passing through. It opens no country on the map.';
 
   @override
   String get permitTemporary => 'Temporary';

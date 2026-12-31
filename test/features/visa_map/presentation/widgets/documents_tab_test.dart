@@ -11,6 +11,34 @@ import '../../../../helpers/pump_app.dart';
 import '../../../../helpers/visa_data.dart';
 
 void main() {
+  for (final (locale, kind) in const [
+    (Locale('en'), 'Transit visa'),
+    (Locale('es'), 'Visado de tránsito'),
+  ]) {
+    testWidgets('a transit visa says what it is on its card, $locale', (
+      tester,
+    ) async {
+      final data = await tester.runAsync(shippedData);
+      final documents = [transitVisaOf('USA')];
+      await tester.pumpApp(
+        withMapData(
+          data!,
+          documents: documents,
+          child: Scaffold(
+            body: CustomScrollView(
+              slivers: [DocumentsTab(view: readyMap(data, documents))],
+            ),
+          ),
+        ),
+        locale: locale,
+      );
+      await tester.pumpAndSettle();
+      expect(find.text(kind), findsOneWidget);
+      // Only a passport can lack rules.
+      expect(find.textContaining(RegExp('rules|reglas')), findsNothing);
+    });
+  }
+
   testWidgets('the documents behind the front one follow the theme', (
     tester,
   ) async {

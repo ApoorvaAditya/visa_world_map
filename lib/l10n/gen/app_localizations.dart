@@ -749,6 +749,12 @@ abstract class AppLocalizations {
   /// **'{country} visa'**
   String documentVisa(String country);
 
+  /// A transit visa of a country, inside a sentence.
+  ///
+  /// In en, this message translates to:
+  /// **'{country} transit visa'**
+  String documentTransitVisa(String country);
+
   /// Names a residence permit inside a sentence.
   ///
   /// In en, this message translates to:
@@ -766,6 +772,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Visa'**
   String get kindVisa;
+
+  /// A kind of document: a visa that only lets you change planes or pass through.
+  ///
+  /// In en, this message translates to:
+  /// **'Transit visa'**
+  String get kindTransitVisa;
 
   /// A kind of document.
   ///
@@ -790,6 +802,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Multiple entries'**
   String get entriesMultiple;
+
+  /// Short choice in the visa form, under 'Entries': the visa lets you in once.
+  ///
+  /// In en, this message translates to:
+  /// **'Single'**
+  String get visaChoiceSingle;
+
+  /// Short choice in the visa form, under 'Entries': the visa lets you in many times.
+  ///
+  /// In en, this message translates to:
+  /// **'Multiple'**
+  String get visaChoiceMultiple;
+
+  /// Short choice in the visa form, under 'Entries': a transit visa.
+  ///
+  /// In en, this message translates to:
+  /// **'Transit'**
+  String get visaChoiceTransit;
+
+  /// Explains a transit visa, in the form and on the page of one.
+  ///
+  /// In en, this message translates to:
+  /// **'For changing planes or passing through. It opens no country on the map.'**
+  String get transitVisaHint;
 
   /// The residence permit has to be renewed.
   ///

@@ -17,34 +17,30 @@ one is built, take it off this list; a choice worth explaining becomes an
    documents that open the saved ones.
 4. **Save plans.** Star a visa, permit or passport, and keep the starred ones
    at the top of the plan. Same gesture as saving a country.
-5. **Transit visas.** A choice next to single and multiple entries. One opens
-   next to nothing, but today it can only be added as an ordinary visa, and
-   then it opens too much: Chile, Colombia and Moldova do not accept a transit
-   visa in place of an ordinary one.
-6. **Trips.** Save a checked trip, with the days you enter and leave. It is
+5. **Trips.** Save a checked trip, with the days you enter and leave. It is
    what the next one needs.
-7. **Days left of a stay,** such as the 90 days in 180 of the Schengen area,
+6. **Days left of a stay,** such as the 90 days in 180 of the Schengen area,
    counted from the trips.
 
 ### Needs more data
 
-8. **A backend that updates itself, with the rules for every passport.** The
+7. **A backend that updates itself, with the rules for every passport.** The
    rules are a file in the app today, made once from Wikipedia with
    `tool/data`. Check changes before they reach people: a wrong rule can cost
    someone a trip. The file stays as the copy for when you are offline.
-9. **Several passports, fully.** You can already add more than one, and the
+8. **Several passports, fully.** You can already add more than one, and the
    map uses the easiest way in. Only the Indian passport has rules so far.
-   With the others (8): show which passport to travel on, and what each adds.
-10. **Passports in the plan.** Next to visas and residence permits. Needs the
-    rules of other passports (8), and which countries allow dual citizenship.
+   With the others (7): show which passport to travel on, and what each adds.
+9. **Passports in the plan.** Next to visas and residence permits. Needs the
+    rules of other passports (7), and which countries allow dual citizenship.
     - Where both countries allow it: what the new passport adds.
     - Where one does not: what changes when it replaces yours, with what you
       lose as well as what you gain. India does not allow it.
-11. **Alerts when a rule changes,** only for countries that you have saved
-    (3). Needs 8.
-12. **What a visa takes:** its price, how long it takes, and a link to the
+10. **Alerts when a rule changes,** only for countries that you have saved
+    (3). Needs 7.
+11. **What a visa takes:** its price, how long it takes, and a link to the
     official page. See below for the time.
-13. **Accounts.** Keep documents, trips and what you saved, and have them on
+12. **Accounts.** Keep documents, trips and what you saved, and have them on
     every device. They are personal, so this needs a way to export and delete
     them, and a privacy policy.
 
@@ -73,7 +69,7 @@ appointments last. Few visas matter most: those at the top of the plan.
 - **The best pair.** Which two visas open the most together. The second best
   alone often opens the same places as the best.
 - **Places you have been,** as another colour on the globe. Could come from
-  the trips (6).
+  the trips (5).
 - **Share your map** as a picture.
 - **Add a document with the camera.** Read the lines at the bottom of a
   passport on the device, without sending the picture anywhere.
@@ -81,11 +77,11 @@ appointments last. Few visas matter most: those at the top of the plan.
 - **Whether you need a visa to change planes.** The notes of 34 places say
   something about it, but only as text.
 - **Travelling together.** Add the documents of family or friends, and see
-  where everyone can go easily. Needs 8.
+  where everyone can go easily. Needs 7.
 
 ## Not now
 
 - **Widgets.** The app is for keeping documents and looking something up now
   and then, so there is little to see on a home screen every day. Reminders
   (1) come at the right moment instead. A widget that counts down to the next
-  trip could make sense once there are trips (6).
+  trip could make sense once there are trips (5).

@@ -59,6 +59,15 @@ EntryDocument visaOf(
   entries: entries,
 );
 
+/// A transit visa of [issuer], valid from [issued] until [expiry]
+/// (`yyyy-mm-dd`).
+TransitVisa transitVisaOf(String issuer, {String? issued, String? expiry}) =>
+    TransitVisa(
+      id: idOf('transit visa $issuer'),
+      issuer: placeOf(issuer),
+      validity: validityOf(issued: issued, expiry: expiry),
+    );
+
 /// A residence permit of [issuer] that has to be renewed, valid from [issued]
 /// until [expiry] (`yyyy-mm-dd`).
 EntryDocument permitOf(String issuer, {String? issued, String? expiry}) =>

@@ -547,6 +547,15 @@
       }
     }
   },
+  "documentTransitVisa": "{country} transit visa",
+  "@documentTransitVisa": {
+    "description": "A transit visa of a country, inside a sentence.",
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
   "documentPermit": "{country} residence permit",
   "@documentPermit": {
     "description": "Names a residence permit inside a sentence.",
@@ -564,6 +573,10 @@
   "@kindVisa": {
     "description": "A kind of document."
   },
+  "kindTransitVisa": "Transit visa",
+  "@kindTransitVisa": {
+    "description": "A kind of document: a visa that only lets you change planes or pass through."
+  },
   "kindPermit": "Residence permit",
   "@kindPermit": {
     "description": "A kind of document."
@@ -579,6 +592,22 @@
   "entriesMultiple": "Multiple entries",
   "@entriesMultiple": {
     "description": "The visa is good for several entries."
+  },
+  "visaChoiceSingle": "Single",
+  "@visaChoiceSingle": {
+    "description": "Short choice in the visa form, under 'Entries': the visa lets you in once."
+  },
+  "visaChoiceMultiple": "Multiple",
+  "@visaChoiceMultiple": {
+    "description": "Short choice in the visa form, under 'Entries': the visa lets you in many times."
+  },
+  "visaChoiceTransit": "Transit",
+  "@visaChoiceTransit": {
+    "description": "Short choice in the visa form, under 'Entries': a transit visa."
+  },
+  "transitVisaHint": "For changing planes or passing through. It opens no country on the map.",
+  "@transitVisaHint": {
+    "description": "Explains a transit visa, in the form and on the page of one."
   },
   "permitTemporary": "Temporary",
   "@permitTemporary": {
