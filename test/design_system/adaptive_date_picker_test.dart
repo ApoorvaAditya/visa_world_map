@@ -184,11 +184,15 @@ void main() {
       expect(picked, DateTime(2027, 1, 2));
     });
 
-    testWidgets('are also what an iPhone shows', (tester) async {
+    testWidgets('are also what an iPhone shows, with drawn buttons', (
+      tester,
+    ) async {
       await ask(tester, UiStyle.apple);
       await tester.drag(find.text('2027'), const Offset(0, -100));
       await tester.pumpAndSettle();
-      tester.widget<CNButton>(find.byType(CNButton).last).onPressed?.call();
+      // Native buttons lag in a drawer that slides.
+      expect(find.byType(CNButton), findsNothing);
+      await tester.tap(doneButton);
       await tester.pumpAndSettle();
       expect(picked?.year, greaterThan(2027));
     });

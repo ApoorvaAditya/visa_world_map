@@ -14,6 +14,7 @@ import 'package:visa_world_map/features/travel_documents/presentation/bloc/trave
 import 'package:visa_world_map/features/visa_map/domain/entities/visa_map_data.dart';
 import 'package:visa_world_map/features/visa_map/domain/failures/visa_map_failure.dart';
 import 'package:visa_world_map/features/visa_map/presentation/bloc/visa_map_bloc.dart';
+import 'package:visa_world_map/features/visa_map/presentation/pages/document_form_page.dart';
 import 'package:visa_world_map/theme/app_theme.dart';
 
 import '../../../../helpers/fixtures.dart';
@@ -267,6 +268,22 @@ void main() {
     expect(find.text('Add expiry date'), findsOneWidget);
   });
 
+  testWidgets('fades from the entries of a visa to the term of a permit', (
+    tester,
+  ) async {
+    await open(tester, '/documents/new');
+    expect(find.text('Entries'), findsOneWidget);
+    await tester.tap(find.text('Permit'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    // Halfway, both are there: nothing is ever empty.
+    expect(find.text('Entries'), findsOneWidget);
+    expect(find.text('Residence'), findsOneWidget);
+    await tester.pumpAndSettle();
+    expect(find.text('Entries'), findsNothing);
+    expect(find.text('Residence'), findsOneWidget);
+  });
+
   testWidgets("takes the day from Apple's wheels", (tester) async {
     final visa = visaOf('USA', issued: '2026-02-14', expiry: '2027-02-14');
     final app = await open(
@@ -281,18 +298,19 @@ void main() {
       const Duration(seconds: 1),
     );
     await tester.pumpAndSettle();
-    Future<void> press(String label) async {
-      tester
-          .widgetList<CNButton>(find.byType(CNButton))
-          .singleWhere((button) => button.label == label)
-          .onPressed
-          ?.call();
-      await tester.pumpAndSettle();
-    }
-
-    await press('Done');
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
     expect(find.text('Feb 14, 2028'), findsOneWidget);
-    await press('Save');
+    // The page draws its own buttons: native ones lag in a sliding drawer.
+    expect(
+      find.descendant(
+        of: find.byType(DocumentFormPage),
+        matching: find.byType(CNButton),
+      ),
+      findsNothing,
+    );
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
     expect(
       savedBy(app),
       visaOf('USA', issued: '2026-02-14', expiry: '2028-02-14'),

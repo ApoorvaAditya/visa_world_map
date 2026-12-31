@@ -261,32 +261,39 @@ class _Form extends HookWidget {
             ),
           ],
         ),
-        switch (kind.value) {
-          DocumentKind.passport => const SizedBox.shrink(),
-          DocumentKind.visa => _Labelled(
-            label: l10n.fieldEntries,
-            child: AdaptiveSegmentedControl<VisaEntries>(
-              values: VisaEntries.values,
-              selected: entries.value,
-              semanticLabel: l10n.fieldEntries,
-              labelOf: (value) => value.label(l10n),
-              onChanged: (value) => entries.value = value,
-            ),
+        // A visa has entries and a permit a duration: the form grows and
+        // shrinks, and one fades into the other.
+        _Smoothly(
+          child: KeyedSubtree(
+            key: ValueKey(kind.value),
+            child: switch (kind.value) {
+              DocumentKind.passport => const SizedBox(width: double.infinity),
+              DocumentKind.visa => _Labelled(
+                label: l10n.fieldEntries,
+                child: AdaptiveSegmentedControl<VisaEntries>(
+                  values: VisaEntries.values,
+                  selected: entries.value,
+                  semanticLabel: l10n.fieldEntries,
+                  labelOf: (value) => value.label(l10n),
+                  onChanged: (value) => entries.value = value,
+                ),
+              ),
+              DocumentKind.permit => _Labelled(
+                label: l10n.fieldPermit,
+                child: AdaptiveSegmentedControl<_PermitDuration>(
+                  values: _PermitDuration.values,
+                  selected: duration.value,
+                  semanticLabel: l10n.fieldPermit,
+                  labelOf: (value) => switch (value) {
+                    _PermitDuration.temporary => l10n.permitTemporary,
+                    _PermitDuration.permanent => l10n.permitPermanent,
+                  },
+                  onChanged: (value) => duration.value = value,
+                ),
+              ),
+            },
           ),
-          DocumentKind.permit => _Labelled(
-            label: l10n.fieldPermit,
-            child: AdaptiveSegmentedControl<_PermitDuration>(
-              values: _PermitDuration.values,
-              selected: duration.value,
-              semanticLabel: l10n.fieldPermit,
-              labelOf: (value) => switch (value) {
-                _PermitDuration.temporary => l10n.permitTemporary,
-                _PermitDuration.permanent => l10n.permitPermanent,
-              },
-              onChanged: (value) => duration.value = value,
-            ),
-          ),
-        },
+        ),
         _DateSection(
           header: l10n.fieldIssued,
           addLabel: l10n.addIssued,
@@ -326,6 +333,33 @@ class _Form extends HookWidget {
           ),
         ],
       ],
+    );
+  }
+}
+
+/// Grows or shrinks to its child, and fades between children with other keys.
+class _Smoothly extends StatelessWidget {
+  const new({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final duration = MediaQuery.disableAnimationsOf(context)
+        ? Duration.zero
+        : context.mapTokens.fade;
+    return AnimatedSize(
+      duration: duration,
+      curve: Curves.easeOutCubic,
+      alignment: AlignmentDirectional.topCenter,
+      child: AnimatedSwitcher(
+        duration: duration,
+        layoutBuilder: (current, previous) => Stack(
+          alignment: AlignmentDirectional.topCenter,
+          children: [...previous, ?current],
+        ),
+        child: child,
+      ),
     );
   }
 }
