@@ -1,7 +1,9 @@
 import 'dart:math' show max;
 
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoPage;
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:fpdart/fpdart.dart' hide State;
+import 'package:go_router/go_router.dart' show NoTransitionPage;
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:visa_world_map/design_system/app_icon.dart';
@@ -75,27 +77,15 @@ class HomePanel extends HookWidget {
       });
       return null;
     }, [section.value]);
-    void open(_Section next) {
-      section.value = next;
-      if (scroll.hasClients) scroll.jumpTo(0);
-    }
-
     final tab = section.value.tab;
-    final back = section.value == tab.first ? null : () => open(tab.first);
+    final back = section.value == tab.first
+        ? null
+        : () => section.value = tab.first;
     final body = MapReadyBuilder(
       builder: (context, view) => Stack(
         children: [
           Positioned.fill(
             child: switch (section.value) {
-              // It scrolls both ways from today, so its title stays.
-              _Section.timeline => Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  SizedBox(height: context.sizes.sheetGrip),
-                  _Top(_Title(l10n.tabTimeline, onBack: back)),
-                  Expanded(child: TimelineTab(view: view)),
-                ],
-              ),
               _Section.countries => _Page(
                 controller: scroll,
                 title: _Headline(view),
@@ -114,18 +104,11 @@ class HomePanel extends HookWidget {
                 ),
                 content: DocumentsTab(view: view),
               ),
-              _Section.more => _Page(
-                controller: scroll,
-                title: _Title(l10n.tabMore),
-                content: MoreTab(
-                  onTimeline: () => open(_Section.timeline),
-                  onPlan: () => open(_Section.plan),
-                ),
-              ),
-              _Section.plan => _Page(
-                controller: scroll,
-                title: _Title(l10n.planTitle, onBack: back),
-                content: PlanTab(view: view),
+              _Section.more || _Section.timeline || _Section.plan => _MorePages(
+                section: section.value,
+                view: view,
+                scroll: scroll,
+                onOpen: (next) => section.value = next,
               ),
             },
           ),
@@ -146,7 +129,10 @@ class HomePanel extends HookWidget {
               },
               // Also when it is the one that shows: that leads back to its
               // start.
-              onChanged: (tab) => open(tab.first),
+              onChanged: (tab) {
+                section.value = tab.first;
+                if (scroll.hasClients) scroll.jumpTo(0);
+              },
               action: AppIcons.search,
               actionLabel: l10n.searchPlaces,
               onAction: () => const SearchRoute().push<void>(context),
@@ -165,16 +151,96 @@ class HomePanel extends HookWidget {
   }
 }
 
+/// The list of More, and the page that was opened from it. That one slides in
+/// over the list from the end side, and back out, also under a finger that
+/// swipes from the edge.
+class _MorePages extends StatelessWidget {
+  const new({
+    required this.section,
+    required this.view,
+    required this.scroll,
+    required this.onOpen,
+  });
+
+  /// The page on top.
+  final _Section section;
+  final MapView view;
+
+  /// Scrolls the list of More.
+  final ScrollController scroll;
+
+  /// Called with the page to go to.
+  final ValueChanged<_Section> onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    void back() => onOpen(_Section.more);
+    Page<void> page(_Section section, Widget child) {
+      final key = ValueKey(section);
+      // It hides the one below.
+      final opaque = ColoredBox(
+        color: context.colorScheme.surfaceContainerLow,
+        child: child,
+      );
+      return reduceMotion
+          ? NoTransitionPage(key: key, child: opaque)
+          : CupertinoPage(key: key, child: opaque);
+    }
+
+    // The one around it belongs to the navigator with the drawers.
+    return HeroControllerScope.none(
+      child: Navigator(
+        pages: [
+          page(
+            _Section.more,
+            _Page(
+              controller: scroll,
+              title: _Title(l10n.tabMore),
+              content: MoreTab(
+                onTimeline: () => onOpen(_Section.timeline),
+                onPlan: () => onOpen(_Section.plan),
+              ),
+            ),
+          ),
+          if (section == _Section.timeline)
+            page(
+              section,
+              // It scrolls both ways from today, so its title stays.
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  SizedBox(height: context.sizes.sheetGrip),
+                  _Top(_Title(l10n.tabTimeline, onBack: back)),
+                  Expanded(child: TimelineTab(view: view)),
+                ],
+              ),
+            ),
+          if (section == _Section.plan)
+            page(
+              section,
+              _Page(
+                title: _Title(l10n.planTitle, onBack: back),
+                content: PlanTab(view: view),
+              ),
+            ),
+        ],
+        // A swipe took it away.
+        onDidRemovePage: (page) {
+          if (page.key == ValueKey(section)) back();
+        },
+      ),
+    );
+  }
+}
+
 /// A tab that scrolls as a whole. Its title does too: the panel can be too low,
 /// and the text too large, for one that stays.
 class _Page extends StatelessWidget {
-  const new({
-    required this.controller,
-    required this.title,
-    required this.content,
-  });
+  const new({required this.title, required this.content, this.controller});
 
-  final ScrollController controller;
+  final ScrollController? controller;
   final Widget title;
 
   /// A sliver.
@@ -185,6 +251,7 @@ class _Page extends StatelessWidget {
     padding: EdgeInsets.only(top: context.sizes.sheetGrip),
     child: CustomScrollView(
       controller: controller,
+      primary: false,
       slivers: [
         SliverToBoxAdapter(child: _Top(title)),
         content,

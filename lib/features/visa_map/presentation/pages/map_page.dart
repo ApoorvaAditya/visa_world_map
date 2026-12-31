@@ -132,16 +132,25 @@ class MapPage extends HookWidget {
                           covered,
                           top,
                           wantsFilter,
-                          counted,
                         ]),
-                        builder: (context, _) => _FloatingFilter(
-                          view: view,
-                          counted: counted.value.toNullable(),
+                        builder: (context, filter) => _FloatsOnDrawer(
                           isShown:
                               wantsFilter.value &&
                               height.value != SheetHeight.full,
                           covered: covered.value,
                           top: top.value,
+                          child: filter,
+                        ),
+                        // Built apart: the drawer moves it at every frame, and
+                        // all its buttons would be built again each time.
+                        child: RepaintBoundary(
+                          child: ValueListenableBuilder(
+                            valueListenable: counted,
+                            builder: (context, counted, _) => StatusFilter(
+                              view: view,
+                              counted: counted.toNullable(),
+                            ),
+                          ),
                         ),
                       ),
                   ],
@@ -155,21 +164,15 @@ class MapPage extends HookWidget {
   }
 }
 
-/// The [StatusFilter] just above the drawer. It rises with the drawer and
-/// fades as it goes, so that it is gone before the drawer is full.
-class _FloatingFilter extends StatelessWidget {
+/// Keeps [child] just above the drawer. It rises with the drawer and fades as
+/// it goes, so that it is gone before the drawer is full.
+class _FloatsOnDrawer extends StatelessWidget {
   const new({
-    required this.view,
-    required this.counted,
     required this.isShown,
     required this.covered,
     required this.top,
+    required this.child,
   });
-
-  final MapView view;
-
-  /// What to count instead of today.
-  final IMap<PlaceCode, PlaceAccess>? counted;
 
   /// Whether it is in sight: it goes away while the drawer is full.
   final bool isShown;
@@ -179,6 +182,9 @@ class _FloatingFilter extends StatelessWidget {
 
   /// Where the top of the drawer is right now. `null` until it says.
   final double? top;
+
+  /// What floats there: the [StatusFilter].
+  final Widget? child;
 
   /// Part of the way from half to full after which it is out of sight.
   // not-a-token: a part of the drawer's rise, not a size
@@ -217,10 +223,7 @@ class _FloatingFilter extends StatelessWidget {
           child: AnimatedOpacity(
             opacity: isShown ? 1 : 0,
             duration: reduceMotion ? Duration.zero : context.mapTokens.fade,
-            child: ExcludeSemantics(
-              excluding: !isInSight,
-              child: StatusFilter(view: view, counted: counted),
-            ),
+            child: ExcludeSemantics(excluding: !isInSight, child: child),
           ),
         ),
       ),

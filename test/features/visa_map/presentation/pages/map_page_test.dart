@@ -114,6 +114,25 @@ void main() {
     expect(opacity(), 0);
   });
 
+  testWidgets('the filter is not built again while the sheet moves', (
+    tester,
+  ) async {
+    await MapApp(right(data), documents: [india]).pump(tester);
+    final rebuilt = <Type>[];
+    debugOnRebuildDirtyWidget = (element, _) =>
+        rebuilt.add(element.widget.runtimeType);
+    final finger = await tester.startGesture(const Offset(195, 844 / 2 + 8));
+    for (var step = 0; step < 5; step++) {
+      await finger.moveBy(const Offset(0, -20));
+      await tester.pump();
+    }
+    debugOnRebuildDirtyWidget = null;
+    expect(rebuilt, isNotEmpty);
+    expect(rebuilt, isNot(contains(StatusFilter)));
+    await finger.up();
+    await tester.pumpAndSettle();
+  });
+
   testWidgets('the button that clears the filter slides in', (tester) async {
     final app = MapApp(right(data), documents: [india]);
     await app.pump(tester);

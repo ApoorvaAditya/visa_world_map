@@ -107,8 +107,12 @@ class DrawerCloseButton extends StatelessWidget {
   );
 }
 
-/// A round button on a drawer: glass on Apple platforms, a Material button
-/// elsewhere.
+/// A round button on a drawer, in Apple's look on Apple platforms and a
+/// Material button elsewhere.
+///
+/// Always drawn by Flutter. A native one is a view of its own, which iOS cuts
+/// to the round corners of the drawer again for every frame in which the drawer
+/// moves. That made drawers lag.
 class DrawerIconButton extends StatelessWidget {
   /// Creates the button.
   const new({
@@ -133,11 +137,14 @@ class DrawerIconButton extends StatelessWidget {
     return switch (UiStyle.of(context)) {
       UiStyle.apple || UiStyle.appleDrawn => SizedBox.square(
         dimension: size,
-        child: GlassIconButton(
-          icon: icon,
-          label: label,
-          onPressed: onPressed,
-          size: size,
+        child: UiStyleOverride(
+          style: UiStyle.appleDrawn,
+          child: GlassIconButton(
+            icon: icon,
+            label: label,
+            onPressed: onPressed,
+            size: size,
+          ),
         ),
       ),
       UiStyle.material => IconButton(

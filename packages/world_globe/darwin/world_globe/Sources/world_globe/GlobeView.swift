@@ -38,6 +38,9 @@ final class GlobeView: PlatformView {
   /// Whether the camera is flying to a place.
   private var isOnItsWay = false
 
+  /// Whether the map moves right now: the camera flies, or a finger turns it.
+  private var isMoving = false
+
   /// How many times larger than this view the map is.
   private var enlargement = 1.0
 
@@ -129,12 +132,13 @@ final class GlobeView: PlatformView {
   }
 
   /// Lays a picture of the map as it is over it, and fades that out, so that
-  /// new colours fade in instead of appearing all at once.
+  /// new colours fade in instead of appearing all at once. Not over a map that
+  /// moves: the picture would stand still on top of it.
   private func fadeOut() {
     #if os(iOS)
       fading?.removeFromSuperview()
       fading = nil
-      guard !UIAccessibility.isReduceMotionEnabled, window != nil,
+      guard !isMoving, !UIAccessibility.isReduceMotionEnabled, window != nil,
         let picture = snapshotView(afterScreenUpdates: false)
       else { return }
       picture.isUserInteractionEnabled = false
@@ -407,10 +411,12 @@ extension GlobeView: MKMapViewDelegate {
   }
 
   func mapView(_ mapView: MKMapView, regionWillChangeAnimated animated: Bool) {
+    isMoving = true
     stopFading()
   }
 
   func mapView(_ mapView: MKMapView, regionDidChangeAnimated animated: Bool) {
+    isMoving = false
     isOnItsWay = false
     limitZoom()
   }

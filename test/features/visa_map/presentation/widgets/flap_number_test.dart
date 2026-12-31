@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -76,6 +77,73 @@ void main() {
     expect(figures(tester), ['1', '6', '0']);
     expect(flaps(), findsNothing);
     expect(vibrations, ['HapticFeedbackType.lightImpact']);
+  });
+
+  /// The sounds that the system is asked for from now on.
+  List<String> sounds(WidgetTester tester) {
+    final sounds = <String>[];
+    final messenger = tester.binding.defaultBinaryMessenger
+      ..setMockMethodCallHandler(SystemChannels.platform, (call) async {
+        if (call.method == 'SystemSound.play') sounds.add('${call.arguments}');
+        return null;
+      });
+    addTearDown(
+      () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
+    );
+    return sounds;
+  }
+
+  testWidgets(
+    'ticks for each flap that lands',
+    (tester) async {
+      final heard = sounds(tester);
+      await show(tester, '150');
+      expect(heard, isEmpty);
+      await show(tester, '158');
+      for (var step = 0; step < 80; step++) {
+        await tester.pump(const Duration(milliseconds: 10));
+      }
+      // Three figures on the way, and the new one.
+      expect(heard, hasLength(4));
+      final isIos = defaultTargetPlatform == TargetPlatform.iOS;
+      expect(heard.toSet(), {'SystemSoundType.${isIos ? 'tick' : 'click'}'});
+    },
+    variant: const TargetPlatformVariant({
+      TargetPlatform.iOS,
+      TargetPlatform.android,
+    }),
+  );
+
+  testWidgets('is silent with reduced motion', (tester) async {
+    final heard = sounds(tester);
+    await show(tester, '157', reduceMotion: true);
+    await show(tester, '158', reduceMotion: true);
+    await tester.pumpAndSettle();
+    expect(heard, isEmpty);
+  });
+
+  testWidgets('is silent while something covers it', (tester) async {
+    final heard = sounds(tester);
+    final number = ValueNotifier('157');
+    addTearDown(number.dispose);
+    await tester.pumpApp(
+      Scaffold(
+        body: ValueListenableBuilder(
+          valueListenable: number,
+          builder: (context, number, _) =>
+              FlapNumber(number, style: const TextStyle(fontSize: 36)),
+        ),
+      ),
+    );
+    showDialog<void>(
+      context: tester.element(find.byType(FlapNumber)),
+      builder: (_) => const SizedBox.shrink(),
+    ).ignore();
+    await tester.pumpAndSettle();
+    number.value = '160';
+    await tester.pumpAndSettle();
+    expect(figures(tester), ['1', '6', '0']);
+    expect(heard, isEmpty);
   });
 
   testWidgets('fades instead with reduced motion', (tester) async {

@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_ui/material_ui.dart';
@@ -17,6 +18,9 @@ typedef _Figure = ({String text, bool isPadding});
 /// A number that changes again before it has landed goes on from the flap that
 /// is falling: nothing jumps, and it lands once, on the latest number.
 ///
+/// Every flap that lands ticks, unless another drawer covers the number. The
+/// system plays the tick, so it is silent when the phone is.
+///
 /// It says nothing to screen readers: whatever shows it says the number in
 /// words.
 class FlapNumber extends HookWidget {
@@ -33,6 +37,12 @@ class FlapNumber extends HookWidget {
   /// dimmer than the number itself.
   final int padding;
 
+  /// The tick of a wheel, which only iOS has. Elsewhere the click of a button.
+  static SystemSoundType get _sound =>
+      defaultTargetPlatform == TargetPlatform.iOS
+      ? SystemSoundType.tick
+      : SystemSoundType.click;
+
   @override
   Widget build(BuildContext context) {
     final motion = context.motion;
@@ -43,6 +53,24 @@ class FlapNumber extends HookWidget {
     ];
     final flips = useRef([for (final figure in figures) _Flips.still(figure)]);
     final controller = useAnimationController();
+    final isInSight = ModalRoute.isCurrentOf(context) ?? true;
+    final landed = useRef(0);
+    useEffect(() {
+      if (reduceMotion || !isInSight) return null;
+      void tick() {
+        final now = (controller.duration ?? Duration.zero) * controller.value;
+        final count = flips.value.fold(
+          0,
+          (count, flips) => count + flips.landedAt(now),
+        );
+        // Flaps that land in the same frame make one sound.
+        if (count > landed.value) SystemSound.play(_sound).ignore();
+        landed.value = count;
+      }
+
+      controller.addListener(tick);
+      return () => controller.removeListener(tick);
+    }, [reduceMotion, isInSight]);
     useEffect(() {
       final now = (controller.duration ?? Duration.zero) * controller.value;
       final next = [
@@ -59,6 +87,7 @@ class FlapNumber extends HookWidget {
           },
       ];
       flips.value = next;
+      landed.value = 0;
       final end = next.fold(
         Duration.zero,
         (end, flips) => flips.end > end ? flips.end : end,
@@ -157,6 +186,9 @@ class _Flips {
     }
     return (index: path.length - 1, turned: 0);
   }
+
+  /// How many flaps have landed at [time].
+  int landedAt(Duration time) => _flapAt(time).index;
 
   /// What the tile shows at [time].
   ({_Figure from, _Figure to, double turned}) at(Duration time) {

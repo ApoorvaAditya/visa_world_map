@@ -589,6 +589,63 @@ void main() {
       semantics.dispose();
     });
 
+    for (final (name, direction, from) in [
+      ('right', TextDirection.ltr, 1),
+      ('left where text runs that way', TextDirection.rtl, -1),
+    ]) {
+      testWidgets('slides its pages in from the $name', (tester) async {
+        final app = MapApp(right(data), documents: [india]);
+        await app.pump(tester, textDirection: direction);
+        await tester.openSection('More');
+        final list = find.text('What has changed, and what will');
+        final back = find.byTooltip('Back to More');
+        final still = tester.getCenter(list).dx;
+        await tester.tap(find.text('Plan'));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 100));
+        // Both are in sight.
+        final coming = tester.getCenter(back).dx;
+        expect((tester.getCenter(list).dx - still) * from, lessThan(0));
+        await tester.pumpAndSettle();
+        expect((coming - tester.getCenter(back).dx) * from, greaterThan(0));
+        expect(find.byType(MoreTab), findsNothing);
+      });
+    }
+
+    testWidgets('does not slide with reduced motion', (tester) async {
+      await open(tester, [india], tab: 'More', reduceMotion: true);
+      await tester.tap(find.text('Plan'));
+      await tester.pump();
+      await tester.pump();
+      expect(find.byType(PlanTab), findsOneWidget);
+      expect(find.byType(MoreTab), findsNothing);
+    });
+
+    testWidgets('goes back with a swipe from the very edge, and the drawer '
+        'still follows a finger', (tester) async {
+      final app = MapApp(right(data), documents: [india]);
+      await app.pump(tester);
+      await tester.openSection('More');
+      Future<void> drag(Offset from, Offset by) async {
+        await tester.timedDragFrom(from, by, const Duration(milliseconds: 300));
+        await tester.pumpAndSettle();
+      }
+
+      // Full, where the drawer is wider than what lies on it, and scrolled.
+      await drag(const Offset(195, 844 / 2 + 8), const Offset(0, -300));
+      await tester.tap(find.text('Plan'));
+      await tester.pumpAndSettle();
+      await drag(const Offset(195, 500), const Offset(0, -200));
+      await drag(const Offset(1, 400), const Offset(300, 0));
+      expect(find.byType(PlanTab), findsNothing);
+      expect(find.byType(MoreTab), findsOneWidget);
+
+      final list = find.text('What has changed, and what will');
+      final top = tester.getTopLeft(list).dy;
+      await drag(tester.getCenter(list), const Offset(0, 250));
+      expect(tester.getTopLeft(list).dy, greaterThan(top + 100));
+    });
+
     testWidgets("goes back with the system's way, too", (tester) async {
       final app = await open(tester, [india], tab: 'Plan');
       await tester.binding.handlePopRoute();

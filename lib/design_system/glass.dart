@@ -691,15 +691,40 @@ class _OnScreen extends StatelessWidget {
         minWidth: 0,
         minHeight: 0,
         maxHeight: room,
-        child: SizedBox(
-          // The sheet gets wider when it is full. Its text must not wrap
-          // in other places because of that.
-          width: MediaQuery.sizeOf(context).width - 2 * context.spacing.sm,
-          child: child,
+        child: _TouchedFromEdge(
+          child: SizedBox(
+            // The sheet gets wider when it is full. Its text must not wrap
+            // in other places because of that.
+            width: MediaQuery.sizeOf(context).width - 2 * context.spacing.sm,
+            child: child,
+          ),
         ),
       ),
     ),
   );
+}
+
+/// Takes a touch next to [child] for one on its side. A full sheet is wider
+/// than what lies on it, and a swipe back starts at the edge of the screen.
+class _TouchedFromEdge extends SingleChildRenderObjectWidget {
+  const new({required Widget super.child});
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderTouchedFromEdge();
+}
+
+class _RenderTouchedFromEdge extends RenderProxyBox {
+  @override
+  bool hitTest(BoxHitTestResult result, {required Offset position}) =>
+      super.hitTest(
+        result,
+        // Its right edge is already outside.
+        position: Offset(
+          clampDouble(position.dx, 0, size.width - 1),
+          position.dy,
+        ),
+      );
 }
 
 /// Keeps the taps on [child] when it floats over the globe. In browsers the

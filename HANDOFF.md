@@ -178,19 +178,34 @@ Done, from Apoorva's list after trying the app on the iPhone:
 - **Departures board:** `_Flips` holds what each tile flips through. A new
   number goes on from the flap that is falling.
 
+## Round 4 (Dec 31)
+
+- **Drawer lag:** the filter pills over the globe were built again at every
+  frame of every drawer on the home panel, also where they do not show: about
+  21,000 widget builds for one move up and down, now about 4,000. The pills are
+  built apart from what moves them (`_FloatsOnDrawer` in `map_page.dart`).
+  Buttons on a drawer are drawn by Flutter (`DrawerIconButton`), because iOS
+  masks native ones anew at every frame. Counted in the simulator; **not yet
+  measured on the iPhone**.
+- **Opening a country:** `GlobeView.fadeOut` laid a still picture of the old
+  globe over the flying camera. It now fades only while the map stands still.
+- **More:** Timeline and Plan slide in over the list, in a `Navigator` of their
+  own (`_MorePages`), with iOS's swipe back. They are no drawers: those would
+  hide the bottom bar and the filter. `_TouchedFromEdge` in `glass.dart` lets
+  the swipe start at the very edge.
+- **Departures board:** ticks with `SystemSound`, once per landing. iOS plays it
+  as a system sound (1157), which follows the silent switch. Apps cannot see a
+  Focus such as Do Not Disturb without the Communication Notifications
+  entitlement and the user's permission, so a Focus does not silence it.
+
 To measure on a phone, build a `--profile` app and install it with
 `devicectl device install app`. Never use `flutter test` or `flutter drive`
 there: they uninstall the app afterwards, with the documents in it.
 
 ## Known issues and open questions
 
-- **Seen only in the simulator** (iPhone 17, iOS 26.5, debug build): the
-  three-tab bar, More, Timeline with its scrubber at each panel height, Plan,
-  one document card and the document form.
-- **Not checked at all:** nothing has been run on a real iPhone, iPad or Mac.
-  Not seen anywhere: the globe fade (item 3), several cards in a stack
-  (items 7, 10, 11 and 15) and Reduce Motion. The lag (items 5 and 16) can
-  only be judged on a device.
+- **Not checked anywhere:** an iPad, a Mac, and Reduce Motion on a device.
+- **Not checked on the iPhone:** round 4, above all the sound and the drawers.
 - **Lag findings:** in the debug VM, Dart's time from a filter tap to the
   new globe colours is about 36–85 ms. The roughly 1 s delay is the Swift
   side, which paints up to 64 overlay tiles before swapping. On pages,
