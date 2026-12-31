@@ -21,8 +21,9 @@ Flutter-drawn Apple look, and Android, Windows and Linux use Material.
   conventional-commit title, after rebasing onto main.
 - **No review step:** Apoorva reviews the app at the end, not each change.
 - **Parked:** passport scanning and an entry/exit log.
-- **Dropped:** see-through (glass) drawers. The glass package forces them
-  opaque, and real glass loses taps on iPhone. Don't revisit.
+- **Open:** see-through (glass) drawers. Apoorva likes them, but wants to
+  judge their speed first. They live on a branch of their own that must not
+  be merged without a clear yes, see round 7.
 - **Map labels:** on iPhone and Mac they follow the app's language after a
   restart (`GlobeLabels.follow`, PR 13).
 - **Native controls only where nothing slides:** on iPhone, each native
@@ -252,10 +253,25 @@ there: they uninstall the app afterwards, with the documents in it.
 - **Demo mode** (More): other documents in memory only, see ADR 31. It starts
   empty, can copy the saved documents, and ends with the app.
 - **Check a trip** (page of a country): see ADR 33. Nothing is saved.
-- **Compare with friends** (More): where all can go. Documents go over as a text code, without
-  accounts, see ADR 34. Not tried on a device: the share sheet and pasting.
 - **Reminders** (Settings, off at first): see ADR 32.
 - Apoorva on the iPhone, about round 5: the sound of the board is good now.
+
+## Round 7 (Dec 31)
+
+- **Compare with friends** (More): any number of friends, first of all where
+  everyone can go easily. Documents go over as a text code, without accounts,
+  see ADR 34. Not tried on a device: the share sheet and pasting.
+- **Drawers move by their own height.** They moved by that of the screen, so a
+  low one was out of sight after 70 of 420 ms and seemed to vanish. They also
+  leave with a softer start. A high drawer slides away when a lower one comes.
+- **Opening a country or document is faster.** On the iPhone, `pastAccess`
+  took 24 of the 32 ms of the first frame, because it worked out all countries
+  for every past day. Use `MapView.placeLater` for one country. What a visa
+  adds is worked out once for the page, the globe and the banner.
+  The rest of the lag is MapKit: the globe flies on the same thread that
+  moves Apple's controls. Pages that leave the globe alone open smoothly.
+- **Glass drawers** are a study on the local branch `design/glass-drawers`:
+  no tests, nothing for Android and the web. Do not merge without a yes.
 
 ## Known issues and open questions
 
