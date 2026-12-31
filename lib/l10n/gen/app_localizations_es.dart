@@ -913,6 +913,10 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get timelineNoChangeTransit =>
+      'Nada cambia: un visado de tránsito no abre ningún país.';
+
+  @override
   String get timelineNoChange =>
       'Nada cambia: tus otros documentos lo compensan.';
 

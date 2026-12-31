@@ -119,7 +119,8 @@ sealed class TimelineEntry with _$TimelineEntry {
     required NonEmptyList<PlaceChange> changes,
   }) = AccessChanged;
 
-  /// Documents begin or end, but others open the same places.
+  /// Documents begin or end and every place stays as it is: others open the
+  /// same ones, or the document opens none, such as a transit visa.
   const factory noEffect({
     /// First day of the new situation.
     required CalendarDate date,

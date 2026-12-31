@@ -211,6 +211,7 @@
   "timelineEasier": "{count, plural, =1{1 país se facilita} other{{count} países se facilitan}}",
   "timelineShorter": "{count, plural, =1{1 país te deja quedarte menos tiempo} other{{count} países te dejan quedarte menos tiempo}}",
   "timelineSameStatus": "{count, plural, =1{1 país permite otra estancia} other{{count} países permiten otra estancia}}",
+  "timelineNoChangeTransit": "Nada cambia: un visado de tránsito no abre ningún país.",
   "timelineNoChange": "Nada cambia: tus otros documentos lo compensan.",
   "timelineNoPassport": "Desde este día necesitas un pasaporte válido. Renuévalo antes de viajar.",
   "timelineChange": "{before}, luego {after}",

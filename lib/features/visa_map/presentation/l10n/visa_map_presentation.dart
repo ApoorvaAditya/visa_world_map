@@ -2,6 +2,7 @@ import 'package:app_core/app_core.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:visa_world_map/features/places/domain/value_objects/place_code.dart';
 import 'package:visa_world_map/features/places/presentation/l10n/place_names.dart';
+import 'package:visa_world_map/features/travel_documents/domain/entities/travel_document.dart';
 import 'package:visa_world_map/features/travel_documents/domain/value_objects/calendar_date.dart';
 import 'package:visa_world_map/features/travel_documents/presentation/l10n/travel_documents_presentation.dart';
 import 'package:visa_world_map/features/visa_map/domain/entities/place_access.dart';
@@ -318,11 +319,22 @@ extension TimelineEntryPresentation on TimelineEntry {
   /// when nothing is known.
   String? note(AppLocalizations l10n, {required bool isPast}) => switch (this) {
     AccessChanged() || AccessBegan() || NothingToCompare() => null,
-    NothingChanged() =>
-      isPast ? l10n.timelineNoChangePast : l10n.timelineNoChange,
+    // No other document makes up for a transit visa: it opens nothing.
+    NothingChanged(:final milestones) when !isPast =>
+      milestones.items.every(_isOfTransitVisa)
+          ? l10n.timelineNoChangeTransit
+          : l10n.timelineNoChange,
+    NothingChanged() => l10n.timelineNoChangePast,
     PassportsEnded() =>
       isPast ? l10n.timelineNoPassportPast : l10n.timelineNoPassport,
   };
+
+  static bool _isOfTransitVisa(DocumentMilestone milestone) =>
+      switch (milestone) {
+        DocumentIssued(document: TransitVisa()) ||
+        DocumentExpired(document: TransitVisa()) => true,
+        _ => false,
+      };
 
   /// What it means for [place], seen from a day before: why something
   /// changes, and what it is like from then on.

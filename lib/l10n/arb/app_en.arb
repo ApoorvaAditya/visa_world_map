@@ -1179,6 +1179,10 @@
       }
     }
   },
+  "timelineNoChangeTransit": "Nothing changes: a transit visa opens no country.",
+  "@timelineNoChangeTransit": {
+    "description": "On a day that only a transit visa begins or ends on, so no place changes."
+  },
   "timelineNoChange": "Nothing changes: your other documents make up for it.",
   "@timelineNoChange": {
     "description": "Shown for an expiry that has no effect."

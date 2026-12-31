@@ -1361,6 +1361,12 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 country allows a different stay} other{{count} countries allow a different stay}}'**
   String timelineSameStatus(int count);
 
+  /// On a day that only a transit visa begins or ends on, so no place changes.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing changes: a transit visa opens no country.'**
+  String get timelineNoChangeTransit;
+
   /// Shown for an expiry that has no effect.
   ///
   /// In en, this message translates to:

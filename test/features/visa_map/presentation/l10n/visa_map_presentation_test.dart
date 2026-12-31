@@ -30,6 +30,27 @@ void main() {
     }
 
     group('$locale', () {
+      test('does not say that others make up for a transit visa', () {
+        final transit = TimelineCause.issued(transitVisaOf('CHN'));
+        final visa = TimelineCause.issued(visaOf('USA'));
+        String note(List<TimelineCause> causes, {bool isPast = false}) =>
+            TimelineEntry.noEffect(
+              date: dateOf('2027-01-01'),
+              milestones: NonEmptyList.fromList(
+                causes.whereType<DocumentMilestone>().toList(),
+              ).getOrElse(() => fail('no milestones')),
+            ).note(l10n, isPast: isPast) ??
+            fail('no note');
+
+        expect(note([transit]), l10n.timelineNoChangeTransit);
+        expect(
+          note([TimelineCause.expired(transitVisaOf('CHN'))]),
+          l10n.timelineNoChangeTransit,
+        );
+        expect(note([transit, visa]), l10n.timelineNoChange);
+        expect(note([transit], isPast: true), l10n.timelineNoChangePast);
+      });
+
       test('every status, type and zone has its own name', () {
         allDifferent(AccessStatus.values.map((v) => v.label(l10n)));
         allDifferent(VisaType.values.map((v) => v.label(l10n)));

@@ -903,6 +903,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get timelineNoChangeTransit =>
+      'Nothing changes: a transit visa opens no country.';
+
+  @override
   String get timelineNoChange =>
       'Nothing changes: your other documents make up for it.';
 

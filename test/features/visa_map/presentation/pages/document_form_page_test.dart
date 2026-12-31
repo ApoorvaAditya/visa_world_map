@@ -207,7 +207,7 @@ void main() {
             location: '/documents/edit/${visa.id.value}',
             locale: locale,
             textScale: 2,
-            theme: ThemeData(platform: platform),
+            theme: AppTheme.standard().copyWith(platform: platform),
           );
           // Native controls start timers.
           await tester.pump(const Duration(seconds: 1));

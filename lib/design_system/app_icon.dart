@@ -141,7 +141,6 @@ abstract final class AppIcons {
     sfSymbol: 'airplane',
   );
 
-  /// Somebody.
   /// Passing through: changing planes.
   static const AppIcon transit = AppIcon._(
     material: Icons.swap_horiz,
@@ -149,7 +148,7 @@ abstract final class AppIcons {
     sfSymbol: 'arrow.left.arrow.right',
   );
 
-  /// A person.
+  /// Somebody.
   static const AppIcon person = AppIcon._(
     material: Icons.person,
     cupertino: CupertinoIcons.person_fill,

@@ -709,6 +709,10 @@ class PseudoAppLocalizations extends AppLocalizationsEn {
       pseudoLocalize(super.timelineSameStatus(count));
 
   @override
+  String get timelineNoChangeTransit =>
+      pseudoLocalize(super.timelineNoChangeTransit);
+
+  @override
   String get timelineNoChange => pseudoLocalize(super.timelineNoChange);
 
   @override
