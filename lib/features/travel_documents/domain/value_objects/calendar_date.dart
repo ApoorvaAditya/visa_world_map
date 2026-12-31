@@ -55,11 +55,13 @@ abstract class CalendarDate
   CalendarDate add(CalendarPeriod period) => switch (period.unit) {
     PeriodUnit.days => addDays(period.count),
     PeriodUnit.weeks => addDays(period.count * 7),
-    PeriodUnit.months => _addMonths(period.count),
-    PeriodUnit.years => _addMonths(period.count * 12),
+    PeriodUnit.months => addMonths(period.count),
+    PeriodUnit.years => addMonths(period.count * 12),
   };
 
-  CalendarDate _addMonths(int months) {
+  /// The day [months] later (earlier when negative), or the last one of that
+  /// month when it is shorter.
+  CalendarDate addMonths(int months) {
     final month = utcMidnight.month + months;
     final lastDay = DateTime.utc(utcMidnight.year, month + 1, 0).day;
     final day = utcMidnight.day > lastDay ? lastDay : utcMidnight.day;
@@ -81,7 +83,7 @@ abstract class CalendarDate
         utcMidnight.month;
     return TimeLeft._internal(
       daysUntil(other),
-      _addMonths(months).isAfter(other) ? months - 1 : months,
+      addMonths(months).isAfter(other) ? months - 1 : months,
     );
   }
 
