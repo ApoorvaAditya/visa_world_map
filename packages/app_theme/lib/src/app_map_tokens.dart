@@ -316,7 +316,8 @@ final class AppMapTokens extends ThemeExtension<AppMapTokens> {
   /// The web globe fading in once it has drawn.
   final Duration globeReveal;
 
-  /// A button sliding in beside others, which make way for it.
+  /// Things that make way for each other: a button sliding in beside others,
+  /// the parts of the access bar.
   final Duration slide;
 
   /// How far in from the edge a row that scrolls on fades out, to show there
