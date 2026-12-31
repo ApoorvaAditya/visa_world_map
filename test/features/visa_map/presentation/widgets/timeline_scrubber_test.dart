@@ -56,20 +56,33 @@ void main() {
         fail('no colors'),
   );
 
+  /// Where a finger has to be on the slider for a day that is [days] after
+  /// the one it is on.
+  Offset at(WidgetTester tester, int days) {
+    final slider = tester.widget<Slider>(find.byType(Slider));
+    final box = tester.getRect(find.byType(Slider));
+    final now = placeOnSlider(slider);
+    return Offset(
+      box.left + 12 + (box.width - 24) * (now + days / slider.max),
+      box.center.dy,
+    );
+  }
+
   testWidgets('counts while it moves, and colours the globe when let go', (
     tester,
   ) async {
     await open(tester, [india, visa]);
-    expect(find.text('Same as today'), findsOneWidget);
+    expect(find.text('Jan 2, 2027'), findsOneWidget);
     expect(find.byTooltip('Back to today'), findsNothing);
 
     final slider = find.byType(Slider);
     final gesture = await tester.startGesture(tester.getCenter(slider));
-    await gesture.moveTo(tester.getTopRight(slider) + const Offset(0, 26));
+    // Long after the visa has ended.
+    await gesture.moveTo(at(tester, 2000));
     await tester.pump();
     // The globe waits for the finger to let go.
     expect(colorOf(tester, 'MEX'), colorFor(tester, AccessStatus.noVisa));
-    expect(find.textContaining('fewer than today'), findsOneWidget);
+    expect(find.text('Jan 2, 2027'), findsNothing);
     expect(find.textContaining('In '), findsWidgets);
 
     await gesture.up();
@@ -81,7 +94,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(MapBanner), findsNothing);
     expect(colorOf(tester, 'MEX'), colorFor(tester, AccessStatus.noVisa));
-    expect(find.text('Same as today'), findsOneWidget);
+    expect(find.text('Jan 2, 2027'), findsOneWidget);
   });
 
   testWidgets('a screen reader steps from one change to the next', (
@@ -110,7 +123,7 @@ void main() {
     expect(find.byType(MapBanner), findsOneWidget);
     expect(
       tester
-          .getSemantics(find.textContaining(' places'))
+          .getSemantics(find.bySemanticsLabel(RegExp(r'^In .+ of \d+ places$')))
           .getSemanticsData()
           .flagsCollection
           .isLiveRegion,
@@ -151,10 +164,77 @@ void main() {
       india,
       visaOf('GBR', issued: '2027-06-01', expiry: '2030-01-01'),
     ]);
-    final slider = find.byType(Slider);
-    await tester.tapAt(tester.getTopRight(slider) + const Offset(-14, 26));
+    int places() {
+      final filter = tester.widget<StatusFilter>(find.byType(StatusFilter));
+      return (filter.counted ?? filter.view.access).values
+          .where((access) => access.status.isReachable)
+          .length;
+    }
+
+    final today = places();
+    await tester.tapAt(at(tester, 500));
     await tester.pumpAndSettle();
-    expect(find.textContaining('more than today'), findsOneWidget);
+    expect(places(), greaterThan(today));
+  });
+
+  testWidgets('reaches from the first day of a passport to its end, and jumps '
+      'to a day close by', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await open(tester, [
+      passportOf('IND', issued: '2014-05-01', expiry: '2034-03-31'),
+    ]);
+    expect(find.text('2014'), findsOneWidget);
+    expect(find.text('2034'), findsOneWidget);
+
+    // Close to the end, which only stands for a passport.
+    final slider = tester.getRect(find.byType(Slider));
+    final gesture = await tester.startGesture(slider.center);
+    await gesture.moveTo(slider.centerRight - const Offset(15, 0));
+    await tester.pump();
+    expect(find.text('Apr 1, 2034'), findsNWidgets(2));
+    // Nothing is known about any place then.
+    expect(find.bySemanticsLabel(RegExp('^In 7 years.*places')), findsNothing);
+    // Far from any, it is where the finger is.
+    await gesture.moveTo(slider.center);
+    await tester.pump();
+    expect(find.text('Apr 1, 2034'), findsOneWidget);
+    await gesture.moveTo(slider.centerLeft + const Offset(15, 0));
+    await gesture.up();
+    await tester.pumpAndSettle();
+    expect(find.text('May 1, 2014'), findsNWidgets(2));
+    semantics.dispose();
+  });
+
+  testWidgets('stays in place, and feels a finger on all of the thumb', (
+    tester,
+  ) async {
+    await open(tester, [
+      passportOf('IND', issued: '2014-05-01', expiry: '2034-03-31'),
+    ], size: const Size(320, 700));
+    final slider = tester.getRect(find.byType(Slider));
+    // Beyond the middle of the thumb when it is at the end.
+    await tester.tapAt(slider.centerRight - const Offset(4, 0));
+    await tester.pumpAndSettle();
+    expect(find.text('Apr 1, 2034'), findsNWidgets(2));
+    // The button for today takes room from the day, not from the slider.
+    expect(find.byTooltip('Back to today'), findsOneWidget);
+    expect(tester.getRect(find.byType(Slider)), slider);
+    await tester.tapAt(slider.centerLeft + const Offset(4, 0));
+    await tester.pumpAndSettle();
+    expect(find.text('May 1, 2014'), findsNWidgets(2));
+  });
+
+  testWidgets('keeps the days of a passport whatever the filter', (
+    tester,
+  ) async {
+    final app = await open(tester, [
+      passportOf('IND', issued: '2014-05-01', expiry: '2034-03-31'),
+      visa,
+    ]);
+    app.map.add(const VisaMapEvent.filterToggled(AccessStatus.restricted));
+    await tester.pumpAndSettle();
+    expect(find.text('Feb 15, 2027'), findsNothing);
+    expect(find.text('Apr 1, 2034'), findsOneWidget);
   });
 
   testWidgets('applies the filter to the day and the timeline', (tester) async {
@@ -185,9 +265,8 @@ void main() {
     }
 
     final today = counts();
-    final slider = tester.getRect(find.byType(Slider));
-    final gesture = await tester.startGesture(slider.center);
-    await gesture.moveTo(slider.centerRight - const Offset(14, 0));
+    final gesture = await tester.startGesture(at(tester, 0));
+    await gesture.moveTo(tester.getCenter(find.byType(Slider)));
     await tester.pumpAndSettle();
     // The finger is still down: the globe waits, the numbers do not.
     final later = counts();
@@ -250,18 +329,6 @@ void main() {
       inInclusiveRange(0, 24),
       reason: day,
     );
-
-    /// Where a finger has to be on the slider for a day that is [days] after
-    /// the one it is on.
-    Offset at(WidgetTester tester, int days) {
-      final slider = tester.widget<Slider>(find.byType(Slider));
-      final box = tester.getRect(find.byType(Slider));
-      final now = placeOnSlider(slider);
-      return Offset(
-        box.left + 12 + (box.width - 24) * (now + days / slider.max),
-        box.center.dy,
-      );
-    }
 
     for (final (name, drag) in [
       ('today', 0.0),
@@ -353,12 +420,43 @@ void main() {
       final gesture = await tester.startGesture(slider.center);
       await gesture.moveTo(slider.centerRight);
       await tester.pumpAndSettle();
-      expectOnTop(tester, 'Feb 15, 2029');
+      expectOnTop(tester, 'Jan 2, 2035');
       await gesture.moveTo(slider.centerLeft);
       await gesture.up();
       await tester.pumpAndSettle();
-      // The slider starts three years back, after the passport was issued.
       expectOnTop(tester, 'Jan 1, 2020');
+    });
+
+    testWidgets('goes to the next day left when a filter takes away all that '
+        'is in sight', (tester) async {
+      final app = await open(tester, documents, size: const Size(390, 700));
+      await tester.tapAt(at(tester, 440));
+      await tester.pumpAndSettle();
+      expectOnTop(tester, 'Mar 15, 2028');
+      app.map.add(const VisaMapEvent.filterToggled(AccessStatus.restricted));
+      await tester.pumpAndSettle();
+      expect(row('Mar 15, 2028'), findsNothing);
+      // Only the days of the passport are left.
+      expectOnTop(tester, 'Jan 2, 2035');
+    });
+
+    testWidgets('goes to the last day left when none comes later', (
+      tester,
+    ) async {
+      final app = await open(tester, [
+        passportOf('IND', issued: '2020-01-01', expiry: '2028-01-01'),
+        visaOf('USA', issued: '2025-02-01', expiry: '2035-01-01'),
+      ], size: const Size(390, 700));
+      // The visa outlasts the passport.
+      await tester.tapAt(
+        tester.getRect(find.byType(Slider)).centerRight - const Offset(12, 0),
+      );
+      await tester.pumpAndSettle();
+      expectOnTop(tester, 'Jan 2, 2035');
+      app.map.add(const VisaMapEvent.filterToggled(AccessStatus.restricted));
+      await tester.pumpAndSettle();
+      expect(row('Jan 2, 2035'), findsNothing);
+      expect(row('Jan 2, 2028').hitTestable(), findsOneWidget);
     });
 
     testWidgets('comes back after a finger has moved it', (tester) async {

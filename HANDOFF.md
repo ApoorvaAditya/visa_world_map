@@ -146,13 +146,13 @@ or cherry-picked, so git does not show them as merged) and can be deleted.
 - **13:** in `timeline_tab.dart`, `_pinsScrubber` decides from the window's
   height and the text size, not the panel's current height, whether
   `TimelineScrubber` stays above the list; on a small phone, on its side or
-  with large text it stays in the scroll view. The scrubber calls `onMoved`
+  with large text it stays in the scroll view (and the back button above it).
+  The scrubber calls `onMoved`
   with every day under the finger, and `follow` brings the last entry shown on
   or before it to the top, with today as a stop. It scrolls only when that
   entry changes, and jumps with Reduce Motion. The list is not lazy, because
-  `Scrollable.ensureVisible` needs every row built. The scrubber was made
-  lower (years beside the slider) so that at half height an entry's date shows
-  between it and the tab bar.
+  `Scrollable.ensureVisible` needs every row built. Its card
+  went in round 4.
 - **14:** `access_bar.dart` animates one weight per `AccessStatus.shown` with a
   `TweenAnimationBuilder`, so a part that comes or goes grows or shrinks. At
   rest it looks as before.
@@ -197,6 +197,17 @@ Done, from Apoorva's list after trying the app on the iPhone:
   as a system sound (1157), which follows the silent switch. Apps cannot see a
   Focus such as Do Not Disturb without the Communication Notifications
   entitlement and the user's permission, so a Focus does not silence it.
+- **Timeline, calmer (Apoorva picked design A of three):** the day stands where
+  the title was, over a bare slider; the colour bar and the counts are gone,
+  because the filter over the globe counts live. The number of places is still
+  said to a screen reader. Timeline and Plan show no name of their own, only the
+  way back; the name is in the route for a screen reader.
+- **Timeline, all its days:** the slider reaches from the first event to the
+  last, no longer three years either way, and marks every event, also those that
+  change no place, such as the end of the last passport. It jumps to an event
+  within 1.5% of its length. Days on which a passport begins or ends pass every
+  filter. While you have a valid passport, documents that outlast it are listed
+  to their end, too.
 
 To measure on a phone, build a `--profile` app and install it with
 `devicectl device install app`. Never use `flutter test` or `flutter drive`

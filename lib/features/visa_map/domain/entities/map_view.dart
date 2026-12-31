@@ -148,9 +148,11 @@ abstract class MapView with _$MapView {
       filter.isEmpty || (access[place]?.groups.any(filter.contains) ?? false);
 
   /// Whether the filter lets [entry] of the timeline through: whether it
-  /// changes a place in one of the groups, before or after.
+  /// changes a place in one of the groups, before or after. The days on which a
+  /// passport begins or ends always show: every place depends on one.
   bool showsEntry(TimelineEntry entry) =>
       filter.isEmpty ||
+      entry.isAboutPassport ||
       entry.placeChanges.any(
         (change) => {
           ...change.before.groups,

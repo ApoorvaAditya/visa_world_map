@@ -168,6 +168,11 @@ sealed class TimelineEntry with _$TimelineEntry {
     ],
   };
 
+  /// Whether a passport begins or ends.
+  bool get isAboutPassport => reasons.any(
+    (reason) => reason is DocumentMilestone && reason._document is Passport,
+  );
+
   /// Which of the [reasons] explains [change], when one of them does: the one
   /// about a document that the old way in needed, or a new one that the new way
   /// in needs.

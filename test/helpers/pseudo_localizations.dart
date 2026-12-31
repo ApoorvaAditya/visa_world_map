@@ -350,15 +350,6 @@ class PseudoAppLocalizations extends AppLocalizationsEn {
       pseudoLocalize(super.scrubberPlaces(count, total));
 
   @override
-  String scrubberMore(int count) => pseudoLocalize(super.scrubberMore(count));
-
-  @override
-  String scrubberFewer(int count) => pseudoLocalize(super.scrubberFewer(count));
-
-  @override
-  String get scrubberSame => pseudoLocalize(super.scrubberSame);
-
-  @override
   String listOr(String first, String last) =>
       pseudoLocalize(super.listOr(first, last));
 

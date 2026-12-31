@@ -14,8 +14,10 @@ import 'package:visa_world_map/features/visa_map/domain/services/access_on.dart'
 /// That is the day a document is issued and the day after it expires, but also
 /// the day a visa has less time left than a country asks for, and the day a
 /// country changes its rules. Each entry lists only places that no other
-/// document makes up for. Nothing comes after the day your last passport
-/// expires, because nothing counts without one.
+/// document makes up for. After the day your last passport expires, only the
+/// ends of other documents are left, because nothing counts without one.
+/// Without a passport [today], no such day is ahead: what you need is a
+/// passport.
 ///
 /// The past goes by the rules known today, so what a country asked for years
 /// ago may have been different.
@@ -92,6 +94,9 @@ Timeline buildTimeline(
     for (final date in causes.keys.toList()..sort())
       ?_entryOn(date, causes[date] ?? const [], documents, catalog),
   ];
+  final hasPassport = documents.whereType<Passport>().any(
+    (passport) => passport.isValidOn(today),
+  );
   int reachableOn(CalendarDate date) => accessOn(
     date,
     documents,
@@ -104,7 +109,9 @@ Timeline buildTimeline(
     ].lock,
     upcoming: [
       for (final entry in entries)
-        if (!entry.isPastOn(today) && entry is! NothingToCompare) entry,
+        if (!entry.isPastOn(today) &&
+            (hasPassport || entry is! NothingToCompare))
+          entry,
     ].lock,
     peak: entries.firstOption.flatMap((first) {
       final before = reachableOn(first.date.addDays(-1));

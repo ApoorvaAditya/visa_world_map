@@ -160,11 +160,18 @@ void main() {
       expect(entry.placeChanges, isEmpty);
     });
 
-    test('later days do not matter, and never make up for it', () {
+    test('other documents still end, but say nothing about any place', () {
       final visa = visaOf('USA', expiry: '2027-06-30');
       final entries = timeline([passport, visa]);
-      expect(entries.last, isA<PassportsEnded>());
       expect(entries.whereType<PassportsEnded>(), hasLength(1));
+      expect(
+        entries.last,
+        TimelineEntry.noComparison(
+          date: dateOf('2027-07-01'),
+          milestones: NonEmptyList.of(DocumentExpired(visa)),
+        ),
+      );
+      // Without a passport today, that is what you need, and nothing else.
       expect(timeline([visa]), isEmpty);
       expect(
         timeline([passportOf('IND', expiry: '2026-12-31'), visa]),

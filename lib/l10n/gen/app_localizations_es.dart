@@ -399,31 +399,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String scrubberMore(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count más que hoy',
-      one: '1 más que hoy',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String scrubberFewer(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count menos que hoy',
-      one: '1 menos que hoy',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get scrubberSame => 'Igual que hoy';
-
-  @override
   String listOr(String first, String last) {
     return '$first o $last';
   }

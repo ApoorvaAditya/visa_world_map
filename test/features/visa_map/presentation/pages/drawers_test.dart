@@ -11,6 +11,7 @@ import 'package:visa_world_map/features/visa_map/presentation/pages/home_panel.d
 import 'package:visa_world_map/features/visa_map/presentation/pages/idea_page.dart';
 import 'package:visa_world_map/features/visa_map/presentation/pages/search_page.dart';
 import 'package:visa_world_map/features/visa_map/presentation/routes/map_route.dart';
+import 'package:visa_world_map/features/visa_map/presentation/widgets/plan_tab.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/world_map.dart';
 
 import '../../../../helpers/fake_globe.dart';
@@ -116,7 +117,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(CountryPanel), findsNothing);
     expect(topOf(tester, HomePanel), closeTo(screen / 2, 1));
-    expect(find.text('Plan'), findsOneWidget);
+    expect(find.byType(PlanTab), findsOneWidget);
   });
 
   testWidgets('a drawer that is covered whole is not painted', (tester) async {

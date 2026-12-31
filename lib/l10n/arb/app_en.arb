@@ -482,11 +482,11 @@
   },
   "scrubberIsToday": "Today",
   "@scrubberIsToday": {
-    "description": "Next to the date on the slider when it is today."
+    "description": "Below the date over the slider when it is today, and on the button that goes back to today."
   },
   "scrubberPlaces": "{count} of {total} places",
   "@scrubberPlaces": {
-    "description": "How many places you can enter without an embassy visa on the day of the slider.",
+    "description": "How many places you can enter without an embassy visa on the day of the slider. Only a screen reader says it.",
     "placeholders": {
       "count": {
         "type": "int"
@@ -495,28 +495,6 @@
         "type": "int"
       }
     }
-  },
-  "scrubberMore": "{count, plural, =1{1 more than today} other{{count} more than today}}",
-  "@scrubberMore": {
-    "description": "On the slider: how many more places than today.",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "scrubberFewer": "{count, plural, =1{1 fewer than today} other{{count} fewer than today}}",
-  "@scrubberFewer": {
-    "description": "On the slider: how many fewer places than today.",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "scrubberSame": "Same as today",
-  "@scrubberSame": {
-    "description": "On the slider: as many places as today."
   },
   "listOr": "{first} or {last}",
   "@listOr": {

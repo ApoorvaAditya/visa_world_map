@@ -22,18 +22,30 @@ import 'package:visa_world_map/theme/theme_context.dart';
 /// What has changed and what will, along a line. It opens at today: the past
 /// is above, the future below. Each day opens a page with its map.
 ///
-/// Where there is room, the [TimelineScrubber] stays above the line, which
-/// follows it: the last change up to its day comes to the top.
+/// Its day stands where other pages have their name. Where there is room, the
+/// [TimelineScrubber] stays above the line, which follows it: the last change
+/// up to its day comes to the top.
 class TimelineTab extends HookWidget {
   /// Creates the tab.
-  const new({required this.view, super.key});
+  const new({
+    required this.view,
+    required this.leading,
+    this.notice,
+    super.key,
+  });
 
-  /// The height a panel needs for its title, the scrubber and the tab bar.
+  /// The height a panel needs for the scrubber, a day and the tab bar.
   // not-a-token: when the scrubber can stay, not a size anyone sees
-  static const double _roomToPin = 390;
+  static const double _roomToPin = 330;
 
   /// What the map shows.
   final MapView view;
+
+  /// The button that leaves the page. Stands before the day.
+  final Widget leading;
+
+  /// Stands between the scrubber and the list: what is wrong, if anything.
+  final Widget? notice;
 
   /// Whether the scrubber can stay above the list and leave the globe in
   /// sight. Does not ask how high the drawer is right now, or the scrubber
@@ -117,12 +129,10 @@ class TimelineTab extends HookWidget {
     final hasScrubber = view.passports.isNotEmpty;
     final isPinned = hasScrubber && _pinsScrubber(context);
     final scrubber = Padding(
-      padding: EdgeInsets.symmetric(
-        horizontal: context.spacing.md,
-        vertical: context.spacing.xs,
-      ),
+      padding: EdgeInsets.only(bottom: context.spacing.xs),
       child: TimelineScrubber(
         view: view,
+        leading: isPinned ? leading : null,
         // It would scroll away from under the finger.
         onMoved: isPinned ? follow : null,
       ),
@@ -204,20 +214,40 @@ class TimelineTab extends HookWidget {
       builder: (context, constraints) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (isPinned)
-            // Cut off while the drawer is lower than the scrubber.
-            ConstrainedBox(
-              constraints: BoxConstraints(maxHeight: constraints.maxHeight),
-              child: NotificationListener<ScrollMetricsNotification>(
-                // The drawer would take it for its list.
-                onNotification: (_) => true,
-                child: SingleChildScrollView(
-                  primary: false,
-                  physics: const NeverScrollableScrollPhysics(),
-                  child: scrubber,
+          // Cut off while the drawer is lower than this.
+          ConstrainedBox(
+            constraints: BoxConstraints(maxHeight: constraints.maxHeight),
+            child: NotificationListener<ScrollMetricsNotification>(
+              // The drawer would take it for its list.
+              onNotification: (_) => true,
+              child: SingleChildScrollView(
+                primary: false,
+                physics: const NeverScrollableScrollPhysics(),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    SizedBox(height: context.spacing.sm),
+                    if (isPinned)
+                      scrubber
+                    else
+                      Padding(
+                        padding: EdgeInsets.fromLTRB(
+                          context.spacing.lg,
+                          0,
+                          context.spacing.lg,
+                          context.spacing.sm,
+                        ),
+                        child: Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          child: leading,
+                        ),
+                      ),
+                    ?notice,
+                  ],
                 ),
               ),
             ),
+          ),
           Expanded(
             child: NotificationListener<ScrollStartNotification>(
               onNotification: (notification) {

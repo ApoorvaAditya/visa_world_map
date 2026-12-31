@@ -1,6 +1,8 @@
 import 'package:alchemist/alchemist.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:visa_world_map/design_system/app_icon.dart';
+import 'package:visa_world_map/design_system/drawer_scaffold.dart';
 import 'package:visa_world_map/features/travel_documents/domain/entities/travel_document.dart';
 import 'package:visa_world_map/features/visa_map/domain/entities/visa_map_data.dart';
 import 'package:visa_world_map/features/visa_map/domain/value_objects/access_status.dart';
@@ -35,7 +37,17 @@ Future<void> main() async {
   for (final (name, panel) in [
     ('countries', list(CountriesTab(view: view))),
     ('documents', list(DocumentsTab(view: view))),
-    ('timeline', TimelineTab(view: view)),
+    (
+      'timeline',
+      TimelineTab(
+        view: view,
+        leading: DrawerIconButton(
+          icon: AppIcons.back,
+          label: 'Back',
+          onPressed: () {},
+        ),
+      ),
+    ),
     (
       'scrubber',
       SingleChildScrollView(

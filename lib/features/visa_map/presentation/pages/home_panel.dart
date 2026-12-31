@@ -177,18 +177,32 @@ class _MorePages extends StatelessWidget {
     final l10n = context.l10n;
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
     void back() => onOpen(_Section.more);
-    Page<void> page(_Section section, Widget child) {
+    // The pages show no name, which the row that opens them has just said.
+    Page<void> page(_Section section, Widget child, {String? name}) {
       final key = ValueKey(section);
       // It hides the one below.
       final opaque = ColoredBox(
         color: context.colorScheme.surfaceContainerLow,
-        child: child,
+        child: name == null
+            ? child
+            : Semantics(
+                scopesRoute: true,
+                namesRoute: true,
+                explicitChildNodes: true,
+                label: name,
+                child: child,
+              ),
       );
       return reduceMotion
           ? NoTransitionPage(key: key, child: opaque)
           : CupertinoPage(key: key, child: opaque);
     }
 
+    final leading = DrawerIconButton(
+      icon: AppIcons.back,
+      label: l10n.backToMore,
+      onPressed: back,
+    );
     // The one around it belongs to the navigator with the drawers.
     return HeroControllerScope.none(
       child: Navigator(
@@ -207,21 +221,25 @@ class _MorePages extends StatelessWidget {
           if (section == _Section.timeline)
             page(
               section,
-              // It scrolls both ways from today, so its title stays.
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  SizedBox(height: context.sizes.sheetGrip),
-                  _Top(_Title(l10n.tabTimeline, onBack: back)),
-                  Expanded(child: TimelineTab(view: view)),
-                ],
+              name: l10n.tabTimeline,
+              Padding(
+                padding: EdgeInsets.only(top: context.sizes.sheetGrip),
+                child: TimelineTab(
+                  view: view,
+                  leading: leading,
+                  notice: const DocumentsNotice(),
+                ),
               ),
             ),
           if (section == _Section.plan)
             page(
               section,
+              name: l10n.planTitle,
               _Page(
-                title: _Title(l10n.planTitle, onBack: back),
+                title: Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: leading,
+                ),
                 content: PlanTab(view: view),
               ),
             ),
@@ -292,12 +310,9 @@ class _Top extends StatelessWidget {
 }
 
 class _Title extends StatelessWidget {
-  const new(this.text, {this.action, this.onBack});
+  const new(this.text, {this.action});
 
   final String text;
-
-  /// Goes back to the list that led here.
-  final VoidCallback? onBack;
   final Widget? action;
 
   @override
@@ -306,12 +321,6 @@ class _Title extends StatelessWidget {
     child: Row(
       spacing: context.spacing.md,
       children: [
-        if (onBack case final onBack?)
-          DrawerIconButton(
-            icon: AppIcons.back,
-            label: context.l10n.backToMore,
-            onPressed: onBack,
-          ),
         Expanded(
           child: Semantics(
             header: true,
