@@ -482,7 +482,7 @@
   },
   "scrubberIsToday": "Today",
   "@scrubberIsToday": {
-    "description": "Below the date over the slider when it is today, and on the button that goes back to today."
+    "description": "Below the date over the slider when it is today."
   },
   "scrubberPlaces": "{count} of {total} places",
   "@scrubberPlaces": {

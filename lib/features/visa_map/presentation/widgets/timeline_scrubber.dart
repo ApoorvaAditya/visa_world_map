@@ -2,18 +2,21 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:fpdart/fpdart.dart' hide State;
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:visa_world_map/design_system/app_icon.dart';
+import 'package:visa_world_map/design_system/drawer_scaffold.dart';
 import 'package:visa_world_map/design_system/glass.dart';
 import 'package:visa_world_map/features/travel_documents/domain/value_objects/calendar_date.dart';
 import 'package:visa_world_map/features/visa_map/domain/entities/map_view.dart';
 import 'package:visa_world_map/features/visa_map/domain/value_objects/access_status.dart';
 import 'package:visa_world_map/features/visa_map/presentation/l10n/visa_map_presentation.dart';
 import 'package:visa_world_map/features/visa_map/presentation/pages/map_overlay.dart';
+import 'package:visa_world_map/features/visa_map/presentation/widgets/access_bar.dart';
 import 'package:visa_world_map/l10n/l10n.dart';
 import 'package:visa_world_map/theme/theme_context.dart';
 
 /// The day of the timeline, and a slider along all of its days. The map is the
-/// answer: while the slider moves, the filter counts the places of the day
-/// under it; when it is let go, the globe shows that day.
+/// answer: while the slider moves, the globe shows the day under it, and the
+/// bar and the filter count its places.
 class TimelineScrubber extends HookWidget {
   /// Creates the slider.
   const new({required this.view, this.leading, this.onMoved, super.key});
@@ -69,13 +72,9 @@ class TimelineScrubber extends HookWidget {
     final total = later.values
         .where((answer) => AccessStatus.shown.contains(answer.status.group))
         .length;
-    void move(CalendarDate day) {
+    void show(CalendarDate day) {
       date.value = day;
       onMoved?.call(day);
-    }
-
-    void show(CalendarDate day) {
-      move(day);
       overlay?.preview.value = day == today ? const None() : Some(day);
     }
 
@@ -174,24 +173,23 @@ class TimelineScrubber extends HookWidget {
                         ),
                 ),
                 if (date.value != today)
-                  Tooltip(
-                    message: l10n.scrubberToday,
-                    child: FilledButton.tonal(
-                      style: FilledButton.styleFrom(
-                        minimumSize: Size(0, tokens.compactControl),
-                        padding: EdgeInsets.symmetric(
-                          horizontal: context.spacing.md,
-                        ),
-                        backgroundColor: scheme.surfaceContainerHighest,
-                        foregroundColor: scheme.onSurface,
-                      ),
-                      onPressed: () => show(today),
-                      child: Text(l10n.scrubberIsToday),
-                    ),
+                  DrawerIconButton(
+                    icon: AppIcons.today,
+                    label: l10n.scrubberToday,
+                    onPressed: () => show(today),
                   ),
               ],
             ),
           ),
+        ),
+        Padding(
+          padding: EdgeInsets.fromLTRB(
+            context.spacing.lg,
+            context.spacing.smPlus,
+            context.spacing.lg,
+            0,
+          ),
+          child: AccessBar(view: view, access: later),
         ),
         Padding(
           padding: EdgeInsets.symmetric(horizontal: context.spacing.lg - inset),
@@ -284,8 +282,7 @@ class TimelineScrubber extends HookWidget {
                                   .clamp(0, length)
                                   .toDouble(),
                               max: length.toDouble(),
-                              onChanged: (value) => move(dayAt(value)),
-                              onChangeEnd: (value) => show(dayAt(value)),
+                              onChanged: (value) => show(dayAt(value)),
                             ),
                           ),
                         ),

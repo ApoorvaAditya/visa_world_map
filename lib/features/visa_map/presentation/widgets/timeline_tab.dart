@@ -36,7 +36,7 @@ class TimelineTab extends HookWidget {
 
   /// The height a panel needs for the scrubber, a day and the tab bar.
   // not-a-token: when the scrubber can stay, not a size anyone sees
-  static const double _roomToPin = 330;
+  static const double _roomToPin = 350;
 
   /// What the map shows.
   final MapView view;

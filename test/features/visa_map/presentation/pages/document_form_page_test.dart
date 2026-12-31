@@ -301,13 +301,13 @@ void main() {
     await tester.tap(find.text('Done'));
     await tester.pumpAndSettle();
     expect(find.text('Feb 14, 2028'), findsOneWidget);
-    // The page draws its own buttons: native ones lag in a sliding drawer.
+    // Only the cross is native: more would lag in a drawer that slides.
     expect(
       find.descendant(
         of: find.byType(DocumentFormPage),
         matching: find.byType(CNButton),
       ),
-      findsNothing,
+      findsOneWidget,
     );
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();

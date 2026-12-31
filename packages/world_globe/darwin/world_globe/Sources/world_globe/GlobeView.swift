@@ -133,12 +133,11 @@ final class GlobeView: PlatformView {
 
   /// Lays a picture of the map as it is over it, and fades that out, so that
   /// new colours fade in instead of appearing all at once. Not over a map that
-  /// moves: the picture would stand still on top of it.
+  /// moves: the picture would stand still on top of it. Colours that change again
+  /// meanwhile, as under a finger on the timeline, come in below the same picture.
   private func fadeOut() {
     #if os(iOS)
-      fading?.removeFromSuperview()
-      fading = nil
-      guard !isMoving, !UIAccessibility.isReduceMotionEnabled, window != nil,
+      guard fading == nil, !isMoving, !UIAccessibility.isReduceMotionEnabled, window != nil,
         let picture = snapshotView(afterScreenUpdates: false)
       else { return }
       picture.isUserInteractionEnabled = false

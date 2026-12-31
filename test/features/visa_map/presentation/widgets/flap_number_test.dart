@@ -82,13 +82,20 @@ void main() {
   /// The sounds that the system is asked for from now on.
   List<String> sounds(WidgetTester tester) {
     final sounds = <String>[];
+    const ios = MethodChannel('visado/sound');
     final messenger = tester.binding.defaultBinaryMessenger
       ..setMockMethodCallHandler(SystemChannels.platform, (call) async {
         if (call.method == 'SystemSound.play') sounds.add('${call.arguments}');
         return null;
+      })
+      ..setMockMethodCallHandler(ios, (call) async {
+        sounds.add(call.method);
+        return null;
       });
     addTearDown(
-      () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
+      () => messenger
+        ..setMockMethodCallHandler(SystemChannels.platform, null)
+        ..setMockMethodCallHandler(ios, null),
     );
     return sounds;
   }
@@ -100,13 +107,15 @@ void main() {
       await show(tester, '150');
       expect(heard, isEmpty);
       await show(tester, '158');
+      final isIos = defaultTargetPlatform == TargetPlatform.iOS;
+      // The speaker is woken when the first flap starts to fall.
+      expect(heard, isIos ? ['wake'] : isEmpty);
+      heard.clear();
       for (var step = 0; step < 80; step++) {
         await tester.pump(const Duration(milliseconds: 10));
       }
       // Three figures on the way, and the new one.
-      expect(heard, hasLength(4));
-      final isIos = defaultTargetPlatform == TargetPlatform.iOS;
-      expect(heard.toSet(), {'SystemSoundType.${isIos ? 'tick' : 'click'}'});
+      expect(heard, List.filled(4, isIos ? 'tick' : 'SystemSoundType.click'));
     },
     variant: const TargetPlatformVariant({
       TargetPlatform.iOS,

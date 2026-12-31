@@ -257,7 +257,9 @@ class _Peek extends StatelessWidget {
                         '${document.kind(l10n)}',
                   ),
                 ),
-                Flexible(child: trailing),
+                // Fills its half, so that it ends at the icon and the icon at
+                // the edge.
+                Expanded(child: trailing),
                 DocumentIcon(document, size: context.mapTokens.flagSmall),
               ],
             ),
@@ -349,7 +351,7 @@ class DocumentCard extends StatelessWidget {
               style: context.textTheme.headlineMedium?.copyWith(
                 fontWeight: FontWeight.w800,
                 letterSpacing: context.mapTokens.headlineCapsTracking,
-                color: hasExpired ? scheme.onSurfaceVariant : scheme.onSurface,
+                color: scheme.onSurface,
               ),
             ),
             if (!hasExpired)

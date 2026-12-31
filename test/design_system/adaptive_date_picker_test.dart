@@ -190,8 +190,8 @@ void main() {
       await ask(tester, UiStyle.apple);
       await tester.drag(find.text('2027'), const Offset(0, -100));
       await tester.pumpAndSettle();
-      // Native buttons lag in a drawer that slides.
-      expect(find.byType(CNButton), findsNothing);
+      // Only the cross is native: more would lag in a drawer that slides.
+      expect(find.byType(CNButton), findsOneWidget);
       await tester.tap(doneButton);
       await tester.pumpAndSettle();
       expect(picked?.year, greaterThan(2027));

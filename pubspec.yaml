@@ -96,6 +96,7 @@ flutter:
     - assets/flags/
     - assets/globe/
     - assets/map/
+    - assets/sounds/
 
 # Debug-symbol upload for obfuscated release builds (tool/build_release.dart).
 # Credentials come from the environment, never from this file:

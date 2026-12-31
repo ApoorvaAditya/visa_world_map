@@ -555,13 +555,15 @@ class FloatsOverSheet extends HookWidget {
   }
 }
 
-/// Draws Apple's controls with Flutter in a page that slides over the globe.
+/// Draws Apple's controls with Flutter in a page that slides over the globe,
+/// except for the round buttons at its top.
 ///
 /// On iPhone each native control is a view of its own, laid over the app.
 /// While a page slides, scrolls or brings up the keyboard, every one of them
 /// is moved in step with the frame, which makes the page lag; and one that is
 /// replaced, as when a form switches from a visa to a permit, is empty for a
-/// moment. Drawn ones have neither problem.
+/// moment. Drawn ones have neither problem. The one or two buttons at the top
+/// stay in place and are not replaced, so they can be Apple's.
 class _DrawnControls extends StatelessWidget {
   const new({required this.child});
 
@@ -569,7 +571,11 @@ class _DrawnControls extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => switch (UiStyle.of(context)) {
-    UiStyle.apple => UiStyleOverride(style: UiStyle.appleDrawn, child: child),
+    UiStyle.apple => UiStyleOverride(
+      style: UiStyle.appleDrawn,
+      buttons: UiStyle.apple,
+      child: child,
+    ),
     UiStyle.appleDrawn || UiStyle.material => child,
   };
 }
@@ -1022,25 +1028,27 @@ class GlassTabs<T extends Enum> extends StatelessWidget {
           icon: CNSymbol(iconOf(value).sfSymbol, size: _nativeIconSize),
         ),
     ];
-    Widget bar({required bool withAction, String space = ''}) => CNTabBar(
-      items: [
-        ...tabs(space: space),
-        if (withAction)
-          CNTabBarItem(
-            semanticLabel: actionLabel,
-            icon: CNSymbol(action.sfSymbol, size: _nativeIconSize),
-            onPressed: onAction,
-          ),
-      ],
-      split: withAction,
-      shrinkCentered: false,
-      // A bar that goes away under other drawers plays its entrance again
-      // when it comes back.
-      autoHideOnModal: false,
-      autoHideOnPageTransition: false,
-      tint: scheme.onSurface,
-      currentIndex: values.indexOf(selected),
-      onTap: (index) => onChanged(values[index]),
+    Widget bar({required bool withAction, String space = ''}) => Unclipped(
+      child: CNTabBar(
+        items: [
+          ...tabs(space: space),
+          if (withAction)
+            CNTabBarItem(
+              semanticLabel: actionLabel,
+              icon: CNSymbol(action.sfSymbol, size: _nativeIconSize),
+              onPressed: onAction,
+            ),
+        ],
+        split: withAction,
+        shrinkCentered: false,
+        // A bar that goes away under other drawers plays its entrance again
+        // when it comes back.
+        autoHideOnModal: false,
+        autoHideOnPageTransition: false,
+        tint: scheme.onSurface,
+        currentIndex: values.indexOf(selected),
+        onTap: (index) => onChanged(values[index]),
+      ),
     );
     if (context.theme.platform == TargetPlatform.macOS) {
       return bar(withAction: true);

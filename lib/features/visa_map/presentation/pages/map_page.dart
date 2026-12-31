@@ -1,4 +1,5 @@
 import 'package:fast_immutable_collections/fast_immutable_collections.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -285,6 +286,10 @@ class _MapWithControls extends HookWidget {
           code: ?access.status.colorIn(palette),
       };
     }, [scene, view, palette, isPreview]);
+    // Most days look like the one before. The globe is only painted again when
+    // it gets another map.
+    final painted = useRef(lit);
+    if (!mapEquals(painted.value, lit)) painted.value = lit;
     final turnTo = useMemoized(
       () => switch (scene) {
         SceneWithIdea(issuer: IssuerCountry(:final code)) => {code},
@@ -329,7 +334,7 @@ class _MapWithControls extends HookWidget {
         Positioned.fill(
           child: WorldMap(
             outline: view.data.outline,
-            lit: lit,
+            lit: painted.value,
             selected: switch (scene) {
               SceneCountry(:final code) => Some(code),
               SceneToday() ||

@@ -1,9 +1,9 @@
 import 'dart:math' as math;
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:visa_world_map/design_system/tick_sound.dart';
 import 'package:visa_world_map/theme/map_colors.dart';
 import 'package:visa_world_map/theme/theme_context.dart';
 
@@ -37,12 +37,6 @@ class FlapNumber extends HookWidget {
   /// dimmer than the number itself.
   final int padding;
 
-  /// The tick of a wheel, which only iOS has. Elsewhere the click of a button.
-  static SystemSoundType get _sound =>
-      defaultTargetPlatform == TargetPlatform.iOS
-      ? SystemSoundType.tick
-      : SystemSoundType.click;
-
   @override
   Widget build(BuildContext context) {
     final motion = context.motion;
@@ -64,7 +58,7 @@ class FlapNumber extends HookWidget {
           (count, flips) => count + flips.landedAt(now),
         );
         // Flaps that land in the same frame make one sound.
-        if (count > landed.value) SystemSound.play(_sound).ignore();
+        if (count > landed.value) TickSound.play();
         landed.value = count;
       }
 
@@ -93,6 +87,7 @@ class FlapNumber extends HookWidget {
         (end, flips) => flips.end > end ? flips.end : end,
       );
       if (end == Duration.zero) return null;
+      if (!reduceMotion && isInSight) TickSound.wake();
       controller
         ..duration = end
         // Not run for a flip that another number interrupts.

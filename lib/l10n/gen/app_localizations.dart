@@ -707,7 +707,7 @@ abstract class AppLocalizations {
   /// **'Back to today'**
   String get scrubberToday;
 
-  /// Below the date over the slider when it is today, and on the button that goes back to today.
+  /// Below the date over the slider when it is today.
   ///
   /// In en, this message translates to:
   /// **'Today'**

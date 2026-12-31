@@ -19,9 +19,8 @@ class MapOverlay extends InheritedWidget {
   /// The day the map shows in place of today, while the timeline picks one.
   final ValueNotifier<Option<CalendarDate>> preview;
 
-  /// What the filter counts in place of today: the day under the finger while
-  /// the timeline picks one. Ahead of [preview], for which the globe has to be
-  /// painted again.
+  /// What the filter counts in place of today: the places on the day of
+  /// [preview], while the timeline picks one.
   final ValueNotifier<Option<IMap<PlaceCode, PlaceAccess>>> counted;
 
   /// Whether the tab that shows can use the filter over the globe.

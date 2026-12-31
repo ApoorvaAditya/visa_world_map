@@ -22,7 +22,9 @@ class DocumentIcon extends StatelessWidget {
   Widget build(BuildContext context) {
     final picture = SizedBox.square(
       dimension: 36,
-      child: Center(
+      // They are not equally wide, and stand at the end of a row.
+      child: Align(
+        alignment: AlignmentDirectional.centerEnd,
         child: switch (document) {
           Passport() => const _Cover(),
           Visa() => const _Stamp(),

@@ -126,7 +126,8 @@ or cherry-picked, so git does not show them as merged) and can be deleted.
   `_FloatingFilter` in `map_page.dart` sits on it and fades out over the
   first 60% of the rise (`_goneAt`).
 - **5 and 6:** `_DrawnControls` in `glass.dart` wraps page drawers in
-  `UiStyleOverride(appleDrawn)` on Apple platforms. In
+  `UiStyleOverride(appleDrawn)` on Apple platforms, except for the round
+  buttons at the top (`UiStyleOverride.buttons`). In
   `document_form_page.dart`, `_Smoothly` (AnimatedSize plus
   AnimatedSwitcher) handles the kind-dependent row.
 - **7–11 and 15:** in `documents_tab.dart`, peeks are `_Face(isTucked:
@@ -173,8 +174,8 @@ Done, from Apoorva's list after trying the app on the iPhone:
   the glass fills the room, and stops before iOS would cut them off. Checked on
   iOS 26.5 and 27.2; look again after a new iOS.
 - **Timeline:** `_useKeptPlace` keeps the rows in sight where they are when the
-  filter changes. `MapOverlay.counted` is what the filter counts while a finger
-  scrubs; the globe waits for `preview`.
+  filter changes. While a finger scrubs, the globe is coloured at once (see
+  round 5).
 - **Departures board:** `_Flips` holds what each tile flips through. A new
   number goes on from the flap that is falling.
 
@@ -184,9 +185,7 @@ Done, from Apoorva's list after trying the app on the iPhone:
   frame of every drawer on the home panel, also where they do not show: about
   21,000 widget builds for one move up and down, now about 4,000. The pills are
   built apart from what moves them (`_FloatsOnDrawer` in `map_page.dart`).
-  Buttons on a drawer are drawn by Flutter (`DrawerIconButton`), because iOS
-  masks native ones anew at every frame. Counted in the simulator; **not yet
-  measured on the iPhone**.
+  Counted in the simulator; **not yet measured on the iPhone**.
 - **Opening a country:** `GlobeView.fadeOut` laid a still picture of the old
   globe over the flying camera. It now fades only while the map stands still.
 - **More:** Timeline and Plan slide in over the list, in a `Navigator` of their
@@ -198,9 +197,9 @@ Done, from Apoorva's list after trying the app on the iPhone:
   Focus such as Do Not Disturb without the Communication Notifications
   entitlement and the user's permission, so a Focus does not silence it.
 - **Timeline, calmer (Apoorva picked design A of three):** the day stands where
-  the title was, over a bare slider; the colour bar and the counts are gone,
-  because the filter over the globe counts live. The number of places is still
-  said to a screen reader. Timeline and Plan show no name of their own, only the
+  the title was, over the colour bar and a bare slider (Apoorva wanted the bar
+  back). The counts are gone, because the filter over the globe counts live. The
+  number of places is still said to a screen reader. Timeline and Plan show no name of their own, only the
   way back; the name is in the route for a screen reader.
 - **Timeline, all its days:** the slider reaches from the first event to the
   last, no longer three years either way, and marks every event, also those that
@@ -213,10 +212,33 @@ To measure on a phone, build a `--profile` app and install it with
 `devicectl device install app`. Never use `flutter test` or `flutter drive`
 there: they uninstall the app afterwards, with the documents in it.
 
+## Round 5 (Dec 31)
+
+- **Apple's glass buttons are back on drawers.** The buttons were not what made
+  drawers lag. `cupertino_native_better` lays empty native views, about ten
+  times as wide as the screen, under each control on a drawer (`CNSliceBridge`),
+  and iOS masked four of them anew at every frame. `Unclipped` leaves them out:
+  they guard what a drawer paints where no native view lies below, and here the
+  globe lies below everything. Main-thread samples of masking while the country
+  drawer moves, in the simulator: 97 with them, 31 without, 48 with buttons
+  drawn by Flutter. Look at the drawers again after an upgrade of the package.
+- **The globe follows the scrubber live.** `map_page.dart` sends the colours only
+  when a place changed, and `GlobeView.fadeOut` keeps one fading picture while
+  they change again. About 30 ms from the finger to the globe in the simulator.
+- **Board sound:** the speaker of an iPhone sleeps after half a second without
+  sound, and the first ticks then came 0.2 s late (measured on an iPhone 15 Pro
+  Max). `TickSound.wake` plays silence when a flip starts. iOS cannot be told to
+  stop a system sound, so `AppDelegate.swift` lets at most two ticks wait: more
+  were still heard after leaving the page. **The limit has not been checked on
+  the iPhone**; the simulator does not pile them up.
+- **Rules for five more passports:** Algeria, Australia, Canada, Switzerland and
+  the United States. See "Choices made" in `tool/data/README.md`.
+
 ## Known issues and open questions
 
 - **Not checked anywhere:** an iPad, a Mac, and Reduce Motion on a device.
-- **Not checked on the iPhone:** round 4, above all the sound and the drawers.
+- **Not checked on the iPhone:** rounds 4 and 5, above all the sound and the
+  drawers.
 - **Lag findings:** in the debug VM, Dart's time from a filter tap to the
   new globe colours is about 36–85 ms. The roughly 1 s delay is the Swift
   side, which paints up to 64 overlay tiles before swapping. On pages,

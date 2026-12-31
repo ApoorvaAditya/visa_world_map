@@ -36,6 +36,12 @@ enum UiStyle {
   static UiStyle of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<UiStyleOverride>()?.style ??
       forPlatform(Theme.of(context).platform);
+
+  /// The style of the round buttons at the top of a drawer: [of] without a
+  /// [UiStyleOverride.buttons].
+  static UiStyle ofButtons(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<UiStyleOverride>()?.buttons ??
+      of(context);
 }
 
 /// Whether Apple's own controls are used: on iOS 26 and later, and on macOS.
@@ -53,12 +59,20 @@ bool? debugHasNativeControls;
 /// test.
 class UiStyleOverride extends InheritedWidget {
   /// Creates the override.
-  const new({required this.style, required super.child, super.key});
+  const new({
+    required this.style,
+    required super.child,
+    this.buttons,
+    super.key,
+  });
 
   /// The style.
   final UiStyle style;
 
+  /// The style of the round buttons at the top of a drawer, [style] without it.
+  final UiStyle? buttons;
+
   @override
   bool updateShouldNotify(UiStyleOverride oldWidget) =>
-      style != oldWidget.style;
+      style != oldWidget.style || buttons != oldWidget.buttons;
 }

@@ -10,6 +10,7 @@ import 'package:visa_world_map/features/visa_map/domain/entities/visa_map_data.d
 import 'package:visa_world_map/features/visa_map/domain/value_objects/access_status.dart';
 import 'package:visa_world_map/features/visa_map/presentation/bloc/visa_map_bloc.dart';
 import 'package:visa_world_map/features/visa_map/presentation/l10n/visa_map_presentation.dart';
+import 'package:visa_world_map/features/visa_map/presentation/widgets/access_bar.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/map_banner.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/status_filter.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/timeline_scrubber.dart';
@@ -68,9 +69,7 @@ void main() {
     );
   }
 
-  testWidgets('counts while it moves, and colours the globe when let go', (
-    tester,
-  ) async {
+  testWidgets('counts and colours the globe while it moves', (tester) async {
     await open(tester, [india, visa]);
     expect(find.text('Jan 2, 2027'), findsOneWidget);
     expect(find.byTooltip('Back to today'), findsNothing);
@@ -80,8 +79,7 @@ void main() {
     // Long after the visa has ended.
     await gesture.moveTo(at(tester, 2000));
     await tester.pump();
-    // The globe waits for the finger to let go.
-    expect(colorOf(tester, 'MEX'), colorFor(tester, AccessStatus.noVisa));
+    expect(colorOf(tester, 'MEX'), colorFor(tester, AccessStatus.embassy));
     expect(find.text('Jan 2, 2027'), findsNothing);
     expect(find.textContaining('In '), findsWidgets);
 
@@ -281,6 +279,11 @@ void main() {
     await gesture.up();
     await tester.pumpAndSettle();
     expect(counts(), later);
+    final bar = tester.widget<AccessBar>(find.byType(AccessBar));
+    expect(
+      bar.view.countOf(AccessStatus.noVisa, on: bar.access),
+      later[AccessStatus.noVisa],
+    );
     // Another tab is about today again.
     await tester.tap(tabNamed('Countries'));
     await tester.pumpAndSettle();
