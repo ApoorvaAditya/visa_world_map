@@ -173,4 +173,19 @@ abstract class MapView with _$MapView {
 
   /// Which part of [total] is [reachable], from 0 to 1.
   double get reachableShare => total == 0 ? 0 : reachable / total;
+
+  /// Places the filter lets through, of those counted in [total]: what the
+  /// globe and the list show. [reachable] while nothing is filtered.
+  int get shownCount => filter.isEmpty
+      ? reachable
+      : access.entries
+            .where(
+              (entry) =>
+                  AccessStatus.shown.contains(entry.value.status.group) &&
+                  entry.value.groups.any(filter.contains),
+            )
+            .length;
+
+  /// Which part of [total] is [shownCount], from 0 to 1.
+  double get shownShare => total == 0 ? 0 : shownCount / total;
 }

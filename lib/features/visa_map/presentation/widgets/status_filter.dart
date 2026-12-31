@@ -1,4 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:visa_world_map/design_system/app_icon.dart';
 import 'package:visa_world_map/design_system/glass.dart';
@@ -13,7 +14,7 @@ import 'package:visa_world_map/theme/theme_context.dart';
 /// A row of buttons, one for each way in, that floats over the globe above
 /// the drawer. Each shows only its places, on the globe, in the list of
 /// countries and on the timeline. Several can be on.
-class StatusFilter extends StatelessWidget {
+class StatusFilter extends HookWidget {
   /// Creates the row.
   const new({required this.view, super.key});
 
@@ -23,6 +24,17 @@ class StatusFilter extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    // Whether there is more of the row past each edge.
+    final more = useState((before: false, after: false));
+    bool onMetrics(ScrollMetrics metrics) {
+      final now = (
+        before: metrics.extentBefore > 0,
+        after: metrics.extentAfter > 0,
+      );
+      if (now != more.value) more.value = now;
+      return false;
+    }
+
     final parts = [
       for (final status in AccessStatus.shown)
         if (view.countOf(status) case final count
@@ -34,58 +46,159 @@ class StatusFilter extends StatelessWidget {
       label: l10n.filterLabel,
       child: SizedBox(
         height: context.sizes.control,
-        // Not a lazy list: screen readers can reach every button.
-        child: SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          padding: EdgeInsets.symmetric(horizontal: context.spacing.md),
-          child: Row(
-            children: [
-              if (view.filter.isNotEmpty)
-                Padding(
-                  padding: EdgeInsetsDirectional.only(end: context.spacing.sm),
-                  child: _Pill(
-                    label: l10n.filterClear,
-                    onTap: () => context.read<VisaMapBloc>().add(
-                      const VisaMapEvent.filterCleared(),
+        child: NotificationListener<ScrollMetricsNotification>(
+          onNotification: (note) => onMetrics(note.metrics),
+          child: NotificationListener<ScrollNotification>(
+            onNotification: (note) => onMetrics(note.metrics),
+            child: _EdgeFade(
+              start: more.value.before,
+              end: more.value.after,
+              // Not a lazy list: screen readers can reach every button.
+              child: SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                padding: EdgeInsets.symmetric(horizontal: context.spacing.md),
+                child: Row(
+                  children: [
+                    _SlideIn(
+                      child: view.filter.isEmpty
+                          ? null
+                          : Padding(
+                              padding: EdgeInsetsDirectional.only(
+                                end: context.spacing.sm,
+                              ),
+                              child: _Pill(
+                                label: l10n.filterClear,
+                                onTap: () => context.read<VisaMapBloc>().add(
+                                  const VisaMapEvent.filterCleared(),
+                                ),
+                                child: Icon(
+                                  AppIcons.close.of(context),
+                                  size: context.sizes.iconMd,
+                                ),
+                              ),
+                            ),
                     ),
-                    child: Icon(
-                      AppIcons.close.of(context),
-                      size: context.sizes.iconMd,
-                    ),
-                  ),
-                ),
-              for (final (status, count) in parts)
-                Padding(
-                  padding: EdgeInsetsDirectional.only(end: context.spacing.sm),
-                  child: _Pill(
-                    label: l10n.filterWithCount(status.label(l10n), count),
-                    isSelected: view.filter.contains(status),
-                    onTap: () => context.read<VisaMapBloc>().add(
-                      VisaMapEvent.filterToggled(status),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      spacing: context.spacing.sm,
-                      children: [
-                        StatusDot(status),
-                        Text(
-                          l10n.number(count),
-                          style: context.textTheme.titleSmall?.copyWith(
-                            fontFeatures: const [FontFeature.tabularFigures()],
+                    for (final (status, count) in parts)
+                      Padding(
+                        padding: EdgeInsetsDirectional.only(
+                          end: context.spacing.sm,
+                        ),
+                        child: _Pill(
+                          label: l10n.filterWithCount(
+                            status.label(l10n),
+                            count,
+                          ),
+                          isSelected: view.filter.contains(status),
+                          onTap: () => context.read<VisaMapBloc>().add(
+                            VisaMapEvent.filterToggled(status),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            spacing: context.spacing.sm,
+                            children: [
+                              StatusDot(status),
+                              Text(
+                                l10n.number(count),
+                                style: context.textTheme.titleSmall?.copyWith(
+                                  fontFeatures: const [
+                                    FontFeature.tabularFigures(),
+                                  ],
+                                ),
+                              ),
+                              Text(
+                                status.label(l10n),
+                                style: context.textTheme.bodyMedium,
+                              ),
+                            ],
                           ),
                         ),
-                        Text(
-                          status.label(l10n),
-                          style: context.textTheme.bodyMedium,
-                        ),
-                      ],
-                    ),
-                  ),
+                      ),
+                  ],
                 ),
-            ],
+              ),
+            ),
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Slides its child in from the start, and back out, while what follows makes
+/// room for it.
+class _SlideIn extends StatelessWidget {
+  const new({required this.child});
+
+  /// `null` while there is nothing to show.
+  final Widget? child;
+
+  @override
+  Widget build(BuildContext context) => AnimatedSwitcher(
+    duration: MediaQuery.disableAnimationsOf(context)
+        ? Duration.zero
+        : context.mapTokens.slide,
+    switchInCurve: Curves.easeOutCubic,
+    switchOutCurve: Curves.easeInCubic,
+    transitionBuilder: (child, animation) => SizeTransition(
+      sizeFactor: animation,
+      axis: Axis.horizontal,
+      alignment: AlignmentDirectional.centerStart,
+      child: SlideTransition(
+        position: Tween(
+          begin: Offset(
+            // not-a-token: one width of the button, to the start side
+            Directionality.of(context) == TextDirection.rtl ? 1 : -1,
+            0,
+          ),
+          end: Offset.zero,
+        ).animate(animation),
+        child: FadeTransition(opacity: animation, child: child),
+      ),
+    ),
+    child: child ?? const SizedBox.shrink(key: ValueKey(_SlideIn)),
+  );
+}
+
+/// Fades [child] out at each edge that has more of it past it.
+class _EdgeFade extends StatelessWidget {
+  const new({required this.start, required this.end, required this.child});
+
+  final bool start;
+  final bool end;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!start && !end) return child;
+    final width = context.mapTokens.edgeFade;
+    // A mask: only how opaque each is counts.
+    final shown = context.colorScheme.onSurface;
+    // not-a-token: the see-through end of a mask, never seen
+    final gone = shown.withValues(alpha: 0);
+    return ShaderMask(
+      blendMode: BlendMode.dstIn,
+      shaderCallback: (bounds) {
+        // not-a-token: no wider than half the row, from each end
+        final fade = bounds.width == 0
+            ? 0.0
+            : (width / bounds.width).clamp(0.0, 0.5);
+        return LinearGradient(
+          begin: AlignmentDirectional.centerStart.resolve(
+            Directionality.of(context),
+          ),
+          end: AlignmentDirectional.centerEnd.resolve(
+            Directionality.of(context),
+          ),
+          colors: [
+            if (start) gone else shown,
+            shown,
+            shown,
+            if (end) gone else shown,
+          ],
+          stops: [0, fade, 1 - fade, 1],
+        ).createShader(bounds);
+      },
+      child: child,
     );
   }
 }

@@ -194,6 +194,10 @@ class PseudoAppLocalizations extends AppLocalizationsEn {
       pseudoLocalize(super.headlineReachable(count, total, share));
 
   @override
+  String headlineFiltered(int count, int total, double share) =>
+      pseudoLocalize(super.headlineFiltered(count, total, share));
+
+  @override
   String number(int value) => pseudoLocalize(super.number(value));
 
   @override
@@ -203,6 +207,10 @@ class PseudoAppLocalizations extends AppLocalizationsEn {
   @override
   String get headlineReachableCaption =>
       pseudoLocalize(super.headlineReachableCaption);
+
+  @override
+  String get headlineFilteredCaption =>
+      pseudoLocalize(super.headlineFilteredCaption);
 
   @override
   String get headlineWelcome => pseudoLocalize(super.headlineWelcome);

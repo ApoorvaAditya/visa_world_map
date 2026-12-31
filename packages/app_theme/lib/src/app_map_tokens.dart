@@ -67,6 +67,8 @@ final class AppMapTokens extends ThemeExtension<AppMapTokens> {
     required this.badgePadding,
     required this.badgeIcon,
     required this.globeReveal,
+    required this.slide,
+    required this.edgeFade,
   });
 
   /// Visado's values.
@@ -128,6 +130,8 @@ final class AppMapTokens extends ThemeExtension<AppMapTokens> {
     badgePadding: 10,
     badgeIcon: 13,
     globeReveal: Duration(milliseconds: 500),
+    slide: Duration(milliseconds: 250),
+    edgeFade: 32,
   );
 
   /// The floating tab bar with the space around it: what lists leave free at
@@ -312,6 +316,13 @@ final class AppMapTokens extends ThemeExtension<AppMapTokens> {
   /// The web globe fading in once it has drawn.
   final Duration globeReveal;
 
+  /// A button sliding in beside others, which make way for it.
+  final Duration slide;
+
+  /// How far in from the edge a row that scrolls on fades out, to show there
+  /// is more of it.
+  final double edgeFade;
+
   @override
   AppMapTokens copyWith({
     double? tabBarHeight,
@@ -371,6 +382,8 @@ final class AppMapTokens extends ThemeExtension<AppMapTokens> {
     double? badgePadding,
     double? badgeIcon,
     Duration? globeReveal,
+    Duration? slide,
+    double? edgeFade,
   }) => AppMapTokens(
     tabBarHeight: tabBarHeight ?? this.tabBarHeight,
     tabIconSize: tabIconSize ?? this.tabIconSize,
@@ -429,6 +442,8 @@ final class AppMapTokens extends ThemeExtension<AppMapTokens> {
     badgePadding: badgePadding ?? this.badgePadding,
     badgeIcon: badgeIcon ?? this.badgeIcon,
     globeReveal: globeReveal ?? this.globeReveal,
+    slide: slide ?? this.slide,
+    edgeFade: edgeFade ?? this.edgeFade,
   );
 
   @override
@@ -520,6 +535,8 @@ final class AppMapTokens extends ThemeExtension<AppMapTokens> {
       badgePadding: badgePadding + (other.badgePadding - badgePadding) * t,
       badgeIcon: badgeIcon + (other.badgeIcon - badgeIcon) * t,
       globeReveal: nearer.globeReveal,
+      slide: nearer.slide,
+      edgeFade: edgeFade + (other.edgeFade - edgeFade) * t,
     );
   }
 }

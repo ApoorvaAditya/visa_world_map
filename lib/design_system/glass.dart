@@ -235,7 +235,9 @@ class GlassSheet extends HookWidget {
   static const double halfFraction = 0.5;
 
   // not-a-token: a share of the screen's height, not a size
-  static const double _fullFraction = 0.86;
+  /// Part of the height that [SheetHeight.full] covers, at most.
+  // not-a-token: a fraction of the screen, not a size
+  static const double fullFraction = 0.86;
 
   /// Two heights closer to each other than this are one.
   // not-a-token: when two stops count as one, not something anyone sees
@@ -265,7 +267,7 @@ class GlassSheet extends HookWidget {
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
     final screen = MediaQuery.sizeOf(context).height;
     final page = useState<double?>(null);
-    final full = min(screen * _fullFraction, page.value ?? double.infinity);
+    final full = min(screen * fullFraction, page.value ?? double.infinity);
     // The height at which a low page is all in sight. It keeps the one it has,
     // so that the drawer does not count as moved.
     final raised = useRef(start);
@@ -308,6 +310,20 @@ class GlassSheet extends HookWidget {
       });
       return null;
     }, [isOnTop, covered]);
+    // Where its top is at every frame, for what floats just above it.
+    useEffect(() {
+      if (kind == DrawerKind.page || !isOnTop) return null;
+      final top = DrawerHeights.topOf(context);
+      if (top == null) return null;
+      void follow() => top.value = controller.value * screen;
+      Listenable? moves;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!context.mounted) return;
+        moves = controller.progressListenable?..addListener(follow);
+        follow();
+      });
+      return () => moves?.removeListener(follow);
+    }, [isOnTop, screen]);
     final wasCovered = useRef(false);
     useEffect(() {
       if (!isOnTop) {
@@ -411,7 +427,7 @@ class GlassSheet extends HookWidget {
                             room: switch (kind) {
                               // It is never lowered, so that it can have all
                               // the room it may need from the start.
-                              DrawerKind.page => screen * _fullFraction,
+                              DrawerKind.page => screen * fullFraction,
                               DrawerKind.map => null,
                             },
                             child: _SheetDrags(

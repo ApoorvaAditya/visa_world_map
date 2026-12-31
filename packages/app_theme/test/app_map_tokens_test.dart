@@ -62,6 +62,8 @@ void main() {
     badgePadding: 20,
     badgeIcon: 26,
     globeReveal: Duration(seconds: 9),
+    slide: Duration(seconds: 8),
+    edgeFade: 64,
   );
 
   test('copyWith keeps what is not given and replaces what is', () {
@@ -124,6 +126,8 @@ void main() {
       badgePadding: b.badgePadding,
       badgeIcon: b.badgeIcon,
       globeReveal: b.globeReveal,
+      slide: b.slide,
+      edgeFade: b.edgeFade,
     );
     expect(same.tabBarHeight, a.tabBarHeight);
     expect(changed.tabBarHeight, b.tabBarHeight);
@@ -239,6 +243,10 @@ void main() {
     expect(changed.badgeIcon, b.badgeIcon);
     expect(same.globeReveal, a.globeReveal);
     expect(changed.globeReveal, b.globeReveal);
+    expect(same.slide, a.slide);
+    expect(changed.slide, b.slide);
+    expect(same.edgeFade, a.edgeFade);
+    expect(changed.edgeFade, b.edgeFade);
   });
 
   test('lerp blends sizes and switches durations halfway', () {
@@ -315,6 +323,9 @@ void main() {
     expect(half.badgeIcon, closeTo(a.badgeIcon * 1.5, 1e-9));
     expect(half.globeReveal, b.globeReveal);
     expect(quarter.globeReveal, a.globeReveal);
+    expect(half.slide, b.slide);
+    expect(quarter.slide, a.slide);
+    expect(half.edgeFade, closeTo(a.edgeFade * 1.5, 1e-9));
     // Overshooting curves are clamped to the two ends.
     expect(a.lerp(b, 2).tabBarHeight, b.tabBarHeight);
     expect(a.lerp(b, -1).tabBarHeight, a.tabBarHeight);

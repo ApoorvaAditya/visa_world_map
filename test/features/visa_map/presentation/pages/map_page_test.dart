@@ -10,7 +10,9 @@ import 'package:visa_world_map/features/travel_documents/domain/failures/travel_
 import 'package:visa_world_map/features/travel_documents/presentation/bloc/travel_documents_bloc.dart';
 import 'package:visa_world_map/features/visa_map/domain/entities/visa_map_data.dart';
 import 'package:visa_world_map/features/visa_map/domain/failures/visa_map_failure.dart';
+import 'package:visa_world_map/features/visa_map/domain/value_objects/access_status.dart';
 import 'package:visa_world_map/features/visa_map/presentation/bloc/visa_map_bloc.dart';
+import 'package:visa_world_map/features/visa_map/presentation/widgets/status_filter.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/world_map.dart';
 import 'package:visa_world_map/theme/app_theme.dart';
 import 'package:visa_world_map/theme/map_colors.dart';
@@ -82,6 +84,49 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(tester.getBottomLeft(bar).dy, closeTo(844, 1));
+  });
+
+  testWidgets('the filter rises with the sheet and is gone before the top', (
+    tester,
+  ) async {
+    await MapApp(right(data), documents: [india]).pump(tester);
+    final filter = find.byType(StatusFilter);
+    double opacity() => tester
+        .widgetList<Opacity>(
+          find.ancestor(of: filter, matching: find.byType(Opacity)),
+        )
+        .first
+        .opacity;
+    final below = tester.getBottomLeft(filter).dy;
+    expect(opacity(), 1);
+
+    final finger = await tester.startGesture(const Offset(195, 844 / 2 + 8));
+    await finger.moveBy(const Offset(0, -60));
+    await tester.pump();
+    // It goes up with the sheet, and fades as it goes.
+    expect(tester.getBottomLeft(filter).dy, lessThan(below - 40));
+    expect(opacity(), inExclusiveRange(0, 1));
+    await finger.moveBy(const Offset(0, -200));
+    await tester.pump();
+    expect(opacity(), 0);
+    await finger.up();
+    await tester.pumpAndSettle();
+    expect(opacity(), 0);
+  });
+
+  testWidgets('the button that clears the filter slides in', (tester) async {
+    final app = MapApp(right(data), documents: [india]);
+    await app.pump(tester);
+    final clear = find.ancestor(
+      of: find.bySemanticsLabel('Show all places'),
+      matching: find.byType(SizeTransition),
+    );
+    app.map.add(const VisaMapEvent.filterToggled(AccessStatus.restricted));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    final halfway = tester.getSize(clear).width;
+    await tester.pumpAndSettle();
+    expect(halfway, inExclusiveRange(0, tester.getSize(clear).width));
   });
 
   testWidgets('colours follow the documents and the filter', (tester) async {

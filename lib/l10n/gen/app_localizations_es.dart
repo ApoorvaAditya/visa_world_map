@@ -195,6 +195,15 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String headlineFiltered(int count, int total, double share) {
+    final intl.NumberFormat shareNumberFormat =
+        intl.NumberFormat.percentPattern(localeName);
+    final String shareString = shareNumberFormat.format(share);
+
+    return '$count de $total lugares, $shareString, están en tu filtro';
+  }
+
+  @override
   String number(int value) {
     final intl.NumberFormat valueNumberFormat =
         intl.NumberFormat.decimalPattern(localeName);
@@ -214,6 +223,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get headlineReachableCaption => 'sin visado, a la llegada o en línea';
+
+  @override
+  String get headlineFilteredCaption => 'en tu filtro';
 
   @override
   String get headlineWelcome => 'Descubre adónde te lleva tu pasaporte';

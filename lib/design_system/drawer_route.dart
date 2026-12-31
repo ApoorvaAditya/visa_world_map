@@ -39,12 +39,18 @@ class DrawerHeights extends InheritedNotifier<ValueNotifier<SheetHeight>> {
     required ValueNotifier<SheetHeight> super.notifier,
     required super.child,
     this.covered,
+    this.top,
     super.key,
   });
 
   /// Gets how many pixels of the globe the drawer on top covers, but never
   /// more than half the screen.
   final ValueNotifier<double?>? covered;
+
+  /// Gets where the top of the drawer on top is, in pixels from the bottom
+  /// of the screen, at every frame of a drag or a move. `null` until a drawer
+  /// for the map says.
+  final ValueNotifier<double?>? top;
 
   /// The shared height, without listening to it. `null` outside.
   static ValueNotifier<SheetHeight>? maybeOf(BuildContext context) =>
@@ -53,6 +59,10 @@ class DrawerHeights extends InheritedNotifier<ValueNotifier<SheetHeight>> {
   /// The shared [covered], without listening to it. `null` outside.
   static ValueNotifier<double?>? coveredOf(BuildContext context) =>
       context.getInheritedWidgetOfExactType<DrawerHeights>()?.covered;
+
+  /// The shared [top], without listening to it. `null` outside.
+  static ValueNotifier<double?>? topOf(BuildContext context) =>
+      context.getInheritedWidgetOfExactType<DrawerHeights>()?.top;
 }
 
 /// A page of the app: a drawer that comes up over the one before.
