@@ -24,4 +24,7 @@ sealed class MapScene with _$MapScene {
 
   /// Only the countries where your document with [id] makes a difference.
   const factory document(UniqueId id) = SceneDocument;
+
+  /// Every country by the harder way in for you and the friend with [id].
+  const factory friend(UniqueId id) = SceneFriend;
 }

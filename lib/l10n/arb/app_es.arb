@@ -341,5 +341,243 @@
   "demoEnd": "Terminar demostración",
   "@demoEnd": {
     "description": "Tooltip and screen reader label of the pill on the map that ends the demo."
+  },
+  "friendsTitle": "Comparar con un amigo",
+  "@friendsTitle": {
+    "description": "Row in More and title of the page where you compare your documents with those of friends."
+  },
+  "friendsSubtitle": "Adónde pueden ir juntos",
+  "@friendsSubtitle": {
+    "description": "Under the row that compares with a friend, in the list of More."
+  },
+  "friendsEmpty": "Aún no hay amigos con quienes comparar.",
+  "@friendsEmpty": {
+    "description": "Shown while no friend has been added."
+  },
+  "friendsAdd": "Añadir un amigo",
+  "@friendsAdd": {
+    "description": "Row and title of the form that adds a friend from their code."
+  },
+  "friendsShare": "Compartir mis documentos",
+  "@friendsShare": {
+    "description": "Row that shares a code of your documents."
+  },
+  "friendsShareNote": "El código contiene países, tipos y fechas. Ni números ni nombre.",
+  "@friendsShareNote": {
+    "description": "Under the sharing row: what a code says."
+  },
+  "friendsShareMessage": "Compara tus documentos de viaje con los míos en Visado: copia este mensaje y pégalo en Comparar con un amigo.",
+  "@friendsShareMessage": {
+    "description": "Sentence sent along with the code; the code is on the next line."
+  },
+  "friendsName": "Nombre",
+  "@friendsName": {
+    "description": "Field for the name of a friend."
+  },
+  "friendsNameTooLong": "Usa como máximo {max} caracteres.",
+  "@friendsNameTooLong": {
+    "description": "Under the name field when the name is too long.",
+    "placeholders": {
+      "max": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "friendsCode": "Su código",
+  "@friendsCode": {
+    "description": "Field for the code a friend sent."
+  },
+  "friendsPaste": "Pegar",
+  "@friendsPaste": {
+    "description": "Button that puts the copied text into the code field."
+  },
+  "friendsCodeMissing": "No hay ningún código en este texto.",
+  "@friendsCodeMissing": {
+    "description": "Under the code field."
+  },
+  "friendsCodeDamaged": "El código está incompleto o dañado. Pídelo otra vez.",
+  "@friendsCodeDamaged": {
+    "description": "Under the code field."
+  },
+  "friendsCodeNewer": "Este código es de una versión más nueva. Actualiza la app para leerlo.",
+  "@friendsCodeNewer": {
+    "description": "Under the code field."
+  },
+  "friendsCodeEmpty": "Este código no contiene documentos.",
+  "@friendsCodeEmpty": {
+    "description": "Under the code field."
+  },
+  "friendsClipboardEmpty": "No hay nada que pegar.",
+  "@friendsClipboardEmpty": {
+    "description": "Under the code field after Paste with nothing copied."
+  },
+  "friendsErrorStorage": "No se han podido guardar tus amigos. Inténtalo de nuevo.",
+  "@friendsErrorStorage": {
+    "description": "Error when friends cannot be read or written."
+  },
+  "friendsErrorCorruptedData": "No se han podido leer tus amigos guardados. Si añades uno, se sustituirán.",
+  "@friendsErrorCorruptedData": {
+    "description": "Error when the stored friends are invalid."
+  },
+  "friendsErrorSharing": "No se han podido compartir tus documentos.",
+  "@friendsErrorSharing": {
+    "description": "Message after the share sheet failed."
+  },
+  "friendsErrorClipboard": "No se ha podido leer el portapapeles.",
+  "@friendsErrorClipboard": {
+    "description": "Under the code field after Paste failed."
+  },
+  "friendsUnknown": "Este amigo ya no está guardado.",
+  "@friendsUnknown": {
+    "description": "Shown when an address names a friend who is not there."
+  },
+  "friendsDelete": "Eliminar amigo",
+  "@friendsDelete": {
+    "description": "Button that removes a friend."
+  },
+  "friendsDeleteTitle": "¿Eliminar a {name}?",
+  "@friendsDeleteTitle": {
+    "description": "Question before removing a friend.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "friendsDeleteMessage": "Sus documentos se borrarán de este dispositivo.",
+  "@friendsDeleteMessage": {
+    "description": "Below the question before removing a friend."
+  },
+  "friendsYou": "Tú",
+  "@friendsYou": {
+    "description": "Under the number of places you can enter."
+  },
+  "friendsTogether": "Juntos",
+  "@friendsTogether": {
+    "description": "Under the number of places you can both enter."
+  },
+  "friendsYouReach": "{count, plural, =1{Puedes entrar en 1 lugar sin ir a una embajada} other{Puedes entrar en {count} lugares sin ir a una embajada}}",
+  "@friendsYouReach": {
+    "description": "Read out for your number.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "friendsTheyReach": "{count, plural, =1{{name} puede entrar en 1 lugar sin ir a una embajada} other{{name} puede entrar en {count} lugares sin ir a una embajada}}",
+  "@friendsTheyReach": {
+    "description": "Read out for the friend's number.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "friendsBothReach": "{count, plural, =1{Los dos pueden entrar en 1 lugar sin ir a una embajada} other{Los dos pueden entrar en {count} lugares sin ir a una embajada}}",
+  "@friendsBothReach": {
+    "description": "Read out for the number you share.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "friendsOnlyYou": "Solo tú",
+  "@friendsOnlyYou": {
+    "description": "Heading of the places only you can enter without an embassy visit."
+  },
+  "friendsOnlyThem": "Solo {name}",
+  "@friendsOnlyThem": {
+    "description": "Heading of the places only the friend can enter without an embassy visit.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "friendsBoth": "Los dos",
+  "@friendsBoth": {
+    "description": "Heading of the places you can both enter without an embassy visit."
+  },
+  "friendsNeither": "Ninguno de los dos",
+  "@friendsNeither": {
+    "description": "Heading of the places neither can enter without an embassy visit."
+  },
+  "friendsYouStatus": "Tú: {status}",
+  "@friendsYouStatus": {
+    "description": "In a row of a country: how you get in.",
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "friendsTheirStatus": "{name}: {status}",
+  "@friendsTheirStatus": {
+    "description": "In a row of a country: how the friend gets in.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "friendsYouNoPassport": "Añade tu pasaporte para comparar.",
+  "@friendsYouNoPassport": {
+    "description": "On the comparison while you have no passport."
+  },
+  "friendsYouPassportNotValid": "No tienes ningún pasaporte válido hoy.",
+  "@friendsYouPassportNotValid": {
+    "description": "On the comparison when none of your passports counts."
+  },
+  "friendsYouNoRules": "La app aún no tiene las normas de tu pasaporte, así que no puede comparar.",
+  "@friendsYouNoRules": {
+    "description": "On the comparison when your passport has no rules."
+  },
+  "friendsTheyNoPassport": "{name} no ha compartido ningún pasaporte.",
+  "@friendsTheyNoPassport": {
+    "description": "On the comparison when the friend has no passport.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "friendsTheyPassportNotValid": "{name} no tiene ningún pasaporte válido hoy.",
+  "@friendsTheyPassportNotValid": {
+    "description": "On the comparison when none of the friend's passports counts.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "friendsTheyNoRules": "La app aún no tiene las normas del pasaporte de {name}, así que no puede comparar.",
+  "@friendsTheyNoRules": {
+    "description": "On the comparison when the friend's passport has no rules.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "friendsMapBanner": "Tú y {name}: la entrada más difícil",
+  "@friendsMapBanner": {
+    "description": "On the map while a comparison is open: what its colours say.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   }
 }

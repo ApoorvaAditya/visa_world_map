@@ -1,0 +1,148 @@
+import 'package:app_core/app_core.dart';
+import 'package:fast_immutable_collections/fast_immutable_collections.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:fpdart/fpdart.dart' hide State;
+import 'package:material_ui/material_ui.dart';
+import 'package:visa_world_map/design_system/app_icon.dart';
+import 'package:visa_world_map/design_system/glass.dart';
+import 'package:visa_world_map/design_system/grouped_list.dart';
+import 'package:visa_world_map/features/friends/application/friend_exchange.dart';
+import 'package:visa_world_map/features/friends/domain/repositories/i_text_sharer.dart';
+import 'package:visa_world_map/features/friends/presentation/bloc/friends_bloc.dart';
+import 'package:visa_world_map/features/friends/presentation/l10n/friends_presentation.dart';
+import 'package:visa_world_map/features/travel_documents/domain/entities/travel_document.dart';
+import 'package:visa_world_map/features/travel_documents/presentation/bloc/travel_documents_bloc.dart';
+import 'package:visa_world_map/features/visa_map/presentation/routes/map_route.dart';
+import 'package:visa_world_map/l10n/l10n.dart';
+import 'package:visa_world_map/theme/theme_context.dart';
+
+/// Your friends, how to add one, and how to share your documents with them.
+/// A sliver.
+class FriendsList extends StatelessWidget {
+  /// Creates the list.
+  const new({super.key});
+
+  @override
+  Widget build(BuildContext context) => SliverPadding(
+    padding: EdgeInsets.symmetric(horizontal: context.spacing.md),
+    sliver: SliverToBoxAdapter(
+      child: BlocBuilder<FriendsBloc, FriendsState>(
+        builder: (context, state) => switch (state) {
+          FriendsInitial() => const SizedBox.shrink(),
+          FriendsReady(:final friends, :final failure) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (friends.all.isEmpty)
+                Padding(
+                  padding: EdgeInsets.only(
+                    left: context.spacing.md,
+                    right: context.spacing.md,
+                    bottom: context.spacing.lg,
+                  ),
+                  child: Text(context.l10n.friendsEmpty),
+                )
+              else
+                GroupedSection(
+                  children: [
+                    for (final friend in friends.all)
+                      GroupedRow(
+                        leading: Icon(
+                          AppIcons.person.of(context),
+                          size: context.sizes.iconLg,
+                        ),
+                        title: Text(friend.name.value),
+                        trailing: Icon(AppIcons.forward.of(context)),
+                        onTap: () {
+                          uncoverGlobe(context);
+                          FriendRoute(id: friend.id.value)
+                              .push<void>(context)
+                              .ignore();
+                        },
+                      ),
+                  ],
+                ),
+              GroupedSection(
+                footer: context.l10n.friendsShareNote,
+                error: failure
+                    .map((failure) => failure.message(context.l10n))
+                    .toNullable(),
+                children: [
+                  GroupedRow(
+                    leading: Icon(
+                      AppIcons.add.of(context),
+                      size: context.sizes.iconLg,
+                    ),
+                    title: Text(context.l10n.friendsAdd),
+                    trailing: Icon(AppIcons.forward.of(context)),
+                    onTap: () => const NewFriendRoute().push<void>(context),
+                  ),
+                  const _ShareRow(),
+                ],
+              ),
+            ],
+          ),
+        },
+      ),
+    ),
+  );
+}
+
+/// Shares a code of your documents, or of those of the demo.
+class _ShareRow extends StatelessWidget {
+  const new();
+
+  @override
+  Widget build(BuildContext context) {
+    final documents = context
+        .select<TravelDocumentsBloc, Option<IList<TravelDocument>>>(
+          (bloc) => switch (bloc.state) {
+            TravelDocumentsReady(:final documents) => Some(documents),
+            TravelDocumentsInitial() ||
+            TravelDocumentsUnavailable() => const None(),
+          },
+        );
+    final held = documents.flatMap(
+      (documents) => NonEmptyList.fromList(documents.toList()),
+    );
+    return GroupedRow(
+      leading: Icon(AppIcons.share.of(context), size: context.sizes.iconLg),
+      title: Text(context.l10n.friendsShare),
+      isEnabled: held.isSome(),
+      onTap: () =>
+          held.match(() {}, (documents) => _share(context, documents).ignore()),
+    );
+  }
+
+  Future<void> _share(
+    BuildContext context,
+    NonEmptyList<TravelDocument> documents,
+  ) async {
+    final l10n = context.l10n;
+    final messenger = ScaffoldMessenger.of(context);
+    final result = await context.read<FriendExchange>().share(
+      documents,
+      message: l10n.friendsShareMessage,
+      from: _originOf(context),
+    );
+    result.match(
+      (failure) => messenger.showSnackBar(
+        SnackBar(content: Text(failure.message(l10n))),
+      ),
+      (_) {},
+    );
+  }
+
+  /// Where this row is on the screen.
+  static Option<ShareOrigin> _originOf(BuildContext context) {
+    if (context.findRenderObject() case final RenderBox box when box.hasSize) {
+      final corner = box.localToGlobal(Offset.zero);
+      return Some((
+        left: corner.dx,
+        top: corner.dy,
+        width: box.size.width,
+        height: box.size.height,
+      ));
+    }
+    return const None();
+  }
+}

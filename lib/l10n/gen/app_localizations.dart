@@ -2056,6 +2056,258 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'End demo'**
   String get demoEnd;
+
+  /// Row in More and title of the page where you compare your documents with those of friends.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare with a friend'**
+  String get friendsTitle;
+
+  /// Under the row that compares with a friend, in the list of More.
+  ///
+  /// In en, this message translates to:
+  /// **'Where you can go together'**
+  String get friendsSubtitle;
+
+  /// Shown while no friend has been added.
+  ///
+  /// In en, this message translates to:
+  /// **'No friends to compare with yet.'**
+  String get friendsEmpty;
+
+  /// Row and title of the form that adds a friend from their code.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a friend'**
+  String get friendsAdd;
+
+  /// Row that shares a code of your documents.
+  ///
+  /// In en, this message translates to:
+  /// **'Share my documents'**
+  String get friendsShare;
+
+  /// Under the sharing row: what a code says.
+  ///
+  /// In en, this message translates to:
+  /// **'The code holds countries, kinds and dates. No numbers and no name.'**
+  String get friendsShareNote;
+
+  /// Sentence sent along with the code; the code is on the next line.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare travel documents with me in Visado: copy this message and paste it under Compare with a friend.'**
+  String get friendsShareMessage;
+
+  /// Field for the name of a friend.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get friendsName;
+
+  /// Under the name field when the name is too long.
+  ///
+  /// In en, this message translates to:
+  /// **'Use at most {max} characters.'**
+  String friendsNameTooLong(int max);
+
+  /// Field for the code a friend sent.
+  ///
+  /// In en, this message translates to:
+  /// **'Their code'**
+  String get friendsCode;
+
+  /// Button that puts the copied text into the code field.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste'**
+  String get friendsPaste;
+
+  /// Under the code field.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no code in this text.'**
+  String get friendsCodeMissing;
+
+  /// Under the code field.
+  ///
+  /// In en, this message translates to:
+  /// **'The code is incomplete or damaged. Ask for it again.'**
+  String get friendsCodeDamaged;
+
+  /// Under the code field.
+  ///
+  /// In en, this message translates to:
+  /// **'This code is from a newer version. Update the app to read it.'**
+  String get friendsCodeNewer;
+
+  /// Under the code field.
+  ///
+  /// In en, this message translates to:
+  /// **'This code has no documents in it.'**
+  String get friendsCodeEmpty;
+
+  /// Under the code field after Paste with nothing copied.
+  ///
+  /// In en, this message translates to:
+  /// **'There is nothing to paste.'**
+  String get friendsClipboardEmpty;
+
+  /// Error when friends cannot be read or written.
+  ///
+  /// In en, this message translates to:
+  /// **'Your friends couldn\'t be saved. Please try again.'**
+  String get friendsErrorStorage;
+
+  /// Error when the stored friends are invalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Your saved friends couldn\'t be read. Adding one replaces them.'**
+  String get friendsErrorCorruptedData;
+
+  /// Message after the share sheet failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Your documents couldn\'t be shared.'**
+  String get friendsErrorSharing;
+
+  /// Under the code field after Paste failed.
+  ///
+  /// In en, this message translates to:
+  /// **'The clipboard couldn\'t be read.'**
+  String get friendsErrorClipboard;
+
+  /// Shown when an address names a friend who is not there.
+  ///
+  /// In en, this message translates to:
+  /// **'This friend is no longer saved.'**
+  String get friendsUnknown;
+
+  /// Button that removes a friend.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove friend'**
+  String get friendsDelete;
+
+  /// Question before removing a friend.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name}?'**
+  String friendsDeleteTitle(String name);
+
+  /// Below the question before removing a friend.
+  ///
+  /// In en, this message translates to:
+  /// **'Their documents are removed from this device.'**
+  String get friendsDeleteMessage;
+
+  /// Under the number of places you can enter.
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get friendsYou;
+
+  /// Under the number of places you can both enter.
+  ///
+  /// In en, this message translates to:
+  /// **'Together'**
+  String get friendsTogether;
+
+  /// Read out for your number.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{You can enter 1 place without an embassy visit} other{You can enter {count} places without an embassy visit}}'**
+  String friendsYouReach(int count);
+
+  /// Read out for the friend's number.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{name} can enter 1 place without an embassy visit} other{{name} can enter {count} places without an embassy visit}}'**
+  String friendsTheyReach(String name, int count);
+
+  /// Read out for the number you share.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{You can both enter 1 place without an embassy visit} other{You can both enter {count} places without an embassy visit}}'**
+  String friendsBothReach(int count);
+
+  /// Heading of the places only you can enter without an embassy visit.
+  ///
+  /// In en, this message translates to:
+  /// **'Only you'**
+  String get friendsOnlyYou;
+
+  /// Heading of the places only the friend can enter without an embassy visit.
+  ///
+  /// In en, this message translates to:
+  /// **'Only {name}'**
+  String friendsOnlyThem(String name);
+
+  /// Heading of the places you can both enter without an embassy visit.
+  ///
+  /// In en, this message translates to:
+  /// **'Both of you'**
+  String get friendsBoth;
+
+  /// Heading of the places neither can enter without an embassy visit.
+  ///
+  /// In en, this message translates to:
+  /// **'Neither of you'**
+  String get friendsNeither;
+
+  /// In a row of a country: how you get in.
+  ///
+  /// In en, this message translates to:
+  /// **'You: {status}'**
+  String friendsYouStatus(String status);
+
+  /// In a row of a country: how the friend gets in.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: {status}'**
+  String friendsTheirStatus(String name, String status);
+
+  /// On the comparison while you have no passport.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your passport to compare.'**
+  String get friendsYouNoPassport;
+
+  /// On the comparison when none of your passports counts.
+  ///
+  /// In en, this message translates to:
+  /// **'You have no passport that is valid today.'**
+  String get friendsYouPassportNotValid;
+
+  /// On the comparison when your passport has no rules.
+  ///
+  /// In en, this message translates to:
+  /// **'The app has no rules for your passport yet, so it can\'t compare.'**
+  String get friendsYouNoRules;
+
+  /// On the comparison when the friend has no passport.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} shared no passport.'**
+  String friendsTheyNoPassport(String name);
+
+  /// On the comparison when none of the friend's passports counts.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} has no passport that is valid today.'**
+  String friendsTheyPassportNotValid(String name);
+
+  /// On the comparison when the friend's passport has no rules.
+  ///
+  /// In en, this message translates to:
+  /// **'The app has no rules for {name}\'s passport yet, so it can\'t compare.'**
+  String friendsTheyNoRules(String name);
+
+  /// On the map while a comparison is open: what its colours say.
+  ///
+  /// In en, this message translates to:
+  /// **'You and {name}: the harder way in'**
+  String friendsMapBanner(String name);
 }
 
 class _AppLocalizationsDelegate

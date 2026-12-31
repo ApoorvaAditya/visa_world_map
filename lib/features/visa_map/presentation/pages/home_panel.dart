@@ -11,6 +11,7 @@ import 'package:visa_world_map/design_system/app_icon.dart';
 import 'package:visa_world_map/design_system/drawer_scaffold.dart';
 import 'package:visa_world_map/design_system/fading_text.dart';
 import 'package:visa_world_map/design_system/glass.dart';
+import 'package:visa_world_map/features/friends/presentation/pages/friends_list.dart';
 import 'package:visa_world_map/features/places/presentation/l10n/place_names.dart';
 import 'package:visa_world_map/features/travel_documents/presentation/bloc/travel_documents_bloc.dart';
 import 'package:visa_world_map/features/travel_documents/presentation/widgets/documents_notice.dart';
@@ -46,13 +47,14 @@ enum _Section {
   documents,
   more,
   timeline,
-  plan;
+  plan,
+  friends;
 
   /// The tab it belongs to.
   _Tab get tab => switch (this) {
     countries => _Tab.countries,
     documents => _Tab.documents,
-    more || timeline || plan => _Tab.more,
+    more || timeline || plan || friends => _Tab.more,
   };
 }
 
@@ -106,7 +108,10 @@ class HomePanel extends HookWidget {
                 ),
                 content: DocumentsTab(view: view),
               ),
-              _Section.more || _Section.timeline || _Section.plan => _MorePages(
+              _Section.more ||
+              _Section.timeline ||
+              _Section.plan ||
+              _Section.friends => _MorePages(
                 section: section.value,
                 view: view,
                 scroll: scroll,
@@ -220,6 +225,7 @@ class _MorePages extends StatelessWidget {
                   return MoreTab(
                     onTimeline: () => onOpen(_Section.timeline),
                     onPlan: () => onOpen(_Section.plan),
+                    onFriends: () => onOpen(_Section.friends),
                     demo: documents.documentsMode,
                     onDemoChanged: (isOn) => bloc.add(
                       isOn
@@ -253,6 +259,15 @@ class _MorePages extends StatelessWidget {
               _Page(
                 title: _Title(l10n.planTitle, leading: leading),
                 content: PlanTab(view: view),
+              ),
+            ),
+          if (section == _Section.friends)
+            page(
+              section,
+              name: l10n.friendsTitle,
+              _Page(
+                title: _Title(l10n.friendsTitle, leading: leading),
+                content: const FriendsList(),
               ),
             ),
         ],

@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart' hide State;
 import 'package:material_ui/material_ui.dart';
 import 'package:visa_world_map/app/not_found_page.dart';
+import 'package:visa_world_map/features/friends/domain/entities/friend.dart';
 import 'package:visa_world_map/features/places/presentation/l10n/place_names.dart';
 import 'package:visa_world_map/features/settings/domain/entities/app_settings.dart';
 import 'package:visa_world_map/features/settings/presentation/bloc/settings_bloc.dart';
@@ -29,6 +30,8 @@ class _MockSettingsBloc extends MockBloc<SettingsEvent, SettingsState>
 String _squash(String source) => source.replaceAll(RegExp(r'\s+'), '');
 
 final TravelDocument _visa = visaOf('USA', expiry: '2027-02-14');
+
+final Friend _friend = friendOf('Amy', [passportOf('USA')]);
 
 /// Pumps [screen] at phone size, with pseudo-localized strings, [scale] times
 /// the text size and the given [direction].
@@ -148,6 +151,9 @@ void main() {
           ('country', '/country/MEX', null),
           ('country to visit', '/country/IRL', null),
           ('trip', '/country/MEX/trip', null),
+          ('friends', '/', (AppLocalizations l10n) => l10n.friendsTitle),
+          ('new friend', '/friends/new', null),
+          ('friend', '/friends/${_friend.id.value}', null),
           ('about the data', '/settings/about', null),
           ('document form', '/documents/edit/${_visa.id.value}', null),
         ]) {
@@ -156,6 +162,7 @@ void main() {
               right(data),
               documents: [passportOf('IND'), _visa],
               favorites: [if (name.endsWith('favorites')) 'MEX'],
+              friends: [_friend],
             ).pump(
               tester,
               location: location,
@@ -177,6 +184,8 @@ void main() {
             // the app's own strings.
             final names = PlaceNames(const Locale('en'));
             final known = {
+              // What the user calls somebody.
+              _friend.name.value,
               ...data.catalog.places.keys.map(names.nameOf),
               // The edge of a card in the wallet.
               ...data.catalog.places.keys.map(

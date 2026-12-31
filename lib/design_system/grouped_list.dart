@@ -146,6 +146,7 @@ class GroupedRow extends StatelessWidget {
     this.leading,
     this.trailing,
     this.onTap,
+    this.isEnabled = true,
     super.key,
   }) : _isChosen = null,
        _isOn = null,
@@ -161,6 +162,7 @@ class GroupedRow extends StatelessWidget {
     super.key,
   }) : leading = null,
        trailing = null,
+       isEnabled = true,
        _isOn = null,
        _onChanged = null;
 
@@ -174,6 +176,7 @@ class GroupedRow extends StatelessWidget {
     super.key,
   }) : trailing = null,
        onTap = null,
+       isEnabled = true,
        _isChosen = null;
 
   /// What the row is about.
@@ -191,6 +194,10 @@ class GroupedRow extends StatelessWidget {
   /// Called on tap.
   final VoidCallback? onTap;
 
+  /// Whether what it does is possible right now. A row that is not stays,
+  /// greyed out.
+  final bool isEnabled;
+
   final bool? _isChosen;
   final bool? _isOn;
   final ValueChanged<bool>? _onChanged;
@@ -200,12 +207,16 @@ class GroupedRow extends StatelessWidget {
     final isChosen = _isChosen;
     final isOn = _isOn;
     final onChanged = _onChanged;
-    final tap = isOn == null || onChanged == null
+    final tap = !isEnabled
+        ? null
+        : isOn == null || onChanged == null
         ? onTap
         : () => onChanged(!isOn);
+    final disabled = isEnabled ? null : Theme.of(context).disabledColor;
     return MergeSemantics(
       child: Semantics(
         button: isChosen == null && isOn == null && onTap != null ? true : null,
+        enabled: isEnabled ? null : false,
         toggled: isOn,
         inMutuallyExclusiveGroup: isChosen == null ? null : true,
         checked: isChosen,
@@ -221,7 +232,11 @@ class GroupedRow extends StatelessWidget {
               child: Row(
                 spacing: context.spacing.smPlus,
                 children: [
-                  ?leading,
+                  if (leading case final Widget leading)
+                    IconTheme.merge(
+                      data: IconThemeData(color: disabled),
+                      child: leading,
+                    ),
                   Expanded(
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
@@ -229,13 +244,17 @@ class GroupedRow extends StatelessWidget {
                       spacing: context.spacing.xxs,
                       children: [
                         DefaultTextStyle.merge(
-                          style: context.textTheme.bodyLarge,
+                          style: context.textTheme.bodyLarge?.copyWith(
+                            color: disabled,
+                          ),
                           child: title,
                         ),
                         if (subtitle case final Widget subtitle)
                           DefaultTextStyle.merge(
                             style: context.textTheme.bodySmall?.copyWith(
-                              color: context.colorScheme.onSurfaceVariant,
+                              color:
+                                  disabled ??
+                                  context.colorScheme.onSurfaceVariant,
                             ),
                             child: subtitle,
                           ),

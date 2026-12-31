@@ -20,6 +20,9 @@ enum AppStorageNamespace implements StorageNamespace {
   /// The countries the user marked as favorites.
   favorites,
 
+  /// Friends and their documents, to compare with.
+  friends,
+
   /// Saved copies of fetched data, shown when the network is not available.
   offlineCache;
 
@@ -28,6 +31,7 @@ enum AppStorageNamespace implements StorageNamespace {
     settings => 'settings',
     travelDocuments => 'travel_documents',
     favorites => 'favorites',
+    friends => 'friends',
     offlineCache => 'offline_cache',
   };
 
@@ -38,6 +42,7 @@ enum AppStorageNamespace implements StorageNamespace {
     settings => StorageScope.device,
     travelDocuments => StorageScope.device,
     favorites => StorageScope.device,
+    friends => StorageScope.device,
     offlineCache => StorageScope.user,
   };
 
@@ -49,6 +54,7 @@ enum AppStorageNamespace implements StorageNamespace {
     settings => const [],
     travelDocuments => const [],
     favorites => const [],
+    friends => const [],
     offlineCache => const [],
   };
 }

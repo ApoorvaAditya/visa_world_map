@@ -3,6 +3,8 @@ import 'package:flutter/widgets.dart';
 import 'package:fpdart/fpdart.dart' hide State;
 import 'package:go_router/go_router.dart';
 import 'package:visa_world_map/design_system/drawer_route.dart';
+import 'package:visa_world_map/features/friends/presentation/pages/friend_form_page.dart';
+import 'package:visa_world_map/features/friends/presentation/pages/friend_page.dart';
 import 'package:visa_world_map/features/places/domain/value_objects/place_code.dart';
 import 'package:visa_world_map/features/settings/presentation/pages/settings_page.dart';
 import 'package:visa_world_map/features/travel_documents/domain/value_objects/calendar_date.dart';
@@ -42,6 +44,9 @@ part 'map_route.g.dart';
         TypedGoRoute<EditDocumentRoute>(path: 'documents/edit/:id'),
         // After `new`, which would be an id otherwise.
         TypedGoRoute<DocumentRoute>(path: 'documents/:id'),
+        TypedGoRoute<NewFriendRoute>(path: 'friends/new'),
+        // After `new`, which would be an id otherwise.
+        TypedGoRoute<FriendRoute>(path: 'friends/:id'),
         TypedGoRoute<SettingsRoute>(
           path: 'settings',
           routes: [TypedGoRoute<AboutDataRoute>(path: 'about')],
@@ -85,6 +90,9 @@ Option<MapScene> _sceneAt(Uri address) => switch (address.pathSegments) {
       MapScene.today,
       (issuer) => MapScene.withIdea(IdeaKind.permit, issuer),
     ),
+  ),
+  ['friends', final id] when id != 'new' => Some(
+    UniqueId.create(id).match((_) => const MapScene.today(), MapScene.friend),
   ),
   ['documents', final id] when id != 'new' => Some(
     UniqueId.create(id).match((_) => const MapScene.today(), MapScene.document),
@@ -297,5 +305,31 @@ class EditDocumentRoute extends GoRouteData with $EditDocumentRoute {
     state,
     DrawerKind.page,
     DocumentFormPage(DocumentFormTarget.existing(id)),
+  );
+}
+
+/// `/friends/new`: form that adds a friend from their code.
+class NewFriendRoute extends GoRouteData with $NewFriendRoute {
+  /// Creates the route.
+  const new();
+
+  @override
+  Page<void> buildPage(BuildContext context, GoRouterState state) =>
+      _drawer(state, DrawerKind.page, const FriendFormPage());
+}
+
+/// `/friends/<id>`: where you and a friend can go.
+class FriendRoute extends GoRouteData with $FriendRoute {
+  /// Creates the route to the comparison with the friend with [id].
+  const new({required this.id});
+
+  /// Identifier of the friend.
+  final String id;
+
+  @override
+  Page<void> buildPage(BuildContext context, GoRouterState state) => _drawer(
+    state,
+    DrawerKind.map,
+    FriendPage(UniqueId.create(id).toOption()),
   );
 }

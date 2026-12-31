@@ -9,6 +9,9 @@ import 'package:visa_world_map/design_system/adaptive_buttons.dart';
 import 'package:visa_world_map/design_system/app_icon.dart';
 import 'package:visa_world_map/design_system/drawer_route.dart';
 import 'package:visa_world_map/design_system/glass.dart';
+import 'package:visa_world_map/features/friends/domain/entities/friend.dart';
+import 'package:visa_world_map/features/friends/domain/services/compare_access.dart';
+import 'package:visa_world_map/features/friends/presentation/bloc/friends_bloc.dart';
 import 'package:visa_world_map/features/places/domain/value_objects/place_code.dart';
 import 'package:visa_world_map/features/places/presentation/l10n/place_names.dart';
 import 'package:visa_world_map/features/travel_documents/domain/entities/travel_document.dart';
@@ -19,6 +22,7 @@ import 'package:visa_world_map/features/visa_map/domain/entities/place_access.da
 import 'package:visa_world_map/features/visa_map/domain/entities/visa_catalog.dart';
 import 'package:visa_world_map/features/visa_map/domain/services/document_impact.dart';
 import 'package:visa_world_map/features/visa_map/domain/services/visa_advice.dart';
+import 'package:visa_world_map/features/visa_map/domain/value_objects/access_status.dart';
 import 'package:visa_world_map/features/visa_map/presentation/bloc/visa_map_bloc.dart';
 import 'package:visa_world_map/features/visa_map/presentation/l10n/visa_map_presentation.dart';
 import 'package:visa_world_map/features/visa_map/presentation/pages/map_overlay.dart';
@@ -259,37 +263,57 @@ class _MapWithControls extends HookWidget {
       (bloc) => bloc.state.documentsMode.isDemo,
     );
     final palette = context.mapColors;
+    final friend = switch (scene) {
+      SceneFriend(:final id) => context.select<FriendsBloc, Option<Friend>>(
+        (bloc) => bloc.state.inEffect.withId(id),
+      ),
+      SceneToday() ||
+      SceneCountry() ||
+      SceneLater() ||
+      SceneWithIdea() ||
+      SceneDocument() => const None(),
+    };
+    final comparer = context.read<AccessComparer>();
     final lit = useMemoized(() {
-      final access = switch (scene) {
+      final statuses = switch (scene) {
+        SceneFriend() => friend.match(
+          () => _statusesOf(view.access.unlockView),
+          (friend) => comparer.compare(view, friend).harder.unlockView,
+        ),
+        // The filter belongs to the list of today.
         // The filter belongs to the list of today.
         SceneToday() || SceneCountry() => {
           for (final MapEntry(key: code, value: access) in view.access.entries)
-            if (view.shows(code)) code: access,
+            if (view.shows(code)) code: access.status,
         },
         SceneLater(:final date) when isPreview => {
           for (final MapEntry(key: code, value: access)
               in view.accessLater(date).entries)
             if (view.filter.isEmpty || access.groups.any(view.filter.contains))
-              code: access,
+              code: access.status,
         },
-        SceneLater(:final date) => view.accessLater(date).unlockView,
-        SceneWithIdea(:final kind, :final issuer) =>
+        SceneLater(:final date) => _statusesOf(
+          view.accessLater(date).unlockView,
+        ),
+        SceneWithIdea(:final kind, :final issuer) => _statusesOf(
           ideaOf(view, kind, issuer).match(
             () => view.access.unlockView,
             (idea) => view.accessAfter(idea.changes.items).unlockView,
           ),
+        ),
         SceneDocument(:final id) => documentImpact(view, id).match(
-          () => view.access.unlockView,
+          () => _statusesOf(view.access.unlockView),
           (impact) => {
-            for (final change in impact.changes) change.place: change.after,
+            for (final change in impact.changes)
+              change.place: change.after.status,
           },
         ),
       };
       return {
-        for (final MapEntry(key: code, value: access) in access.entries)
-          code: ?access.status.colorIn(palette),
+        for (final MapEntry(key: code, value: status) in statuses.entries)
+          code: ?status.colorIn(palette),
       };
-    }, [scene, view, palette, isPreview]);
+    }, [scene, view, palette, isPreview, friend]);
     // Most days look like the one before. The globe is only painted again when
     // it gets another map.
     final painted = useRef(lit);
@@ -304,12 +328,19 @@ class _MapWithControls extends HookWidget {
           for (final document in view.documents)
             if (document.id == id) document.issuer,
         },
-        SceneToday() || SceneCountry() || SceneLater() => const <PlaceCode>{},
+        SceneToday() ||
+        SceneCountry() ||
+        SceneLater() ||
+        SceneFriend() => const <PlaceCode>{},
       },
       [scene, view.catalog, view.documents],
     );
     final banner = switch (scene) {
       SceneToday() || SceneCountry() => null,
+      SceneFriend() =>
+        friend
+            .map((friend) => context.l10n.friendsMapBanner(friend.name.value))
+            .toNullable(),
       SceneLater(:final date) => context.l10n.previewBanner(
         date.label(context.l10n),
       ),
@@ -344,7 +375,8 @@ class _MapWithControls extends HookWidget {
               SceneToday() ||
               SceneLater() ||
               SceneWithIdea() ||
-              SceneDocument() => const None(),
+              SceneDocument() ||
+              SceneFriend() => const None(),
             },
             start: view.documents.whereType<Passport>().firstOption.map(
               (passport) => passport.issuer,
@@ -430,11 +462,22 @@ class _MapWithControls extends HookWidget {
     switch (scene) {
       case SceneCountry():
         country.replace(context);
-      case SceneToday() || SceneLater() || SceneWithIdea() || SceneDocument():
+      case SceneToday() ||
+          SceneLater() ||
+          SceneWithIdea() ||
+          SceneDocument() ||
+          SceneFriend():
         country.push<void>(context).ignore();
     }
   }
 }
+
+/// The status of every place of [access].
+Map<PlaceCode, AccessStatus> _statusesOf(Map<PlaceCode, PlaceAccess> access) =>
+    {
+      for (final MapEntry(key: code, value: access) in access.entries)
+        code: access.status,
+    };
 
 class _LoadError extends StatelessWidget {
   const new({required this.onRetry});

@@ -169,6 +169,27 @@ abstract final class AppIcons {
     sfSymbol: 'person.fill',
   );
 
+  /// Friends, to compare with.
+  static const AppIcon friends = AppIcon._(
+    material: Icons.people,
+    cupertino: CupertinoIcons.person_2_fill,
+    sfSymbol: 'person.2.fill',
+  );
+
+  /// Send to somebody.
+  static const AppIcon share = AppIcon._(
+    material: Icons.share,
+    cupertino: CupertinoIcons.share,
+    sfSymbol: 'square.and.arrow.up',
+  );
+
+  /// Remove for good.
+  static const AppIcon delete = AppIcon._(
+    material: Icons.delete_outline,
+    cupertino: CupertinoIcons.delete,
+    sfSymbol: 'trash',
+  );
+
   /// Opens outside the app.
   static const AppIcon link = AppIcon._(
     material: Icons.open_in_new,

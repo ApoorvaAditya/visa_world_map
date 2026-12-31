@@ -62,6 +62,16 @@ RouteBase get $mapShellRoute => ShellRouteData.$route(
           factory: $DocumentRoute._fromState,
         ),
         GoRouteData.$route(
+          path: 'friends/new',
+          hasOverriddenOnExit: false,
+          factory: $NewFriendRoute._fromState,
+        ),
+        GoRouteData.$route(
+          path: 'friends/:id',
+          hasOverriddenOnExit: false,
+          factory: $FriendRoute._fromState,
+        ),
+        GoRouteData.$route(
           path: 'settings',
           hasOverriddenOnExit: false,
           factory: $SettingsRoute._fromState,
@@ -318,6 +328,51 @@ mixin $DocumentRoute on GoRouteData {
   @override
   String get location =>
       GoRouteData.$location('/documents/${Uri.encodeComponent(_self.id)}');
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+mixin $NewFriendRoute on GoRouteData {
+  static NewFriendRoute _fromState(GoRouterState state) =>
+      const NewFriendRoute();
+
+  @override
+  String get location => GoRouteData.$location('/friends/new');
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+mixin $FriendRoute on GoRouteData {
+  static FriendRoute _fromState(GoRouterState state) =>
+      FriendRoute(id: state.pathParameters['id']!);
+
+  FriendRoute get _self => this as FriendRoute;
+
+  @override
+  String get location =>
+      GoRouteData.$location('/friends/${Uri.encodeComponent(_self.id)}');
 
   @override
   void go(BuildContext context) => context.go(location);

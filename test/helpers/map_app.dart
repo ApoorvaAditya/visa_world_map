@@ -15,6 +15,20 @@ import 'package:visa_world_map/features/favorites/domain/entities/favorites.dart
 import 'package:visa_world_map/features/favorites/domain/failures/favorites_failure.dart';
 import 'package:visa_world_map/features/favorites/domain/repositories/i_favorites_repository.dart';
 import 'package:visa_world_map/features/favorites/presentation/bloc/favorites_bloc.dart';
+import 'package:visa_world_map/features/friends/application/add_friend.dart';
+import 'package:visa_world_map/features/friends/application/delete_friend.dart';
+import 'package:visa_world_map/features/friends/application/friend_exchange.dart';
+import 'package:visa_world_map/features/friends/application/get_friends.dart';
+import 'package:visa_world_map/features/friends/data/repositories/share_codes_impl.dart';
+import 'package:visa_world_map/features/friends/domain/entities/friend.dart';
+import 'package:visa_world_map/features/friends/domain/entities/friends.dart';
+import 'package:visa_world_map/features/friends/domain/failures/exchange_failure.dart';
+import 'package:visa_world_map/features/friends/domain/failures/friends_failure.dart';
+import 'package:visa_world_map/features/friends/domain/repositories/i_friends_repository.dart';
+import 'package:visa_world_map/features/friends/domain/repositories/i_pasteboard.dart';
+import 'package:visa_world_map/features/friends/domain/repositories/i_text_sharer.dart';
+import 'package:visa_world_map/features/friends/domain/services/compare_access.dart';
+import 'package:visa_world_map/features/friends/presentation/bloc/friends_bloc.dart';
 import 'package:visa_world_map/features/places/domain/value_objects/place_code.dart';
 import 'package:visa_world_map/features/settings/domain/entities/app_settings.dart';
 import 'package:visa_world_map/features/settings/presentation/bloc/settings_bloc.dart';
@@ -44,6 +58,10 @@ class MockVisaMapBloc extends MockBloc<VisaMapEvent, VisaMapState>
 /// Shows the settings as they are at first.
 class MockSettingsBloc extends MockBloc<SettingsEvent, SettingsState>
     implements SettingsBloc;
+
+/// Shows fixed friends.
+class MockFriendsBloc extends MockBloc<FriendsEvent, FriendsState>
+    implements FriendsBloc;
 
 /// Shows fixed favorites.
 class MockFavoritesBloc extends MockBloc<FavoritesEvent, FavoritesState>
@@ -91,6 +109,75 @@ base class MemoryFavoritesRepository implements IFavoritesRepository {
   }
 }
 
+/// Keeps friends in memory.
+base class MemoryFriendsRepository implements IFriendsRepository {
+  /// Creates the repository holding [friends].
+  new(this.friends);
+
+  /// What is stored.
+  Friends friends;
+
+  /// Set it to make every read fail.
+  Option<FriendsFailure> readFailure = const None();
+
+  /// Set it to make every save fail.
+  Option<FriendsFailure> saveFailure = const None();
+
+  @override
+  Future<Either<FriendsFailure, Friends>> getFriends() =>
+      Future.value(readFailure.match(() => right(friends), left));
+
+  @override
+  Future<Either<FriendsFailure, Unit>> saveFriends(Friends next) async {
+    if (saveFailure case Some(value: final failure)) return left(failure);
+    friends = next;
+    return right(unit);
+  }
+}
+
+/// Remembers what was shared.
+final class RecordingSharer implements ITextSharer {
+  /// The texts that were shared.
+  final shared = <String>[];
+
+  /// Where the last share sheet came from.
+  Option<ShareOrigin> origin = const None();
+
+  /// Set it to make sharing fail.
+  Option<ExchangeFailure> failure = const None();
+
+  @override
+  Future<Either<ExchangeFailure, Unit>> share(
+    String text, {
+    required Option<ShareOrigin> from,
+  }) async {
+    if (failure case Some(value: final failure)) return left(failure);
+    shared.add(text);
+    origin = from;
+    return right(unit);
+  }
+}
+
+/// A clipboard with fixed content.
+final class FakePasteboard implements IPasteboard {
+  /// What was copied.
+  Either<ExchangeFailure, Option<String>> content = right(const None());
+
+  @override
+  Future<Either<ExchangeFailure, Option<String>>> read() async => content;
+}
+
+/// A real bloc of the friends on top of [repository].
+FriendsBloc friendsBlocOn(IFriendsRepository repository) => FriendsBloc(
+  GetFriends(repository),
+  AddFriend(repository, SequentialIdGenerator()),
+  DeleteFriend(repository),
+);
+
+/// The friends [all]; fails the test if two share a name.
+Friends friendsOf(List<Friend> all) =>
+    Friends.fromList(all).getOrElse(() => fail('$all'));
+
 /// Records which links are opened.
 class MockUrlService extends Mock implements UrlService;
 
@@ -114,13 +201,17 @@ class MapApp {
     List<TravelDocument> documents = const [],
     DateTime? today,
     List<String> favorites = const [],
-  }) : repository = FixedVisaMapRepository(data),
+    List<Friend> friends = const [],
+  }) : friendsStore = MemoryFriendsRepository(friendsOf(friends)),
+       repository = FixedVisaMapRepository(data),
        favoritesStore = MemoryFavoritesRepository(favoritesOf(favorites)),
        clock = FakeClock(today ?? DateTime(2027, 1, 2, 12)) {
     this.favorites = FavoritesBloc(
       GetFavorites(favoritesStore),
       ToggleFavorite(favoritesStore),
     )..add(const FavoritesEvent.started());
+    this.friends = friendsBlocOn(friendsStore)
+      ..add(const FriendsEvent.started());
     map = VisaMapBloc(LoadVisaMap(repository), clock)
       ..add(const VisaMapEvent.started())
       ..add(VisaMapEvent.documentsChanged(documents.lock));
@@ -152,6 +243,18 @@ class MapApp {
 
   /// The real bloc of the favorites.
   late final FavoritesBloc favorites;
+
+  /// Where the friends are kept.
+  final MemoryFriendsRepository friendsStore;
+
+  /// The real bloc of the friends.
+  late final FriendsBloc friends;
+
+  /// The share sheet.
+  final sharer = RecordingSharer();
+
+  /// The clipboard.
+  final pasteboard = FakePasteboard();
 
   /// The time.
   final FakeClock clock;
@@ -191,6 +294,7 @@ class MapApp {
     addTearDown(router.dispose);
     addTearDown(map.close);
     addTearDown(favorites.close);
+    addTearDown(friends.close);
     await tester.pumpWidget(
       MultiBlocProvider(
         providers: [
@@ -198,7 +302,16 @@ class MapApp {
           BlocProvider<TravelDocumentsBloc>.value(value: documents),
           BlocProvider<SettingsBloc>.value(value: settings),
           BlocProvider<FavoritesBloc>.value(value: favorites),
+          BlocProvider<FriendsBloc>.value(value: friends),
           RepositoryProvider<UrlService>.value(value: links),
+          RepositoryProvider<FriendExchange>.value(
+            value: FriendExchange(
+              ShareCodesImpl(SequentialIdGenerator()),
+              sharer,
+              pasteboard,
+            ),
+          ),
+          RepositoryProvider<AccessComparer>.value(value: AccessComparer()),
         ],
         child: GlassScope(
           child: MaterialApp.router(
@@ -245,9 +358,14 @@ extension OpenSection on WidgetTester {
     } else {
       await tap(tabNamed(more));
       await pumpAndSettle();
-      await tap(
-        find.descendant(of: find.byType(MoreTab), matching: find.text(label)),
+      final row = find.descendant(
+        of: find.byType(MoreTab),
+        matching: find.text(label),
       );
+      // Long names at large text can put it below the screen.
+      await ensureVisible(row);
+      await pumpAndSettle();
+      await tap(row);
     }
     await pumpAndSettle();
   }
@@ -260,7 +378,14 @@ Widget withMapData(
   required Widget child,
   UrlService? links,
   List<TravelDocument> documents = const [],
+  List<Friend> friends = const [],
 }) {
+  final friendsBloc = MockFriendsBloc();
+  whenListen(
+    friendsBloc,
+    const Stream<FriendsState>.empty(),
+    initialState: FriendsState.ready(friendsOf(friends)),
+  );
   final bloc = MockVisaMapBloc();
   whenListen(
     bloc,
@@ -271,6 +396,8 @@ Widget withMapData(
     providers: [
       BlocProvider<VisaMapBloc>.value(value: bloc),
       BlocProvider<FavoritesBloc>.value(value: noFavorites()),
+      BlocProvider<FriendsBloc>.value(value: friendsBloc),
+      RepositoryProvider<AccessComparer>.value(value: AccessComparer()),
       RepositoryProvider<UrlService>.value(value: links ?? MockUrlService()),
     ],
     child: child,

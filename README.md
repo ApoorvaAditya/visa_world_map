@@ -21,7 +21,7 @@ coding agents). This page is the quick start.
 | Config | `config/<env>.json` validated at startup, native flavors (Android, iOS, macOS) |
 | Observability | Logger, Sentry (off unless a DSN is set), obfuscated release builds with symbol upload |
 | UI | Dark theme with high contrast, Apple's globe on iOS and macOS and a similar one elsewhere, **Liquid Glass** over the map, every page a drawer, Apple's look on iOS, macOS and web and Material on Android, accessibility and i18n (en, es, country names included) as first-class rules |
-| Features | `visa_map` (map, countries, timeline, plan, trip check), `travel_documents` (passports, visas, permits, demo mode), `favorites`, `reminders`, `places` (names, flags), `settings` (map colours, language) |
+| Features | `visa_map` (map, countries, timeline, plan, trip check), `travel_documents` (passports, visas, permits, demo mode), `favorites`, `friends` (compare where you can go), `reminders`, `places` (names, flags), `settings` (map colours, language) |
 | Tests | Unit, bloc, widget, accessibility, goldens, headless end-to-end; **100% line coverage enforced** |
 | Tooling | Mason brick for new features, app rename script, release build script, flavor and icon generators |
 
