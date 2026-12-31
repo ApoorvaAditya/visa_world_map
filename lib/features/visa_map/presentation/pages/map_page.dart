@@ -1,3 +1,4 @@
+import 'package:app_core/app_core.dart';
 import 'package:fast_immutable_collections/fast_immutable_collections.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -263,22 +264,22 @@ class _MapWithControls extends HookWidget {
       (bloc) => bloc.state.documentsMode.isDemo,
     );
     final palette = context.mapColors;
-    final friend = switch (scene) {
-      SceneFriend(:final id) => context.select<FriendsBloc, Option<Friend>>(
-        (bloc) => bloc.state.inEffect.withId(id),
+    final friends = switch (scene) {
+      SceneFriends(:final ids) => context.select<FriendsBloc, IList<Friend>>(
+        (bloc) => bloc.state.inEffect.withIds(ids),
       ),
       SceneToday() ||
       SceneCountry() ||
       SceneLater() ||
       SceneWithIdea() ||
-      SceneDocument() => const None(),
+      SceneDocument() => const IListConst<Friend>([]),
     };
     final comparer = context.read<AccessComparer>();
     final lit = useMemoized(() {
       final statuses = switch (scene) {
-        SceneFriend() => friend.match(
+        SceneFriends() => NonEmptyList.fromList(friends.unlock).match(
           () => _statusesOf(view.access.unlockView),
-          (friend) => comparer.compare(view, friend).harder.unlockView,
+          (friends) => comparer.compare(view, friends).together.unlockView,
         ),
         // The filter belongs to the list of today.
         // The filter belongs to the list of today.
@@ -313,7 +314,7 @@ class _MapWithControls extends HookWidget {
         for (final MapEntry(key: code, value: status) in statuses.entries)
           code: ?status.colorIn(palette),
       };
-    }, [scene, view, palette, isPreview, friend]);
+    }, [scene, view, palette, isPreview, friends]);
     // Most days look like the one before. The globe is only painted again when
     // it gets another map.
     final painted = useRef(lit);
@@ -331,16 +332,13 @@ class _MapWithControls extends HookWidget {
         SceneToday() ||
         SceneCountry() ||
         SceneLater() ||
-        SceneFriend() => const <PlaceCode>{},
+        SceneFriends() => const <PlaceCode>{},
       },
       [scene, view.catalog, view.documents],
     );
     final banner = switch (scene) {
       SceneToday() || SceneCountry() => null,
-      SceneFriend() =>
-        friend
-            .map((friend) => context.l10n.friendsMapBanner(friend.name.value))
-            .toNullable(),
+      SceneFriends() => friends.isEmpty ? null : context.l10n.friendsMapBanner,
       SceneLater(:final date) => context.l10n.previewBanner(
         date.label(context.l10n),
       ),
@@ -376,7 +374,7 @@ class _MapWithControls extends HookWidget {
               SceneLater() ||
               SceneWithIdea() ||
               SceneDocument() ||
-              SceneFriend() => const None(),
+              SceneFriends() => const None(),
             },
             start: view.documents.whereType<Passport>().firstOption.map(
               (passport) => passport.issuer,
@@ -466,7 +464,7 @@ class _MapWithControls extends HookWidget {
           SceneLater() ||
           SceneWithIdea() ||
           SceneDocument() ||
-          SceneFriend():
+          SceneFriends():
         country.push<void>(context).ignore();
     }
   }

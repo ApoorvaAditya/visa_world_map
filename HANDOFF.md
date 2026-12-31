@@ -252,7 +252,7 @@ there: they uninstall the app afterwards, with the documents in it.
 - **Demo mode** (More): other documents in memory only, see ADR 31. It starts
   empty, can copy the saved documents, and ends with the app.
 - **Check a trip** (page of a country): see ADR 33. Nothing is saved.
-- **Compare with a friend** (More): documents go over as a text code, without
+- **Compare with friends** (More): where all can go. Documents go over as a text code, without
   accounts, see ADR 34. Not tried on a device: the share sheet and pasting.
 - **Reminders** (Settings, off at first): see ADR 32.
 - Apoorva on the iPhone, about round 5: the sound of the board is good now.

@@ -32,7 +32,10 @@ class GroupedPage extends StatelessWidget {
               context.spacing.md,
               context.spacing.sm,
               context.spacing.md,
-              max(context.spacing.md, MediaQuery.paddingOf(context).bottom),
+              // Room for the keyboard, so that the last rows can be scrolled
+              // above it.
+              max(context.spacing.md, MediaQuery.paddingOf(context).bottom) +
+                  MediaQuery.viewInsetsOf(context).bottom,
             ),
             children: children,
           ),
@@ -149,6 +152,7 @@ class GroupedRow extends StatelessWidget {
     this.isEnabled = true,
     super.key,
   }) : _isChosen = null,
+       _isExclusive = false,
        _isOn = null,
        _onChanged = null;
 
@@ -163,6 +167,23 @@ class GroupedRow extends StatelessWidget {
   }) : leading = null,
        trailing = null,
        isEnabled = true,
+       _isExclusive = true,
+       _isOn = null,
+       _onChanged = null;
+
+  /// Creates a row that is in or out, whatever the others are. A tick marks
+  /// one that is in.
+  const new check({
+    required this.title,
+    required bool isChecked,
+    required this.onTap,
+    this.subtitle,
+    super.key,
+  }) : leading = null,
+       trailing = null,
+       isEnabled = true,
+       _isChosen = isChecked,
+       _isExclusive = false,
        _isOn = null,
        _onChanged = null;
 
@@ -177,7 +198,8 @@ class GroupedRow extends StatelessWidget {
   }) : trailing = null,
        onTap = null,
        isEnabled = true,
-       _isChosen = null;
+       _isChosen = null,
+       _isExclusive = false;
 
   /// What the row is about.
   final Widget title;
@@ -199,6 +221,7 @@ class GroupedRow extends StatelessWidget {
   final bool isEnabled;
 
   final bool? _isChosen;
+  final bool _isExclusive;
   final bool? _isOn;
   final ValueChanged<bool>? _onChanged;
 
@@ -218,7 +241,7 @@ class GroupedRow extends StatelessWidget {
         button: isChosen == null && isOn == null && onTap != null ? true : null,
         enabled: isEnabled ? null : false,
         toggled: isOn,
-        inMutuallyExclusiveGroup: isChosen == null ? null : true,
+        inMutuallyExclusiveGroup: _isExclusive ? true : null,
         checked: isChosen,
         child: InkWell(
           onTap: tap,

@@ -1,12 +1,15 @@
 import 'package:app_core/app_core.dart';
 import 'package:fast_immutable_collections/fast_immutable_collections.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:fpdart/fpdart.dart' hide State;
 import 'package:material_ui/material_ui.dart';
 import 'package:visa_world_map/design_system/app_icon.dart';
+import 'package:visa_world_map/design_system/drawer_scaffold.dart';
 import 'package:visa_world_map/design_system/glass.dart';
 import 'package:visa_world_map/design_system/grouped_list.dart';
 import 'package:visa_world_map/features/friends/application/friend_exchange.dart';
+import 'package:visa_world_map/features/friends/domain/entities/friend.dart';
 import 'package:visa_world_map/features/friends/domain/repositories/i_text_sharer.dart';
 import 'package:visa_world_map/features/friends/presentation/bloc/friends_bloc.dart';
 import 'package:visa_world_map/features/friends/presentation/l10n/friends_presentation.dart';
@@ -18,71 +21,128 @@ import 'package:visa_world_map/theme/theme_context.dart';
 
 /// Your friends, how to add one, and how to share your documents with them.
 /// A sliver.
-class FriendsList extends StatelessWidget {
+class FriendsList extends HookWidget {
   /// Creates the list.
   const new({super.key});
 
   @override
-  Widget build(BuildContext context) => SliverPadding(
-    padding: EdgeInsets.symmetric(horizontal: context.spacing.md),
-    sliver: SliverToBoxAdapter(
-      child: BlocBuilder<FriendsBloc, FriendsState>(
-        builder: (context, state) => switch (state) {
-          FriendsInitial() => const SizedBox.shrink(),
-          FriendsReady(:final friends, :final failure) => Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (friends.all.isEmpty)
-                Padding(
-                  padding: EdgeInsets.only(
-                    left: context.spacing.md,
-                    right: context.spacing.md,
-                    bottom: context.spacing.lg,
+  Widget build(BuildContext context) {
+    // Everyone is in, also a friend who is added later. Not stored.
+    final leftOut = useState<ISet<UniqueId>>(const ISetConst({}));
+    return SliverPadding(
+      padding: EdgeInsets.symmetric(horizontal: context.spacing.md),
+      sliver: SliverToBoxAdapter(
+        child: BlocBuilder<FriendsBloc, FriendsState>(
+          builder: (context, state) => switch (state) {
+            FriendsInitial() => const SizedBox.shrink(),
+            FriendsReady(:final friends, :final failure) => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // Not while they could not be read: there may be some.
+                if (friends.all.isEmpty && failure.isNone())
+                  Padding(
+                    padding: EdgeInsets.only(
+                      left: context.spacing.md,
+                      right: context.spacing.md,
+                      bottom: context.spacing.lg,
+                    ),
+                    child: Text(context.l10n.friendsEmpty),
                   ),
-                  child: Text(context.l10n.friendsEmpty),
-                )
-              else
-                GroupedSection(
-                  children: [
-                    for (final friend in friends.all)
-                      GroupedRow(
-                        leading: Icon(
-                          AppIcons.person.of(context),
-                          size: context.sizes.iconLg,
+                if (friends.all.isNotEmpty) ...[
+                  GroupedSection(
+                    footer: context.l10n.friendsChoose,
+                    children: [
+                      for (final friend in friends.all)
+                        _FriendRow(
+                          friend: friend,
+                          isIn: !leftOut.value.contains(friend.id),
+                          onToggle: () =>
+                              leftOut.value = leftOut.value.toggle(friend.id),
                         ),
-                        title: Text(friend.name.value),
-                        trailing: Icon(AppIcons.forward.of(context)),
-                        onTap: () {
-                          uncoverGlobe(context);
-                          FriendRoute(id: friend.id.value)
-                              .push<void>(context)
-                              .ignore();
-                        },
+                    ],
+                  ),
+                  _CompareButton([
+                    for (final friend in friends.all)
+                      if (!leftOut.value.contains(friend.id)) friend.id,
+                  ]),
+                ],
+                GroupedSection(
+                  footer: context.l10n.friendsShareNote,
+                  error: failure
+                      .map((failure) => failure.message(context.l10n))
+                      .toNullable(),
+                  children: [
+                    GroupedRow(
+                      leading: Icon(
+                        AppIcons.add.of(context),
+                        size: context.sizes.iconLg,
                       ),
+                      title: Text(context.l10n.friendsAdd),
+                      trailing: Icon(AppIcons.forward.of(context)),
+                      onTap: () => const NewFriendRoute().push<void>(context),
+                    ),
+                    const _ShareRow(),
                   ],
                 ),
-              GroupedSection(
-                footer: context.l10n.friendsShareNote,
-                error: failure
-                    .map((failure) => failure.message(context.l10n))
-                    .toNullable(),
-                children: [
-                  GroupedRow(
-                    leading: Icon(
-                      AppIcons.add.of(context),
-                      size: context.sizes.iconLg,
-                    ),
-                    title: Text(context.l10n.friendsAdd),
-                    trailing: Icon(AppIcons.forward.of(context)),
-                    onTap: () => const NewFriendRoute().push<void>(context),
-                  ),
-                  const _ShareRow(),
-                ],
-              ),
-            ],
-          ),
+              ],
+            ),
+          },
+        ),
+      ),
+    );
+  }
+}
+
+/// A friend with a tick while they are compared, and a button to see only
+/// them.
+class _FriendRow extends StatelessWidget {
+  const new({required this.friend, required this.isIn, required this.onToggle});
+
+  final Friend friend;
+  final bool isIn;
+  final VoidCallback onToggle;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    children: [
+      Expanded(
+        child: GroupedRow.check(
+          title: Text(friend.name.value),
+          isChecked: isIn,
+          onTap: onToggle,
+        ),
+      ),
+      DrawerIconButton(
+        icon: AppIcons.forward,
+        label: context.l10n.friendsAbout(friend.name.value),
+        onPressed: () {
+          uncoverGlobe(context);
+          CompareRoute.of([friend.id]).push<void>(context).ignore();
         },
       ),
+    ],
+  );
+}
+
+class _CompareButton extends StatelessWidget {
+  const new(this.ids);
+
+  /// Who is ticked.
+  final List<UniqueId> ids;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: EdgeInsets.only(bottom: context.spacing.xl),
+    // Not an AdaptiveButton: a native view cannot lie on a drawer that
+    // slides.
+    child: FilledButton(
+      onPressed: ids.isEmpty
+          ? null
+          : () {
+              uncoverGlobe(context);
+              CompareRoute.of(ids).push<void>(context).ignore();
+            },
+      child: Text(context.l10n.friendsCompare(ids.length)),
     ),
   );
 }

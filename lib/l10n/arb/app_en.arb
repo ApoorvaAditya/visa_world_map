@@ -1961,13 +1961,13 @@
   "@demoEnd": {
     "description": "Tooltip and screen reader label of the pill on the map that ends the demo."
   },
-  "friendsTitle": "Compare with a friend",
+  "friendsTitle": "Compare with friends",
   "@friendsTitle": {
     "description": "Row in More and title of the page where you compare your documents with those of friends."
   },
-  "friendsSubtitle": "Where you can go together",
+  "friendsSubtitle": "Where you can all go",
   "@friendsSubtitle": {
-    "description": "Under the row that compares with a friend, in the list of More."
+    "description": "Under the row that compares with friends, in the list of More."
   },
   "friendsEmpty": "No friends to compare with yet.",
   "@friendsEmpty": {
@@ -1985,7 +1985,7 @@
   "@friendsShareNote": {
     "description": "Under the sharing row: what a code says."
   },
-  "friendsShareMessage": "Compare travel documents with me in Visado: copy this message and paste it under Compare with a friend.",
+  "friendsShareMessage": "Compare travel documents with me in Visado: copy this message and paste it under Compare with friends.",
   "@friendsShareMessage": {
     "description": "Sentence sent along with the code; the code is on the next line."
   },
@@ -2031,7 +2031,7 @@
   "@friendsClipboardEmpty": {
     "description": "Under the code field after Paste with nothing copied."
   },
-  "friendsErrorStorage": "Your friends couldn't be saved. Please try again.",
+  "friendsErrorStorage": "Your friends couldn't be read or saved. Please try again.",
   "@friendsErrorStorage": {
     "description": "Error when friends cannot be read or written."
   },
@@ -2067,89 +2067,6 @@
   "friendsDeleteMessage": "Their documents are removed from this device.",
   "@friendsDeleteMessage": {
     "description": "Below the question before removing a friend."
-  },
-  "friendsYou": "You",
-  "@friendsYou": {
-    "description": "Under the number of places you can enter."
-  },
-  "friendsTogether": "Together",
-  "@friendsTogether": {
-    "description": "Under the number of places you can both enter."
-  },
-  "friendsYouReach": "{count, plural, =1{You can enter 1 place without an embassy visit} other{You can enter {count} places without an embassy visit}}",
-  "@friendsYouReach": {
-    "description": "Read out for your number.",
-    "placeholders": {
-      "count": {
-        "type": "int",
-        "format": "decimalPattern"
-      }
-    }
-  },
-  "friendsTheyReach": "{count, plural, =1{{name} can enter 1 place without an embassy visit} other{{name} can enter {count} places without an embassy visit}}",
-  "@friendsTheyReach": {
-    "description": "Read out for the friend's number.",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      },
-      "count": {
-        "type": "int",
-        "format": "decimalPattern"
-      }
-    }
-  },
-  "friendsBothReach": "{count, plural, =1{You can both enter 1 place without an embassy visit} other{You can both enter {count} places without an embassy visit}}",
-  "@friendsBothReach": {
-    "description": "Read out for the number you share.",
-    "placeholders": {
-      "count": {
-        "type": "int",
-        "format": "decimalPattern"
-      }
-    }
-  },
-  "friendsOnlyYou": "Only you",
-  "@friendsOnlyYou": {
-    "description": "Heading of the places only you can enter without an embassy visit."
-  },
-  "friendsOnlyThem": "Only {name}",
-  "@friendsOnlyThem": {
-    "description": "Heading of the places only the friend can enter without an embassy visit.",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "friendsBoth": "Both of you",
-  "@friendsBoth": {
-    "description": "Heading of the places you can both enter without an embassy visit."
-  },
-  "friendsNeither": "Neither of you",
-  "@friendsNeither": {
-    "description": "Heading of the places neither can enter without an embassy visit."
-  },
-  "friendsYouStatus": "You: {status}",
-  "@friendsYouStatus": {
-    "description": "In a row of a country: how you get in.",
-    "placeholders": {
-      "status": {
-        "type": "String"
-      }
-    }
-  },
-  "friendsTheirStatus": "{name}: {status}",
-  "@friendsTheirStatus": {
-    "description": "In a row of a country: how the friend gets in.",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      },
-      "status": {
-        "type": "String"
-      }
-    }
   },
   "friendsYouNoPassport": "Add your passport to compare.",
   "@friendsYouNoPassport": {
@@ -2190,13 +2107,123 @@
       }
     }
   },
-  "friendsMapBanner": "You and {name}: the harder way in",
-  "@friendsMapBanner": {
-    "description": "On the map while a comparison is open: what its colours say.",
+  "listAnd": "{first} and {last}",
+  "@listAnd": {
+    "description": "Joins the end of a list. \"first\" may hold several, separated by commas.",
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "last": {
+        "type": "String"
+      }
+    }
+  },
+  "friendsChoose": "Tap a friend to leave them out or put them back.",
+  "@friendsChoose": {
+    "description": "Under the list of friends, each with a tick."
+  },
+  "friendsAbout": "See {name} alone",
+  "@friendsAbout": {
+    "description": "Button next to a friend that opens the comparison with just that one.",
     "placeholders": {
       "name": {
         "type": "String"
       }
     }
+  },
+  "friendsCompare": "{count, plural, =0{Compare} =1{Compare with 1 friend} other{Compare with {count} friends}}",
+  "@friendsCompare": {
+    "description": "Button that compares you with the ticked friends.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "friendsGroupTitle": "Where we can all go",
+  "@friendsGroupTitle": {
+    "description": "Title of the comparison with several friends."
+  },
+  "friendsEveryone": "{count, plural, =1{place everyone can enter without an embassy visit} other{places everyone can enter without an embassy visit}}",
+  "@friendsEveryone": {
+    "description": "Under the large number of the comparison.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "friendsYouName": "You",
+  "@friendsYouName": {
+    "description": "You, first in a list of names."
+  },
+  "friendsYouInList": "you",
+  "@friendsYouInList": {
+    "description": "You, in the middle or at the start of who has it harder."
+  },
+  "friendsOthers": "{name} and {count} others",
+  "@friendsOthers": {
+    "description": "Who has it harder, when more than two.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "friendsHarderFor": "{way}: {who}",
+  "@friendsHarderFor": {
+    "description": "In a row of a country: how the group gets in, and who has it that hard.",
+    "placeholders": {
+      "way": {
+        "type": "String"
+      },
+      "who": {
+        "type": "String"
+      }
+    }
+  },
+  "friendsNoVisaForAnyone": "Nobody needs to get a visa",
+  "@friendsNoVisaForAnyone": {
+    "description": "Heading of places everyone can enter without getting a visa."
+  },
+  "friendsOnArrivalAtMost": "A visa on arrival at most",
+  "@friendsOnArrivalAtMost": {
+    "description": "Heading of places where someone gets a visa on arrival."
+  },
+  "friendsOnlineAtMost": "An application online at most",
+  "@friendsOnlineAtMost": {
+    "description": "Heading of places where someone applies online."
+  },
+  "friendsEmbassyForSomeone": "Someone needs an embassy visit",
+  "@friendsEmbassyForSomeone": {
+    "description": "Heading of places where at least one needs a visa from an embassy."
+  },
+  "friendsClosedForSomeone": "Restricted for someone",
+  "@friendsClosedForSomeone": {
+    "description": "Heading of places that are closed or need a special permit for at least one."
+  },
+  "friendsNoDataFor": "No data",
+  "@friendsNoDataFor": {
+    "description": "Heading of places the app knows nothing about for at least one."
+  },
+  "friendsLeaveOut": "Compare without {name}",
+  "@friendsLeaveOut": {
+    "description": "Button that leaves a friend out, when their documents cannot be compared.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "friendsMapBanner": "The hardest way in for all of you",
+  "@friendsMapBanner": {
+    "description": "On the map while a comparison is open: what its colours say."
   }
 }

@@ -388,3 +388,10 @@ String joinOr(AppLocalizations l10n, List<String> items) => switch (items) {
   [final only] => only,
   [...final first, final last] => l10n.listOr(first.join(', '), last),
 };
+
+/// [items] as "A, B and C".
+String joinAnd(AppLocalizations l10n, List<String> items) => switch (items) {
+  [] => '',
+  [final only] => only,
+  [...final first, final last] => l10n.listAnd(first.join(', '), last),
+};

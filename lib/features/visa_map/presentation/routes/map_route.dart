@@ -1,10 +1,11 @@
 import 'package:app_core/app_core.dart';
+import 'package:fast_immutable_collections/fast_immutable_collections.dart';
 import 'package:flutter/widgets.dart';
 import 'package:fpdart/fpdart.dart' hide State;
 import 'package:go_router/go_router.dart';
 import 'package:visa_world_map/design_system/drawer_route.dart';
+import 'package:visa_world_map/features/friends/presentation/pages/compare_page.dart';
 import 'package:visa_world_map/features/friends/presentation/pages/friend_form_page.dart';
-import 'package:visa_world_map/features/friends/presentation/pages/friend_page.dart';
 import 'package:visa_world_map/features/places/domain/value_objects/place_code.dart';
 import 'package:visa_world_map/features/settings/presentation/pages/settings_page.dart';
 import 'package:visa_world_map/features/travel_documents/domain/value_objects/calendar_date.dart';
@@ -45,8 +46,7 @@ part 'map_route.g.dart';
         // After `new`, which would be an id otherwise.
         TypedGoRoute<DocumentRoute>(path: 'documents/:id'),
         TypedGoRoute<NewFriendRoute>(path: 'friends/new'),
-        // After `new`, which would be an id otherwise.
-        TypedGoRoute<FriendRoute>(path: 'friends/:id'),
+        TypedGoRoute<CompareRoute>(path: 'friends/compare'),
         TypedGoRoute<SettingsRoute>(
           path: 'settings',
           routes: [TypedGoRoute<AboutDataRoute>(path: 'about')],
@@ -91,8 +91,8 @@ Option<MapScene> _sceneAt(Uri address) => switch (address.pathSegments) {
       (issuer) => MapScene.withIdea(IdeaKind.permit, issuer),
     ),
   ),
-  ['friends', final id] when id != 'new' => Some(
-    UniqueId.create(id).match((_) => const MapScene.today(), MapScene.friend),
+  ['friends', 'compare'] => Some(
+    MapScene.friends(_idsIn(address.queryParameters[CompareRoute.parameter])),
   ),
   ['documents', final id] when id != 'new' => Some(
     UniqueId.create(id).match((_) => const MapScene.today(), MapScene.document),
@@ -318,18 +318,29 @@ class NewFriendRoute extends GoRouteData with $NewFriendRoute {
       _drawer(state, DrawerKind.page, const FriendFormPage());
 }
 
-/// `/friends/<id>`: where you and a friend can go.
-class FriendRoute extends GoRouteData with $FriendRoute {
-  /// Creates the route to the comparison with the friend with [id].
-  const new({required this.id});
+/// `/friends/compare?with=<id>,<id>`: where you and friends can all go.
+class CompareRoute extends GoRouteData with $CompareRoute {
+  /// Creates the route to the comparison with [friends]: their ids with commas
+  /// in between.
+  const new({@TypedQueryParameter(name: parameter) this.friends = ''});
 
-  /// Identifier of the friend.
-  final String id;
+  /// Creates the route to the comparison with the friends with [ids].
+  factory of(Iterable<UniqueId> ids) =>
+      CompareRoute(friends: [for (final id in ids) id.value].join(','));
+
+  /// Name of [friends] in the address.
+  static const String parameter = 'with';
+
+  /// Ids of the friends, with commas in between.
+  final String friends;
 
   @override
-  Page<void> buildPage(BuildContext context, GoRouterState state) => _drawer(
-    state,
-    DrawerKind.map,
-    FriendPage(UniqueId.create(id).toOption()),
-  );
+  Page<void> buildPage(BuildContext context, GoRouterState state) =>
+      _drawer(state, DrawerKind.map, ComparePage(_idsIn(friends)));
 }
+
+/// The ids that an address names; what is not one is left out.
+ISet<UniqueId> _idsIn(String? names) => {
+  for (final name in (names ?? '').split(','))
+    ?UniqueId.create(name).toOption().toNullable(),
+}.lock;

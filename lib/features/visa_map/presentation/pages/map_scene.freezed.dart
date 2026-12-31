@@ -56,7 +56,7 @@ extension MapScenePatterns on MapScene {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( SceneToday value)?  today,TResult Function( SceneCountry value)?  country,TResult Function( SceneLater value)?  later,TResult Function( SceneWithIdea value)?  withIdea,TResult Function( SceneDocument value)?  document,TResult Function( SceneFriend value)?  friend,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( SceneToday value)?  today,TResult Function( SceneCountry value)?  country,TResult Function( SceneLater value)?  later,TResult Function( SceneWithIdea value)?  withIdea,TResult Function( SceneDocument value)?  document,TResult Function( SceneFriends value)?  friends,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case SceneToday() when today != null:
@@ -64,8 +64,8 @@ return today(_that);case SceneCountry() when country != null:
 return country(_that);case SceneLater() when later != null:
 return later(_that);case SceneWithIdea() when withIdea != null:
 return withIdea(_that);case SceneDocument() when document != null:
-return document(_that);case SceneFriend() when friend != null:
-return friend(_that);case _:
+return document(_that);case SceneFriends() when friends != null:
+return friends(_that);case _:
   return orElse();
 
 }
@@ -83,7 +83,7 @@ return friend(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( SceneToday value)  today,required TResult Function( SceneCountry value)  country,required TResult Function( SceneLater value)  later,required TResult Function( SceneWithIdea value)  withIdea,required TResult Function( SceneDocument value)  document,required TResult Function( SceneFriend value)  friend,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( SceneToday value)  today,required TResult Function( SceneCountry value)  country,required TResult Function( SceneLater value)  later,required TResult Function( SceneWithIdea value)  withIdea,required TResult Function( SceneDocument value)  document,required TResult Function( SceneFriends value)  friends,}){
 final _that = this;
 switch (_that) {
 case SceneToday():
@@ -91,8 +91,8 @@ return today(_that);case SceneCountry():
 return country(_that);case SceneLater():
 return later(_that);case SceneWithIdea():
 return withIdea(_that);case SceneDocument():
-return document(_that);case SceneFriend():
-return friend(_that);}
+return document(_that);case SceneFriends():
+return friends(_that);}
 }
 /// A variant of `map` that fallback to returning `null`.
 ///
@@ -106,7 +106,7 @@ return friend(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( SceneToday value)?  today,TResult? Function( SceneCountry value)?  country,TResult? Function( SceneLater value)?  later,TResult? Function( SceneWithIdea value)?  withIdea,TResult? Function( SceneDocument value)?  document,TResult? Function( SceneFriend value)?  friend,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( SceneToday value)?  today,TResult? Function( SceneCountry value)?  country,TResult? Function( SceneLater value)?  later,TResult? Function( SceneWithIdea value)?  withIdea,TResult? Function( SceneDocument value)?  document,TResult? Function( SceneFriends value)?  friends,}){
 final _that = this;
 switch (_that) {
 case SceneToday() when today != null:
@@ -114,8 +114,8 @@ return today(_that);case SceneCountry() when country != null:
 return country(_that);case SceneLater() when later != null:
 return later(_that);case SceneWithIdea() when withIdea != null:
 return withIdea(_that);case SceneDocument() when document != null:
-return document(_that);case SceneFriend() when friend != null:
-return friend(_that);case _:
+return document(_that);case SceneFriends() when friends != null:
+return friends(_that);case _:
   return null;
 
 }
@@ -132,15 +132,15 @@ return friend(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  today,TResult Function( PlaceCode code)?  country,TResult Function( CalendarDate date)?  later,TResult Function( IdeaKind kind,  Issuer issuer)?  withIdea,TResult Function( UniqueId id)?  document,TResult Function( UniqueId id)?  friend,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  today,TResult Function( PlaceCode code)?  country,TResult Function( CalendarDate date)?  later,TResult Function( IdeaKind kind,  Issuer issuer)?  withIdea,TResult Function( UniqueId id)?  document,TResult Function( ISet<UniqueId> ids)?  friends,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case SceneToday() when today != null:
 return today();case SceneCountry() when country != null:
 return country(_that.code);case SceneLater() when later != null:
 return later(_that.date);case SceneWithIdea() when withIdea != null:
 return withIdea(_that.kind,_that.issuer);case SceneDocument() when document != null:
-return document(_that.id);case SceneFriend() when friend != null:
-return friend(_that.id);case _:
+return document(_that.id);case SceneFriends() when friends != null:
+return friends(_that.ids);case _:
   return orElse();
 
 }
@@ -158,15 +158,15 @@ return friend(_that.id);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  today,required TResult Function( PlaceCode code)  country,required TResult Function( CalendarDate date)  later,required TResult Function( IdeaKind kind,  Issuer issuer)  withIdea,required TResult Function( UniqueId id)  document,required TResult Function( UniqueId id)  friend,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  today,required TResult Function( PlaceCode code)  country,required TResult Function( CalendarDate date)  later,required TResult Function( IdeaKind kind,  Issuer issuer)  withIdea,required TResult Function( UniqueId id)  document,required TResult Function( ISet<UniqueId> ids)  friends,}) {final _that = this;
 switch (_that) {
 case SceneToday():
 return today();case SceneCountry():
 return country(_that.code);case SceneLater():
 return later(_that.date);case SceneWithIdea():
 return withIdea(_that.kind,_that.issuer);case SceneDocument():
-return document(_that.id);case SceneFriend():
-return friend(_that.id);}
+return document(_that.id);case SceneFriends():
+return friends(_that.ids);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -180,15 +180,15 @@ return friend(_that.id);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  today,TResult? Function( PlaceCode code)?  country,TResult? Function( CalendarDate date)?  later,TResult? Function( IdeaKind kind,  Issuer issuer)?  withIdea,TResult? Function( UniqueId id)?  document,TResult? Function( UniqueId id)?  friend,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  today,TResult? Function( PlaceCode code)?  country,TResult? Function( CalendarDate date)?  later,TResult? Function( IdeaKind kind,  Issuer issuer)?  withIdea,TResult? Function( UniqueId id)?  document,TResult? Function( ISet<UniqueId> ids)?  friends,}) {final _that = this;
 switch (_that) {
 case SceneToday() when today != null:
 return today();case SceneCountry() when country != null:
 return country(_that.code);case SceneLater() when later != null:
 return later(_that.date);case SceneWithIdea() when withIdea != null:
 return withIdea(_that.kind,_that.issuer);case SceneDocument() when document != null:
-return document(_that.id);case SceneFriend() when friend != null:
-return friend(_that.id);case _:
+return document(_that.id);case SceneFriends() when friends != null:
+return friends(_that.ids);case _:
   return null;
 
 }
@@ -514,45 +514,45 @@ as UniqueId,
 /// @nodoc
 
 
-class SceneFriend implements MapScene {
-  const SceneFriend(this.id);
+class SceneFriends implements MapScene {
+  const SceneFriends(this.ids);
   
 
- final  UniqueId id;
+ final  ISet<UniqueId> ids;
 
 /// Create a copy of MapScene
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
 @pragma('vm:prefer-inline')
-$SceneFriendCopyWith<SceneFriend> get copyWith => _$SceneFriendCopyWithImpl<SceneFriend>(this, _$identity);
+$SceneFriendsCopyWith<SceneFriends> get copyWith => _$SceneFriendsCopyWithImpl<SceneFriends>(this, _$identity);
 
 
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is SceneFriend&&(identical(other.id, id) || other.id == id));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is SceneFriends&&const DeepCollectionEquality().equals(other.ids, ids));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id);
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(ids));
 }
 
 @override
 String toString() {
-    return 'MapScene.friend(id: $id)';
+    return 'MapScene.friends(ids: $ids)';
 }
 
 
 }
 
 /// @nodoc
-abstract mixin class $SceneFriendCopyWith<$Res> implements $MapSceneCopyWith<$Res> {
-  factory $SceneFriendCopyWith(SceneFriend value, $Res Function(SceneFriend) _then) = _$SceneFriendCopyWithImpl;
+abstract mixin class $SceneFriendsCopyWith<$Res> implements $MapSceneCopyWith<$Res> {
+  factory $SceneFriendsCopyWith(SceneFriends value, $Res Function(SceneFriends) _then) = _$SceneFriendsCopyWithImpl;
 @useResult
 $Res call({
- UniqueId id
+ ISet<UniqueId> ids
 });
 
 
@@ -560,19 +560,19 @@ $Res call({
 
 }
 /// @nodoc
-class _$SceneFriendCopyWithImpl<$Res>
-    implements $SceneFriendCopyWith<$Res> {
-  _$SceneFriendCopyWithImpl(this._self, this._then);
+class _$SceneFriendsCopyWithImpl<$Res>
+    implements $SceneFriendsCopyWith<$Res> {
+  _$SceneFriendsCopyWithImpl(this._self, this._then);
 
-  final SceneFriend _self;
-  final $Res Function(SceneFriend) _then;
+  final SceneFriends _self;
+  final $Res Function(SceneFriends) _then;
 
 /// Create a copy of MapScene
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? id = null,}) {
-  return _then(SceneFriend(
-null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
-as UniqueId,
+@pragma('vm:prefer-inline') $Res call({Object? ids = null,}) {
+  return _then(SceneFriends(
+null == ids ? _self.ids : ids // ignore: cast_nullable_to_non_nullable
+as ISet<UniqueId>,
   ));
 }
 

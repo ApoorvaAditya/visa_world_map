@@ -2060,13 +2060,13 @@ abstract class AppLocalizations {
   /// Row in More and title of the page where you compare your documents with those of friends.
   ///
   /// In en, this message translates to:
-  /// **'Compare with a friend'**
+  /// **'Compare with friends'**
   String get friendsTitle;
 
-  /// Under the row that compares with a friend, in the list of More.
+  /// Under the row that compares with friends, in the list of More.
   ///
   /// In en, this message translates to:
-  /// **'Where you can go together'**
+  /// **'Where you can all go'**
   String get friendsSubtitle;
 
   /// Shown while no friend has been added.
@@ -2096,7 +2096,7 @@ abstract class AppLocalizations {
   /// Sentence sent along with the code; the code is on the next line.
   ///
   /// In en, this message translates to:
-  /// **'Compare travel documents with me in Visado: copy this message and paste it under Compare with a friend.'**
+  /// **'Compare travel documents with me in Visado: copy this message and paste it under Compare with friends.'**
   String get friendsShareMessage;
 
   /// Field for the name of a friend.
@@ -2156,7 +2156,7 @@ abstract class AppLocalizations {
   /// Error when friends cannot be read or written.
   ///
   /// In en, this message translates to:
-  /// **'Your friends couldn\'t be saved. Please try again.'**
+  /// **'Your friends couldn\'t be read or saved. Please try again.'**
   String get friendsErrorStorage;
 
   /// Error when the stored friends are invalid.
@@ -2201,72 +2201,6 @@ abstract class AppLocalizations {
   /// **'Their documents are removed from this device.'**
   String get friendsDeleteMessage;
 
-  /// Under the number of places you can enter.
-  ///
-  /// In en, this message translates to:
-  /// **'You'**
-  String get friendsYou;
-
-  /// Under the number of places you can both enter.
-  ///
-  /// In en, this message translates to:
-  /// **'Together'**
-  String get friendsTogether;
-
-  /// Read out for your number.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{You can enter 1 place without an embassy visit} other{You can enter {count} places without an embassy visit}}'**
-  String friendsYouReach(int count);
-
-  /// Read out for the friend's number.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{{name} can enter 1 place without an embassy visit} other{{name} can enter {count} places without an embassy visit}}'**
-  String friendsTheyReach(String name, int count);
-
-  /// Read out for the number you share.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{You can both enter 1 place without an embassy visit} other{You can both enter {count} places without an embassy visit}}'**
-  String friendsBothReach(int count);
-
-  /// Heading of the places only you can enter without an embassy visit.
-  ///
-  /// In en, this message translates to:
-  /// **'Only you'**
-  String get friendsOnlyYou;
-
-  /// Heading of the places only the friend can enter without an embassy visit.
-  ///
-  /// In en, this message translates to:
-  /// **'Only {name}'**
-  String friendsOnlyThem(String name);
-
-  /// Heading of the places you can both enter without an embassy visit.
-  ///
-  /// In en, this message translates to:
-  /// **'Both of you'**
-  String get friendsBoth;
-
-  /// Heading of the places neither can enter without an embassy visit.
-  ///
-  /// In en, this message translates to:
-  /// **'Neither of you'**
-  String get friendsNeither;
-
-  /// In a row of a country: how you get in.
-  ///
-  /// In en, this message translates to:
-  /// **'You: {status}'**
-  String friendsYouStatus(String status);
-
-  /// In a row of a country: how the friend gets in.
-  ///
-  /// In en, this message translates to:
-  /// **'{name}: {status}'**
-  String friendsTheirStatus(String name, String status);
-
   /// On the comparison while you have no passport.
   ///
   /// In en, this message translates to:
@@ -2303,11 +2237,113 @@ abstract class AppLocalizations {
   /// **'The app has no rules for {name}\'s passport yet, so it can\'t compare.'**
   String friendsTheyNoRules(String name);
 
+  /// Joins the end of a list. "first" may hold several, separated by commas.
+  ///
+  /// In en, this message translates to:
+  /// **'{first} and {last}'**
+  String listAnd(String first, String last);
+
+  /// Under the list of friends, each with a tick.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a friend to leave them out or put them back.'**
+  String get friendsChoose;
+
+  /// Button next to a friend that opens the comparison with just that one.
+  ///
+  /// In en, this message translates to:
+  /// **'See {name} alone'**
+  String friendsAbout(String name);
+
+  /// Button that compares you with the ticked friends.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Compare} =1{Compare with 1 friend} other{Compare with {count} friends}}'**
+  String friendsCompare(int count);
+
+  /// Title of the comparison with several friends.
+  ///
+  /// In en, this message translates to:
+  /// **'Where we can all go'**
+  String get friendsGroupTitle;
+
+  /// Under the large number of the comparison.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{place everyone can enter without an embassy visit} other{places everyone can enter without an embassy visit}}'**
+  String friendsEveryone(int count);
+
+  /// You, first in a list of names.
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get friendsYouName;
+
+  /// You, in the middle or at the start of who has it harder.
+  ///
+  /// In en, this message translates to:
+  /// **'you'**
+  String get friendsYouInList;
+
+  /// Who has it harder, when more than two.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} and {count} others'**
+  String friendsOthers(String name, int count);
+
+  /// In a row of a country: how the group gets in, and who has it that hard.
+  ///
+  /// In en, this message translates to:
+  /// **'{way}: {who}'**
+  String friendsHarderFor(String way, String who);
+
+  /// Heading of places everyone can enter without getting a visa.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody needs to get a visa'**
+  String get friendsNoVisaForAnyone;
+
+  /// Heading of places where someone gets a visa on arrival.
+  ///
+  /// In en, this message translates to:
+  /// **'A visa on arrival at most'**
+  String get friendsOnArrivalAtMost;
+
+  /// Heading of places where someone applies online.
+  ///
+  /// In en, this message translates to:
+  /// **'An application online at most'**
+  String get friendsOnlineAtMost;
+
+  /// Heading of places where at least one needs a visa from an embassy.
+  ///
+  /// In en, this message translates to:
+  /// **'Someone needs an embassy visit'**
+  String get friendsEmbassyForSomeone;
+
+  /// Heading of places that are closed or need a special permit for at least one.
+  ///
+  /// In en, this message translates to:
+  /// **'Restricted for someone'**
+  String get friendsClosedForSomeone;
+
+  /// Heading of places the app knows nothing about for at least one.
+  ///
+  /// In en, this message translates to:
+  /// **'No data'**
+  String get friendsNoDataFor;
+
+  /// Button that leaves a friend out, when their documents cannot be compared.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare without {name}'**
+  String friendsLeaveOut(String name);
+
   /// On the map while a comparison is open: what its colours say.
   ///
   /// In en, this message translates to:
-  /// **'You and {name}: the harder way in'**
-  String friendsMapBanner(String name);
+  /// **'The hardest way in for all of you'**
+  String get friendsMapBanner;
 }
 
 class _AppLocalizationsDelegate

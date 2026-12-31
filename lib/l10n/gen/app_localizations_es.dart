@@ -1583,10 +1583,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get demoEnd => 'Terminar demostración';
 
   @override
-  String get friendsTitle => 'Comparar con un amigo';
+  String get friendsTitle => 'Comparar con amigos';
 
   @override
-  String get friendsSubtitle => 'Adónde podéis ir juntos';
+  String get friendsSubtitle => 'Adónde pueden ir todos';
 
   @override
   String get friendsEmpty => 'Aún no hay amigos con quienes comparar.';
@@ -1603,7 +1603,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get friendsShareMessage =>
-      'Compara tus documentos de viaje con los míos en Visado: copia este mensaje y pégalo en Comparar con un amigo.';
+      'Compara tus documentos de viaje con los míos en Visado: copia este mensaje y pégalo en Comparar con amigos.';
 
   @override
   String get friendsName => 'Nombre';
@@ -1643,7 +1643,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get friendsErrorStorage =>
-      'No se han podido guardar tus amigos. Inténtalo de nuevo.';
+      'No se han podido leer o guardar tus amigos. Inténtalo de nuevo.';
 
   @override
   String get friendsErrorCorruptedData =>
@@ -1672,82 +1672,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'Sus documentos se borrarán de este dispositivo.';
 
   @override
-  String get friendsYou => 'Tú';
-
-  @override
-  String get friendsTogether => 'Juntos';
-
-  @override
-  String friendsYouReach(int count) {
-    final intl.NumberFormat countNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
-    final String countString = countNumberFormat.format(count);
-
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Puedes entrar en $countString lugares sin ir a una embajada',
-      one: 'Puedes entrar en 1 lugar sin ir a una embajada',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String friendsTheyReach(String name, int count) {
-    final intl.NumberFormat countNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
-    final String countString = countNumberFormat.format(count);
-
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$name puede entrar en $countString lugares sin ir a una embajada',
-      one: '$name puede entrar en 1 lugar sin ir a una embajada',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String friendsBothReach(int count) {
-    final intl.NumberFormat countNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
-    final String countString = countNumberFormat.format(count);
-
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other:
-          'Los dos podéis entrar en $countString lugares sin ir a una embajada',
-      one: 'Los dos podéis entrar en 1 lugar sin ir a una embajada',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get friendsOnlyYou => 'Solo tú';
-
-  @override
-  String friendsOnlyThem(String name) {
-    return 'Solo $name';
-  }
-
-  @override
-  String get friendsBoth => 'Los dos';
-
-  @override
-  String get friendsNeither => 'Ninguno de los dos';
-
-  @override
-  String friendsYouStatus(String status) {
-    return 'Tú: $status';
-  }
-
-  @override
-  String friendsTheirStatus(String name, String status) {
-    return '$name: $status';
-  }
-
-  @override
   String get friendsYouNoPassport => 'Añade tu pasaporte para comparar.';
 
   @override
@@ -1774,7 +1698,96 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String friendsMapBanner(String name) {
-    return 'Tú y $name: la entrada más difícil';
+  String listAnd(String first, String last) {
+    return '$first y $last';
   }
+
+  @override
+  String get friendsChoose =>
+      'Toca a un amigo para quitarlo o volver a incluirlo.';
+
+  @override
+  String friendsAbout(String name) {
+    return 'Ver solo a $name';
+  }
+
+  @override
+  String friendsCompare(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Comparar con $countString amigos',
+      one: 'Comparar con 1 amigo',
+      zero: 'Comparar',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get friendsGroupTitle => 'Adónde podemos ir todos';
+
+  @override
+  String friendsEveryone(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'lugares a los que todos pueden entrar sin ir a una embajada',
+      one: 'lugar al que todos pueden entrar sin ir a una embajada',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get friendsYouName => 'Tú';
+
+  @override
+  String get friendsYouInList => 'tú';
+
+  @override
+  String friendsOthers(String name, int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$name y $countString más';
+  }
+
+  @override
+  String friendsHarderFor(String way, String who) {
+    return '$way: $who';
+  }
+
+  @override
+  String get friendsNoVisaForAnyone => 'Nadie tiene que sacar visado';
+
+  @override
+  String get friendsOnArrivalAtMost => 'Como mucho, visado a la llegada';
+
+  @override
+  String get friendsOnlineAtMost => 'Como mucho, una solicitud en línea';
+
+  @override
+  String get friendsEmbassyForSomeone => 'Alguien tiene que ir a una embajada';
+
+  @override
+  String get friendsClosedForSomeone => 'Restringido para alguien';
+
+  @override
+  String get friendsNoDataFor => 'Sin datos';
+
+  @override
+  String friendsLeaveOut(String name) {
+    return 'Comparar sin $name';
+  }
+
+  @override
+  String get friendsMapBanner => 'La entrada más difícil entre todos';
 }

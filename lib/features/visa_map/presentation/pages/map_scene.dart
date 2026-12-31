@@ -1,4 +1,5 @@
 import 'package:app_core/app_core.dart';
+import 'package:fast_immutable_collections/fast_immutable_collections.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:visa_world_map/features/places/domain/value_objects/place_code.dart';
 import 'package:visa_world_map/features/travel_documents/domain/value_objects/calendar_date.dart';
@@ -25,6 +26,6 @@ sealed class MapScene with _$MapScene {
   /// Only the countries where your document with [id] makes a difference.
   const factory document(UniqueId id) = SceneDocument;
 
-  /// Every country by the harder way in for you and the friend with [id].
-  const factory friend(UniqueId id) = SceneFriend;
+  /// Every country by the hardest way in for you and the friends with [ids].
+  const factory friends(ISet<UniqueId> ids) = SceneFriends;
 }

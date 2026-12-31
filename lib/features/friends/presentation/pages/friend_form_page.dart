@@ -3,6 +3,7 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:fpdart/fpdart.dart' hide State;
 import 'package:material_ui/material_ui.dart';
 import 'package:visa_world_map/design_system/adaptive_buttons.dart';
+import 'package:visa_world_map/design_system/glass.dart';
 import 'package:visa_world_map/design_system/grouped_list.dart';
 import 'package:visa_world_map/features/friends/application/friend_exchange.dart';
 import 'package:visa_world_map/features/friends/domain/value_objects/friend_name.dart';
@@ -80,7 +81,8 @@ class _Form extends HookWidget {
         if (state case FriendsReady(added: Some(value: final id))) {
           isSaving.value = false;
           // In place of the form, so that back leads to the friends.
-          FriendRoute(id: id.value).pushReplacement(context);
+          uncoverGlobe(context);
+          CompareRoute.of([id]).pushReplacement(context);
         } else if (state case FriendsReady(failure: Some(value: final why))) {
           isSaving.value = false;
           saveError.value = why.message(l10n);

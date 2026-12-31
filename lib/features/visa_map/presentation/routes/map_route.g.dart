@@ -67,9 +67,9 @@ RouteBase get $mapShellRoute => ShellRouteData.$route(
           factory: $NewFriendRoute._fromState,
         ),
         GoRouteData.$route(
-          path: 'friends/:id',
+          path: 'friends/compare',
           hasOverriddenOnExit: false,
-          factory: $FriendRoute._fromState,
+          factory: $CompareRoute._fromState,
         ),
         GoRouteData.$route(
           path: 'settings',
@@ -364,15 +364,17 @@ mixin $NewFriendRoute on GoRouteData {
   void replace(BuildContext context) => context.replace(location);
 }
 
-mixin $FriendRoute on GoRouteData {
-  static FriendRoute _fromState(GoRouterState state) =>
-      FriendRoute(id: state.pathParameters['id']!);
+mixin $CompareRoute on GoRouteData {
+  static CompareRoute _fromState(GoRouterState state) =>
+      CompareRoute(friends: state.uri.queryParameters['with'] ?? '');
 
-  FriendRoute get _self => this as FriendRoute;
+  CompareRoute get _self => this as CompareRoute;
 
   @override
-  String get location =>
-      GoRouteData.$location('/friends/${Uri.encodeComponent(_self.id)}');
+  String get location => GoRouteData.$location(
+    '/friends/compare',
+    queryParams: {if (_self.friends != '') 'with': _self.friends},
+  );
 
   @override
   void go(BuildContext context) => context.go(location);

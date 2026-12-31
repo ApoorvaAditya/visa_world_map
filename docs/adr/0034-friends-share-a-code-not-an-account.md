@@ -14,7 +14,9 @@ What is pasted is untrusted. The reader finds the code inside a longer message, 
 
 Friends are kept in a store of their own, apart from the user's documents and the demo. Adding a name that is there already replaces that friend's documents, which is how a comparison is updated.
 
-The comparison takes both people's answers from `accessOn` (ADR 17). The globe shows the harder way in of the two. Where the app knows nothing for one of them it says so, and never that they cannot go.
+Any number of friends can be compared at once; neither the types nor storage limit them. Every answer comes from `accessOn` (ADR 17). What matters is where all can go, so each place counts by the hardest way in of anybody: a place you are from and one a visa of yours opens ask no more than one without visas. The page and the globe show that way, and the row of a country names who has it harder. Who is ticked is not stored; the address of the comparison names them.
+
+Where the app knows too little about somebody (no passport, none valid, or none it has rules for), it says who, shows no numbers, and offers to compare without them. It never says that they cannot go.
 
 ## Consequences
 

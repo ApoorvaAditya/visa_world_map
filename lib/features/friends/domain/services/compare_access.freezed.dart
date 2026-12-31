@@ -13,45 +13,45 @@ part of 'compare_access.dart';
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
-mixin _$PairedAccess {
+mixin _$GroupAccess {
 
- PlaceAccess get yours; PlaceAccess get theirs;
-/// Create a copy of PairedAccess
+ NonEmptyList<PlaceAccess> get each;
+/// Create a copy of GroupAccess
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
 @pragma('vm:prefer-inline')
-$PairedAccessCopyWith<PairedAccess> get copyWith => _$PairedAccessCopyWithImpl<PairedAccess>(this as PairedAccess, _$identity);
+$GroupAccessCopyWith<GroupAccess> get copyWith => _$GroupAccessCopyWithImpl<GroupAccess>(this as GroupAccess, _$identity);
 
 
 
 @override
 bool operator ==(Object other) {
-  final _this = this as PairedAccess;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is PairedAccess&&(identical(other.yours, _this.yours) || other.yours == _this.yours)&&(identical(other.theirs, _this.theirs) || other.theirs == _this.theirs));
+  final _this = this as GroupAccess;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is GroupAccess&&(identical(other.each, _this.each) || other.each == _this.each));
 }
 
 
 @override
 int get hashCode {
-  final _this = this as PairedAccess;
-  return Object.hash(runtimeType,_this.yours,_this.theirs);
+  final _this = this as GroupAccess;
+  return Object.hash(runtimeType,_this.each);
 }
 
 @override
 String toString() {
-  final _this = this as PairedAccess;
-  return 'PairedAccess(yours: ${_this.yours}, theirs: ${_this.theirs})';
+  final _this = this as GroupAccess;
+  return 'GroupAccess(each: ${_this.each})';
 }
 
 
 }
 
 /// @nodoc
-abstract mixin class $PairedAccessCopyWith<$Res>  {
-  factory $PairedAccessCopyWith(PairedAccess value, $Res Function(PairedAccess) _then) = _$PairedAccessCopyWithImpl;
+abstract mixin class $GroupAccessCopyWith<$Res>  {
+  factory $GroupAccessCopyWith(GroupAccess value, $Res Function(GroupAccess) _then) = _$GroupAccessCopyWithImpl;
 @useResult
 $Res call({
- PlaceAccess yours, PlaceAccess theirs
+ NonEmptyList<PlaceAccess> each
 });
 
 
@@ -59,28 +59,27 @@ $Res call({
 
 }
 /// @nodoc
-class _$PairedAccessCopyWithImpl<$Res>
-    implements $PairedAccessCopyWith<$Res> {
-  _$PairedAccessCopyWithImpl(this._self, this._then);
+class _$GroupAccessCopyWithImpl<$Res>
+    implements $GroupAccessCopyWith<$Res> {
+  _$GroupAccessCopyWithImpl(this._self, this._then);
 
-  final PairedAccess _self;
-  final $Res Function(PairedAccess) _then;
+  final GroupAccess _self;
+  final $Res Function(GroupAccess) _then;
 
-/// Create a copy of PairedAccess
+/// Create a copy of GroupAccess
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? yours = null,Object? theirs = null,}) {
-  return _then(PairedAccess(
-yours: null == yours ? _self.yours : yours // ignore: cast_nullable_to_non_nullable
-as PlaceAccess,theirs: null == theirs ? _self.theirs : theirs // ignore: cast_nullable_to_non_nullable
-as PlaceAccess,
+@pragma('vm:prefer-inline') @override $Res call({Object? each = null,}) {
+  return _then(GroupAccess(
+null == each ? _self.each : each // ignore: cast_nullable_to_non_nullable
+as NonEmptyList<PlaceAccess>,
   ));
 }
 
 }
 
 
-/// Adds pattern-matching-related methods to [PairedAccess].
-extension PairedAccessPatterns on PairedAccess {
+/// Adds pattern-matching-related methods to [GroupAccess].
+extension GroupAccessPatterns on GroupAccess {
 /// A variant of `map` that fallback to returning `orElse`.
 ///
 /// It is equivalent to doing:
@@ -93,10 +92,10 @@ extension PairedAccessPatterns on PairedAccess {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _PairedAccess value)?  $default,{required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _GroupAccess value)?  $default,{required TResult orElse(),}){
 final _that = this;
 switch (_that) {
-case _PairedAccess() when $default != null:
+case _GroupAccess() when $default != null:
 return $default(_that);case _:
   return orElse();
 
@@ -115,10 +114,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _PairedAccess value)  $default,){
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _GroupAccess value)  $default,){
 final _that = this;
 switch (_that) {
-case _PairedAccess():
+case _GroupAccess():
 return $default(_that);case _:
   throw StateError('Unexpected subclass');
 
@@ -136,10 +135,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _PairedAccess value)?  $default,){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _GroupAccess value)?  $default,){
 final _that = this;
 switch (_that) {
-case _PairedAccess() when $default != null:
+case _GroupAccess() when $default != null:
 return $default(_that);case _:
   return null;
 
@@ -157,10 +156,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( PlaceAccess yours,  PlaceAccess theirs)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( NonEmptyList<PlaceAccess> each)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
-case _PairedAccess() when $default != null:
-return $default(_that.yours,_that.theirs);case _:
+case _GroupAccess() when $default != null:
+return $default(_that.each);case _:
   return orElse();
 
 }
@@ -178,10 +177,10 @@ return $default(_that.yours,_that.theirs);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( PlaceAccess yours,  PlaceAccess theirs)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( NonEmptyList<PlaceAccess> each)  $default,) {final _that = this;
 switch (_that) {
-case _PairedAccess():
-return $default(_that.yours,_that.theirs);case _:
+case _GroupAccess():
+return $default(_that.each);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -198,10 +197,10 @@ return $default(_that.yours,_that.theirs);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( PlaceAccess yours,  PlaceAccess theirs)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( NonEmptyList<PlaceAccess> each)?  $default,) {final _that = this;
 switch (_that) {
-case _PairedAccess() when $default != null:
-return $default(_that.yours,_that.theirs);case _:
+case _GroupAccess() when $default != null:
+return $default(_that.each);case _:
   return null;
 
 }
@@ -212,46 +211,45 @@ return $default(_that.yours,_that.theirs);case _:
 /// @nodoc
 
 
-class _PairedAccess extends PairedAccess {
-  const _PairedAccess({required this.yours, required this.theirs}): super._();
+class _GroupAccess extends GroupAccess {
+  const _GroupAccess(this.each): super._();
   
 
-@override final  PlaceAccess yours;
-@override final  PlaceAccess theirs;
+@override final  NonEmptyList<PlaceAccess> each;
 
-/// Create a copy of PairedAccess
+/// Create a copy of GroupAccess
 /// with the given fields replaced by the non-null parameter values.
 @override @JsonKey(includeFromJson: false, includeToJson: false)
 @pragma('vm:prefer-inline')
-_$PairedAccessCopyWith<_PairedAccess> get copyWith => __$PairedAccessCopyWithImpl<_PairedAccess>(this, _$identity);
+_$GroupAccessCopyWith<_GroupAccess> get copyWith => __$GroupAccessCopyWithImpl<_GroupAccess>(this, _$identity);
 
 
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PairedAccess&&(identical(other.yours, yours) || other.yours == yours)&&(identical(other.theirs, theirs) || other.theirs == theirs));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _GroupAccess&&(identical(other.each, each) || other.each == each));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,yours,theirs);
+    return Object.hash(runtimeType,each);
 }
 
 @override
 String toString() {
-    return 'PairedAccess(yours: $yours, theirs: $theirs)';
+    return 'GroupAccess(each: $each)';
 }
 
 
 }
 
 /// @nodoc
-abstract mixin class _$PairedAccessCopyWith<$Res> implements $PairedAccessCopyWith<$Res> {
-  factory _$PairedAccessCopyWith(_PairedAccess value, $Res Function(_PairedAccess) _then) = __$PairedAccessCopyWithImpl;
+abstract mixin class _$GroupAccessCopyWith<$Res> implements $GroupAccessCopyWith<$Res> {
+  factory _$GroupAccessCopyWith(_GroupAccess value, $Res Function(_GroupAccess) _then) = __$GroupAccessCopyWithImpl;
 @override @useResult
 $Res call({
- PlaceAccess yours, PlaceAccess theirs
+ NonEmptyList<PlaceAccess> each
 });
 
 
@@ -259,20 +257,19 @@ $Res call({
 
 }
 /// @nodoc
-class __$PairedAccessCopyWithImpl<$Res>
-    implements _$PairedAccessCopyWith<$Res> {
-  __$PairedAccessCopyWithImpl(this._self, this._then);
+class __$GroupAccessCopyWithImpl<$Res>
+    implements _$GroupAccessCopyWith<$Res> {
+  __$GroupAccessCopyWithImpl(this._self, this._then);
 
-  final _PairedAccess _self;
-  final $Res Function(_PairedAccess) _then;
+  final _GroupAccess _self;
+  final $Res Function(_GroupAccess) _then;
 
-/// Create a copy of PairedAccess
+/// Create a copy of GroupAccess
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? yours = null,Object? theirs = null,}) {
-  return _then(_PairedAccess(
-yours: null == yours ? _self.yours : yours // ignore: cast_nullable_to_non_nullable
-as PlaceAccess,theirs: null == theirs ? _self.theirs : theirs // ignore: cast_nullable_to_non_nullable
-as PlaceAccess,
+@override @pragma('vm:prefer-inline') $Res call({Object? each = null,}) {
+  return _then(_GroupAccess(
+null == each ? _self.each : each // ignore: cast_nullable_to_non_nullable
+as NonEmptyList<PlaceAccess>,
   ));
 }
 
@@ -282,31 +279,30 @@ as PlaceAccess,
 /// @nodoc
 mixin _$AccessComparison {
 
- IMap<PlaceCode, PairedAccess> get places;/// Per place the harder way in, for the globe.
- IMap<PlaceCode, AccessStatus> get harder;/// The places of each [Reach], those without an answer left out.
- IMap<Reach, IList<PlaceCode>> get byReach;/// How many places you can reach.
- int get yours;/// How many places your friend can reach.
- int get theirs;
+ IMap<PlaceCode, GroupAccess> get places;/// Per place how the group gets in, for the globe.
+ IMap<PlaceCode, AccessStatus> get together;/// The places of each of the [groupWays].
+ IMap<AccessStatus, IList<PlaceCode>> get byWay;/// How many places everyone can enter without an embassy visit.
+ int get reachableByAll;
 
 
 
 @override
 bool operator ==(Object other) {
   final _this = this as AccessComparison;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AccessComparison&&(identical(other.places, _this.places) || other.places == _this.places)&&(identical(other.harder, _this.harder) || other.harder == _this.harder)&&(identical(other.byReach, _this.byReach) || other.byReach == _this.byReach)&&(identical(other.yours, _this.yours) || other.yours == _this.yours)&&(identical(other.theirs, _this.theirs) || other.theirs == _this.theirs));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AccessComparison&&(identical(other.places, _this.places) || other.places == _this.places)&&(identical(other.together, _this.together) || other.together == _this.together)&&(identical(other.byWay, _this.byWay) || other.byWay == _this.byWay)&&(identical(other.reachableByAll, _this.reachableByAll) || other.reachableByAll == _this.reachableByAll));
 }
 
 
 @override
 int get hashCode {
   final _this = this as AccessComparison;
-  return Object.hash(runtimeType,_this.places,_this.harder,_this.byReach,_this.yours,_this.theirs);
+  return Object.hash(runtimeType,_this.places,_this.together,_this.byWay,_this.reachableByAll);
 }
 
 @override
 String toString() {
   final _this = this as AccessComparison;
-  return 'AccessComparison(places: ${_this.places}, harder: ${_this.harder}, byReach: ${_this.byReach}, yours: ${_this.yours}, theirs: ${_this.theirs})';
+  return 'AccessComparison(places: ${_this.places}, together: ${_this.together}, byWay: ${_this.byWay}, reachableByAll: ${_this.reachableByAll})';
 }
 
 
@@ -320,36 +316,34 @@ String toString() {
 
 
 class _AccessComparison extends AccessComparison {
-  const _AccessComparison({required this.places, required this.harder, required this.byReach, required this.yours, required this.theirs}): super._();
+  const _AccessComparison({required this.places, required this.together, required this.byWay, required this.reachableByAll}): super._();
   
 
-@override final  IMap<PlaceCode, PairedAccess> places;
-/// Per place the harder way in, for the globe.
-@override final  IMap<PlaceCode, AccessStatus> harder;
-/// The places of each [Reach], those without an answer left out.
-@override final  IMap<Reach, IList<PlaceCode>> byReach;
-/// How many places you can reach.
-@override final  int yours;
-/// How many places your friend can reach.
-@override final  int theirs;
+@override final  IMap<PlaceCode, GroupAccess> places;
+/// Per place how the group gets in, for the globe.
+@override final  IMap<PlaceCode, AccessStatus> together;
+/// The places of each of the [groupWays].
+@override final  IMap<AccessStatus, IList<PlaceCode>> byWay;
+/// How many places everyone can enter without an embassy visit.
+@override final  int reachableByAll;
 
 
 
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AccessComparison&&(identical(other.places, places) || other.places == places)&&(identical(other.harder, harder) || other.harder == harder)&&(identical(other.byReach, byReach) || other.byReach == byReach)&&(identical(other.yours, yours) || other.yours == yours)&&(identical(other.theirs, theirs) || other.theirs == theirs));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AccessComparison&&(identical(other.places, places) || other.places == places)&&(identical(other.together, together) || other.together == together)&&(identical(other.byWay, byWay) || other.byWay == byWay)&&(identical(other.reachableByAll, reachableByAll) || other.reachableByAll == reachableByAll));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,places,harder,byReach,yours,theirs);
+    return Object.hash(runtimeType,places,together,byWay,reachableByAll);
 }
 
 @override
 String toString() {
-    return 'AccessComparison._internal(places: $places, harder: $harder, byReach: $byReach, yours: $yours, theirs: $theirs)';
+    return 'AccessComparison._internal(places: $places, together: $together, byWay: $byWay, reachableByAll: $reachableByAll)';
 }
 
 

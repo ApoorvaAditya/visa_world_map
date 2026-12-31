@@ -1,4 +1,5 @@
 import 'package:app_core/app_core.dart';
+import 'package:fast_immutable_collections/fast_immutable_collections.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:visa_world_map/features/friends/domain/entities/friends.dart';
@@ -61,6 +62,11 @@ void main() {
       expect(friends.withId(idOf('nobody')), const None());
       expect(friends.named(friendNameOf('AMY')), Some(amy));
       expect(friends.without(amy.id).all, [bo]);
+    });
+
+    test('gives those of some ids, in their own order', () {
+      final friends = friendsOf([amy, bo]);
+      expect(friends.withIds({bo.id, amy.id, idOf('nobody')}.lock), [amy, bo]);
     });
 
     test('takes a list of its own', () {

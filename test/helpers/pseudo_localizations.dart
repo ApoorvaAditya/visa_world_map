@@ -1188,45 +1188,6 @@ class PseudoAppLocalizations extends AppLocalizationsEn {
   String get friendsDeleteMessage => pseudoLocalize(super.friendsDeleteMessage);
 
   @override
-  String get friendsYou => pseudoLocalize(super.friendsYou);
-
-  @override
-  String get friendsTogether => pseudoLocalize(super.friendsTogether);
-
-  @override
-  String friendsYouReach(int count) =>
-      pseudoLocalize(super.friendsYouReach(count));
-
-  @override
-  String friendsTheyReach(String name, int count) =>
-      pseudoLocalize(super.friendsTheyReach(name, count));
-
-  @override
-  String friendsBothReach(int count) =>
-      pseudoLocalize(super.friendsBothReach(count));
-
-  @override
-  String get friendsOnlyYou => pseudoLocalize(super.friendsOnlyYou);
-
-  @override
-  String friendsOnlyThem(String name) =>
-      pseudoLocalize(super.friendsOnlyThem(name));
-
-  @override
-  String get friendsBoth => pseudoLocalize(super.friendsBoth);
-
-  @override
-  String get friendsNeither => pseudoLocalize(super.friendsNeither);
-
-  @override
-  String friendsYouStatus(String status) =>
-      pseudoLocalize(super.friendsYouStatus(status));
-
-  @override
-  String friendsTheirStatus(String name, String status) =>
-      pseudoLocalize(super.friendsTheirStatus(name, status));
-
-  @override
   String get friendsYouNoPassport => pseudoLocalize(super.friendsYouNoPassport);
 
   @override
@@ -1249,6 +1210,66 @@ class PseudoAppLocalizations extends AppLocalizationsEn {
       pseudoLocalize(super.friendsTheyNoRules(name));
 
   @override
-  String friendsMapBanner(String name) =>
-      pseudoLocalize(super.friendsMapBanner(name));
+  String listAnd(String first, String last) =>
+      pseudoLocalize(super.listAnd(first, last));
+
+  @override
+  String get friendsChoose => pseudoLocalize(super.friendsChoose);
+
+  @override
+  String friendsAbout(String name) => pseudoLocalize(super.friendsAbout(name));
+
+  @override
+  String friendsCompare(int count) =>
+      pseudoLocalize(super.friendsCompare(count));
+
+  @override
+  String get friendsGroupTitle => pseudoLocalize(super.friendsGroupTitle);
+
+  @override
+  String friendsEveryone(int count) =>
+      pseudoLocalize(super.friendsEveryone(count));
+
+  @override
+  String get friendsYouName => pseudoLocalize(super.friendsYouName);
+
+  @override
+  String get friendsYouInList => pseudoLocalize(super.friendsYouInList);
+
+  @override
+  String friendsOthers(String name, int count) =>
+      pseudoLocalize(super.friendsOthers(name, count));
+
+  @override
+  String friendsHarderFor(String way, String who) =>
+      pseudoLocalize(super.friendsHarderFor(way, who));
+
+  @override
+  String get friendsNoVisaForAnyone =>
+      pseudoLocalize(super.friendsNoVisaForAnyone);
+
+  @override
+  String get friendsOnArrivalAtMost =>
+      pseudoLocalize(super.friendsOnArrivalAtMost);
+
+  @override
+  String get friendsOnlineAtMost => pseudoLocalize(super.friendsOnlineAtMost);
+
+  @override
+  String get friendsEmbassyForSomeone =>
+      pseudoLocalize(super.friendsEmbassyForSomeone);
+
+  @override
+  String get friendsClosedForSomeone =>
+      pseudoLocalize(super.friendsClosedForSomeone);
+
+  @override
+  String get friendsNoDataFor => pseudoLocalize(super.friendsNoDataFor);
+
+  @override
+  String friendsLeaveOut(String name) =>
+      pseudoLocalize(super.friendsLeaveOut(name));
+
+  @override
+  String get friendsMapBanner => pseudoLocalize(super.friendsMapBanner);
 }

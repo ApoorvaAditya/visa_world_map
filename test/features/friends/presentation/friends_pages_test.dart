@@ -1,3 +1,4 @@
+import 'package:app_core/app_core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:material_ui/material_ui.dart';
@@ -6,17 +7,20 @@ import 'package:visa_world_map/design_system/grouped_list.dart';
 import 'package:visa_world_map/features/friends/domain/entities/friend.dart';
 import 'package:visa_world_map/features/friends/domain/failures/exchange_failure.dart';
 import 'package:visa_world_map/features/friends/domain/failures/friends_failure.dart';
+import 'package:visa_world_map/features/friends/domain/services/compare_access.dart';
+import 'package:visa_world_map/features/friends/presentation/pages/compare_page.dart';
 import 'package:visa_world_map/features/friends/presentation/pages/friend_form_page.dart';
-import 'package:visa_world_map/features/friends/presentation/pages/friend_page.dart';
 import 'package:visa_world_map/features/friends/presentation/widgets/comparison_sections.dart';
 import 'package:visa_world_map/features/travel_documents/domain/entities/travel_document.dart';
 import 'package:visa_world_map/features/travel_documents/domain/failures/travel_documents_failure.dart';
 import 'package:visa_world_map/features/travel_documents/presentation/bloc/travel_documents_bloc.dart';
+import 'package:visa_world_map/features/visa_map/presentation/l10n/visa_map_presentation.dart';
 import 'package:visa_world_map/features/visa_map/presentation/pages/country_panel.dart';
 import 'package:visa_world_map/features/visa_map/presentation/pages/home_panel.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/more_tab.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/world_map.dart';
 import 'package:visa_world_map/theme/app_theme.dart';
+import 'package:visa_world_map/theme/map_colors.dart';
 
 import '../../../helpers/fixtures.dart';
 import '../../../helpers/map_app.dart';
@@ -45,6 +49,26 @@ Future<void> _tap(WidgetTester tester, Finder finder) async {
 Map<Object, Color> _lit(WidgetTester tester) =>
     tester.widget<WorldMap>(find.byType(WorldMap)).lit;
 
+final Friend _ana = friendOf('Ana', [passportOf('IND')]);
+
+/// The comparison with Amy only.
+final String _alone = '/friends/compare?with=${_amy.id.value}';
+
+const _code =
+    'VISADO1.eyJkIjpbeyJrIjoicCIsImMiOiJJTkQiLCJpIjoiMjAyMy0wNS0wMiIsImUi'
+    'OiIyMDMzLTA1LTAxIn1dfQ';
+
+/// Presses the cross of the drawer on top.
+Future<void> _close(WidgetTester tester) => _tap(
+  tester,
+  find
+      .descendant(
+        of: find.byType(DrawerCloseButton),
+        matching: find.byType(IconButton),
+      )
+      .last,
+);
+
 Future<void> main() async {
   final data = await shippedData();
 
@@ -57,7 +81,7 @@ Future<void> main() async {
   testWidgets('share, paste and compare', (tester) async {
     final map = app();
     await map.pump(tester);
-    await tester.openSection('Compare with a friend');
+    await tester.openSection('Compare with friends');
     expect(find.text('No friends to compare with yet.'), findsOneWidget);
     expect(find.textContaining('No numbers and no name.'), findsOneWidget);
 
@@ -75,67 +99,234 @@ Future<void> main() async {
     expect(_isEnabled(tester, 'Save'), isTrue);
     await _tap(tester, _button('Save'));
 
-    expect(find.byType(FriendPage), findsOneWidget);
+    expect(find.byType(ComparePage), findsOneWidget);
     expect(map.friendsStore.friends.all.single.name.value, 'Ben');
-    expect(find.text('You and Ben: the harder way in'), findsOneWidget);
-    // The same passport: nothing is only one's.
-    expect(find.textContaining('Only you'), findsNothing);
-    expect(find.textContaining('Both of you, '), findsOneWidget);
+    expect(find.text('The hardest way in for all of you'), findsOneWidget);
+    expect(find.text('You and Ben'), findsOneWidget);
+    // The same passport: nobody has it harder.
+    expect(find.textContaining(': Ben'), findsNothing);
 
     // Back leads to the friends, not to the form.
-    await _tap(
-      tester,
-      find.descendant(
-        of: find.byType(DrawerCloseButton),
-        matching: find.byType(IconButton),
-      ),
-    );
+    await _close(tester);
     expect(find.byType(FriendFormPage), findsNothing);
     expect(find.widgetWithText(GroupedRow, 'Ben'), findsOneWidget);
   });
 
-  testWidgets('shows who can go where, and opens a country', (tester) async {
+  testWidgets('compares those who are ticked', (tester) async {
+    final map = MapApp(right(data), documents: _mine, friends: [_amy, _ana]);
+    await map.pump(tester);
+    await tester.openSection('Compare with friends');
+
+    await _tap(tester, _button('Compare with 2 friends'));
+    expect(find.text('Where we can all go'), findsOneWidget);
+    expect(find.text('You, Amy and Ana'), findsOneWidget);
+    expect(find.byTooltip('Remove friend'), findsNothing);
+    await _close(tester);
+
+    await _tap(tester, find.text('Amy'));
+    expect(_button('Compare with 1 friend'), findsOneWidget);
+    await _tap(tester, find.text('Ana'));
+    expect(_isEnabled(tester, 'Compare'), isFalse);
+    await _tap(tester, find.text('Ana'));
+    await _tap(tester, _button('Compare with 1 friend'));
+    expect(find.text('You and Ana'), findsOneWidget);
+  });
+
+  testWidgets('shows where all can go, then who has it harder', (tester) async {
     final map = app(hasAmy: true);
     await map.pump(tester);
     final before = _lit(tester);
-    await tester.openSection('Compare with a friend');
-    await _tap(tester, find.text('Amy'));
+    await tester.openSection('Compare with friends');
+    await _tap(tester, find.byTooltip('See Amy alone'));
 
-    expect(find.byType(FriendPage), findsOneWidget);
     expect(find.byType(ComparisonSections), findsOneWidget);
-    expect(find.text('Together'), findsOneWidget);
-    expect(find.textContaining('Only you, '), findsOneWidget);
-    await tester.scrollUntilVisible(
-      find.textContaining('Only Amy, '),
-      400,
-      scrollable: find
-          .descendant(
-            of: find.byType(FriendPage),
-            matching: find.byType(Scrollable),
-          )
-          .first,
+    expect(
+      find.textContaining('everyone can enter without an embassy visit'),
+      findsOneWidget,
     );
-    await tester.pumpAndSettle();
-    // The globe shows the harder way in of the two.
+    expect(find.textContaining('Nobody needs to get a visa, '), findsOneWidget);
     expect(_lit(tester), isNot(before));
-    expect(find.text('You and Amy: the harder way in'), findsOneWidget);
 
     await _tap(tester, find.byType(ComparedRow).first);
     expect(find.byType(CountryPanel), findsOneWidget);
   });
 
-  testWidgets('builds only the rows in sight', (tester) async {
+  testWidgets('colours the globe by the hardest way', (tester) async {
     final map = app(hasAmy: true);
-    await map.pump(tester, location: '/friends/${_amy.id.value}');
+    await map.pump(tester, location: _alone);
     await tester.pumpAndSettle();
-    expect(find.byType(ComparedRow).evaluate().length, lessThan(30));
+    final view = readyMap(data, _mine);
+    final comparison = AccessComparer().compare(view, NonEmptyList.of(_amy));
+    final colors = AppTheme.standard().extension<MapColors>()!;
+    expect(_lit(tester), {
+      for (final MapEntry(key: code, value: way) in comparison.together.entries)
+        code: ?way.colorIn(colors),
+    });
+    // Mexico asks an Indian for more than an American.
+    final mexico = comparison.places[placeOf('MEX')]!;
+    expect(mexico.harderFor, [0]);
+  });
+
+  testWidgets('takes five and ten friends', (tester) async {
+    for (final count in [5, 10]) {
+      final friends = [
+        for (var i = 1; i <= count; i++)
+          friendOf('F$i', [passportOf(i.isEven ? 'USA' : 'IND')]),
+      ];
+      final map = MapApp(
+        right(data),
+        documents: [passportOf('USA')],
+        friends: friends,
+      );
+      await map.pump(tester);
+      await tester.openSection('Compare with friends');
+      await _tap(tester, _button('Compare with $count friends'));
+      final others = [for (var i = 1; i < count; i++) 'F$i'].join(', ');
+      expect(find.text('You, $others and F$count'), findsOneWidget);
+      // Only those in sight are built.
+      expect(find.byType(ComparedRow).evaluate().length, lessThan(30));
+      await tester.pumpWidget(const SizedBox.shrink());
+    }
+  });
+
+  testWidgets('names who has it harder in a few words', (tester) async {
+    final indians = [
+      for (final name in ['Ana', 'Ben', 'Cy'])
+        friendOf(name, [passportOf('IND')]),
+    ];
+    for (final (friends, words) in [
+      (indians.take(1), 'Ana'),
+      (indians.take(2), 'Ana and Ben'),
+      (indians, 'Ana and 2 others'),
+    ]) {
+      final map = MapApp(
+        right(data),
+        documents: [passportOf('USA')],
+        friends: friends.toList(),
+      );
+      final ids = friends.map((f) => f.id.value).join(',');
+      await map.pump(tester, location: '/friends/compare?with=$ids');
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(
+        find.textContaining(': $words'),
+        300,
+        scrollable: find
+            .descendant(
+              of: find.byType(ComparePage),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+        maxScrolls: 100,
+      );
+      expect(find.textContaining(': $words'), findsWidgets);
+      await tester.pumpWidget(const SizedBox.shrink());
+    }
+  });
+
+  testWidgets('says that conditions apply', (tester) async {
+    final map = MapApp(
+      right(data),
+      documents: [passportOf('IND')],
+      friends: [_ana],
+    );
+    await map.pump(tester, location: '/friends/compare?with=${_ana.id.value}');
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.textContaining('conditions apply'),
+      300,
+      scrollable: find
+          .descendant(
+            of: find.byType(ComparePage),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+      maxScrolls: 100,
+    );
+    expect(find.textContaining('conditions apply'), findsWidgets);
+  });
+
+  testWidgets('draws its buttons itself on an iPhone', (tester) async {
+    final eva = friendOf('Eva', [passportOf('FRA')]);
+    for (final location in [
+      null,
+      '/friends/compare?with=${_amy.id.value},${eva.id.value}',
+    ]) {
+      final map = MapApp(right(data), documents: _mine, friends: [_amy, eva]);
+      await map.pump(
+        tester,
+        location: location ?? '/',
+        theme: AppTheme.standard().copyWith(platform: TargetPlatform.iOS),
+      );
+      // Not settling: native views never report that they are done.
+      await tester.pump(const Duration(seconds: 1));
+      if (location == null) {
+        await tester.openSection('Compare with friends');
+        expect(_button('Compare with 2 friends'), findsOneWidget);
+      } else {
+        expect(
+          find.widgetWithText(TextButton, 'Compare without Eva'),
+          findsOneWidget,
+        );
+      }
+      await tester.pumpWidget(const SizedBox.shrink());
+    }
+  });
+
+  testWidgets('ticks friends one by one for screen readers', (tester) async {
+    final map = app(hasAmy: true);
+    await map.pump(tester);
+    await tester.openSection('Compare with friends');
+    expect(
+      tester.getSemantics(find.text('Amy')),
+      isSemantics(
+        label: 'Amy',
+        isChecked: true,
+        hasCheckedState: true,
+        isInMutuallyExclusiveGroup: false,
+      ),
+    );
+  });
+
+  testWidgets('leaves a friend out who cannot be compared', (tester) async {
+    final eva = friendOf('Eva', [passportOf('FRA')]);
+    final old = friendOf('Old', [passportOf('USA', expiry: '2020-01-01')]);
+    final map = MapApp(
+      right(data),
+      documents: _mine,
+      friends: [_amy, eva, old],
+    );
+    await map.pump(
+      tester,
+      location:
+          '/friends/compare?with=${_amy.id.value},${eva.id.value},'
+          '${old.id.value},nonsense',
+    );
+    await tester.pumpAndSettle();
+    expect(
+      find.text(
+        "The app has no rules for Eva's passport yet, so it can't "
+        'compare.',
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.text('Old has no passport that is valid today.'),
+      findsOneWidget,
+    );
+    expect(find.byType(ComparedRow), findsNothing);
+
+    await _tap(tester, find.text('Compare without Eva'));
+    expect(find.text('You, Amy and Old'), findsOneWidget);
+    await _tap(tester, find.text('Compare without Old'));
+    expect(find.text('You and Amy'), findsOneWidget);
+    expect(find.byType(ComparedRow), findsWidgets);
   });
 
   testWidgets('removes a friend after asking', (tester) async {
     final map = app(hasAmy: true);
     await map.pump(tester);
-    await tester.openSection('Compare with a friend');
-    await _tap(tester, find.text('Amy'));
+    await tester.openSection('Compare with friends');
+    await _tap(tester, find.byTooltip('See Amy alone'));
 
     await _tap(tester, find.byTooltip('Remove friend'));
     expect(find.text('Remove Amy?'), findsOneWidget);
@@ -149,35 +340,29 @@ Future<void> main() async {
     // Not while the drawer closes.
     expect(find.text('This friend is no longer saved.'), findsNothing);
     await tester.pumpAndSettle();
-    expect(find.byType(FriendPage), findsNothing);
+    expect(find.byType(ComparePage), findsNothing);
     expect(map.friendsStore.friends.all, isEmpty);
     expect(find.text('No friends to compare with yet.'), findsOneWidget);
   });
 
   testWidgets('knows an address that names nobody', (tester) async {
-    final map = app();
-    await map.pump(tester, location: '/friends/nobody');
-    await tester.pumpAndSettle();
-    expect(find.text('This friend is no longer saved.'), findsOneWidget);
+    for (final location in ['/friends/compare', _alone]) {
+      final map = app();
+      await map.pump(tester, location: location);
+      await tester.pumpAndSettle();
+      expect(find.text('This friend is no longer saved.'), findsOneWidget);
+      expect(_lit(tester), isNotEmpty);
+      await tester.pumpWidget(const SizedBox.shrink());
+    }
   });
 
   testWidgets('opens a country that is tapped on the globe', (tester) async {
     final map = app(hasAmy: true);
-    await map.pump(tester, location: '/friends/${_amy.id.value}');
+    await map.pump(tester, location: _alone);
     await tester.pumpAndSettle();
     tester.widget<WorldMap>(find.byType(WorldMap)).onSelected(placeOf('MEX'));
     await tester.pumpAndSettle();
     expect(find.byType(CountryPanel), findsOneWidget);
-  });
-
-  testWidgets('leaves the map as it is for a friend who is not there', (
-    tester,
-  ) async {
-    final map = app();
-    await map.pump(tester, location: '/friends/${_amy.id.value}');
-    await tester.pumpAndSettle();
-    expect(find.text('This friend is no longer saved.'), findsOneWidget);
-    expect(_lit(tester), isNotEmpty);
   });
 
   for (final (name, mine, theirs, note) in [
@@ -205,28 +390,40 @@ Future<void> main() async {
       visaOf('USA'),
       'Amy shared no passport.',
     ),
-    (
-      "the friend's passport has ended",
-      _mine,
-      passportOf('USA', expiry: '2020-01-01'),
-      'Amy has no passport that is valid today.',
-    ),
-    (
-      "the friend's passport has no rules",
-      _mine,
-      passportOf('FRA'),
-      "The app has no rules for Amy's passport yet, so it can't compare.",
-    ),
   ]) {
     testWidgets('says when $name', (tester) async {
       final amy = friendOf('Amy', [theirs]);
       final map = MapApp(right(data), documents: mine, friends: [amy]);
-      await map.pump(tester, location: '/friends/${amy.id.value}');
+      await map.pump(tester, location: '/friends/compare?with=${amy.id.value}');
       await tester.pumpAndSettle();
       expect(find.text(note), findsOneWidget);
       // Nothing that would claim they cannot go.
       expect(find.byType(ComparedRow), findsNothing);
-      expect(find.text('Together'), findsNothing);
+      // There is nobody else to compare with.
+      expect(find.textContaining('Compare without'), findsNothing);
+    });
+  }
+
+  for (final scale in [1.0, 2.0]) {
+    testWidgets('keeps Save above the keyboard at $scale times the text', (
+      tester,
+    ) async {
+      final map = app();
+      await map.pump(tester, location: '/friends/new', textScale: scale);
+      tester.view.viewInsets = const FakeViewPadding(bottom: 336);
+      await tester.pumpAndSettle();
+      await tester.enterText(_field('Name'), 'Ben');
+      map.pasteboard.content = right(const Some(_code));
+      await _tap(tester, _button('Paste'));
+      await tester.ensureVisible(_button('Save'));
+      await tester.pumpAndSettle();
+      expect(
+        tester.getRect(_button('Save')).bottom,
+        lessThanOrEqualTo(844 - 336),
+      );
+      await tester.tap(_button('Save'));
+      await tester.pumpAndSettle();
+      expect(map.friendsStore.friends.all, hasLength(1));
     });
   }
 
@@ -274,16 +471,12 @@ Future<void> main() async {
     await map.pump(tester, location: '/friends/new');
     map.friendsStore.saveFailure = const Some(FriendsFailure.storage());
     await tester.enterText(_field('Name'), 'Ben');
-    await tester.enterText(
-      _field('Their code'),
-      'VISADO1.eyJkIjpbeyJrIjoicCIsImMiOiJJTkQiLCJpIjoiMjAyMy0wNS0wMiIsImUi'
-      'OiIyMDMzLTA1LTAxIn1dfQ',
-    );
+    await tester.enterText(_field('Their code'), _code);
     await tester.pumpAndSettle();
     await _tap(tester, _button('Save'));
     expect(find.byType(FriendFormPage), findsOneWidget);
     expect(
-      find.text("Your friends couldn't be saved. Please try again."),
+      find.text("Your friends couldn't be read or saved. Please try again."),
       findsOneWidget,
     );
   });
@@ -293,7 +486,7 @@ Future<void> main() async {
   ) async {
     final map = app(documents: []);
     await map.pump(tester);
-    await tester.openSection('Compare with a friend');
+    await tester.openSection('Compare with friends');
     await _tap(tester, find.text('Share my documents'));
     expect(map.sharer.shared, isEmpty);
     expect(
@@ -311,7 +504,7 @@ Future<void> main() async {
         ),
       );
     await map.pump(tester);
-    await tester.openSection('Compare with a friend');
+    await tester.openSection('Compare with friends');
     await _tap(tester, find.text('Share my documents'));
     expect(map.sharer.shared, isEmpty);
   });
@@ -321,13 +514,15 @@ Future<void> main() async {
     map.sharer.failure = const Some(ExchangeFailure.sharing());
     map.friendsStore.readFailure = const Some(FriendsFailure.corruptedData());
     await map.pump(tester);
-    await tester.openSection('Compare with a friend');
+    await tester.openSection('Compare with friends');
     expect(
       find.text(
         "Your saved friends couldn't be read. Adding one replaces them.",
       ),
       findsOneWidget,
     );
+    // Not the same as having none.
+    expect(find.text('No friends to compare with yet.'), findsNothing);
     await _tap(tester, find.text('Share my documents'));
     expect(find.text("Your documents couldn't be shared."), findsOneWidget);
   });
@@ -341,7 +536,7 @@ Future<void> main() async {
       find.descendant(of: find.byType(MoreTab), matching: find.text('Plan')),
     );
     expect(
-      tester.getCenter(find.text('Compare with a friend')).dy,
+      tester.getCenter(find.text('Compare with friends')).dy,
       greaterThan(plan.dy),
     );
   });
@@ -353,12 +548,13 @@ Future<void> main() async {
     testWidgets('is accessible in the $name theme', (tester) async {
       final handle = tester.ensureSemantics();
       final map = app(hasAmy: true);
-      await map.pump(tester, theme: theme);
+      // Tall, so that no row lies under the bar, where it cannot be read.
+      await map.pump(tester, theme: theme, size: const Size(390, 1400));
       for (final step in [
-        () => tester.openSection('Compare with a friend'),
+        () => tester.openSection('Compare with friends'),
         () => _tap(tester, find.text('Add a friend')),
         () async {
-          map.router.go('/friends/${_amy.id.value}');
+          map.router.go(_alone);
           await tester.pumpAndSettle();
         },
       ]) {
@@ -382,7 +578,7 @@ Future<void> main() async {
         locale: locale,
         textScale: 2,
         textDirection: direction,
-        location: '/friends/${_amy.id.value}',
+        location: _alone,
       );
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
@@ -393,7 +589,7 @@ Future<void> main() async {
       await tester.pumpAndSettle();
       final es = locale.languageCode == 'es';
       await tester.openSection(
-        es ? 'Comparar con un amigo' : 'Compare with a friend',
+        es ? 'Comparar con amigos' : 'Compare with friends',
         more: es ? 'Más' : 'More',
       );
       // The title fills a low drawer: the list comes with a swipe.

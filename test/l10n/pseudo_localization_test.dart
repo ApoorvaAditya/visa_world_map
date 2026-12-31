@@ -153,7 +153,7 @@ void main() {
           ('trip', '/country/MEX/trip', null),
           ('friends', '/', (AppLocalizations l10n) => l10n.friendsTitle),
           ('new friend', '/friends/new', null),
-          ('friend', '/friends/${_friend.id.value}', null),
+          ('friend', '/friends/compare?with=${_friend.id.value}', null),
           ('about the data', '/settings/about', null),
           ('document form', '/documents/edit/${_visa.id.value}', null),
         ]) {

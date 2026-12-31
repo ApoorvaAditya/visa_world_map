@@ -70,8 +70,6 @@ appointments last. Few visas matter most: those at the top of the plan.
 - **Entry rules for passports,** such as six months left or two empty pages.
 - **Whether you need a visa to change planes.** The notes of 34 places say
   something about it, but only as text.
-- **Travelling together.** You can compare with one friend at a time (ADR 34).
-  Left: more than two people, to see where everyone can go easily.
 
 ## Not now
 

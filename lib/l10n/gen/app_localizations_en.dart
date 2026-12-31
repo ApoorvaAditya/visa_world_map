@@ -1574,10 +1574,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get demoEnd => 'End demo';
 
   @override
-  String get friendsTitle => 'Compare with a friend';
+  String get friendsTitle => 'Compare with friends';
 
   @override
-  String get friendsSubtitle => 'Where you can go together';
+  String get friendsSubtitle => 'Where you can all go';
 
   @override
   String get friendsEmpty => 'No friends to compare with yet.';
@@ -1594,7 +1594,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get friendsShareMessage =>
-      'Compare travel documents with me in Visado: copy this message and paste it under Compare with a friend.';
+      'Compare travel documents with me in Visado: copy this message and paste it under Compare with friends.';
 
   @override
   String get friendsName => 'Name';
@@ -1634,7 +1634,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get friendsErrorStorage =>
-      'Your friends couldn\'t be saved. Please try again.';
+      'Your friends couldn\'t be read or saved. Please try again.';
 
   @override
   String get friendsErrorCorruptedData =>
@@ -1660,81 +1660,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get friendsDeleteMessage =>
       'Their documents are removed from this device.';
-
-  @override
-  String get friendsYou => 'You';
-
-  @override
-  String get friendsTogether => 'Together';
-
-  @override
-  String friendsYouReach(int count) {
-    final intl.NumberFormat countNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
-    final String countString = countNumberFormat.format(count);
-
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'You can enter $countString places without an embassy visit',
-      one: 'You can enter 1 place without an embassy visit',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String friendsTheyReach(String name, int count) {
-    final intl.NumberFormat countNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
-    final String countString = countNumberFormat.format(count);
-
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$name can enter $countString places without an embassy visit',
-      one: '$name can enter 1 place without an embassy visit',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String friendsBothReach(int count) {
-    final intl.NumberFormat countNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
-    final String countString = countNumberFormat.format(count);
-
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'You can both enter $countString places without an embassy visit',
-      one: 'You can both enter 1 place without an embassy visit',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get friendsOnlyYou => 'Only you';
-
-  @override
-  String friendsOnlyThem(String name) {
-    return 'Only $name';
-  }
-
-  @override
-  String get friendsBoth => 'Both of you';
-
-  @override
-  String get friendsNeither => 'Neither of you';
-
-  @override
-  String friendsYouStatus(String status) {
-    return 'You: $status';
-  }
-
-  @override
-  String friendsTheirStatus(String name, String status) {
-    return '$name: $status';
-  }
 
   @override
   String get friendsYouNoPassport => 'Add your passport to compare.';
@@ -1763,7 +1688,96 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String friendsMapBanner(String name) {
-    return 'You and $name: the harder way in';
+  String listAnd(String first, String last) {
+    return '$first and $last';
   }
+
+  @override
+  String get friendsChoose =>
+      'Tap a friend to leave them out or put them back.';
+
+  @override
+  String friendsAbout(String name) {
+    return 'See $name alone';
+  }
+
+  @override
+  String friendsCompare(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Compare with $countString friends',
+      one: 'Compare with 1 friend',
+      zero: 'Compare',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get friendsGroupTitle => 'Where we can all go';
+
+  @override
+  String friendsEveryone(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'places everyone can enter without an embassy visit',
+      one: 'place everyone can enter without an embassy visit',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get friendsYouName => 'You';
+
+  @override
+  String get friendsYouInList => 'you';
+
+  @override
+  String friendsOthers(String name, int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$name and $countString others';
+  }
+
+  @override
+  String friendsHarderFor(String way, String who) {
+    return '$way: $who';
+  }
+
+  @override
+  String get friendsNoVisaForAnyone => 'Nobody needs to get a visa';
+
+  @override
+  String get friendsOnArrivalAtMost => 'A visa on arrival at most';
+
+  @override
+  String get friendsOnlineAtMost => 'An application online at most';
+
+  @override
+  String get friendsEmbassyForSomeone => 'Someone needs an embassy visit';
+
+  @override
+  String get friendsClosedForSomeone => 'Restricted for someone';
+
+  @override
+  String get friendsNoDataFor => 'No data';
+
+  @override
+  String friendsLeaveOut(String name) {
+    return 'Compare without $name';
+  }
+
+  @override
+  String get friendsMapBanner => 'The hardest way in for all of you';
 }

@@ -22,8 +22,8 @@ import 'package:visa_world_map/features/friends/domain/repositories/i_pasteboard
 import 'package:visa_world_map/features/friends/domain/repositories/i_share_codes.dart';
 import 'package:visa_world_map/features/friends/domain/repositories/i_text_sharer.dart';
 import 'package:visa_world_map/features/friends/presentation/bloc/friends_bloc.dart';
+import 'package:visa_world_map/features/friends/presentation/pages/compare_page.dart';
 import 'package:visa_world_map/features/friends/presentation/pages/friend_form_page.dart';
-import 'package:visa_world_map/features/friends/presentation/pages/friend_page.dart';
 import 'package:visa_world_map/features/reminders/application/schedule_reminders.dart';
 import 'package:visa_world_map/features/settings/domain/entities/app_settings.dart';
 import 'package:visa_world_map/features/settings/domain/value_objects/app_language.dart';
@@ -302,8 +302,8 @@ void main() {
     config.go('/friends/new');
     await tester.pumpAndSettle();
     expect(find.byType(FriendFormPage), findsOneWidget);
-    config.go('/friends/00000000-0000-4000-8000-000000000001');
+    config.go('/friends/compare?with=00000000-0000-4000-8000-000000000001');
     await tester.pumpAndSettle();
-    expect(find.byType(FriendPage), findsOneWidget);
+    expect(find.byType(ComparePage), findsOneWidget);
   });
 }

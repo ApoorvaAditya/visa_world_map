@@ -33,6 +33,11 @@ abstract class Friends with _$Friends {
   Option<Friend> withId(UniqueId id) =>
       all.where((friend) => friend.id == id).firstOption;
 
+  /// Those with one of [ids], in the order of [all]. Ids of nobody are left
+  /// out.
+  IList<Friend> withIds(ISet<UniqueId> ids) =>
+      all.where((friend) => ids.contains(friend.id)).toIList();
+
   /// The one called [name], in any case of letters.
   Option<Friend> named(FriendName name) =>
       all.where((friend) => friend.name.matches(name)).firstOption;
