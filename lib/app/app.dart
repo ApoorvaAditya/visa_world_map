@@ -10,6 +10,7 @@ import 'package:visa_world_map/app/haptics_gate.dart';
 import 'package:visa_world_map/app/stream_refresh_listenable.dart';
 import 'package:visa_world_map/design_system/glass.dart';
 import 'package:visa_world_map/di/injection.dart';
+import 'package:visa_world_map/features/favorites/presentation/bloc/favorites_bloc.dart';
 import 'package:visa_world_map/features/settings/domain/value_objects/haptics_preference.dart';
 import 'package:visa_world_map/features/settings/presentation/bloc/settings_bloc.dart';
 import 'package:visa_world_map/features/settings/presentation/l10n/settings_presentation.dart';
@@ -62,6 +63,13 @@ class App extends HookWidget {
           create: (_) =>
               getIt<TravelDocumentsBloc>()
                 ..add(const TravelDocumentsEvent.started()),
+        ),
+        BlocProvider(
+          // Loaded at once, so that the countries do not move when the list
+          // is first shown.
+          lazy: false,
+          create: (_) =>
+              getIt<FavoritesBloc>()..add(const FavoritesEvent.started()),
         ),
         BlocProvider(
           create: (_) =>

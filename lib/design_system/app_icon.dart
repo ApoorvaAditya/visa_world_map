@@ -113,6 +113,20 @@ abstract final class AppIcons {
     sfSymbol: 'star.fill',
   );
 
+  /// Not a favorite yet.
+  static const AppIcon favorite = AppIcon._(
+    material: Icons.star_outline,
+    cupertino: CupertinoIcons.star,
+    sfSymbol: 'star',
+  );
+
+  /// A favorite.
+  static const AppIcon favorited = AppIcon._(
+    material: Icons.star,
+    cupertino: CupertinoIcons.star_fill,
+    sfSymbol: 'star.fill',
+  );
+
   /// What something turns into.
   static const AppIcon becomes = AppIcon._(
     material: Icons.arrow_forward,

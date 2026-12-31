@@ -1707,5 +1707,29 @@
   "fieldRequired": "This field is required",
   "@fieldRequired": {
     "description": "Below a field of a form that was left empty when saving."
+  },
+  "addFavorite": "Add to favorites",
+  "@addFavorite": {
+    "description": "Star button on the page of a country that is not a favorite."
+  },
+  "removeFavorite": "Remove from favorites",
+  "@removeFavorite": {
+    "description": "Star button on the page of a favorite country."
+  },
+  "favoritesTitle": "Favorites",
+  "@favoritesTitle": {
+    "description": "Above the favorite countries at the top of the list of countries."
+  },
+  "allCountriesTitle": "All countries",
+  "@allCountriesTitle": {
+    "description": "Above the other countries, below the favorite ones."
+  },
+  "favoritesErrorStorage": "Couldn't save your favorites. Please try again.",
+  "@favoritesErrorStorage": {
+    "description": "Shown when favorites cannot be read or written."
+  },
+  "favoritesErrorCorruptedData": "Your saved favorites couldn't be read.",
+  "@favoritesErrorCorruptedData": {
+    "description": "Shown when stored favorites are invalid."
   }
 }

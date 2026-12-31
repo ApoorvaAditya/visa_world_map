@@ -17,6 +17,9 @@ enum AppStorageNamespace implements StorageNamespace {
   /// The user's passports, visas and residence permits.
   travelDocuments,
 
+  /// The countries the user marked as favorites.
+  favorites,
+
   /// Saved copies of fetched data, shown when the network is not available.
   offlineCache;
 
@@ -24,6 +27,7 @@ enum AppStorageNamespace implements StorageNamespace {
   String get storageName => switch (this) {
     settings => 'settings',
     travelDocuments => 'travel_documents',
+    favorites => 'favorites',
     offlineCache => 'offline_cache',
   };
 
@@ -33,6 +37,7 @@ enum AppStorageNamespace implements StorageNamespace {
   StorageScope get scope => switch (this) {
     settings => StorageScope.device,
     travelDocuments => StorageScope.device,
+    favorites => StorageScope.device,
     offlineCache => StorageScope.user,
   };
 
@@ -43,6 +48,7 @@ enum AppStorageNamespace implements StorageNamespace {
   List<StorageMigration> get migrations => switch (this) {
     settings => const [],
     travelDocuments => const [],
+    favorites => const [],
     offlineCache => const [],
   };
 }

@@ -16,6 +16,22 @@ import 'package:dio/dio.dart' as _i361;
 import 'package:get_it/get_it.dart' as _i174;
 import 'package:injectable/injectable.dart' as _i526;
 import 'package:visa_world_map/config/app_config.dart' as _i1036;
+import 'package:visa_world_map/features/favorites/application/get_favorites.dart'
+    as _i419;
+import 'package:visa_world_map/features/favorites/application/toggle_favorite.dart'
+    as _i630;
+import 'package:visa_world_map/features/favorites/data/datasources/favorites_local_data_source.dart'
+    as _i186;
+import 'package:visa_world_map/features/favorites/data/datasources/favorites_local_data_source_impl.dart'
+    as _i611;
+import 'package:visa_world_map/features/favorites/data/favorites_data_module.dart'
+    as _i470;
+import 'package:visa_world_map/features/favorites/data/repositories/favorites_repository_impl.dart'
+    as _i1016;
+import 'package:visa_world_map/features/favorites/domain/repositories/i_favorites_repository.dart'
+    as _i248;
+import 'package:visa_world_map/features/favorites/presentation/bloc/favorites_bloc.dart'
+    as _i602;
 import 'package:visa_world_map/features/settings/application/get_settings.dart'
     as _i1012;
 import 'package:visa_world_map/features/settings/application/update_haptics_preference.dart'
@@ -112,6 +128,7 @@ extension GetItInjectableX on _i174.GetIt {
     final settingsDataModule = _$SettingsDataModule();
     final reportingModule = _$ReportingModule();
     final travelDocumentsDataModule = _$TravelDocumentsDataModule();
+    final favoritesDataModule = _$FavoritesDataModule();
     final networkModule = _$NetworkModule();
     final dataErasureModule = _$DataErasureModule();
     await gh.singletonAsync<_i130.AppInfo>(
@@ -182,6 +199,13 @@ extension GetItInjectableX on _i174.GetIt {
       instanceName: 'travel_documents',
       preResolve: true,
     );
+    await gh.singletonAsync<_i130.KeyValueStorage>(
+      () => favoritesDataModule.favoritesKeyValueStorage(
+        gh<_i130.KeyValueStorageFactory>(),
+      ),
+      instanceName: 'favorites',
+      preResolve: true,
+    );
     gh.lazySingleton<_i79.SettingsLocalDataSource>(
       () => _i447.SettingsLocalDataSourceImpl(
         gh<_i130.KeyValueStorage>(instanceName: 'settings'),
@@ -200,12 +224,23 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i130.IdGenerator>(),
       ),
     );
+    gh.lazySingleton<_i186.FavoritesLocalDataSource>(
+      () => _i611.FavoritesLocalDataSourceImpl(
+        gh<_i130.KeyValueStorage>(instanceName: 'favorites'),
+      ),
+    );
     gh.lazySingleton<_i361.Dio>(
       () => networkModule.dio(
         gh<_i1036.AppConfig>(),
         gh<_i130.AccessTokenProvider>(),
         gh<_i130.TokenRefresher>(),
         gh<_i130.SessionExpiryListener>(),
+        gh<_i130.AppLogger>(),
+      ),
+    );
+    gh.lazySingleton<_i248.IFavoritesRepository>(
+      () => _i1016.FavoritesRepositoryImpl(
+        gh<_i186.FavoritesLocalDataSource>(),
         gh<_i130.AppLogger>(),
       ),
     );
@@ -242,6 +277,12 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i893.SaveTravelDocument>(
       () => _i893.SaveTravelDocument(gh<_i827.ITravelDocumentsRepository>()),
     );
+    gh.factory<_i419.GetFavorites>(
+      () => _i419.GetFavorites(gh<_i248.IFavoritesRepository>()),
+    );
+    gh.factory<_i630.ToggleFavorite>(
+      () => _i630.ToggleFavorite(gh<_i248.IFavoritesRepository>()),
+    );
     gh.lazySingleton<_i130.LocalDataEraser>(
       () => dataErasureModule.localDataEraser(
         gh<_i130.KeyValueStorageFactory>(),
@@ -262,6 +303,12 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i130.AppLogger>(),
       ),
       dispose: (i) => i.dispose(),
+    );
+    gh.factory<_i602.FavoritesBloc>(
+      () => _i602.FavoritesBloc(
+        gh<_i419.GetFavorites>(),
+        gh<_i630.ToggleFavorite>(),
+      ),
     );
     gh.factory<_i404.TravelDocumentsBloc>(
       () => _i404.TravelDocumentsBloc(
@@ -315,6 +362,8 @@ class _$SettingsDataModule extends _i783.SettingsDataModule {}
 class _$ReportingModule extends _i384.ReportingModule {}
 
 class _$TravelDocumentsDataModule extends _i146.TravelDocumentsDataModule {}
+
+class _$FavoritesDataModule extends _i470.FavoritesDataModule {}
 
 class _$NetworkModule extends _i155.NetworkModule {}
 

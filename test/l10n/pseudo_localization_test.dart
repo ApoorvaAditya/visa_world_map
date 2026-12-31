@@ -140,6 +140,7 @@ void main() {
 
         for (final (name, location, tab) in [
           ('countries', '/', null),
+          ('countries with favorites', '/', null),
           ('documents', '/', (AppLocalizations l10n) => l10n.tabDocuments),
           ('more', '/', (AppLocalizations l10n) => l10n.tabMore),
           ('timeline', '/', (AppLocalizations l10n) => l10n.tabTimeline),
@@ -153,6 +154,7 @@ void main() {
             await MapApp(
               right(data),
               documents: [passportOf('IND'), _visa],
+              favorites: [if (name.endsWith('favorites')) 'MEX'],
             ).pump(
               tester,
               location: location,

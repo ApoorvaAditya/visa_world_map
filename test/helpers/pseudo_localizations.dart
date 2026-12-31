@@ -955,4 +955,24 @@ class PseudoAppLocalizations extends AppLocalizationsEn {
 
   @override
   String get fieldRequired => pseudoLocalize(super.fieldRequired);
+
+  @override
+  String get addFavorite => pseudoLocalize(super.addFavorite);
+
+  @override
+  String get removeFavorite => pseudoLocalize(super.removeFavorite);
+
+  @override
+  String get favoritesTitle => pseudoLocalize(super.favoritesTitle);
+
+  @override
+  String get allCountriesTitle => pseudoLocalize(super.allCountriesTitle);
+
+  @override
+  String get favoritesErrorStorage =>
+      pseudoLocalize(super.favoritesErrorStorage);
+
+  @override
+  String get favoritesErrorCorruptedData =>
+      pseudoLocalize(super.favoritesErrorCorruptedData);
 }

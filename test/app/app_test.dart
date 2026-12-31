@@ -14,6 +14,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:visa_world_map/app/app.dart';
 import 'package:visa_world_map/app/haptics_gate.dart';
 import 'package:visa_world_map/di/injection.dart';
+import 'package:visa_world_map/features/favorites/presentation/bloc/favorites_bloc.dart';
 import 'package:visa_world_map/features/settings/domain/entities/app_settings.dart';
 import 'package:visa_world_map/features/settings/domain/value_objects/app_language.dart';
 import 'package:visa_world_map/features/settings/domain/value_objects/haptics_preference.dart';
@@ -75,6 +76,7 @@ void main() {
         );
         return bloc;
       })
+      ..registerFactory<FavoritesBloc>(noFavorites)
       ..registerFactory<VisaMapBloc>(
         () => VisaMapBloc(
           LoadVisaMap(FixedVisaMapRepository(right(data))),

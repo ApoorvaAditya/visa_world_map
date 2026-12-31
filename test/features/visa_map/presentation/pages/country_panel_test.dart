@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart' hide State;
 import 'package:material_ui/material_ui.dart';
 import 'package:visa_world_map/di/injection.dart';
+import 'package:visa_world_map/features/favorites/domain/failures/favorites_failure.dart';
 import 'package:visa_world_map/features/places/presentation/widgets/place_flag.dart';
 import 'package:visa_world_map/features/travel_documents/domain/entities/travel_document.dart';
 import 'package:visa_world_map/features/visa_map/domain/entities/visa_map_data.dart';
@@ -476,5 +477,66 @@ void main() {
     expect(find.textContaining('Wikipedia'), findsNothing);
     expect(find.textContaining('CC BY-SA'), findsNothing);
     expect(find.textContaining('embassy before you travel'), findsNothing);
+  });
+
+  testWidgets('the star adds the country to the favorites and takes it out', (
+    tester,
+  ) async {
+    final app = await open(tester, 'MEX', [india]);
+    final add = find.byTooltip('Add to favorites');
+    final remove = find.byTooltip('Remove from favorites');
+    expect(find.byIcon(Icons.star_outline), findsOneWidget);
+    expect(remove, findsNothing);
+
+    await tester.tap(add);
+    await tester.pumpAndSettle();
+    expect(find.byIcon(Icons.star), findsOneWidget);
+    expect(app.favoritesStore.favorites, favoritesOf(['MEX']));
+
+    await tester.tap(remove);
+    await tester.pumpAndSettle();
+    expect(add, findsOneWidget);
+    expect(app.favoritesStore.favorites, favoritesOf([]));
+    expect(find.byType(SnackBar), findsNothing);
+  });
+
+  testWidgets('a favorite that cannot be saved is reported', (tester) async {
+    final app = await open(tester, 'MEX', [india]);
+    app.favoritesStore.saveFailure = const Some(FavoritesFailure.storage());
+
+    await tester.tap(find.byTooltip('Add to favorites'));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text("Couldn't save your favorites. Please try again."),
+      findsOneWidget,
+    );
+    expect(find.byTooltip('Add to favorites'), findsOneWidget);
+  });
+
+  testWidgets('unreadable favorites are replaced, and reported if not', (
+    tester,
+  ) async {
+    final app = await open(tester, 'MEX', [india]);
+    app.favoritesStore.saveFailure = const Some(
+      FavoritesFailure.corruptedData(),
+    );
+
+    await tester.tap(find.byTooltip('Add to favorites'));
+    await tester.pumpAndSettle();
+
+    expect(find.text("Your saved favorites couldn't be read."), findsOneWidget);
+  });
+
+  testWidgets('names the star in Spanish', (tester) async {
+    await open(tester, 'MEX', [india], locale: const Locale('es'));
+    await tester.tap(find.byTooltip('Añadir a favoritos'));
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Quitar de favoritos'), findsOneWidget);
+  });
+
+  testWidgets('a place that does not exist has no star', (tester) async {
+    await open(tester, 'nowhere', [india]);
+    expect(find.byTooltip('Add to favorites'), findsNothing);
   });
 }
