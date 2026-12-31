@@ -1,6 +1,6 @@
 # 30. Demo mode keeps its documents in memory
 
-Status: Accepted
+Status: accepted
 
 ## Context
 
