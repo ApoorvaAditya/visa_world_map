@@ -18,6 +18,7 @@ import 'package:visa_world_map/features/visa_map/presentation/pages/idea_page.da
 import 'package:visa_world_map/features/visa_map/presentation/pages/map_page.dart';
 import 'package:visa_world_map/features/visa_map/presentation/pages/map_scene.dart';
 import 'package:visa_world_map/features/visa_map/presentation/pages/search_page.dart';
+import 'package:visa_world_map/features/visa_map/presentation/pages/trip_page.dart';
 
 part 'map_route.g.dart';
 
@@ -32,6 +33,7 @@ part 'map_route.g.dart';
       path: '/',
       routes: [
         TypedGoRoute<CountryRoute>(path: 'country/:code'),
+        TypedGoRoute<TripRoute>(path: 'country/:code/trip'),
         TypedGoRoute<DayRoute>(path: 'timeline/:date'),
         TypedGoRoute<VisaRoute>(path: 'plan/:issuer'),
         TypedGoRoute<PermitRoute>(path: 'plan/:issuer/permit'),
@@ -135,6 +137,19 @@ class CountryRoute extends GoRouteData with $CountryRoute {
     // Another country starts at its top.
     CountryPanel(key: ValueKey(code), code: _placeIn(code)),
   );
+}
+
+/// `/country/MEX/trip`: whether your documents are good for a trip there.
+class TripRoute extends GoRouteData with $TripRoute {
+  /// Creates the route to a trip to the country with [code].
+  const new({required this.code});
+
+  /// Three-letter code.
+  final String code;
+
+  @override
+  Page<void> buildPage(BuildContext context, GoRouterState state) =>
+      _drawer(state, DrawerKind.page, TripPage(code: _placeIn(code)));
 }
 
 /// `/timeline/2027-02-15`: what changes on a day, with the map of that day.

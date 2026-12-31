@@ -146,6 +146,7 @@ void main() {
           ('plan', '/', (AppLocalizations l10n) => l10n.planTitle),
           ('country', '/country/MEX', null),
           ('country to visit', '/country/IRL', null),
+          ('trip', '/country/MEX/trip', null),
           ('about the data', '/settings/about', null),
           ('document form', '/documents/edit/${_visa.id.value}', null),
         ]) {

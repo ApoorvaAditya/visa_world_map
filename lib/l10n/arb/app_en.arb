@@ -670,6 +670,105 @@
       }
     }
   },
+  "tripTitle": "Check a trip",
+  "@tripTitle": {
+    "description": "Title of the page that checks documents for a trip, and of the row on a country that opens it."
+  },
+  "tripArrival": "Arrive",
+  "@tripArrival": {
+    "description": "Name of the day you enter the country."
+  },
+  "tripDeparture": "Leave",
+  "@tripDeparture": {
+    "description": "Name of the day you leave the country."
+  },
+  "tripPickDate": "Pick a day",
+  "@tripPickDate": {
+    "description": "Stands where a day will be, while there is none."
+  },
+  "tripLength": "{count, plural, one{1 day} other{{count} days}}",
+  "@tripLength": {
+    "description": "How long a trip is, counting the first and the last day.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tripEnough": "Your documents are enough",
+  "@tripEnough": {
+    "description": "Answer for a trip: nothing else is needed."
+  },
+  "tripEnoughOnArrival": "You can go, with a visa on arrival",
+  "@tripEnoughOnArrival": {
+    "description": "Answer for a trip."
+  },
+  "tripEnoughOnline": "You can go, once you apply online",
+  "@tripEnoughOnline": {
+    "description": "Answer for a trip."
+  },
+  "tripNotEnough": "Your documents are not enough",
+  "@tripNotEnough": {
+    "description": "Answer for a trip: they end or let you stay too short."
+  },
+  "tripNeedsVisa": "You need a visa first",
+  "@tripNeedsVisa": {
+    "description": "Answer for a trip: a visa from an embassy."
+  },
+  "tripClosed": "You cannot enter as a visitor",
+  "@tripClosed": {
+    "description": "Answer for a trip: the place is closed."
+  },
+  "tripNoPassport": "No passport of yours is valid on {date}",
+  "@tripNoPassport": {
+    "description": "Answer for a trip.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "tripUnknown": "There are no rules for your passport yet",
+  "@tripUnknown": {
+    "description": "Answer for a trip: nothing is known."
+  },
+  "tripTooLong": "You may stay until {date}, which is before you leave",
+  "@tripTooLong": {
+    "description": "What is wrong with a trip.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "tripDocumentEnds": "Your {document} ends on {date}, before you leave",
+  "@tripDocumentEnds": {
+    "description": "What is wrong with a trip.",
+    "placeholders": {
+      "document": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "tripEndsSoon": "Your {document} ends on {date}, less than six months after the trip. Many countries ask for six months, so check before you book.",
+  "@tripEndsSoon": {
+    "description": "Warning about a trip.",
+    "placeholders": {
+      "document": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "tripFootnote": "Does not count days you have already spent there.",
+  "@tripFootnote": {
+    "description": "Below the answer for a trip."
+  },
   "otherWaysTitle": "Other ways in",
   "@otherWaysTitle": {
     "description": "Heading above further options for a country."

@@ -899,6 +899,108 @@ abstract class AppLocalizations {
   /// **'It must stay valid for {duration} after you arrive.'**
   String minValidity(String duration);
 
+  /// Title of the page that checks documents for a trip, and of the row on a country that opens it.
+  ///
+  /// In en, this message translates to:
+  /// **'Check a trip'**
+  String get tripTitle;
+
+  /// Name of the day you enter the country.
+  ///
+  /// In en, this message translates to:
+  /// **'Arrive'**
+  String get tripArrival;
+
+  /// Name of the day you leave the country.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave'**
+  String get tripDeparture;
+
+  /// Stands where a day will be, while there is none.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a day'**
+  String get tripPickDate;
+
+  /// How long a trip is, counting the first and the last day.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 day} other{{count} days}}'**
+  String tripLength(int count);
+
+  /// Answer for a trip: nothing else is needed.
+  ///
+  /// In en, this message translates to:
+  /// **'Your documents are enough'**
+  String get tripEnough;
+
+  /// Answer for a trip.
+  ///
+  /// In en, this message translates to:
+  /// **'You can go, with a visa on arrival'**
+  String get tripEnoughOnArrival;
+
+  /// Answer for a trip.
+  ///
+  /// In en, this message translates to:
+  /// **'You can go, once you apply online'**
+  String get tripEnoughOnline;
+
+  /// Answer for a trip: they end or let you stay too short.
+  ///
+  /// In en, this message translates to:
+  /// **'Your documents are not enough'**
+  String get tripNotEnough;
+
+  /// Answer for a trip: a visa from an embassy.
+  ///
+  /// In en, this message translates to:
+  /// **'You need a visa first'**
+  String get tripNeedsVisa;
+
+  /// Answer for a trip: the place is closed.
+  ///
+  /// In en, this message translates to:
+  /// **'You cannot enter as a visitor'**
+  String get tripClosed;
+
+  /// Answer for a trip.
+  ///
+  /// In en, this message translates to:
+  /// **'No passport of yours is valid on {date}'**
+  String tripNoPassport(String date);
+
+  /// Answer for a trip: nothing is known.
+  ///
+  /// In en, this message translates to:
+  /// **'There are no rules for your passport yet'**
+  String get tripUnknown;
+
+  /// What is wrong with a trip.
+  ///
+  /// In en, this message translates to:
+  /// **'You may stay until {date}, which is before you leave'**
+  String tripTooLong(String date);
+
+  /// What is wrong with a trip.
+  ///
+  /// In en, this message translates to:
+  /// **'Your {document} ends on {date}, before you leave'**
+  String tripDocumentEnds(String document, String date);
+
+  /// Warning about a trip.
+  ///
+  /// In en, this message translates to:
+  /// **'Your {document} ends on {date}, less than six months after the trip. Many countries ask for six months, so check before you book.'**
+  String tripEndsSoon(String document, String date);
+
+  /// Below the answer for a trip.
+  ///
+  /// In en, this message translates to:
+  /// **'Does not count days you have already spent there.'**
+  String get tripFootnote;
+
   /// Heading above further options for a country.
   ///
   /// In en, this message translates to:

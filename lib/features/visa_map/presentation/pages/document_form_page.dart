@@ -7,7 +7,6 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:visa_world_map/design_system/adaptive_buttons.dart';
 import 'package:visa_world_map/design_system/adaptive_confirmation.dart';
-import 'package:visa_world_map/design_system/adaptive_date_picker.dart';
 import 'package:visa_world_map/design_system/adaptive_segmented_control.dart';
 import 'package:visa_world_map/design_system/app_icon.dart';
 import 'package:visa_world_map/design_system/grouped_list.dart';
@@ -22,8 +21,8 @@ import 'package:visa_world_map/features/travel_documents/domain/value_objects/va
 import 'package:visa_world_map/features/travel_documents/presentation/bloc/travel_documents_bloc.dart';
 import 'package:visa_world_map/features/visa_map/domain/entities/map_view.dart';
 import 'package:visa_world_map/features/visa_map/presentation/bloc/visa_map_bloc.dart';
-import 'package:visa_world_map/features/visa_map/presentation/l10n/visa_map_presentation.dart';
 import 'package:visa_world_map/features/visa_map/presentation/routes/map_route.dart';
+import 'package:visa_world_map/features/visa_map/presentation/widgets/date_section.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/place_picker.dart';
 import 'package:visa_world_map/l10n/l10n.dart';
 import 'package:visa_world_map/theme/theme_context.dart';
@@ -333,7 +332,7 @@ class _Form extends HookWidget {
             },
           ),
         ),
-        _DateSection(
+        DateSection(
           header: l10n.fieldIssued,
           addLabel: l10n.addIssued,
           error: errorFor(issued.value),
@@ -350,7 +349,7 @@ class _Form extends HookWidget {
           },
         ),
         if (expires)
-          _DateSection(
+          DateSection(
             header: l10n.fieldExpiry,
             addLabel: l10n.addExpiry,
             error: errorFor(expiry.value),
@@ -459,59 +458,4 @@ class _IssuerRow extends StatelessWidget {
       onTap: onTap,
     );
   }
-}
-
-class _DateSection extends StatelessWidget {
-  const new({
-    required this.header,
-    required this.addLabel,
-    required this.error,
-    required this.date,
-    required this.first,
-    required this.last,
-    required this.today,
-    required this.onChanged,
-  });
-
-  final String header;
-
-  /// Stands in the row while there is no day.
-  final String addLabel;
-  final String? error;
-  final Option<CalendarDate> date;
-
-  /// The days to choose from.
-  final CalendarDate first;
-  final CalendarDate last;
-  final CalendarDate today;
-  final ValueChanged<CalendarDate> onChanged;
-
-  @override
-  Widget build(BuildContext context) => GroupedSection(
-    header: header,
-    error: error,
-    children: [
-      GroupedRow(
-        leading: Icon(AppIcons.calendar.of(context)),
-        title: Text(
-          date.match(() => addLabel, (date) => date.label(context.l10n)),
-        ),
-        trailing: Icon(AppIcons.choose.of(context)),
-        onTap: () async {
-          final picked = await pickDate(
-            context,
-            title: header,
-            initialDate: date
-                .getOrElse(() => today.isAfter(last) ? last : today)
-                .local,
-            firstDate: first.local,
-            lastDate: last.local,
-          );
-          if (picked != null && context.mounted) {
-            onChanged(CalendarDate.of(picked));
-          }
-        },
-      ),
-    ],
-  );
 }

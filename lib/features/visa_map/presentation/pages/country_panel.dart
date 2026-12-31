@@ -3,8 +3,10 @@ import 'dart:math' show max;
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:fpdart/fpdart.dart' hide State;
 import 'package:material_ui/material_ui.dart';
+import 'package:visa_world_map/design_system/app_icon.dart';
 import 'package:visa_world_map/design_system/drawer_scaffold.dart';
 import 'package:visa_world_map/design_system/glass.dart';
+import 'package:visa_world_map/design_system/grouped_list.dart';
 import 'package:visa_world_map/design_system/scroll_ink.dart';
 import 'package:visa_world_map/features/places/domain/entities/place.dart';
 import 'package:visa_world_map/features/places/domain/value_objects/place_code.dart';
@@ -18,6 +20,7 @@ import 'package:visa_world_map/features/visa_map/domain/services/past_access.dar
 import 'package:visa_world_map/features/visa_map/domain/services/visa_advice.dart';
 import 'package:visa_world_map/features/visa_map/domain/value_objects/access_status.dart';
 import 'package:visa_world_map/features/visa_map/presentation/l10n/visa_map_presentation.dart';
+import 'package:visa_world_map/features/visa_map/presentation/routes/map_route.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/fact_card.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/map_ready_builder.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/passport_button.dart';
@@ -179,6 +182,19 @@ class _Details extends HookWidget {
           ),
           if (access.status == AccessStatus.notSet) PassportButton(view: view),
         ],
+        // Nobody asks whether they may go home.
+        if (ways case [final best, ...] when best is! HomeWay)
+          GroupedSection(
+            children: [
+              GroupedRow(
+                leading: Icon(AppIcons.calendar.of(context)),
+                title: Text(l10n.tripTitle),
+                trailing: Icon(AppIcons.forward.of(context)),
+                onTap: () =>
+                    TripRoute(code: place.code.value).push<void>(context),
+              ),
+            ],
+          ),
         if (changes.isNotEmpty)
           FactCard(
             title: l10n.changesTitle,

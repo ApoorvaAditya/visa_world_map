@@ -508,6 +508,73 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get tripTitle => 'Comprobar un viaje';
+
+  @override
+  String get tripArrival => 'Llegada';
+
+  @override
+  String get tripDeparture => 'Salida';
+
+  @override
+  String get tripPickDate => 'Elige un día';
+
+  @override
+  String tripLength(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count días',
+      one: '1 día',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tripEnough => 'Tus documentos son suficientes';
+
+  @override
+  String get tripEnoughOnArrival => 'Puedes ir, con un visado a la llegada';
+
+  @override
+  String get tripEnoughOnline => 'Puedes ir si antes lo solicitas en línea';
+
+  @override
+  String get tripNotEnough => 'Tus documentos no son suficientes';
+
+  @override
+  String get tripNeedsVisa => 'Primero necesitas un visado';
+
+  @override
+  String get tripClosed => 'No puedes entrar como visitante';
+
+  @override
+  String tripNoPassport(String date) {
+    return 'Ningún pasaporte tuyo sirve el $date';
+  }
+
+  @override
+  String get tripUnknown => 'Todavía no hay reglas para tu pasaporte';
+
+  @override
+  String tripTooLong(String date) {
+    return 'Puedes quedarte hasta el $date, antes de tu salida';
+  }
+
+  @override
+  String tripDocumentEnds(String document, String date) {
+    return 'Tu $document caduca el $date, antes de tu salida';
+  }
+
+  @override
+  String tripEndsSoon(String document, String date) {
+    return 'Tu $document caduca el $date, menos de seis meses después del viaje. Muchos países piden seis meses: compruébalo antes de reservar.';
+  }
+
+  @override
+  String get tripFootnote => 'No cuenta los días que ya has pasado allí.';
+
+  @override
   String get otherWaysTitle => 'Otras formas de entrar';
 
   @override

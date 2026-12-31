@@ -451,6 +451,60 @@ class PseudoAppLocalizations extends AppLocalizationsEn {
       pseudoLocalize(super.minValidity(duration));
 
   @override
+  String get tripTitle => pseudoLocalize(super.tripTitle);
+
+  @override
+  String get tripArrival => pseudoLocalize(super.tripArrival);
+
+  @override
+  String get tripDeparture => pseudoLocalize(super.tripDeparture);
+
+  @override
+  String get tripPickDate => pseudoLocalize(super.tripPickDate);
+
+  @override
+  String tripLength(int count) => pseudoLocalize(super.tripLength(count));
+
+  @override
+  String get tripEnough => pseudoLocalize(super.tripEnough);
+
+  @override
+  String get tripEnoughOnArrival => pseudoLocalize(super.tripEnoughOnArrival);
+
+  @override
+  String get tripEnoughOnline => pseudoLocalize(super.tripEnoughOnline);
+
+  @override
+  String get tripNotEnough => pseudoLocalize(super.tripNotEnough);
+
+  @override
+  String get tripNeedsVisa => pseudoLocalize(super.tripNeedsVisa);
+
+  @override
+  String get tripClosed => pseudoLocalize(super.tripClosed);
+
+  @override
+  String tripNoPassport(String date) =>
+      pseudoLocalize(super.tripNoPassport(date));
+
+  @override
+  String get tripUnknown => pseudoLocalize(super.tripUnknown);
+
+  @override
+  String tripTooLong(String date) => pseudoLocalize(super.tripTooLong(date));
+
+  @override
+  String tripDocumentEnds(String document, String date) =>
+      pseudoLocalize(super.tripDocumentEnds(document, date));
+
+  @override
+  String tripEndsSoon(String document, String date) =>
+      pseudoLocalize(super.tripEndsSoon(document, date));
+
+  @override
+  String get tripFootnote => pseudoLocalize(super.tripFootnote);
+
+  @override
   String get otherWaysTitle => pseudoLocalize(super.otherWaysTitle);
 
   @override

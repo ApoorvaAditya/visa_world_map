@@ -509,6 +509,74 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get tripTitle => 'Check a trip';
+
+  @override
+  String get tripArrival => 'Arrive';
+
+  @override
+  String get tripDeparture => 'Leave';
+
+  @override
+  String get tripPickDate => 'Pick a day';
+
+  @override
+  String tripLength(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tripEnough => 'Your documents are enough';
+
+  @override
+  String get tripEnoughOnArrival => 'You can go, with a visa on arrival';
+
+  @override
+  String get tripEnoughOnline => 'You can go, once you apply online';
+
+  @override
+  String get tripNotEnough => 'Your documents are not enough';
+
+  @override
+  String get tripNeedsVisa => 'You need a visa first';
+
+  @override
+  String get tripClosed => 'You cannot enter as a visitor';
+
+  @override
+  String tripNoPassport(String date) {
+    return 'No passport of yours is valid on $date';
+  }
+
+  @override
+  String get tripUnknown => 'There are no rules for your passport yet';
+
+  @override
+  String tripTooLong(String date) {
+    return 'You may stay until $date, which is before you leave';
+  }
+
+  @override
+  String tripDocumentEnds(String document, String date) {
+    return 'Your $document ends on $date, before you leave';
+  }
+
+  @override
+  String tripEndsSoon(String document, String date) {
+    return 'Your $document ends on $date, less than six months after the trip. Many countries ask for six months, so check before you book.';
+  }
+
+  @override
+  String get tripFootnote =>
+      'Does not count days you have already spent there.';
+
+  @override
   String get otherWaysTitle => 'Other ways in';
 
   @override
