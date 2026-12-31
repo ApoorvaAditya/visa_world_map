@@ -11,6 +11,7 @@ class MoreTab extends StatelessWidget {
   const new({
     required this.onTimeline,
     required this.onPlan,
+    required this.onFriends,
     required this.demo,
     required this.onDemoChanged,
     required this.onCopy,
@@ -22,6 +23,9 @@ class MoreTab extends StatelessWidget {
 
   /// Opens the plan.
   final VoidCallback onPlan;
+
+  /// Opens the comparison with friends.
+  final VoidCallback onFriends;
 
   /// Whether the demo mode is on, and what can be done in it.
   final DocumentsMode demo;
@@ -51,6 +55,12 @@ class MoreTab extends StatelessWidget {
                     onTimeline,
                   ),
                   (AppIcons.plan, l10n.planTitle, l10n.planSubtitle, onPlan),
+                  (
+                    AppIcons.friends,
+                    l10n.friendsTitle,
+                    l10n.friendsSubtitle,
+                    onFriends,
+                  ),
                 ])
                   GroupedRow(
                     leading: Icon(icon.of(context), size: context.sizes.iconLg),

@@ -1,6 +1,8 @@
 import 'package:app_core/app_core.dart';
 import 'package:app_core/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:visa_world_map/features/friends/domain/entities/friend.dart';
+import 'package:visa_world_map/features/friends/domain/value_objects/friend_name.dart';
 import 'package:visa_world_map/features/places/domain/value_objects/place_code.dart';
 import 'package:visa_world_map/features/travel_documents/domain/entities/travel_document.dart';
 import 'package:visa_world_map/features/travel_documents/domain/value_objects/calendar_date.dart';
@@ -14,6 +16,17 @@ HttpUrl httpUrlOf(String url) =>
 /// A valid [PlaceCode]; fails the test if [code] is invalid.
 PlaceCode placeOf(String code) =>
     PlaceCode.create(code).getOrElse((f) => fail('$f'));
+
+/// A valid [FriendName]; fails the test if [name] is not one.
+FriendName friendNameOf(String name) =>
+    FriendName.create(name).getOrElse((f) => fail('$f'));
+
+/// A friend called [name] who holds [documents].
+Friend friendOf(String name, List<TravelDocument> documents) => Friend(
+  id: idOf('friend $name'),
+  name: friendNameOf(name),
+  documents: NonEmptyList.of(documents.first, documents.sublist(1)),
+);
 
 /// A valid [CalendarDate] from `yyyy-mm-dd`; fails the test if it is not one.
 CalendarDate dateOf(String iso) =>

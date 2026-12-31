@@ -12,6 +12,12 @@ import 'package:visa_world_map/app/stream_refresh_listenable.dart';
 import 'package:visa_world_map/design_system/glass.dart';
 import 'package:visa_world_map/di/injection.dart';
 import 'package:visa_world_map/features/favorites/presentation/bloc/favorites_bloc.dart';
+import 'package:visa_world_map/features/friends/application/friend_exchange.dart';
+import 'package:visa_world_map/features/friends/domain/repositories/i_pasteboard.dart';
+import 'package:visa_world_map/features/friends/domain/repositories/i_share_codes.dart';
+import 'package:visa_world_map/features/friends/domain/repositories/i_text_sharer.dart';
+import 'package:visa_world_map/features/friends/domain/services/compare_access.dart';
+import 'package:visa_world_map/features/friends/presentation/bloc/friends_bloc.dart';
 import 'package:visa_world_map/features/reminders/application/schedule_reminders.dart';
 import 'package:visa_world_map/features/reminders/presentation/widgets/reminders_sync.dart';
 import 'package:visa_world_map/features/settings/domain/value_objects/haptics_preference.dart';
@@ -79,7 +85,19 @@ class App extends HookWidget {
           create: (_) =>
               getIt<VisaMapBloc>()..add(const VisaMapEvent.started()),
         ),
+        BlocProvider(
+          create: (_) =>
+              getIt<FriendsBloc>()..add(const FriendsEvent.started()),
+        ),
         RepositoryProvider<UrlService>(create: (_) => getIt<UrlService>()),
+        RepositoryProvider<FriendExchange>(
+          create: (_) => FriendExchange(
+            getIt<IShareCodes>(),
+            getIt<ITextSharer>(),
+            getIt<IPasteboard>(),
+          ),
+        ),
+        RepositoryProvider<AccessComparer>(create: (_) => AccessComparer()),
         RepositoryProvider<ScheduleReminders>(
           create: (_) => getIt<ScheduleReminders>(),
         ),

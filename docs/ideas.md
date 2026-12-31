@@ -70,8 +70,6 @@ appointments last. Few visas matter most: those at the top of the plan.
 - **Entry rules for passports,** such as six months left or two empty pages.
 - **Whether you need a visa to change planes.** The notes of 34 places say
   something about it, but only as text.
-- **Travelling together.** Add the documents of family or friends, and see
-  where everyone can go easily. Needs 5.
 
 ## Not now
 

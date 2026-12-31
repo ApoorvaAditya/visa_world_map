@@ -62,6 +62,16 @@ RouteBase get $mapShellRoute => ShellRouteData.$route(
           factory: $DocumentRoute._fromState,
         ),
         GoRouteData.$route(
+          path: 'friends/new',
+          hasOverriddenOnExit: false,
+          factory: $NewFriendRoute._fromState,
+        ),
+        GoRouteData.$route(
+          path: 'friends/compare',
+          hasOverriddenOnExit: false,
+          factory: $CompareRoute._fromState,
+        ),
+        GoRouteData.$route(
           path: 'settings',
           hasOverriddenOnExit: false,
           factory: $SettingsRoute._fromState,
@@ -318,6 +328,53 @@ mixin $DocumentRoute on GoRouteData {
   @override
   String get location =>
       GoRouteData.$location('/documents/${Uri.encodeComponent(_self.id)}');
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+mixin $NewFriendRoute on GoRouteData {
+  static NewFriendRoute _fromState(GoRouterState state) =>
+      const NewFriendRoute();
+
+  @override
+  String get location => GoRouteData.$location('/friends/new');
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+mixin $CompareRoute on GoRouteData {
+  static CompareRoute _fromState(GoRouterState state) =>
+      CompareRoute(friends: state.uri.queryParameters['with'] ?? '');
+
+  CompareRoute get _self => this as CompareRoute;
+
+  @override
+  String get location => GoRouteData.$location(
+    '/friends/compare',
+    queryParams: {if (_self.friends != '') 'with': _self.friends},
+  );
 
   @override
   void go(BuildContext context) => context.go(location);

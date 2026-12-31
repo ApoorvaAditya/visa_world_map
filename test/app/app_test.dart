@@ -9,12 +9,21 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart' hide State;
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:visa_world_map/app/app.dart';
 import 'package:visa_world_map/app/haptics_gate.dart';
 import 'package:visa_world_map/di/injection.dart';
 import 'package:visa_world_map/features/favorites/presentation/bloc/favorites_bloc.dart';
+import 'package:visa_world_map/features/friends/data/repositories/share_codes_impl.dart';
+import 'package:visa_world_map/features/friends/domain/entities/friends.dart';
+import 'package:visa_world_map/features/friends/domain/repositories/i_pasteboard.dart';
+import 'package:visa_world_map/features/friends/domain/repositories/i_share_codes.dart';
+import 'package:visa_world_map/features/friends/domain/repositories/i_text_sharer.dart';
+import 'package:visa_world_map/features/friends/presentation/bloc/friends_bloc.dart';
+import 'package:visa_world_map/features/friends/presentation/pages/compare_page.dart';
+import 'package:visa_world_map/features/friends/presentation/pages/friend_form_page.dart';
 import 'package:visa_world_map/features/reminders/application/schedule_reminders.dart';
 import 'package:visa_world_map/features/settings/domain/entities/app_settings.dart';
 import 'package:visa_world_map/features/settings/domain/value_objects/app_language.dart';
@@ -90,6 +99,12 @@ void main() {
           FakeClock(DateTime(2027, 1, 2)),
         ),
       )
+      ..registerFactory<FriendsBloc>(
+        () => friendsBlocOn(MemoryFriendsRepository(Friends.none)),
+      )
+      ..registerSingleton<IShareCodes>(ShareCodesImpl(SequentialIdGenerator()))
+      ..registerSingleton<ITextSharer>(RecordingSharer())
+      ..registerSingleton<IPasteboard>(FakePasteboard())
       ..registerSingleton<UrlService>(MockUrlService())
       ..registerSingleton<SessionStatus>(const NoSessionStatus())
       ..registerSingleton<AuthRoutePolicy>(AuthRoutePolicy.open);
@@ -274,5 +289,21 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(seconds: 1));
     debugDefaultTargetPlatformOverride = null;
+  });
+
+  testWidgets('provides what the friends pages need', (tester) async {
+    when(() => settingsBloc.state)
+        .thenReturn(const SettingsState.ready(AppSettings.defaults));
+    await tester.pumpWidget(const App());
+    await tester.pumpAndSettle();
+    final router = tester.widget<MaterialApp>(find.byType(MaterialApp));
+    final config = router.routerConfig;
+    if (config is! GoRouter) fail('$config');
+    config.go('/friends/new');
+    await tester.pumpAndSettle();
+    expect(find.byType(FriendFormPage), findsOneWidget);
+    config.go('/friends/compare?with=00000000-0000-4000-8000-000000000001');
+    await tester.pumpAndSettle();
+    expect(find.byType(ComparePage), findsOneWidget);
   });
 }

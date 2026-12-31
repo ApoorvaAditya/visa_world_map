@@ -15,6 +15,7 @@ import 'package:app_url/app_url.dart' as _i1063;
 import 'package:dio/dio.dart' as _i361;
 import 'package:get_it/get_it.dart' as _i174;
 import 'package:injectable/injectable.dart' as _i526;
+import 'package:share_plus/share_plus.dart' as _i998;
 import 'package:visa_world_map/config/app_config.dart' as _i1036;
 import 'package:visa_world_map/features/favorites/application/get_favorites.dart'
     as _i419;
@@ -32,6 +33,36 @@ import 'package:visa_world_map/features/favorites/domain/repositories/i_favorite
     as _i248;
 import 'package:visa_world_map/features/favorites/presentation/bloc/favorites_bloc.dart'
     as _i602;
+import 'package:visa_world_map/features/friends/application/add_friend.dart'
+    as _i771;
+import 'package:visa_world_map/features/friends/application/delete_friend.dart'
+    as _i345;
+import 'package:visa_world_map/features/friends/application/get_friends.dart'
+    as _i661;
+import 'package:visa_world_map/features/friends/data/datasources/friends_local_data_source.dart'
+    as _i352;
+import 'package:visa_world_map/features/friends/data/datasources/friends_local_data_source_impl.dart'
+    as _i192;
+import 'package:visa_world_map/features/friends/data/friends_data_module.dart'
+    as _i501;
+import 'package:visa_world_map/features/friends/data/repositories/friends_repository_impl.dart'
+    as _i1047;
+import 'package:visa_world_map/features/friends/data/repositories/share_codes_impl.dart'
+    as _i846;
+import 'package:visa_world_map/features/friends/data/repositories/system_pasteboard.dart'
+    as _i653;
+import 'package:visa_world_map/features/friends/data/repositories/system_text_sharer.dart'
+    as _i933;
+import 'package:visa_world_map/features/friends/domain/repositories/i_friends_repository.dart'
+    as _i494;
+import 'package:visa_world_map/features/friends/domain/repositories/i_pasteboard.dart'
+    as _i428;
+import 'package:visa_world_map/features/friends/domain/repositories/i_share_codes.dart'
+    as _i150;
+import 'package:visa_world_map/features/friends/domain/repositories/i_text_sharer.dart'
+    as _i748;
+import 'package:visa_world_map/features/friends/presentation/bloc/friends_bloc.dart'
+    as _i100;
 import 'package:visa_world_map/features/reminders/application/schedule_reminders.dart'
     as _i249;
 import 'package:visa_world_map/features/reminders/data/local_reminder_scheduler.dart'
@@ -71,7 +102,7 @@ import 'package:visa_world_map/features/travel_documents/data/datasources/travel
 import 'package:visa_world_map/features/travel_documents/data/datasources/travel_documents_local_data_source_impl.dart'
     as _i487;
 import 'package:visa_world_map/features/travel_documents/data/repositories/demo_travel_documents_repository.dart'
-    as _i748;
+    as _i749;
 import 'package:visa_world_map/features/travel_documents/data/repositories/travel_documents_repository_impl.dart'
     as _i851;
 import 'package:visa_world_map/features/travel_documents/data/travel_documents_data_module.dart'
@@ -133,6 +164,7 @@ extension GetItInjectableX on _i174.GetIt {
     final gh = _i526.GetItHelper(this, environment, environmentFilter);
     await _i1063.AppUrlPackageModule().init(gh);
     final appInfoModule = _$AppInfoModule();
+    final friendsDataModule = _$FriendsDataModule();
     final offlineModule = _$OfflineModule();
     final sessionModule = _$SessionModule();
     final timeModule = _$TimeModule();
@@ -147,6 +179,7 @@ extension GetItInjectableX on _i174.GetIt {
       () => appInfoModule.appInfo(),
       preResolve: true,
     );
+    gh.lazySingleton<_i998.SharePlus>(() => friendsDataModule.sharePlus);
     gh.lazySingleton<_i130.OfflinePolicy>(() => offlineModule.offlinePolicy());
     gh.lazySingleton<_i130.AuthRoutePolicy>(
       () => sessionModule.authRoutePolicy(),
@@ -171,6 +204,9 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i130.SecureStorage>(
       () => _i423.FlutterSecureStorageImpl.create(),
+    );
+    gh.lazySingleton<_i150.IShareCodes>(
+      () => _i846.ShareCodesImpl(gh<_i130.IdGenerator>()),
     );
     gh.lazySingleton<_i130.SessionExpiryListener>(
       () => const _i708.NoSessionExpiryListener(),
@@ -212,6 +248,18 @@ extension GetItInjectableX on _i174.GetIt {
       preResolve: true,
     );
     await gh.singletonAsync<_i130.KeyValueStorage>(
+      () => friendsDataModule.friendsKeyValueStorage(
+        gh<_i130.KeyValueStorageFactory>(),
+      ),
+      instanceName: 'friends',
+      preResolve: true,
+    );
+    gh.lazySingleton<_i352.FriendsLocalDataSource>(
+      () => _i192.FriendsLocalDataSourceImpl(
+        gh<_i130.KeyValueStorage>(instanceName: 'friends'),
+      ),
+    );
+    await gh.singletonAsync<_i130.KeyValueStorage>(
       () => favoritesDataModule.favoritesKeyValueStorage(
         gh<_i130.KeyValueStorageFactory>(),
       ),
@@ -250,6 +298,15 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i130.AppLogger>(),
       ),
     );
+    gh.lazySingleton<_i428.IPasteboard>(
+      () => _i653.SystemPasteboard(gh<_i130.AppLogger>()),
+    );
+    gh.lazySingleton<_i494.IFriendsRepository>(
+      () => _i1047.FriendsRepositoryImpl(
+        gh<_i352.FriendsLocalDataSource>(),
+        gh<_i130.AppLogger>(),
+      ),
+    );
     gh.lazySingleton<_i248.IFavoritesRepository>(
       () => _i1016.FavoritesRepositoryImpl(
         gh<_i186.FavoritesLocalDataSource>(),
@@ -267,6 +324,10 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i487.TravelDocumentsLocalDataSourceImpl(
         gh<_i130.KeyValueStorage>(instanceName: 'travel_documents'),
       ),
+    );
+    gh.lazySingleton<_i748.ITextSharer>(
+      () =>
+          _i933.SystemTextSharer(gh<_i998.SharePlus>(), gh<_i130.AppLogger>()),
     );
     gh.lazySingleton<_i267.IVisaMapRepository>(
       () => _i782.VisaMapRepositoryImpl(
@@ -293,6 +354,12 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i130.AppLogger>(),
       ),
     );
+    gh.factory<_i345.DeleteFriend>(
+      () => _i345.DeleteFriend(gh<_i494.IFriendsRepository>()),
+    );
+    gh.factory<_i661.GetFriends>(
+      () => _i661.GetFriends(gh<_i494.IFriendsRepository>()),
+    );
     gh.lazySingleton<_i116.ISettingsRepository>(
       () => _i1034.SettingsRepositoryImpl(
         gh<_i79.SettingsLocalDataSource>(),
@@ -313,6 +380,12 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i630.ToggleFavorite>(),
       ),
     );
+    gh.factory<_i771.AddFriend>(
+      () => _i771.AddFriend(
+        gh<_i494.IFriendsRepository>(),
+        gh<_i130.IdGenerator>(),
+      ),
+    );
     gh.factory<_i277.LoadVisaMap>(
       () => _i277.LoadVisaMap(gh<_i267.IVisaMapRepository>()),
     );
@@ -327,7 +400,7 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i249.ScheduleReminders(gh<_i393.IReminderScheduler>()),
     );
     gh.lazySingleton<_i204.IDemoTravelDocumentsRepository>(
-      () => _i748.DemoTravelDocumentsRepository(
+      () => _i749.DemoTravelDocumentsRepository(
         gh<_i827.ITravelDocumentsRepository>(
           instanceName: 'stored_travel_documents',
         ),
@@ -355,6 +428,13 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i915.UpdateMapPalette>(
       () => _i915.UpdateMapPalette(gh<_i116.ISettingsRepository>()),
+    );
+    gh.factory<_i100.FriendsBloc>(
+      () => _i100.FriendsBloc(
+        gh<_i661.GetFriends>(),
+        gh<_i771.AddFriend>(),
+        gh<_i345.DeleteFriend>(),
+      ),
     );
     gh.factory<_i1043.VisaMapBloc>(
       () => _i1043.VisaMapBloc(gh<_i277.LoadVisaMap>(), gh<_i130.Clock>()),
@@ -390,6 +470,8 @@ extension GetItInjectableX on _i174.GetIt {
 }
 
 class _$AppInfoModule extends _i347.AppInfoModule {}
+
+class _$FriendsDataModule extends _i501.FriendsDataModule {}
 
 class _$OfflineModule extends _i757.OfflineModule {}
 

@@ -37,6 +37,7 @@ Short records of the decisions this template is built on: what the situation was
 | 31 | [Demo mode keeps its documents in memory](0031-demo-mode-keeps-its-documents-in-memory.md) |
 | 32 | [Reminders are planned again from the documents](0032-reminders-are-planned-again-from-the-documents.md) |
 | 33 | [A trip is checked on the day of arrival](0033-a-trip-is-checked-on-the-day-of-arrival.md) |
+| 34 | [Friends share a code, not an account](0034-friends-share-a-code-not-an-account.md) |
 
 ## Adding one
 

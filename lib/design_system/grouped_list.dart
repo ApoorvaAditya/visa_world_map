@@ -32,7 +32,10 @@ class GroupedPage extends StatelessWidget {
               context.spacing.md,
               context.spacing.sm,
               context.spacing.md,
-              max(context.spacing.md, MediaQuery.paddingOf(context).bottom),
+              // Room for the keyboard, so that the last rows can be scrolled
+              // above it.
+              max(context.spacing.md, MediaQuery.paddingOf(context).bottom) +
+                  MediaQuery.viewInsetsOf(context).bottom,
             ),
             children: children,
           ),
@@ -146,8 +149,10 @@ class GroupedRow extends StatelessWidget {
     this.leading,
     this.trailing,
     this.onTap,
+    this.isEnabled = true,
     super.key,
   }) : _isChosen = null,
+       _isExclusive = false,
        _isOn = null,
        _onChanged = null;
 
@@ -161,6 +166,24 @@ class GroupedRow extends StatelessWidget {
     super.key,
   }) : leading = null,
        trailing = null,
+       isEnabled = true,
+       _isExclusive = true,
+       _isOn = null,
+       _onChanged = null;
+
+  /// Creates a row that is in or out, whatever the others are. A tick marks
+  /// one that is in.
+  const new check({
+    required this.title,
+    required bool isChecked,
+    required this.onTap,
+    this.subtitle,
+    super.key,
+  }) : leading = null,
+       trailing = null,
+       isEnabled = true,
+       _isChosen = isChecked,
+       _isExclusive = false,
        _isOn = null,
        _onChanged = null;
 
@@ -174,7 +197,9 @@ class GroupedRow extends StatelessWidget {
     super.key,
   }) : trailing = null,
        onTap = null,
-       _isChosen = null;
+       isEnabled = true,
+       _isChosen = null,
+       _isExclusive = false;
 
   /// What the row is about.
   final Widget title;
@@ -191,7 +216,12 @@ class GroupedRow extends StatelessWidget {
   /// Called on tap.
   final VoidCallback? onTap;
 
+  /// Whether what it does is possible right now. A row that is not stays,
+  /// greyed out.
+  final bool isEnabled;
+
   final bool? _isChosen;
+  final bool _isExclusive;
   final bool? _isOn;
   final ValueChanged<bool>? _onChanged;
 
@@ -200,14 +230,18 @@ class GroupedRow extends StatelessWidget {
     final isChosen = _isChosen;
     final isOn = _isOn;
     final onChanged = _onChanged;
-    final tap = isOn == null || onChanged == null
+    final tap = !isEnabled
+        ? null
+        : isOn == null || onChanged == null
         ? onTap
         : () => onChanged(!isOn);
+    final disabled = isEnabled ? null : Theme.of(context).disabledColor;
     return MergeSemantics(
       child: Semantics(
         button: isChosen == null && isOn == null && onTap != null ? true : null,
+        enabled: isEnabled ? null : false,
         toggled: isOn,
-        inMutuallyExclusiveGroup: isChosen == null ? null : true,
+        inMutuallyExclusiveGroup: _isExclusive ? true : null,
         checked: isChosen,
         child: InkWell(
           onTap: tap,
@@ -221,7 +255,11 @@ class GroupedRow extends StatelessWidget {
               child: Row(
                 spacing: context.spacing.smPlus,
                 children: [
-                  ?leading,
+                  if (leading case final Widget leading)
+                    IconTheme.merge(
+                      data: IconThemeData(color: disabled),
+                      child: leading,
+                    ),
                   Expanded(
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
@@ -229,13 +267,17 @@ class GroupedRow extends StatelessWidget {
                       spacing: context.spacing.xxs,
                       children: [
                         DefaultTextStyle.merge(
-                          style: context.textTheme.bodyLarge,
+                          style: context.textTheme.bodyLarge?.copyWith(
+                            color: disabled,
+                          ),
                           child: title,
                         ),
                         if (subtitle case final Widget subtitle)
                           DefaultTextStyle.merge(
                             style: context.textTheme.bodySmall?.copyWith(
-                              color: context.colorScheme.onSurfaceVariant,
+                              color:
+                                  disabled ??
+                                  context.colorScheme.onSurfaceVariant,
                             ),
                             child: subtitle,
                           ),

@@ -1572,4 +1572,212 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get demoEnd => 'End demo';
+
+  @override
+  String get friendsTitle => 'Compare with friends';
+
+  @override
+  String get friendsSubtitle => 'Where you can all go';
+
+  @override
+  String get friendsEmpty => 'No friends to compare with yet.';
+
+  @override
+  String get friendsAdd => 'Add a friend';
+
+  @override
+  String get friendsShare => 'Share my documents';
+
+  @override
+  String get friendsShareNote =>
+      'The code holds countries, kinds and dates. No numbers and no name.';
+
+  @override
+  String get friendsShareMessage =>
+      'Compare travel documents with me in Visado: copy this message and paste it under Compare with friends.';
+
+  @override
+  String get friendsName => 'Name';
+
+  @override
+  String friendsNameTooLong(int max) {
+    final intl.NumberFormat maxNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String maxString = maxNumberFormat.format(max);
+
+    return 'Use at most $maxString characters.';
+  }
+
+  @override
+  String get friendsCode => 'Their code';
+
+  @override
+  String get friendsPaste => 'Paste';
+
+  @override
+  String get friendsCodeMissing => 'There is no code in this text.';
+
+  @override
+  String get friendsCodeDamaged =>
+      'The code is incomplete or damaged. Ask for it again.';
+
+  @override
+  String get friendsCodeNewer =>
+      'This code is from a newer version. Update the app to read it.';
+
+  @override
+  String get friendsCodeEmpty => 'This code has no documents in it.';
+
+  @override
+  String get friendsClipboardEmpty => 'There is nothing to paste.';
+
+  @override
+  String get friendsErrorStorage =>
+      'Your friends couldn\'t be read or saved. Please try again.';
+
+  @override
+  String get friendsErrorCorruptedData =>
+      'Your saved friends couldn\'t be read. Adding one replaces them.';
+
+  @override
+  String get friendsErrorSharing => 'Your documents couldn\'t be shared.';
+
+  @override
+  String get friendsErrorClipboard => 'The clipboard couldn\'t be read.';
+
+  @override
+  String get friendsUnknown => 'This friend is no longer saved.';
+
+  @override
+  String get friendsDelete => 'Remove friend';
+
+  @override
+  String friendsDeleteTitle(String name) {
+    return 'Remove $name?';
+  }
+
+  @override
+  String get friendsDeleteMessage =>
+      'Their documents are removed from this device.';
+
+  @override
+  String get friendsYouNoPassport => 'Add your passport to compare.';
+
+  @override
+  String get friendsYouPassportNotValid =>
+      'You have no passport that is valid today.';
+
+  @override
+  String get friendsYouNoRules =>
+      'The app has no rules for your passport yet, so it can\'t compare.';
+
+  @override
+  String friendsTheyNoPassport(String name) {
+    return '$name shared no passport.';
+  }
+
+  @override
+  String friendsTheyPassportNotValid(String name) {
+    return '$name has no passport that is valid today.';
+  }
+
+  @override
+  String friendsTheyNoRules(String name) {
+    return 'The app has no rules for $name\'s passport yet, so it can\'t compare.';
+  }
+
+  @override
+  String listAnd(String first, String last) {
+    return '$first and $last';
+  }
+
+  @override
+  String get friendsChoose =>
+      'Tap a friend to leave them out or put them back.';
+
+  @override
+  String friendsAbout(String name) {
+    return 'See $name alone';
+  }
+
+  @override
+  String friendsCompare(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Compare with $countString friends',
+      one: 'Compare with 1 friend',
+      zero: 'Compare',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get friendsGroupTitle => 'Where we can all go';
+
+  @override
+  String friendsEveryone(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'places everyone can enter without an embassy visit',
+      one: 'place everyone can enter without an embassy visit',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get friendsYouName => 'You';
+
+  @override
+  String get friendsYouInList => 'you';
+
+  @override
+  String friendsOthers(String name, int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$name and $countString others';
+  }
+
+  @override
+  String friendsHarderFor(String way, String who) {
+    return '$way: $who';
+  }
+
+  @override
+  String get friendsNoVisaForAnyone => 'Nobody needs to get a visa';
+
+  @override
+  String get friendsOnArrivalAtMost => 'A visa on arrival at most';
+
+  @override
+  String get friendsOnlineAtMost => 'An application online at most';
+
+  @override
+  String get friendsEmbassyForSomeone => 'Someone needs an embassy visit';
+
+  @override
+  String get friendsClosedForSomeone => 'Restricted for someone';
+
+  @override
+  String get friendsNoDataFor => 'No data';
+
+  @override
+  String friendsLeaveOut(String name) {
+    return 'Compare without $name';
+  }
+
+  @override
+  String get friendsMapBanner => 'The hardest way in for all of you';
 }

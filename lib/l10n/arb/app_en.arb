@@ -1960,5 +1960,270 @@
   "demoEnd": "End demo",
   "@demoEnd": {
     "description": "Tooltip and screen reader label of the pill on the map that ends the demo."
+  },
+  "friendsTitle": "Compare with friends",
+  "@friendsTitle": {
+    "description": "Row in More and title of the page where you compare your documents with those of friends."
+  },
+  "friendsSubtitle": "Where you can all go",
+  "@friendsSubtitle": {
+    "description": "Under the row that compares with friends, in the list of More."
+  },
+  "friendsEmpty": "No friends to compare with yet.",
+  "@friendsEmpty": {
+    "description": "Shown while no friend has been added."
+  },
+  "friendsAdd": "Add a friend",
+  "@friendsAdd": {
+    "description": "Row and title of the form that adds a friend from their code."
+  },
+  "friendsShare": "Share my documents",
+  "@friendsShare": {
+    "description": "Row that shares a code of your documents."
+  },
+  "friendsShareNote": "The code holds countries, kinds and dates. No numbers and no name.",
+  "@friendsShareNote": {
+    "description": "Under the sharing row: what a code says."
+  },
+  "friendsShareMessage": "Compare travel documents with me in Visado: copy this message and paste it under Compare with friends.",
+  "@friendsShareMessage": {
+    "description": "Sentence sent along with the code; the code is on the next line."
+  },
+  "friendsName": "Name",
+  "@friendsName": {
+    "description": "Field for the name of a friend."
+  },
+  "friendsNameTooLong": "Use at most {max} characters.",
+  "@friendsNameTooLong": {
+    "description": "Under the name field when the name is too long.",
+    "placeholders": {
+      "max": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "friendsCode": "Their code",
+  "@friendsCode": {
+    "description": "Field for the code a friend sent."
+  },
+  "friendsPaste": "Paste",
+  "@friendsPaste": {
+    "description": "Button that puts the copied text into the code field."
+  },
+  "friendsCodeMissing": "There is no code in this text.",
+  "@friendsCodeMissing": {
+    "description": "Under the code field."
+  },
+  "friendsCodeDamaged": "The code is incomplete or damaged. Ask for it again.",
+  "@friendsCodeDamaged": {
+    "description": "Under the code field."
+  },
+  "friendsCodeNewer": "This code is from a newer version. Update the app to read it.",
+  "@friendsCodeNewer": {
+    "description": "Under the code field."
+  },
+  "friendsCodeEmpty": "This code has no documents in it.",
+  "@friendsCodeEmpty": {
+    "description": "Under the code field."
+  },
+  "friendsClipboardEmpty": "There is nothing to paste.",
+  "@friendsClipboardEmpty": {
+    "description": "Under the code field after Paste with nothing copied."
+  },
+  "friendsErrorStorage": "Your friends couldn't be read or saved. Please try again.",
+  "@friendsErrorStorage": {
+    "description": "Error when friends cannot be read or written."
+  },
+  "friendsErrorCorruptedData": "Your saved friends couldn't be read. Adding one replaces them.",
+  "@friendsErrorCorruptedData": {
+    "description": "Error when the stored friends are invalid."
+  },
+  "friendsErrorSharing": "Your documents couldn't be shared.",
+  "@friendsErrorSharing": {
+    "description": "Message after the share sheet failed."
+  },
+  "friendsErrorClipboard": "The clipboard couldn't be read.",
+  "@friendsErrorClipboard": {
+    "description": "Under the code field after Paste failed."
+  },
+  "friendsUnknown": "This friend is no longer saved.",
+  "@friendsUnknown": {
+    "description": "Shown when an address names a friend who is not there."
+  },
+  "friendsDelete": "Remove friend",
+  "@friendsDelete": {
+    "description": "Button that removes a friend."
+  },
+  "friendsDeleteTitle": "Remove {name}?",
+  "@friendsDeleteTitle": {
+    "description": "Question before removing a friend.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "friendsDeleteMessage": "Their documents are removed from this device.",
+  "@friendsDeleteMessage": {
+    "description": "Below the question before removing a friend."
+  },
+  "friendsYouNoPassport": "Add your passport to compare.",
+  "@friendsYouNoPassport": {
+    "description": "On the comparison while you have no passport."
+  },
+  "friendsYouPassportNotValid": "You have no passport that is valid today.",
+  "@friendsYouPassportNotValid": {
+    "description": "On the comparison when none of your passports counts."
+  },
+  "friendsYouNoRules": "The app has no rules for your passport yet, so it can't compare.",
+  "@friendsYouNoRules": {
+    "description": "On the comparison when your passport has no rules."
+  },
+  "friendsTheyNoPassport": "{name} shared no passport.",
+  "@friendsTheyNoPassport": {
+    "description": "On the comparison when the friend has no passport.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "friendsTheyPassportNotValid": "{name} has no passport that is valid today.",
+  "@friendsTheyPassportNotValid": {
+    "description": "On the comparison when none of the friend's passports counts.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "friendsTheyNoRules": "The app has no rules for {name}'s passport yet, so it can't compare.",
+  "@friendsTheyNoRules": {
+    "description": "On the comparison when the friend's passport has no rules.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "listAnd": "{first} and {last}",
+  "@listAnd": {
+    "description": "Joins the end of a list. \"first\" may hold several, separated by commas.",
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "last": {
+        "type": "String"
+      }
+    }
+  },
+  "friendsChoose": "Tap a friend to leave them out or put them back.",
+  "@friendsChoose": {
+    "description": "Under the list of friends, each with a tick."
+  },
+  "friendsAbout": "See {name} alone",
+  "@friendsAbout": {
+    "description": "Button next to a friend that opens the comparison with just that one.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "friendsCompare": "{count, plural, =0{Compare} =1{Compare with 1 friend} other{Compare with {count} friends}}",
+  "@friendsCompare": {
+    "description": "Button that compares you with the ticked friends.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "friendsGroupTitle": "Where we can all go",
+  "@friendsGroupTitle": {
+    "description": "Title of the comparison with several friends."
+  },
+  "friendsEveryone": "{count, plural, =1{place everyone can enter without an embassy visit} other{places everyone can enter without an embassy visit}}",
+  "@friendsEveryone": {
+    "description": "Under the large number of the comparison.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "friendsYouName": "You",
+  "@friendsYouName": {
+    "description": "You, first in a list of names."
+  },
+  "friendsYouInList": "you",
+  "@friendsYouInList": {
+    "description": "You, in the middle or at the start of who has it harder."
+  },
+  "friendsOthers": "{name} and {count} others",
+  "@friendsOthers": {
+    "description": "Who has it harder, when more than two.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "friendsHarderFor": "{way}: {who}",
+  "@friendsHarderFor": {
+    "description": "In a row of a country: how the group gets in, and who has it that hard.",
+    "placeholders": {
+      "way": {
+        "type": "String"
+      },
+      "who": {
+        "type": "String"
+      }
+    }
+  },
+  "friendsNoVisaForAnyone": "Nobody needs to get a visa",
+  "@friendsNoVisaForAnyone": {
+    "description": "Heading of places everyone can enter without getting a visa."
+  },
+  "friendsOnArrivalAtMost": "A visa on arrival at most",
+  "@friendsOnArrivalAtMost": {
+    "description": "Heading of places where someone gets a visa on arrival."
+  },
+  "friendsOnlineAtMost": "An application online at most",
+  "@friendsOnlineAtMost": {
+    "description": "Heading of places where someone applies online."
+  },
+  "friendsEmbassyForSomeone": "Someone needs an embassy visit",
+  "@friendsEmbassyForSomeone": {
+    "description": "Heading of places where at least one needs a visa from an embassy."
+  },
+  "friendsClosedForSomeone": "Restricted for someone",
+  "@friendsClosedForSomeone": {
+    "description": "Heading of places that are closed or need a special permit for at least one."
+  },
+  "friendsNoDataFor": "No data",
+  "@friendsNoDataFor": {
+    "description": "Heading of places the app knows nothing about for at least one."
+  },
+  "friendsLeaveOut": "Compare without {name}",
+  "@friendsLeaveOut": {
+    "description": "Button that leaves a friend out, when their documents cannot be compared.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "friendsMapBanner": "The hardest way in for all of you",
+  "@friendsMapBanner": {
+    "description": "On the map while a comparison is open: what its colours say."
   }
 }

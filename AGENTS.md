@@ -94,7 +94,8 @@ lib/
 
 Features: `visa_map` (map, countries, timeline, plan, trip check),
 `travel_documents` (the user's passports, visas and permits, and the demo mode,
-ADR 0031), `favorites` (countries with a star), `reminders` (notifications
+ADR 0031), `favorites` (countries with a star), `friends` (where you and friends
+can all go, ADR 0034), `reminders` (notifications
 before a document ends, ADR 0032), `places` (codes, names and flags) and
 `settings` (map colours, language, reminders, consumed by the `App` root). Visa rules
 and map shapes are assets made by `tool/data/`; `accessOn` is the only code

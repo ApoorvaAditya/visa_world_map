@@ -1,8 +1,12 @@
 import 'package:alchemist/alchemist.dart';
+import 'package:app_core/app_core.dart';
+import 'package:fast_immutable_collections/fast_immutable_collections.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:visa_world_map/design_system/app_icon.dart';
 import 'package:visa_world_map/design_system/drawer_scaffold.dart';
+import 'package:visa_world_map/features/friends/domain/entities/friend.dart';
+import 'package:visa_world_map/features/friends/presentation/pages/compare_page.dart';
 import 'package:visa_world_map/features/travel_documents/domain/entities/travel_document.dart';
 import 'package:visa_world_map/features/travel_documents/domain/repositories/i_demo_travel_documents_repository.dart';
 import 'package:visa_world_map/features/visa_map/domain/entities/visa_map_data.dart';
@@ -27,6 +31,20 @@ final List<TravelDocument> _documents = [
   visaOf('USA', issued: '2017-02-15', expiry: '2027-02-14'),
   permitOf('DEU', expiry: '2026-11-30'),
 ];
+
+final _friend = Friend(
+  id: idOf('friend'),
+  name: friendNameOf('Amara'),
+  documents: NonEmptyList.of<TravelDocument>(
+    passportOf('USA', expiry: '2031-05-01'),
+  ),
+);
+
+final _other = Friend(
+  id: idOf('other friend'),
+  name: friendNameOf('Ben'),
+  documents: NonEmptyList.of<TravelDocument>(passportOf('IND')),
+);
 
 /// The content of the panels without the glass: its blur may differ a little
 /// between operating systems.
@@ -69,6 +87,7 @@ Future<void> main() async {
         MoreTab(
           onTimeline: () {},
           onPlan: () {},
+          onFriends: () {},
           demo: DocumentsMode.stored,
           onDemoChanged: (_) {},
           onCopy: () {},
@@ -76,6 +95,7 @@ Future<void> main() async {
       ),
     ),
     ('plan', list(PlanTab(view: view))),
+    ('friend', ComparePage({_friend.id, _other.id}.lock)),
     ('country', CountryPanel(code: Some(placeOf('MEX')))),
     // Compares visas.
     ('country_to_visit', CountryPanel(code: Some(placeOf('IRL')))),
@@ -117,6 +137,7 @@ Widget _screen(
   withMapData(
     data,
     documents: _documents,
+    friends: [_friend, _other],
     child: Scaffold(body: panel),
   ),
   theme: theme,
