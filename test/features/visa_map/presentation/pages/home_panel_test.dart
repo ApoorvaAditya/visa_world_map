@@ -21,7 +21,6 @@ import 'package:visa_world_map/features/visa_map/presentation/widgets/flap_numbe
 import 'package:visa_world_map/features/visa_map/presentation/widgets/status_filter.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/timeline_tab.dart';
 import 'package:visa_world_map/theme/app_theme.dart';
-import 'package:visa_world_map/theme/map_colors.dart';
 
 import '../../../../helpers/fixtures.dart';
 import '../../../../helpers/map_app.dart';
@@ -278,31 +277,40 @@ void main() {
       for (final text in [
         'Valid',
         'Expired',
-        'India',
+        // The country on the front, what it is above it.
+        'INDIA',
+        'Passport',
         'Valid until Dec 31, 2099',
         'BRAZIL',
         '43 days left',
         'Last day',
-        'Nepal',
+        'NEPAL',
         'Expired on May 1, 2020',
-        'Residence permit, ended Jan 1, 2027',
+        'Expired on Jan 1, 2027',
         // Only permanent residence does not end.
         'No expiry date',
       ]) {
         expect(find.text(text), findsOneWidget, reason: text);
       }
-      expect(find.text('PASSPORT'), findsNWidgets(2));
+      expect(find.text('PASSPORT'), findsNothing);
       expect(find.bySemanticsLabel(RegExp('United States, Visa')), findsOne);
+      // Every card shows what it is, also those behind.
+      expect(find.byType(DocumentIcon), findsNWidgets(7));
     });
 
-    testWidgets('say what an expired one opened', (tester) async {
+    testWidgets('say only when an expired one ended', (tester) async {
       await open(tester, [
         india,
         permitOf('DEU', expiry: '2026-11-30'),
       ], tab: 'Documents');
-      expect(find.text('RESIDENCE PERMIT'), findsOneWidget);
-      expect(find.text('Temporary'), findsOneWidget);
-      expect(find.textContaining('Opened '), findsOneWidget);
+      expect(find.text('GERMANY'), findsOneWidget);
+      expect(find.text('Expired on Nov 30, 2026'), findsOneWidget);
+      expect(
+        find.bySemanticsLabel(RegExp('Germany, Residence permit')),
+        findsOne,
+      );
+      expect(find.text('Temporary'), findsNothing);
+      expect(find.textContaining('Opened '), findsNothing);
     });
 
     for (final document in [
@@ -358,9 +366,9 @@ void main() {
           'UNITED KINGDOM',
           'JAPAN',
           // In front of the stack.
-          'India',
+          'INDIA',
           // Expired, in a stack of its own.
-          'Germany',
+          'GERMANY',
         ])
           tester.getTopLeft(find.text(name, skipOffstage: false)).dy,
       ];
@@ -375,15 +383,15 @@ void main() {
         // It does not run out.
         permanentPermitOf('JPN'),
       ], tab: 'Documents');
-      final rings = tester.widgetList<CircularProgressIndicator>(
-        find.byType(CircularProgressIndicator),
+      // As a bar along the bottom of the card in front.
+      final bar = tester.widget<LinearProgressIndicator>(
+        find.byType(LinearProgressIndicator),
       );
-      final scheme = AppTheme.standard().colorScheme;
-      expect(
-        [for (final ring in rings) ring.color],
-        [MapColors.expiring, MapColors.almostExpired, scheme.primary],
-      );
-      expect(rings.last.value, closeTo(0.5, 0.01));
+      expect(bar.color, AppTheme.standard().colorScheme.primary);
+      expect(bar.value, closeTo(0.5, 0.01));
+      // Behind it, in words, and red when little is left.
+      final left = tester.widget<Text>(find.textContaining('days left'));
+      expect(left.style?.color, AppTheme.standard().colorScheme.error);
     });
 
     testWidgets('open what they do; new ones start as a visa', (tester) async {
@@ -394,7 +402,7 @@ void main() {
       expect(app.router.state.uri.path, '/documents/${visa.id.value}');
       app.router.pop();
       await tester.pumpAndSettle();
-      await tester.tap(find.text('PASSPORT'));
+      await tester.tap(find.text('INDIA'));
       await tester.pumpAndSettle();
       expect(app.router.state.uri.path, '/documents/${india.id.value}');
 
@@ -687,7 +695,8 @@ void main() {
     await tester.tap(tabNamed('Documentos'));
     await tester.pumpAndSettle();
     expect(find.text('ESTADOS UNIDOS'), findsOneWidget);
-    expect(find.text('PASAPORTE'), findsOneWidget);
+    expect(find.text('INDIA'), findsOneWidget);
+    expect(find.text('Pasaporte'), findsOneWidget);
     expect(find.textContaining('2099'), findsOneWidget);
   });
 }

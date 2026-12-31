@@ -542,11 +542,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get documentsExpired => 'Expired';
 
   @override
-  String documentEnded(String kind, String date) {
-    return '$kind, ended $date';
-  }
-
-  @override
   String get addDocument => 'Add document';
 
   @override

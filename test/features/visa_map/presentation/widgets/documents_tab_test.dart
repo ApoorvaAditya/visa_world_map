@@ -50,12 +50,14 @@ void main() {
       return tucked.child!.size.height - tucked.size.height;
     }
 
+    // It goes on behind the next card, past that card's round corners.
     const regular = AppMapTokens.regular;
-    expect(await covered(regular), regular.tuckedCard);
+    final behind = regular.tuckedCard + regular.roundedCard;
+    expect(await covered(regular), behind);
     // The same tab, now with other tokens.
     expect(
       await covered(regular.copyWith(tuckedCard: regular.tuckedCard + 10)),
-      regular.tuckedCard + 10,
+      behind + 10,
     );
   });
 }

@@ -1,7 +1,6 @@
 import 'package:flutter/rendering.dart';
 import 'package:fpdart/fpdart.dart' hide State;
 import 'package:material_ui/material_ui.dart';
-import 'package:visa_world_map/design_system/app_icon.dart';
 import 'package:visa_world_map/design_system/glass.dart';
 import 'package:visa_world_map/features/places/presentation/l10n/place_names.dart';
 import 'package:visa_world_map/features/places/presentation/widgets/place_flag.dart';
@@ -9,7 +8,6 @@ import 'package:visa_world_map/features/travel_documents/domain/entities/travel_
 import 'package:visa_world_map/features/travel_documents/domain/value_objects/calendar_date.dart';
 import 'package:visa_world_map/features/visa_map/domain/entities/map_view.dart';
 import 'package:visa_world_map/features/visa_map/domain/entities/visa_catalog.dart';
-import 'package:visa_world_map/features/visa_map/domain/services/document_impact.dart';
 import 'package:visa_world_map/features/visa_map/presentation/l10n/visa_map_presentation.dart';
 import 'package:visa_world_map/features/visa_map/presentation/routes/map_route.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/document_icon.dart';
@@ -81,6 +79,9 @@ class _Stack extends StatelessWidget {
     final caption = context.textTheme.titleMedium?.copyWith(
       color: context.colorScheme.onSurfaceVariant,
     );
+    // Like cards in a wallet, each goes on behind the next one, past its
+    // round corners, so that its own bottom is never seen.
+    final behind = context.mapTokens.tuckedCard + context.mapTokens.roundedCard;
     return Padding(
       padding: EdgeInsets.only(bottom: context.spacing.lg),
       child: Column(
@@ -103,37 +104,27 @@ class _Stack extends StatelessWidget {
               ),
             ),
           ),
-          for (final document in documents.skip(1))
+          for (final (index, document) in documents.skip(1).indexed)
             _Tucked(
-              by: context.mapTokens.tuckedCard,
+              by: behind,
               child: _Peek(
                 document: document,
                 catalog: view.catalog,
                 today: view.today,
-                room: context.mapTokens.tuckedCard,
+                room: behind,
+                isOverAnother: index > 0,
               ),
             ),
           DocumentCard(
             document: documents.first,
             catalog: view.catalog,
             today: view.today,
-            opened: _openedBy(documents.first),
+            isOverAnother: documents.length > 1,
           ),
         ],
       ),
     );
   }
-
-  /// How many places an expired [document] opened on its last day.
-  Option<int> _openedBy(TravelDocument document) =>
-      documentImpact(view, document.id).flatMap(
-        (impact) => switch (impact) {
-          ImpactInPast(:final changes) => Some(
-            changes.where((change) => change.isOpening).length,
-          ),
-          ImpactOnEverything() || ImpactOnPlaces() => const None(),
-        },
-      );
 }
 
 /// Lays [child] out [by] pixels shorter than it is, so that what comes next
@@ -184,20 +175,22 @@ extension on TravelDocument {
   };
 }
 
-/// The colour of a ring with [share] left.
-Color _ringColor(BuildContext context, double share) => switch (share) {
+/// The colour of a bar with [share] left.
+Color _leftColor(BuildContext context, double share) => switch (share) {
   <= 0.10 => MapColors.almostExpired,
   < 0.25 => MapColors.expiring,
   _ => context.colorScheme.primary,
 };
 
-/// The top edge of a card in the stack, behind the one in front.
+/// The top edge of a card in the stack, behind the one in front: where it is
+/// from, what it is, and how long it lasts.
 class _Peek extends StatelessWidget {
   const new({
     required this.document,
     required this.catalog,
     required this.today,
     required this.room,
+    required this.isOverAnother,
   });
 
   final TravelDocument document;
@@ -206,6 +199,9 @@ class _Peek extends StatelessWidget {
 
   /// What the next card covers at the bottom.
   final double room;
+
+  /// Whether it lies over another card, and so casts a shadow on it.
+  final bool isOverAnother;
 
   @override
   Widget build(BuildContext context) {
@@ -219,33 +215,26 @@ class _Peek extends StatelessWidget {
     );
     final trailing = switch ((document.expiry, share)) {
       (Some(value: final last), _) when last.isBefore(today) => Text(
-        l10n.documentEnded(document.kind(l10n), last.label(l10n)),
+        l10n.expiredOn(last.label(l10n)),
         style: style,
         textAlign: TextAlign.end,
       ),
-      (Some(value: final last), final share?) => Row(
-        mainAxisSize: MainAxisSize.min,
-        spacing: context.spacing.sm,
-        children: [
-          Flexible(
-            child: Text(
-              today.timeUntil(last).left(l10n),
-              semanticsLabel: today.timeUntil(last).leftInWords(l10n),
-              style: style?.copyWith(
-                fontWeight: FontWeight.w600,
-                color: share < 0.25 ? scheme.error : scheme.onSurface,
-              ),
-              textAlign: TextAlign.end,
-            ),
-          ),
-          _Ring(share: share),
-        ],
+      (Some(value: final last), final share?) => Text(
+        today.timeUntil(last).left(l10n),
+        semanticsLabel: today.timeUntil(last).leftInWords(l10n),
+        style: style?.copyWith(
+          fontWeight: FontWeight.w600,
+          color: share < 0.25 ? scheme.error : scheme.onSurface,
+        ),
+        textAlign: TextAlign.end,
       ),
       _ => Text(l10n.noExpiry, style: style, textAlign: TextAlign.end),
     };
     return _Face(
       onTap: () => _open(context, document),
       color: scheme.surfaceContainer,
+      isTucked: true,
+      isOverAnother: isOverAnother,
       child: Padding(
         padding: EdgeInsets.fromLTRB(
           context.spacing.md + 4,
@@ -271,6 +260,7 @@ class _Peek extends StatelessWidget {
               ),
             ),
             Flexible(child: trailing),
+            DocumentIcon(document, size: context.mapTokens.flagSmall),
           ],
         ),
       ),
@@ -285,7 +275,7 @@ class DocumentCard extends StatelessWidget {
     required this.document,
     required this.catalog,
     required this.today,
-    this.opened = const None(),
+    this.isOverAnother = false,
     super.key,
   });
 
@@ -298,8 +288,8 @@ class DocumentCard extends StatelessWidget {
   /// The first day that counts.
   final CalendarDate today;
 
-  /// How many places it opened on its last day, once it has expired.
-  final Option<int> opened;
+  /// Whether it lies over other cards, and so casts a shadow on them.
+  final bool isOverAnother;
 
   @override
   Widget build(BuildContext context) {
@@ -316,9 +306,11 @@ class DocumentCard extends StatelessWidget {
     final small = context.textTheme.bodyMedium?.copyWith(
       fontFeatures: const [FontFeature.tabularFigures()],
     );
+    final name = context.placeNames.nameOf(document.issuer);
     return _Face(
       onTap: () => _open(context, document),
       color: hasExpired ? scheme.surfaceContainer : scheme.surfaceContainerHigh,
+      isOverAnother: isOverAnother,
       gradient: hasExpired
           ? null
           : LinearGradient(
@@ -340,70 +332,54 @@ class DocumentCard extends StatelessWidget {
                 if (flag != null)
                   PlaceFlag(flag, size: context.mapTokens.flagHero),
                 const Spacer(),
-                switch ((hasExpired, share)) {
-                  (true, _) => _Ring(
-                    share: 0,
-                    isLarge: true,
-                    child: Icon(
-                      AppIcons.close.of(context),
-                      size: context.sizes.iconSm,
-                      color: scheme.onSurfaceVariant,
-                    ),
-                  ),
-                  (false, final share?) => _Ring(
-                    share: share,
-                    isLarge: true,
-                    child: DocumentIcon(document),
-                  ),
-                  (false, null) => DocumentIcon(document),
-                },
+                // What kind of document it is, also once it has expired.
+                DocumentIcon(document),
               ],
             ),
             SizedBox(height: context.spacing.sm),
-            Text(
-              context.placeNames.nameOf(document.issuer),
-              style: context.textTheme.bodyLarge?.copyWith(
-                color: scheme.onSurfaceVariant,
-              ),
-            ),
-            Text(
-              document.kind(l10n).toUpperCase(),
-              semanticsLabel: document.kind(l10n),
-              style: context.textTheme.headlineMedium?.copyWith(
-                fontWeight: FontWeight.w800,
-                letterSpacing: context.mapTokens.headlineCapsTracking,
-              ),
-            ),
-            if ([?document.detail(l10n), if (!hasRules) l10n.passportNoData]
-                case final details when details.isNotEmpty)
+            // An expired card says only where it is from and when it ended.
+            if (!hasExpired)
               Text(
-                details.join(', '),
-                style: context.textTheme.bodyMedium?.copyWith(
+                document.kind(l10n),
+                style: context.textTheme.bodyLarge?.copyWith(
                   color: scheme.onSurfaceVariant,
                 ),
               ),
-            SizedBox(height: context.spacing.sm),
-            Wrap(
-              alignment: WrapAlignment.spaceBetween,
-              spacing: context.spacing.sm,
-              runSpacing: context.spacing.xs,
-              children: switch (document.expiry) {
-                None() => [Text(l10n.noExpiry, style: small)],
-                Some(value: final last) when hasExpired => [
-                  Text(
-                    l10n.expiredOn(last.label(l10n)),
-                    style: small?.copyWith(
-                      color: scheme.error,
-                      fontWeight: FontWeight.w600,
-                    ),
+            Text(
+              name.toUpperCase(),
+              semanticsLabel: hasExpired
+                  ? '$name, ${document.kind(l10n)}'
+                  : name,
+              style: context.textTheme.headlineMedium?.copyWith(
+                fontWeight: FontWeight.w800,
+                letterSpacing: context.mapTokens.headlineCapsTracking,
+                color: hasExpired ? scheme.onSurfaceVariant : scheme.onSurface,
+              ),
+            ),
+            if (!hasExpired)
+              if ([?document.detail(l10n), if (!hasRules) l10n.passportNoData]
+                  case final details when details.isNotEmpty)
+                Text(
+                  details.join(', '),
+                  style: context.textTheme.bodyMedium?.copyWith(
+                    color: scheme.onSurfaceVariant,
                   ),
-                  if (opened case Some(value: final count) when count > 0)
-                    Text(
-                      l10n.impactOpened(count),
-                      style: small?.copyWith(color: scheme.onSurfaceVariant),
-                    ),
-                ],
-                Some(value: final last) => [
+                ),
+            SizedBox(height: context.spacing.sm),
+            switch (document.expiry) {
+              None() => Text(l10n.noExpiry, style: small),
+              Some(value: final last) when hasExpired => Text(
+                l10n.expiredOn(last.label(l10n)),
+                style: small?.copyWith(
+                  color: scheme.error,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              Some(value: final last) => Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                spacing: context.spacing.sm,
+                runSpacing: context.spacing.xs,
+                children: [
                   Text(l10n.validUntil(last.label(l10n)), style: small),
                   Text(
                     today.timeUntil(last).left(l10n),
@@ -411,8 +387,12 @@ class DocumentCard extends StatelessWidget {
                     style: small?.copyWith(fontWeight: FontWeight.w700),
                   ),
                 ],
-              },
-            ),
+              ),
+            },
+            if (share case final share? when !hasExpired) ...[
+              SizedBox(height: context.spacing.sm),
+              _TimeLeftBar(share: share),
+            ],
           ],
         ),
       ),
@@ -433,6 +413,8 @@ class _Face extends StatelessWidget {
     required this.color,
     required this.child,
     this.gradient,
+    this.isTucked = false,
+    this.isOverAnother = false,
   });
 
   final VoidCallback onTap;
@@ -440,67 +422,79 @@ class _Face extends StatelessWidget {
   final Gradient? gradient;
   final Widget child;
 
+  /// Whether its bottom goes on behind the next card, and so is not round.
+  final bool isTucked;
+
+  /// Whether it lies over another card and casts a light shadow up on it.
+  final bool isOverAnother;
+
   @override
   Widget build(BuildContext context) {
+    final tokens = context.mapTokens;
+    final corner = Radius.circular(tokens.roundedCard);
     final shape = RoundedSuperellipseBorder(
-      borderRadius: BorderRadius.circular(context.mapTokens.roundedCard),
+      borderRadius: isTucked
+          ? BorderRadius.vertical(top: corner)
+          : BorderRadius.all(corner),
       side: BorderSide(color: context.colorScheme.outlineVariant),
+    );
+    final face = Material(
+      color: color,
+      shape: shape,
+      elevation: tokens.documentElevation,
+      shadowColor: context.colorScheme.shadow,
+      clipBehavior: Clip.antiAlias,
+      child: Ink(
+        decoration: ShapeDecoration(gradient: gradient, shape: shape),
+        child: InkWell(onTap: onTap, child: child),
+      ),
     );
     return MergeSemantics(
       child: Semantics(
         button: true,
-        child: Material(
-          color: color,
-          shape: shape,
-          elevation: context.mapTokens.documentElevation,
-          shadowColor: context.colorScheme.shadow,
-          clipBehavior: Clip.antiAlias,
-          child: Ink(
-            decoration: ShapeDecoration(gradient: gradient, shape: shape),
-            child: InkWell(onTap: onTap, child: child),
-          ),
-        ),
+        child: isOverAnother
+            ? DecoratedBox(
+                decoration: ShapeDecoration(
+                  shape: shape,
+                  shadows: [
+                    BoxShadow(
+                      color: context.colorScheme.shadow.withValues(
+                        alpha: tokens.stackShadowOpacity,
+                      ),
+                      blurRadius: tokens.stackShadowBlur,
+                      offset: Offset(0, -tokens.stackShadowLift),
+                    ),
+                  ],
+                ),
+                child: face,
+              )
+            : face,
       ),
     );
   }
 }
 
-/// How much of a document is left, as a ring.
-class _Ring extends StatelessWidget {
-  const new({required this.share, this.isLarge = false, this.child});
+/// How much of a document is left, as a bar along the bottom of its card.
+class _TimeLeftBar extends StatelessWidget {
+  const new({required this.share});
 
   final double share;
-
-  /// Around a picture on the front card, rather than next to a date.
-  final bool isLarge;
-
-  final Widget? child;
 
   @override
   Widget build(BuildContext context) {
     final tokens = context.mapTokens;
-    final size = isLarge ? tokens.ringLarge : tokens.ringSmall;
     return ExcludeSemantics(
-      child: SizedBox.square(
-        dimension: size,
-        child: Stack(
-          alignment: Alignment.center,
-          children: [
-            Positioned.fill(
-              child: CircularProgressIndicator(
-                // The last days stay visible, not a dot.
-                value: share == 0 ? 0 : share.clamp(0.04, 1),
-                strokeWidth: isLarge
-                    ? tokens.ringStrokeLarge
-                    : tokens.ringStroke,
-                backgroundColor: context.colorScheme.onSurface.withValues(
-                  alpha: tokens.ringTrackOpacity,
-                ),
-                color: _ringColor(context, share),
-              ),
-            ),
-            ?child,
-          ],
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(tokens.timeLeftBar / 2),
+        child: LinearProgressIndicator(
+          // The last days stay visible, not a dot.
+          // not-a-token: a share of the bar, not a size
+          value: share.clamp(0.02, 1),
+          minHeight: tokens.timeLeftBar,
+          backgroundColor: context.colorScheme.onSurface.withValues(
+            alpha: tokens.timeLeftTrackOpacity,
+          ),
+          color: _leftColor(context, share),
         ),
       ),
     );

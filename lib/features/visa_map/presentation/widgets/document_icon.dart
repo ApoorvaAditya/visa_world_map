@@ -10,14 +10,17 @@ import 'package:visa_world_map/theme/theme_context.dart';
 /// passport.
 class DocumentIcon extends StatelessWidget {
   /// Creates the picture.
-  const new(this.document, {super.key});
+  const new(this.document, {this.size, super.key});
 
   /// Which kind of document to show.
   final TravelDocument document;
 
+  /// How wide and high it is, if smaller than it is drawn.
+  final double? size;
+
   @override
-  Widget build(BuildContext context) => ExcludeSemantics(
-    child: SizedBox.square(
+  Widget build(BuildContext context) {
+    final picture = SizedBox.square(
       dimension: 36,
       child: Center(
         child: switch (document) {
@@ -26,8 +29,17 @@ class DocumentIcon extends StatelessWidget {
           ResidencePermit() || PermanentResidence() => const _Card(),
         },
       ),
-    ),
-  );
+    );
+    return ExcludeSemantics(
+      child: switch (size) {
+        null => picture,
+        final size => SizedBox.square(
+          dimension: size,
+          child: FittedBox(child: picture),
+        ),
+      },
+    );
+  }
 }
 
 class _Cover extends StatelessWidget {

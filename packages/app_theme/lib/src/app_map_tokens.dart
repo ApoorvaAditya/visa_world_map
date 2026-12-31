@@ -37,11 +37,11 @@ final class AppMapTokens extends ThemeExtension<AppMapTokens> {
     required this.headlineCapsTracking,
     required this.roundedCard,
     required this.documentElevation,
-    required this.ringSmall,
-    required this.ringLarge,
-    required this.ringStroke,
-    required this.ringStrokeLarge,
-    required this.ringTrackOpacity,
+    required this.stackShadowBlur,
+    required this.stackShadowLift,
+    required this.timeLeftBar,
+    required this.stackShadowOpacity,
+    required this.timeLeftTrackOpacity,
     required this.factCardRadius,
     required this.tintOpacity,
     required this.fillOpacity,
@@ -100,11 +100,11 @@ final class AppMapTokens extends ThemeExtension<AppMapTokens> {
     headlineCapsTracking: 0.5,
     roundedCard: 24,
     documentElevation: 2,
-    ringSmall: 22,
-    ringLarge: 48,
-    ringStroke: 3,
-    ringStrokeLarge: 4,
-    ringTrackOpacity: 0.15,
+    stackShadowBlur: 12,
+    stackShadowLift: 4,
+    timeLeftBar: 4,
+    stackShadowOpacity: 0.12,
+    timeLeftTrackOpacity: 0.15,
     factCardRadius: 22,
     tintOpacity: 0.2,
     fillOpacity: 0.07,
@@ -224,20 +224,20 @@ final class AppMapTokens extends ThemeExtension<AppMapTokens> {
   /// How high a document card stands off the page.
   final double documentElevation;
 
-  /// The ring of time left next to a date.
-  final double ringSmall;
+  /// How soft the shadow is that a card in a stack casts on the one behind.
+  final double stackShadowBlur;
 
-  /// The ring of time left around a document's picture.
-  final double ringLarge;
+  /// How far up that shadow falls.
+  final double stackShadowLift;
 
-  /// The line of a small ring of time left.
-  final double ringStroke;
+  /// How thick the bar of time left is, at the bottom of a card.
+  final double timeLeftBar;
 
-  /// The line of a large ring of time left.
-  final double ringStrokeLarge;
+  /// How dark that shadow is.
+  final double stackShadowOpacity;
 
-  /// The ink of the part of a ring that is used up.
-  final double ringTrackOpacity;
+  /// The ink of the part of the bar of time left that is used up.
+  final double timeLeftTrackOpacity;
 
   /// The corners of a card of facts about a country.
   final double factCardRadius;
@@ -352,11 +352,11 @@ final class AppMapTokens extends ThemeExtension<AppMapTokens> {
     double? headlineCapsTracking,
     double? roundedCard,
     double? documentElevation,
-    double? ringSmall,
-    double? ringLarge,
-    double? ringStroke,
-    double? ringStrokeLarge,
-    double? ringTrackOpacity,
+    double? stackShadowBlur,
+    double? stackShadowLift,
+    double? timeLeftBar,
+    double? stackShadowOpacity,
+    double? timeLeftTrackOpacity,
     double? factCardRadius,
     double? tintOpacity,
     double? fillOpacity,
@@ -412,11 +412,11 @@ final class AppMapTokens extends ThemeExtension<AppMapTokens> {
     headlineCapsTracking: headlineCapsTracking ?? this.headlineCapsTracking,
     roundedCard: roundedCard ?? this.roundedCard,
     documentElevation: documentElevation ?? this.documentElevation,
-    ringSmall: ringSmall ?? this.ringSmall,
-    ringLarge: ringLarge ?? this.ringLarge,
-    ringStroke: ringStroke ?? this.ringStroke,
-    ringStrokeLarge: ringStrokeLarge ?? this.ringStrokeLarge,
-    ringTrackOpacity: ringTrackOpacity ?? this.ringTrackOpacity,
+    stackShadowBlur: stackShadowBlur ?? this.stackShadowBlur,
+    stackShadowLift: stackShadowLift ?? this.stackShadowLift,
+    timeLeftBar: timeLeftBar ?? this.timeLeftBar,
+    stackShadowOpacity: stackShadowOpacity ?? this.stackShadowOpacity,
+    timeLeftTrackOpacity: timeLeftTrackOpacity ?? this.timeLeftTrackOpacity,
     factCardRadius: factCardRadius ?? this.factCardRadius,
     tintOpacity: tintOpacity ?? this.tintOpacity,
     fillOpacity: fillOpacity ?? this.fillOpacity,
@@ -496,13 +496,17 @@ final class AppMapTokens extends ThemeExtension<AppMapTokens> {
       roundedCard: roundedCard + (other.roundedCard - roundedCard) * t,
       documentElevation:
           documentElevation + (other.documentElevation - documentElevation) * t,
-      ringSmall: ringSmall + (other.ringSmall - ringSmall) * t,
-      ringLarge: ringLarge + (other.ringLarge - ringLarge) * t,
-      ringStroke: ringStroke + (other.ringStroke - ringStroke) * t,
-      ringStrokeLarge:
-          ringStrokeLarge + (other.ringStrokeLarge - ringStrokeLarge) * t,
-      ringTrackOpacity:
-          ringTrackOpacity + (other.ringTrackOpacity - ringTrackOpacity) * t,
+      stackShadowBlur:
+          stackShadowBlur + (other.stackShadowBlur - stackShadowBlur) * t,
+      stackShadowLift:
+          stackShadowLift + (other.stackShadowLift - stackShadowLift) * t,
+      timeLeftBar: timeLeftBar + (other.timeLeftBar - timeLeftBar) * t,
+      stackShadowOpacity:
+          stackShadowOpacity +
+          (other.stackShadowOpacity - stackShadowOpacity) * t,
+      timeLeftTrackOpacity:
+          timeLeftTrackOpacity +
+          (other.timeLeftTrackOpacity - timeLeftTrackOpacity) * t,
       factCardRadius:
           factCardRadius + (other.factCardRadius - factCardRadius) * t,
       tintOpacity: tintOpacity + (other.tintOpacity - tintOpacity) * t,
