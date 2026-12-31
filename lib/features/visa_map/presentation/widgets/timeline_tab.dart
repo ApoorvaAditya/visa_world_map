@@ -1,7 +1,10 @@
+import 'dart:math' show max;
+
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:fpdart/fpdart.dart' hide State;
 import 'package:material_ui/material_ui.dart';
 import 'package:visa_world_map/design_system/app_icon.dart';
+import 'package:visa_world_map/design_system/drawer_route.dart';
 import 'package:visa_world_map/design_system/glass.dart';
 import 'package:visa_world_map/design_system/scroll_ink.dart';
 import 'package:visa_world_map/features/places/presentation/l10n/place_names.dart';
@@ -17,113 +20,204 @@ import 'package:visa_world_map/theme/theme_context.dart';
 
 /// What has changed and what will, along a line. It opens at today: the past
 /// is above, the future below. Each day opens a page with its map.
+///
+/// Where there is room, the [TimelineScrubber] stays above the line, which
+/// follows it: the last change up to its day comes to the top.
 class TimelineTab extends HookWidget {
   /// Creates the tab.
   const new({required this.view, super.key});
 
+  /// The height a panel needs for its title, the scrubber and the tab bar.
+  // not-a-token: when the scrubber can stay, not a size anyone sees
+  static const double _roomToPin = 390;
+
   /// What the map shows.
   final MapView view;
+
+  /// Whether the scrubber can stay above the list and leave the globe in
+  /// sight. Does not ask how high the drawer is right now, or the scrubber
+  /// would move while the drawer does.
+  static bool _pinsScrubber(BuildContext context) {
+    final screen = MediaQuery.sizeOf(context).height;
+    final panel = drawersStandAside(context)
+        ? screen
+        : screen * GlassSheet.halfFraction;
+    return panel >= _roomToPin * MediaQuery.textScalerOf(context).scale(1);
+  }
 
   @override
   Widget build(BuildContext context) {
     final scroll = useScrollController();
+    final today = useMemoized(GlobalKey.new);
+    final days = useMemoized(() => <CalendarDate, GlobalKey>{});
+    // The day at the top of the list because of the scrubber.
+    final followed = useRef<CalendarDate?>(null);
     // The filter over the globe keeps the days that change its places.
     final (:past, :upcoming) = (
       past: view.timeline.past.where(view.showsEntry).toList(),
       upcoming: view.timeline.upcoming.where(view.showsEntry).toList(),
     );
+    final duration = MediaQuery.disableAnimationsOf(context)
+        ? Duration.zero
+        : context.mapTokens.scrollToPast;
     void showPast() {
       final target = scroll.position.minScrollExtent;
-      if (MediaQuery.disableAnimationsOf(context)) {
+      if (duration == Duration.zero) {
         scroll.jumpTo(target);
       } else {
         scroll
-            .animateTo(
-              target,
-              duration: context.mapTokens.scrollToPast,
-              curve: Curves.easeOutCubic,
-            )
+            .animateTo(target, duration: duration, curve: Curves.easeOutCubic)
             .ignore();
       }
     }
 
-    const today = ValueKey('today');
-    return ScrollInk(
-      child: CustomScrollView(
-        controller: scroll,
-        // What stands before this sliver grows upwards from it.
-        center: today,
-        slivers: [
-          // Not a lazy list, which would only guess where the first day is.
-          SliverToBoxAdapter(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                for (final (index, entry) in past.indexed)
-                  _Entry(
-                    entry: entry,
-                    today: view.today,
-                    peak: view.timeline.peak,
-                    startsLine: index == 0,
-                  ),
-              ],
-            ),
+    void follow(CalendarDate day) {
+      final stops = [
+        for (final entry in past) entry.date,
+        view.today,
+        for (final entry in upcoming) entry.date,
+      ];
+      final stop = stops.lastWhere(
+        (stop) => !stop.isAfter(day),
+        orElse: () => stops.first,
+      );
+      if (stop == followed.value) return;
+      followed.value = stop;
+      final row = stop == view.today ? today : days[stop];
+      if (row?.currentContext case final row?) {
+        Scrollable.ensureVisible(
+          row,
+          duration: duration,
+          curve: Curves.easeOutCubic,
+        ).ignore();
+      }
+    }
+
+    Widget entryOf(
+      TimelineEntry entry, {
+      bool startsLine = false,
+      bool endsLine = false,
+    }) => _Entry(
+      key: days.putIfAbsent(entry.date, GlobalKey.new),
+      entry: entry,
+      today: view.today,
+      peak: view.timeline.peak,
+      startsLine: startsLine,
+      endsLine: endsLine,
+    );
+
+    final hasScrubber = view.passports.isNotEmpty;
+    final isPinned = hasScrubber && _pinsScrubber(context);
+    final scrubber = Padding(
+      padding: EdgeInsets.symmetric(
+        horizontal: context.spacing.md,
+        vertical: context.spacing.xs,
+      ),
+      child: TimelineScrubber(
+        view: view,
+        // It would scroll away from under the finger.
+        onMoved: isPinned ? follow : null,
+      ),
+    );
+    final bottom =
+        context.mapTokens.tabBarHeight + MediaQuery.paddingOf(context).bottom;
+    const center = ValueKey('today');
+    Widget list(double height) => CustomScrollView(
+      controller: scroll,
+      // What stands before this sliver grows upwards from it.
+      center: center,
+      slivers: [
+        // None of the lists is lazy: one would only guess where a day is.
+        SliverToBoxAdapter(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final (index, entry) in past.indexed)
+                entryOf(entry, startsLine: index == 0),
+            ],
           ),
-          SliverToBoxAdapter(
-            key: today,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (view.passports.isNotEmpty)
-                  Padding(
-                    padding: EdgeInsets.fromLTRB(
-                      context.spacing.md,
-                      context.spacing.xs,
-                      context.spacing.md,
-                      context.spacing.xs,
+        ),
+        SliverToBoxAdapter(
+          key: center,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (hasScrubber && !isPinned) scrubber,
+              _Today(
+                key: today,
+                date: view.today,
+                earlier: past.length,
+                onShowEarlier: showPast,
+                endsLine: upcoming.isEmpty,
+              ),
+              if (upcoming.isEmpty)
+                Padding(
+                  padding: EdgeInsets.fromLTRB(
+                    context.spacing.lg,
+                    context.spacing.sm,
+                    context.spacing.lg,
+                    0,
+                  ),
+                  child: Text(
+                    view.endedPassport.match(
+                      () => context.l10n.timelineEmpty,
+                      (_) => context.l10n.timelineNoPassport,
                     ),
-                    child: TimelineScrubber(view: view),
                   ),
-                _Today(
-                  date: view.today,
-                  earlier: past.length,
-                  onShowEarlier: showPast,
-                  endsLine: upcoming.isEmpty,
                 ),
-              ],
-            ),
+              for (final (index, entry) in upcoming.indexed)
+                if (index < upcoming.length - 1)
+                  entryOf(entry)
+                else
+                  ConstrainedBox(
+                    // Room below the last one, so that it can come to the top,
+                    // too.
+                    constraints: BoxConstraints(
+                      minHeight: isPinned ? max(0, height - bottom) : 0,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [entryOf(entry, endsLine: true)],
+                    ),
+                  ),
+              SizedBox(height: bottom),
+            ],
           ),
-          if (upcoming.isEmpty)
-            SliverPadding(
-              padding: EdgeInsets.fromLTRB(
-                context.spacing.lg,
-                context.spacing.sm,
-                context.spacing.lg,
-                0,
-              ),
-              sliver: SliverToBoxAdapter(
-                child: Text(
-                  view.endedPassport.match(
-                    () => context.l10n.timelineEmpty,
-                    (_) => context.l10n.timelineNoPassport,
-                  ),
+        ),
+      ],
+    );
+    return LayoutBuilder(
+      builder: (context, constraints) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (isPinned)
+            // Cut off while the drawer is lower than the scrubber.
+            ConstrainedBox(
+              constraints: BoxConstraints(maxHeight: constraints.maxHeight),
+              child: NotificationListener<ScrollMetricsNotification>(
+                // The drawer would take it for its list.
+                onNotification: (_) => true,
+                child: SingleChildScrollView(
+                  primary: false,
+                  physics: const NeverScrollableScrollPhysics(),
+                  child: scrubber,
                 ),
               ),
-            )
-          else
-            SliverList.builder(
-              itemCount: upcoming.length,
-              itemBuilder: (context, index) => _Entry(
-                entry: upcoming[index],
-                today: view.today,
-                peak: view.timeline.peak,
-                endsLine: index == upcoming.length - 1,
-              ),
             ),
-          SliverSafeArea(
-            top: false,
-            sliver: SliverToBoxAdapter(
-              child: SizedBox(height: context.mapTokens.tabBarHeight),
+          Expanded(
+            child: NotificationListener<ScrollStartNotification>(
+              onNotification: (notification) {
+                // A finger moves the list: the next day of the scrubber has
+                // to bring it back.
+                if (notification.dragDetails != null) followed.value = null;
+                return false;
+              },
+              child: ScrollInk(
+                child: LayoutBuilder(
+                  builder: (context, constraints) =>
+                      list(constraints.maxHeight),
+                ),
+              ),
             ),
           ),
         ],
@@ -200,6 +294,7 @@ class _Today extends StatelessWidget {
     required this.earlier,
     required this.onShowEarlier,
     required this.endsLine,
+    super.key,
   });
 
   final CalendarDate date;
@@ -285,6 +380,7 @@ class _Entry extends StatelessWidget {
     required this.peak,
     this.startsLine = false,
     this.endsLine = false,
+    super.key,
   });
 
   final TimelineEntry entry;

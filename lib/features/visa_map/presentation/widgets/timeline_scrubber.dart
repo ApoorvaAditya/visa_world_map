@@ -18,7 +18,7 @@ import 'package:visa_world_map/theme/theme_context.dart';
 /// places of the day under it; when it is let go, the globe shows that day.
 class TimelineScrubber extends HookWidget {
   /// Creates the slider.
-  const new({required this.view, super.key});
+  const new({required this.view, this.onMoved, super.key});
 
   /// The furthest it goes from today, either way.
   static const int maxDays = 3 * 365;
@@ -28,6 +28,9 @@ class TimelineScrubber extends HookWidget {
 
   /// What the map shows.
   final MapView view;
+
+  /// Called with every day it comes to, also while a finger is on it.
+  final ValueChanged<CalendarDate>? onMoved;
 
   @override
   Widget build(BuildContext context) {
@@ -55,8 +58,13 @@ class TimelineScrubber extends HookWidget {
         .where((answer) => AccessStatus.shown.contains(answer.status.group))
         .length;
     final difference = reachable - view.reachable;
-    void show(CalendarDate day) {
+    void move(CalendarDate day) {
       date.value = day;
+      onMoved?.call(day);
+    }
+
+    void show(CalendarDate day) {
+      move(day);
       overlay?.preview.value = day == today ? const None() : Some(day);
     }
 
@@ -80,6 +88,8 @@ class TimelineScrubber extends HookWidget {
     final caption = context.textTheme.labelMedium?.copyWith(
       color: scheme.onSurfaceVariant,
     );
+    Widget yearOf(CalendarDate day) =>
+        ExcludeSemantics(child: Text(years.format(day.local), style: caption));
     final tokens = context.mapTokens;
     return Material(
       color: scheme.surfaceContainerHigh,
@@ -87,18 +97,19 @@ class TimelineScrubber extends HookWidget {
         borderRadius: BorderRadius.circular(tokens.roundedCard),
       ),
       child: Padding(
+        // Low, so that the list below it stays in sight.
         padding: EdgeInsets.fromLTRB(
           context.spacing.md,
-          context.spacing.md,
-          context.spacing.md,
           context.spacing.sm,
+          context.spacing.md,
+          context.spacing.xs,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: context.spacing.sm,
           children: [
             ConstrainedBox(
-              constraints: BoxConstraints(minHeight: context.sizes.control),
+              constraints: BoxConstraints(minHeight: tokens.compactControl),
               child: Row(
                 spacing: context.spacing.sm,
                 children: [
@@ -172,110 +183,111 @@ class TimelineScrubber extends HookWidget {
               ],
             ),
             AccessBar(view: view, access: later),
-            KeepsDrags(
-              child: LayoutBuilder(
-                builder: (context, constraints) {
-                  final inset = context.spacing.smPlus;
-                  final track = constraints.maxWidth - inset * 2;
-                  return SizedBox(
-                    height: tokens.scrubberHeight,
-                    child: Stack(
-                      children: [
-                        // The days on which something changes.
-                        for (final event in events)
-                          if (!event.isBefore(start) && !event.isAfter(end))
-                            PositionedDirectional(
-                              start:
-                                  inset +
-                                  track * fractionOf(event) -
-                                  tokens.eventDot / 2,
-                              top: 36,
-                              child: ExcludeSemantics(
-                                child: DecoratedBox(
-                                  decoration: ShapeDecoration(
-                                    shape: const CircleBorder(),
-                                    color: event.isAfter(today)
-                                        ? scheme.primary
-                                        : scheme.outline,
+            Row(
+              children: [
+                yearOf(start),
+                Expanded(
+                  child: KeepsDrags(
+                    child: LayoutBuilder(
+                      builder: (context, constraints) {
+                        final inset = context.spacing.smPlus;
+                        final track = constraints.maxWidth - inset * 2;
+                        return SizedBox(
+                          height: tokens.scrubberHeight,
+                          child: Stack(
+                            children: [
+                              // The days on which something changes.
+                              for (final event in events)
+                                if (!event.isBefore(start) &&
+                                    !event.isAfter(end))
+                                  PositionedDirectional(
+                                    start:
+                                        inset +
+                                        track * fractionOf(event) -
+                                        tokens.eventDot / 2,
+                                    top: 36,
+                                    child: ExcludeSemantics(
+                                      child: DecoratedBox(
+                                        decoration: ShapeDecoration(
+                                          shape: const CircleBorder(),
+                                          color: event.isAfter(today)
+                                              ? scheme.primary
+                                              : scheme.outline,
+                                        ),
+                                        child: SizedBox.square(
+                                          dimension: tokens.eventDot,
+                                        ),
+                                      ),
+                                    ),
                                   ),
-                                  child: SizedBox.square(
-                                    dimension: tokens.eventDot,
+                              PositionedDirectional(
+                                start:
+                                    inset +
+                                    track * fractionOf(today) -
+                                    tokens.boldStroke / 2,
+                                top: 32,
+                                child: ExcludeSemantics(
+                                  child: ColoredBox(
+                                    color: scheme.onSurfaceVariant,
+                                    child: SizedBox(
+                                      width: tokens.boldStroke,
+                                      height: tokens.todayMark,
+                                    ),
                                   ),
                                 ),
                               ),
-                            ),
-                        PositionedDirectional(
-                          start:
-                              inset +
-                              track * fractionOf(today) -
-                              tokens.boldStroke / 2,
-                          top: 32,
-                          child: ExcludeSemantics(
-                            child: ColoredBox(
-                              color: scheme.onSurfaceVariant,
-                              child: SizedBox(
-                                width: tokens.boldStroke,
-                                height: tokens.todayMark,
+                              Positioned.fill(
+                                // A screen reader steps from one day on which
+                                // something changes to the next; the slider's
+                                // own steps are a tenth of its length.
+                                child: Semantics(
+                                  container: true,
+                                  slider: true,
+                                  label: l10n.scrubberLabel,
+                                  value: date.value.label(l10n),
+                                  increasedValue: stepAfter(date.value)
+                                      .label(l10n),
+                                  decreasedValue: stepBefore(date.value)
+                                      .label(l10n),
+                                  onIncrease: () => show(stepAfter(date.value)),
+                                  onDecrease: () =>
+                                      show(stepBefore(date.value)),
+                                  child: ExcludeSemantics(
+                                    child: SliderTheme(
+                                      data: SliderTheme.of(context).copyWith(
+                                        trackHeight: 4,
+                                        activeTrackColor: scheme.outlineVariant,
+                                        inactiveTrackColor:
+                                            scheme.outlineVariant,
+                                        thumbColor: scheme.onSurface,
+                                      ),
+                                      child: Slider(
+                                        value: start
+                                            .daysUntil(date.value)
+                                            .clamp(0, length)
+                                            .toDouble(),
+                                        max: length.toDouble(),
+                                        padding: EdgeInsets.symmetric(
+                                          horizontal: inset,
+                                        ),
+                                        onChanged: (value) =>
+                                            move(start.addDays(value.round())),
+                                        onChangeEnd: (value) =>
+                                            show(start.addDays(value.round())),
+                                      ),
+                                    ),
+                                  ),
+                                ),
                               ),
-                            ),
+                            ],
                           ),
-                        ),
-                        Positioned.fill(
-                          // A screen reader steps from one day on which
-                          // something changes to the next; the slider's own
-                          // steps are a tenth of its length.
-                          child: Semantics(
-                            container: true,
-                            slider: true,
-                            label: l10n.scrubberLabel,
-                            value: date.value.label(l10n),
-                            increasedValue: stepAfter(date.value).label(l10n),
-                            decreasedValue: stepBefore(date.value).label(l10n),
-                            onIncrease: () => show(stepAfter(date.value)),
-                            onDecrease: () => show(stepBefore(date.value)),
-                            child: ExcludeSemantics(
-                              child: SliderTheme(
-                                data: SliderTheme.of(context).copyWith(
-                                  trackHeight: 4,
-                                  activeTrackColor: scheme.outlineVariant,
-                                  inactiveTrackColor: scheme.outlineVariant,
-                                  thumbColor: scheme.onSurface,
-                                ),
-                                child: Slider(
-                                  value: start
-                                      .daysUntil(date.value)
-                                      .clamp(0, length)
-                                      .toDouble(),
-                                  max: length.toDouble(),
-                                  padding: EdgeInsets.symmetric(
-                                    horizontal: inset,
-                                  ),
-                                  onChanged: (value) =>
-                                      date.value = start.addDays(value.round()),
-                                  onChangeEnd: (value) =>
-                                      show(start.addDays(value.round())),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
+                        );
+                      },
                     ),
-                  );
-                },
-              ),
-            ),
-            ExcludeSemantics(
-              child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: context.spacing.xs),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(years.format(start.local), style: caption),
-                    Text(years.format(end.local), style: caption),
-                  ],
+                  ),
                 ),
-              ),
+                yearOf(end),
+              ],
             ),
           ],
         ),

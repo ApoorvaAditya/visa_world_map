@@ -33,9 +33,17 @@ void main() {
     WidgetTester tester,
     List<TravelDocument> documents, {
     String tab = 'Timeline',
+    Size size = const Size(390, 1600),
+    double textScale = 1,
+    bool reduceMotion = false,
   }) async {
     final app = MapApp(right(data), documents: documents);
-    await app.pump(tester, size: const Size(390, 1600));
+    await app.pump(
+      tester,
+      size: size,
+      textScale: textScale,
+      reduceMotion: reduceMotion,
+    );
     await tester.openSection(tab);
     return app;
   }
@@ -182,4 +190,152 @@ void main() {
     );
     expect(filter.opacity, 0);
   });
+
+  group('the list', () {
+    // Changes on many days, before and after today.
+    final documents = [
+      passportOf('IND', issued: '2020-01-01', expiry: '2035-01-01'),
+      visaOf('USA', issued: '2025-02-01', expiry: '2027-05-14'),
+      visaOf('GBR', issued: '2025-09-01', expiry: '2027-10-14'),
+      visaOf('CAN', issued: '2026-04-01', expiry: '2028-03-14'),
+      visaOf('AUS', issued: '2026-08-01', expiry: '2028-09-14'),
+      visaOf('JPN', issued: '2026-11-01', expiry: '2029-02-14'),
+    ];
+    Finder row(String day) => find.descendant(
+      of: find.byType(CustomScrollView),
+      matching: find.text(day),
+    );
+    double listTop(WidgetTester tester) =>
+        tester.getTopLeft(find.byType(CustomScrollView)).dy;
+
+    /// Whether the row of [day] is the first of the list.
+    void expectOnTop(WidgetTester tester, String day) => expect(
+      tester.getTopLeft(row(day)).dy - listTop(tester),
+      inInclusiveRange(0, 24),
+      reason: day,
+    );
+
+    /// Where a finger has to be on the slider for a day that is [days] after
+    /// the one it is on.
+    Offset at(WidgetTester tester, int days) {
+      final slider = tester.widget<Slider>(find.byType(Slider));
+      final box = tester.getRect(find.byType(Slider));
+      final now = placeOnSlider(slider);
+      return Offset(
+        box.left + 12 + (box.width - 24) * (now + days / slider.max),
+        box.center.dy,
+      );
+    }
+
+    for (final reduceMotion in [false, true]) {
+      testWidgets('follows the finger to the change before its day '
+          '(reduced motion: $reduceMotion)', (tester) async {
+        await open(
+          tester,
+          documents,
+          size: const Size(390, 844),
+          reduceMotion: reduceMotion,
+        );
+        final today = at(tester, 0);
+        // Two weeks after a change, and long before the next.
+        final later = at(tester, 300);
+        final earlier = at(tester, -230);
+        final gesture = await tester.startGesture(today);
+        await gesture.moveTo(later);
+        await tester.pumpAndSettle();
+        // The finger is still down.
+        expectOnTop(tester, 'Oct 15, 2027');
+        await gesture.moveTo(earlier);
+        await tester.pumpAndSettle();
+        expectOnTop(tester, 'Apr 1, 2026');
+        await gesture.up();
+        await tester.pumpAndSettle();
+        expectOnTop(tester, 'Apr 1, 2026');
+
+        await tester.tap(find.byTooltip('Back to today'));
+        await tester.pumpAndSettle();
+        expectOnTop(tester, 'Today, Jan 2, 2027');
+      });
+    }
+
+    testWidgets('brings the first and the last change to the top', (
+      tester,
+    ) async {
+      await open(tester, documents, size: const Size(390, 844));
+      final slider = tester.getRect(find.byType(Slider));
+      final gesture = await tester.startGesture(slider.center);
+      await gesture.moveTo(slider.centerRight);
+      await tester.pumpAndSettle();
+      expectOnTop(tester, 'Feb 15, 2029');
+      await gesture.moveTo(slider.centerLeft);
+      await gesture.up();
+      await tester.pumpAndSettle();
+      // The slider starts three years back, after the passport was issued.
+      expectOnTop(tester, 'Jan 1, 2020');
+    });
+
+    testWidgets('comes back after a finger has moved it', (tester) async {
+      await open(tester, documents);
+      final gesture = await tester.startGesture(at(tester, 0));
+      await gesture.moveTo(at(tester, 300));
+      await gesture.up();
+      await tester.pumpAndSettle();
+      expectOnTop(tester, 'Oct 15, 2027');
+      // Next to the scrubber, which stays.
+      final before = tester.getTopLeft(find.byType(TimelineScrubber));
+      await tester.drag(find.byType(CustomScrollView), const Offset(0, 200));
+      await tester.pumpAndSettle();
+      expect(tester.getTopLeft(find.byType(TimelineScrubber)), before);
+
+      // A day further, with the same change before it.
+      await tester.tapAt(at(tester, 10));
+      await tester.pumpAndSettle();
+      expectOnTop(tester, 'Oct 15, 2027');
+    });
+
+    testWidgets('stays at its first change on the days before it', (
+      tester,
+    ) async {
+      await open(tester, [
+        passportOf('IND', issued: '2026-08-01', expiry: '2035-01-01'),
+      ], size: const Size(390, 844));
+      final slider = tester.getRect(find.byType(Slider));
+      final gesture = await tester.startGesture(slider.center);
+      // The slider starts a year back, before the passport was issued.
+      await gesture.moveTo(slider.centerLeft);
+      await gesture.up();
+      await tester.pumpAndSettle();
+      expectOnTop(tester, 'Aug 1, 2026');
+    });
+
+    for (final (name, size, scale) in [
+      ('a small phone', const Size(320, 568), 1.0),
+      ('large text', const Size(390, 844), 2.0),
+    ]) {
+      testWidgets('has the scrubber in it on $name', (tester) async {
+        await open(tester, documents, size: size, textScale: scale);
+        expect(
+          find.descendant(
+            of: find.byType(CustomScrollView),
+            matching: find.byType(TimelineScrubber),
+          ),
+          findsOneWidget,
+        );
+        expect(tester.takeException(), isNull);
+      });
+    }
+
+    testWidgets('leaves no room for the scrubber in a low drawer', (
+      tester,
+    ) async {
+      await open(tester, documents, size: const Size(390, 844));
+      await tester.dragFrom(const Offset(195, 430), const Offset(0, 300));
+      await tester.pumpAndSettle();
+      expect(listTop(tester), greaterThan(700));
+      expect(tester.takeException(), isNull);
+    });
+  });
 }
+
+/// How far along [slider] its value is, from 0 to 1.
+double placeOnSlider(Slider slider) => slider.value / slider.max;

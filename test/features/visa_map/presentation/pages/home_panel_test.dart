@@ -503,7 +503,8 @@ void main() {
       await tester.tap(find.textContaining('earlier events'));
       await tester.pumpAndSettle();
       expect(first.hitTestable(), findsOneWidget);
-      final top = tester.getTopLeft(find.byType(TimelineTab)).dy;
+      // The list begins below the scrubber.
+      final top = tester.getTopLeft(find.byType(CustomScrollView)).dy;
       expect(tester.getTopLeft(first).dy - top, lessThan(40));
     });
 
