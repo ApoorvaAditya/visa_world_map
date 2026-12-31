@@ -186,11 +186,12 @@ class _Flips {
     final next = _Flips._(
       path: [
         if (isFalling) shown,
-        start,
         if (start.text != figure.text) ...[
+          start,
           if (!isDirect) ..._before(figure, after: start),
-          figure,
         ],
+        // Also when it falls already: it may have been on its way past.
+        figure,
       ],
       begin: Duration.zero,
       flip: flip,

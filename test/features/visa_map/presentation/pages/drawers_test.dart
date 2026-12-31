@@ -141,6 +141,33 @@ void main() {
     expect(lists(), before);
   });
 
+  testWidgets('a page pulled down shows the drawer behind it', (tester) async {
+    final app = await open(tester);
+    await drag(tester, HomePanel, -300);
+    final full = topOf(tester, HomePanel);
+    expect(full, lessThan(200));
+    await push(tester, app, '/search');
+    double lists() =>
+        tester.getTopLeft(find.byType(HomePanel, skipOffstage: false)).dy;
+    expect(lists(), greaterThanOrEqualTo(screen));
+    final gesture = await tester.startGesture(
+      Offset(195, topOf(tester, SearchPage) + 8),
+    );
+    for (var step = 0; step < 10; step++) {
+      await gesture.moveBy(const Offset(0, 30));
+      await tester.pump();
+    }
+    // Still held: it gives way a little, and the lists are there behind it.
+    expect(topOf(tester, SearchPage), greaterThan(full + 10));
+    expect(lists(), closeTo(full, 20));
+    await gesture.up();
+    await tester.pumpAndSettle();
+    expect(lists(), greaterThanOrEqualTo(screen));
+    app.router.pop();
+    await tester.pumpAndSettle();
+    expect(lists(), closeTo(full, 1));
+  });
+
   testWidgets('a drawer opens as high as the one below, but not low', (
     tester,
   ) async {

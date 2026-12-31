@@ -137,6 +137,32 @@ void main() {
     expect(vibrations, hasLength(1));
   });
 
+  testWidgets('a zero that comes past stays dim where it fills up', (
+    tester,
+  ) async {
+    // Whenever the second change comes, also while a zero is falling.
+    for (var wait = 0; wait <= 600; wait += 20) {
+      await tester.pumpWidget(const SizedBox.shrink());
+      await show(tester, '035', padding: 1);
+      await show(tester, '128');
+      await tester.pump(Duration(milliseconds: wait));
+      await show(tester, '035', padding: 1);
+      await tester.pumpAndSettle();
+      expect(figures(tester), ['0', '3', '5']);
+      final scheme = Theme.of(tester.element(find.byType(FlapNumber)))
+          .colorScheme;
+      expect(
+        [
+          for (final figure in ['0', '3', '5'])
+            tester.widget<Text>(find.text(figure)).style?.color ==
+                scheme.onSurfaceVariant,
+        ],
+        [true, false, false],
+        reason: 'after $wait ms',
+      );
+    }
+  });
+
   testWidgets('grows and shrinks by a tile', (tester) async {
     await show(tester, '99');
     await show(tester, '100');

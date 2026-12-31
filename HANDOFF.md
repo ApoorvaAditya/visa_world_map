@@ -157,6 +157,31 @@ or cherry-picked, so git does not show them as merged) and can be deleted.
   `TweenAnimationBuilder`, so a part that comes or goes grows or shrinks. At
   rest it looks as before.
 
+## Round 3 (Dec 31)
+
+Done, from Apoorva's list after trying the app on the iPhone:
+
+- **Lag:** measured in a profile build on an iPhone 15 Pro Max (120 Hz). Three
+  causes, none of them Dart: a drawer behind a page was still painted
+  (`DrawerRoute._isHidden`), iOS cut native controls on the sheet to its round
+  corners with a mask that it draws anew every frame (`FloatsOverSheet` keeps
+  the bottom bar off the sheet), and the shadows of the document stack (gone).
+  The date wheels were never slow by themselves. Very fast scrubbing on the
+  timeline still drops about 1 frame in 20.
+- **Bottom bar:** iOS 26 sizes the glass by its titles and has no setting for
+  the width. `GlassTabs._spaceFor` puts no-break spaces around the titles until
+  the glass fills the room, and stops before iOS would cut them off. Checked on
+  iOS 26.5 and 27.2; look again after a new iOS.
+- **Timeline:** `_useKeptPlace` keeps the rows in sight where they are when the
+  filter changes. `MapOverlay.counted` is what the filter counts while a finger
+  scrubs; the globe waits for `preview`.
+- **Departures board:** `_Flips` holds what each tile flips through. A new
+  number goes on from the flap that is falling.
+
+To measure on a phone, build a `--profile` app and install it with
+`devicectl device install app`. Never use `flutter test` or `flutter drive`
+there: they uninstall the app afterwards, with the documents in it.
+
 ## Known issues and open questions
 
 - **Seen only in the simulator** (iPhone 17, iOS 26.5, debug build): the

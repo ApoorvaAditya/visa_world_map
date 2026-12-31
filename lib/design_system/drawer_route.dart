@@ -117,15 +117,17 @@ class DrawerRoute<T> extends PageRoute<T> {
   /// How far a [DrawerKind.page] has come up right over this one.
   final ProxyAnimation _under = ProxyAnimation();
 
-  /// How high the drawer rests, in pixels. 0 until it says.
+  /// How high the drawer reaches, in pixels. 0 until it says.
   final ProxyAnimation _reach = ProxyAnimation();
 
   /// The [_reach] of the [DrawerKind.page] right over this one.
   final ProxyAnimation _reachOver = ProxyAnimation();
 
-  /// Tells how high the drawer rests: [pixels] from the bottom of the window.
+  /// Tells how high the drawer reaches: [pixels] from the bottom of the window.
   /// One that lies all behind a page then gets out of the way.
-  void restsAt(double pixels) => _reach.parent = AlwaysStoppedAnimation(pixels);
+  void reaches(double pixels) {
+    if (_reach.value != pixels) _reach.parent = AlwaysStoppedAnimation(pixels);
+  }
 
   /// Whether a page hides all of this drawer. Painting it costs as much as if
   /// it were in sight, and each native control in it splits what is painted

@@ -243,6 +243,10 @@ class GlassSheet extends HookWidget {
   // not-a-token: when two stops count as one, not something anyone sees
   static const double _sameHeight = 48;
 
+  /// A sheet this close to where it rests has not been moved.
+  // not-a-token: a tolerance, not something anyone sees
+  static const double _still = 1;
+
   /// What it is for.
   final DrawerKind kind;
 
@@ -331,14 +335,26 @@ class GlassSheet extends HookWidget {
       SheetHeight.full => full,
     };
     useEffect(() {
+      Listenable? moves;
+      void tell() {
+        if (ModalRoute.of(context) case final DrawerRoute<dynamic> route) {
+          // Pulled down, a page gives way a little and shows what is behind.
+          final now = controller.value * screen;
+          route.reaches(
+            kind == DrawerKind.page && now < rests - _still ? now : rests,
+          );
+        }
+      }
+
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!context.mounted) return;
-        if (ModalRoute.of(context) case final DrawerRoute<dynamic> route) {
-          route.restsAt(rests);
+        if (kind == DrawerKind.page) {
+          moves = controller.progressListenable?..addListener(tell);
         }
+        tell();
       });
-      return null;
-    }, [rests]);
+      return () => moves?.removeListener(tell);
+    }, [rests, screen]);
     final wasCovered = useRef(false);
     useEffect(() {
       if (!isOnTop) {
