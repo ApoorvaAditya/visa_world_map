@@ -79,7 +79,8 @@ void main() {
       verify(
         () => storage.write(
           SettingsLocalDataSourceImpl.key,
-          '{"languageCode":null,"palette":null,"haptics":null}',
+          '{"languageCode":null,"palette":null,"haptics":null,'
+          '"reminders":null}',
         ),
       ).called(1);
     });

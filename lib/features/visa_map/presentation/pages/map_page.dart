@@ -24,6 +24,7 @@ import 'package:visa_world_map/features/visa_map/presentation/l10n/visa_map_pres
 import 'package:visa_world_map/features/visa_map/presentation/pages/map_overlay.dart';
 import 'package:visa_world_map/features/visa_map/presentation/pages/map_scene.dart';
 import 'package:visa_world_map/features/visa_map/presentation/routes/map_route.dart';
+import 'package:visa_world_map/features/visa_map/presentation/widgets/demo_pill.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/map_banner.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/status_filter.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/world_map.dart';
@@ -254,6 +255,9 @@ class _MapWithControls extends HookWidget {
   Widget build(BuildContext context) {
     final isAside = drawersStandAside(context);
     final size = MediaQuery.sizeOf(context);
+    final isDemo = context.select<TravelDocumentsBloc, bool>(
+      (bloc) => bloc.state.documentsMode.isDemo,
+    );
     final palette = context.mapColors;
     final lit = useMemoized(() {
       final access = switch (scene) {
@@ -387,12 +391,25 @@ class _MapWithControls extends HookWidget {
           child: SafeArea(
             minimum: EdgeInsets.only(top: context.spacing.md),
             child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               spacing: context.spacing.sm,
               children: [
                 Expanded(
-                  child: banner == null
-                      ? const SizedBox.shrink()
-                      : MapBanner(banner),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: context.spacing.sm,
+                    children: [
+                      // On top, where a full drawer leaves it in sight.
+                      if (isDemo)
+                        DemoPill(
+                          onEnd: () => context.read<TravelDocumentsBloc>().add(
+                            const TravelDocumentsEvent.demoEnded(),
+                          ),
+                        ),
+                      if (banner != null) MapBanner(banner),
+                    ],
+                  ),
                 ),
                 GlassIconButton(
                   icon: AppIcons.settings,

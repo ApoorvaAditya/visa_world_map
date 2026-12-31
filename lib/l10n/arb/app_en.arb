@@ -472,6 +472,79 @@
   "@filterClear": {
     "description": "Button before the filters that turns them all off."
   },
+  "settingsErrorNoNotifications": "Visado may not send notifications. Allow them in the settings of your device.",
+  "@settingsErrorNoNotifications": {
+    "description": "Shown when the user turns reminders on but notifications are not allowed."
+  },
+  "settingsErrorRemindersNotStopped": "Reminders could not be turned off. Try again.",
+  "@settingsErrorRemindersNotStopped": {
+    "description": "Shown when turning reminders off failed."
+  },
+  "settingsReminders": "Reminders",
+  "@settingsReminders": {
+    "description": "Name of the setting for reminders."
+  },
+  "settingsRemindersHint": "A notification before a document ends, and before countries get harder to enter.",
+  "@settingsRemindersHint": {
+    "description": "Explains the setting for reminders."
+  },
+  "reminderEndsTitle": "Your {document} ends soon",
+  "@reminderEndsTitle": {
+    "description": "Title of a notification. The document is a phrase such as \"India passport\".",
+    "placeholders": {
+      "document": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderEndsSixMonths": "It is valid until {date}, in six months. Many countries want that much left when you arrive.",
+  "@reminderEndsSixMonths": {
+    "description": "Text of a notification about a passport.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderEndsOneMonth": "It is valid until {date}, in one month. Renew it before you travel.",
+  "@reminderEndsOneMonth": {
+    "description": "Text of a notification about a document.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderEndsOneWeek": "It is valid until {date}, in one week.",
+  "@reminderEndsOneWeek": {
+    "description": "Text of a notification about a document.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderHarderTitle": "{count, plural, one{1 place gets harder to enter next week} other{{count} places get harder to enter next week}}",
+  "@reminderHarderTitle": {
+    "description": "Title of a notification.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reminderHarderBody": "From {date}: {reason}",
+  "@reminderHarderBody": {
+    "description": "Text of a notification. The reason is a whole sentence.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
   "scrubberLabel": "Day on the map",
   "@scrubberLabel": {
     "description": "Screen reader label of the slider that picks the day the map shows."
@@ -1867,5 +1940,25 @@
   "favoritesErrorCorruptedData": "Your saved favorites couldn't be read.",
   "@favoritesErrorCorruptedData": {
     "description": "Shown when stored favorites are invalid."
+  },
+  "demoMode": "Demo mode",
+  "@demoMode": {
+    "description": "Row in More that switches the demo mode on and off."
+  },
+  "demoModeSubtitle": "Try other documents. Yours stay as they are.",
+  "@demoModeSubtitle": {
+    "description": "Under the demo mode row: what the mode is for."
+  },
+  "demoCopyDocuments": "Copy my documents",
+  "@demoCopyDocuments": {
+    "description": "Row in More, while the demo is on, that adds the user's own documents to it."
+  },
+  "demoLabel": "Demo",
+  "@demoLabel": {
+    "description": "On the map while the demo mode is on."
+  },
+  "demoEnd": "End demo",
+  "@demoEnd": {
+    "description": "Tooltip and screen reader label of the pill on the map that ends the demo."
   }
 }

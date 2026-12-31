@@ -1,3 +1,5 @@
+import 'package:app_core/app_core.dart';
+import 'package:app_core/testing.dart';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:fast_immutable_collections/fast_immutable_collections.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -6,16 +8,21 @@ import 'package:mocktail/mocktail.dart';
 import 'package:visa_world_map/features/travel_documents/application/delete_travel_document.dart';
 import 'package:visa_world_map/features/travel_documents/application/get_travel_documents.dart';
 import 'package:visa_world_map/features/travel_documents/application/save_travel_document.dart';
+import 'package:visa_world_map/features/travel_documents/data/datasources/travel_documents_local_data_source_impl.dart';
+import 'package:visa_world_map/features/travel_documents/data/repositories/demo_travel_documents_repository.dart';
+import 'package:visa_world_map/features/travel_documents/data/repositories/travel_documents_repository_impl.dart';
 import 'package:visa_world_map/features/travel_documents/domain/entities/travel_document.dart';
 import 'package:visa_world_map/features/travel_documents/domain/failures/travel_documents_failure.dart';
-import 'package:visa_world_map/features/travel_documents/domain/repositories/i_travel_documents_repository.dart';
+import 'package:visa_world_map/features/travel_documents/domain/repositories/i_demo_travel_documents_repository.dart';
 import 'package:visa_world_map/features/travel_documents/presentation/bloc/travel_documents_bloc.dart';
 
 import '../../../../helpers/fixtures.dart';
 
-class _MockRepository extends Mock implements ITravelDocumentsRepository;
+class _MockRepository extends Mock implements IDemoTravelDocumentsRepository;
 
 // The use cases are thin, so the bloc is tested together with them.
+class _MockLogger extends Mock implements AppLogger;
+
 void main() {
   late _MockRepository repository;
   final passport = passportOf('IND');
@@ -25,6 +32,8 @@ void main() {
 
   setUp(() {
     repository = _MockRepository();
+    when(() => repository.mode).thenReturn(DocumentsMode.stored);
+    when(() => repository.endDemo()).thenReturn(unit);
     when(() => repository.getAll())
         .thenAnswer((_) async => right([passport, visa]));
     when(() => repository.saveAll(any())).thenAnswer((_) async => right(unit));
@@ -35,6 +44,7 @@ void main() {
     GetTravelDocuments(repository),
     SaveTravelDocument(repository),
     DeleteTravelDocument(repository),
+    repository,
   );
 
   blocTest<TravelDocumentsBloc, TravelDocumentsState>(
@@ -143,4 +153,143 @@ void main() {
     ],
     verify: (_) => verifyNever(() => repository.saveAll(any())),
   );
+
+  group('demo mode', () {
+    late FakeStorage storage;
+    late DemoTravelDocumentsRepository demo;
+
+    setUp(() async {
+      storage = FakeStorage();
+      demo = DemoTravelDocumentsRepository(
+        TravelDocumentsRepositoryImpl(
+          TravelDocumentsLocalDataSourceImpl(storage),
+          _MockLogger(),
+        ),
+      );
+      final saved = await demo.saveAll([passport, visa]);
+      expect(saved.isRight(), isTrue);
+    });
+
+    TravelDocumentsBloc demoBloc() => TravelDocumentsBloc(
+      GetTravelDocuments(demo),
+      SaveTravelDocument(demo),
+      DeleteTravelDocument(demo),
+      demo,
+    );
+
+    final real = TravelDocumentsState.ready([passport, visa].lock);
+    TravelDocumentsState inDemo(
+      List<TravelDocument> documents, {
+      DocumentsMode mode = DocumentsMode.demoCanCopy,
+    }) => TravelDocumentsState.ready(documents.lock, mode: mode);
+    final permit = permitOf('FRA');
+
+    blocTest<TravelDocumentsBloc, TravelDocumentsState>(
+      'start, edit, copy and end, one after the other',
+      build: demoBloc,
+      act: (bloc) => bloc
+        ..add(const TravelDocumentsEvent.started())
+        ..add(const TravelDocumentsEvent.demoStarted())
+        ..add(TravelDocumentsEvent.saved(permit))
+        ..add(const TravelDocumentsEvent.demoCopied())
+        ..add(const TravelDocumentsEvent.demoCopied())
+        ..add(TravelDocumentsEvent.deleted(visa.id))
+        ..add(const TravelDocumentsEvent.demoEnded())
+        ..add(const TravelDocumentsEvent.demoEnded()),
+      expect: () => [
+        real,
+        inDemo([]),
+        inDemo([permit]),
+        inDemo([passport, visa, permit], mode: DocumentsMode.demo),
+        inDemo([passport, permit], mode: DocumentsMode.demo),
+        real,
+      ],
+      verify: (_) async => expect(
+        (await demo.getAll()).getOrElse((f) => fail('$f')),
+        [passport, visa],
+      ),
+    );
+
+    blocTest<TravelDocumentsBloc, TravelDocumentsState>(
+      'what is saved after the demo ended is stored',
+      build: demoBloc,
+      act: (bloc) => bloc
+        ..add(const TravelDocumentsEvent.demoStarted())
+        ..add(const TravelDocumentsEvent.demoEnded())
+        ..add(TravelDocumentsEvent.saved(permit)),
+      expect: () => [
+        inDemo([]),
+        real,
+        TravelDocumentsState.ready([passport, visa, permit].lock),
+      ],
+    );
+
+    blocTest<TravelDocumentsBloc, TravelDocumentsState>(
+      'loading again ends a demo',
+      build: demoBloc,
+      act: (bloc) => bloc
+        ..add(const TravelDocumentsEvent.demoStarted())
+        ..add(const TravelDocumentsEvent.started()),
+      expect: () => [inDemo([]), real],
+    );
+
+    blocTest<TravelDocumentsBloc, TravelDocumentsState>(
+      'a copy that fails keeps the documents of the demo',
+      build: demoBloc,
+      act: (bloc) async {
+        bloc.add(const TravelDocumentsEvent.demoStarted());
+        await bloc.stream.first;
+        storage.readFailure = some(const StorageFailure.unavailable());
+        bloc.add(const TravelDocumentsEvent.demoCopied());
+      },
+      expect: () => [
+        inDemo([]),
+        const TravelDocumentsState.ready(
+          IListConst([]),
+          failure: Some(TravelDocumentsFailure.storage()),
+          mode: DocumentsMode.demoCanCopy,
+        ),
+      ],
+    );
+
+    blocTest<TravelDocumentsBloc, TravelDocumentsState>(
+      'ends even when the saved documents cannot be read, without showing '
+      'those of the demo',
+      build: demoBloc,
+      act: (bloc) async {
+        bloc
+          ..add(const TravelDocumentsEvent.demoStarted())
+          ..add(TravelDocumentsEvent.saved(permit));
+        await bloc.stream.take(2).last;
+        storage.readFailure = some(const StorageFailure.unavailable());
+        bloc.add(const TravelDocumentsEvent.demoEnded());
+      },
+      expect: () => [
+        inDemo([]),
+        inDemo([permit]),
+        const TravelDocumentsState.unavailable(
+          TravelDocumentsFailure.storage(),
+        ),
+      ],
+      verify: (_) => expect(demo.mode, DocumentsMode.stored),
+    );
+
+    blocTest<TravelDocumentsBloc, TravelDocumentsState>(
+      'starts when the saved documents cannot be read, and stores nothing',
+      setUp: () =>
+          storage.readFailure = some(const StorageFailure.unavailable()),
+      build: demoBloc,
+      act: (bloc) => bloc
+        ..add(const TravelDocumentsEvent.started())
+        ..add(const TravelDocumentsEvent.demoStarted())
+        ..add(TravelDocumentsEvent.saved(permit)),
+      expect: () => [
+        const TravelDocumentsState.unavailable(
+          TravelDocumentsFailure.storage(),
+        ),
+        inDemo([]),
+        inDemo([permit]),
+      ],
+    );
+  });
 }

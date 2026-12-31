@@ -16,10 +16,13 @@ val keystoreProperties = Properties().apply {
 
 android {
     namespace = "com.apoorva.visaworldmap"
-    compileSdk = flutter.compileSdkVersion
+    // flutter_local_notifications needs 37.
+    compileSdk = maxOf(37, flutter.compileSdkVersion)
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
+        // flutter_local_notifications uses java.time.
+        isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
@@ -70,6 +73,10 @@ gradle.taskGraph.whenReady {
                 "(see android/key.properties.example).",
         )
     }
+}
+
+dependencies {
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
 }
 
 kotlin {

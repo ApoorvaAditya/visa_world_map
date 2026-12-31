@@ -230,19 +230,32 @@ there: they uninstall the app afterwards, with the documents in it.
   sound, and the first ticks then came 0.2 s late (measured on an iPhone 15 Pro
   Max). `TickSound.wake` plays silence when a flip starts. iOS cannot be told to
   stop a system sound, so `AppDelegate.swift` lets at most two ticks wait: more
-  were still heard after leaving the page. **The limit has not been checked on
-  the iPhone**; the simulator does not pile them up.
+  were still heard after leaving the page. The simulator does not pile them up.
 - **Document cards:** the front card no longer says "Passport" above the
   country; the icon does, and a screen reader still hears it. On the
   cards behind, `WholeWords` makes a name smaller rather than break a word.
 - **Rules for five more passports:** Algeria, Australia, Canada, Switzerland and
   the United States. See "Choices made" in `tool/data/README.md`.
 
+## Round 6 (Dec 31)
+
+- **Plan** has its title back, next to the way back. Timeline has none: the day
+  stands there. A tap on that day opens the calendar.
+- **Transit visas** are a document type of their own, not an `EntryDocument`,
+  so by their type they open nothing. The form offers them under "Entries".
+- **Favorites:** a star on the page of a country, and the favorite ones first
+  on the Countries tab. In a store of their own (`favorites` feature), shared
+  with the demo.
+- **Demo mode** (More): other documents in memory only, see ADR 30. It starts
+  empty, can copy the saved documents, and ends with the app.
+- **Check a trip** (page of a country): see ADR 32. Nothing is saved.
+- **Reminders** (Settings, off at first): see ADR 31.
+- Apoorva on the iPhone, about round 5: the sound of the board is good now.
+
 ## Known issues and open questions
 
 - **Not checked anywhere:** an iPad, a Mac, and Reduce Motion on a device.
-- **Not checked on the iPhone:** rounds 4 and 5, above all the sound and the
-  drawers.
+- **Not checked on the iPhone:** the drawers since round 4, and round 6.
 - **Lag findings:** in the debug VM, Dart's time from a filter tap to the
   new globe colours is about 36–85 ms. The roughly 1 s delay is the Swift
   side, which paints up to 64 overlay tiles before swapping. On pages,

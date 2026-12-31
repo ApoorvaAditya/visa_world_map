@@ -337,6 +337,45 @@ class PseudoAppLocalizations extends AppLocalizationsEn {
   String get filterClear => pseudoLocalize(super.filterClear);
 
   @override
+  String get settingsErrorNoNotifications =>
+      pseudoLocalize(super.settingsErrorNoNotifications);
+
+  @override
+  String get settingsErrorRemindersNotStopped =>
+      pseudoLocalize(super.settingsErrorRemindersNotStopped);
+
+  @override
+  String get settingsReminders => pseudoLocalize(super.settingsReminders);
+
+  @override
+  String get settingsRemindersHint =>
+      pseudoLocalize(super.settingsRemindersHint);
+
+  @override
+  String reminderEndsTitle(String document) =>
+      pseudoLocalize(super.reminderEndsTitle(document));
+
+  @override
+  String reminderEndsSixMonths(String date) =>
+      pseudoLocalize(super.reminderEndsSixMonths(date));
+
+  @override
+  String reminderEndsOneMonth(String date) =>
+      pseudoLocalize(super.reminderEndsOneMonth(date));
+
+  @override
+  String reminderEndsOneWeek(String date) =>
+      pseudoLocalize(super.reminderEndsOneWeek(date));
+
+  @override
+  String reminderHarderTitle(int count) =>
+      pseudoLocalize(super.reminderHarderTitle(count));
+
+  @override
+  String reminderHarderBody(String date, String reason) =>
+      pseudoLocalize(super.reminderHarderBody(date, reason));
+
+  @override
   String get scrubberLabel => pseudoLocalize(super.scrubberLabel);
 
   @override
@@ -1055,4 +1094,19 @@ class PseudoAppLocalizations extends AppLocalizationsEn {
   @override
   String get favoritesErrorCorruptedData =>
       pseudoLocalize(super.favoritesErrorCorruptedData);
+
+  @override
+  String get demoMode => pseudoLocalize(super.demoMode);
+
+  @override
+  String get demoModeSubtitle => pseudoLocalize(super.demoModeSubtitle);
+
+  @override
+  String get demoCopyDocuments => pseudoLocalize(super.demoCopyDocuments);
+
+  @override
+  String get demoLabel => pseudoLocalize(super.demoLabel);
+
+  @override
+  String get demoEnd => pseudoLocalize(super.demoEnd);
 }

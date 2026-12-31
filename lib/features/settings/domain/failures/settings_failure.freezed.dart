@@ -56,12 +56,14 @@ extension SettingsFailurePatterns on SettingsFailure {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( SettingsStorageFailure value)?  storage,TResult Function( SettingsCorruptedDataFailure value)?  corruptedData,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( SettingsStorageFailure value)?  storage,TResult Function( SettingsCorruptedDataFailure value)?  corruptedData,TResult Function( SettingsNoNotificationsFailure value)?  noNotifications,TResult Function( SettingsRemindersNotStoppedFailure value)?  remindersNotStopped,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case SettingsStorageFailure() when storage != null:
 return storage(_that);case SettingsCorruptedDataFailure() when corruptedData != null:
-return corruptedData(_that);case _:
+return corruptedData(_that);case SettingsNoNotificationsFailure() when noNotifications != null:
+return noNotifications(_that);case SettingsRemindersNotStoppedFailure() when remindersNotStopped != null:
+return remindersNotStopped(_that);case _:
   return orElse();
 
 }
@@ -79,12 +81,14 @@ return corruptedData(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( SettingsStorageFailure value)  storage,required TResult Function( SettingsCorruptedDataFailure value)  corruptedData,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( SettingsStorageFailure value)  storage,required TResult Function( SettingsCorruptedDataFailure value)  corruptedData,required TResult Function( SettingsNoNotificationsFailure value)  noNotifications,required TResult Function( SettingsRemindersNotStoppedFailure value)  remindersNotStopped,}){
 final _that = this;
 switch (_that) {
 case SettingsStorageFailure():
 return storage(_that);case SettingsCorruptedDataFailure():
-return corruptedData(_that);}
+return corruptedData(_that);case SettingsNoNotificationsFailure():
+return noNotifications(_that);case SettingsRemindersNotStoppedFailure():
+return remindersNotStopped(_that);}
 }
 /// A variant of `map` that fallback to returning `null`.
 ///
@@ -98,12 +102,14 @@ return corruptedData(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( SettingsStorageFailure value)?  storage,TResult? Function( SettingsCorruptedDataFailure value)?  corruptedData,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( SettingsStorageFailure value)?  storage,TResult? Function( SettingsCorruptedDataFailure value)?  corruptedData,TResult? Function( SettingsNoNotificationsFailure value)?  noNotifications,TResult? Function( SettingsRemindersNotStoppedFailure value)?  remindersNotStopped,}){
 final _that = this;
 switch (_that) {
 case SettingsStorageFailure() when storage != null:
 return storage(_that);case SettingsCorruptedDataFailure() when corruptedData != null:
-return corruptedData(_that);case _:
+return corruptedData(_that);case SettingsNoNotificationsFailure() when noNotifications != null:
+return noNotifications(_that);case SettingsRemindersNotStoppedFailure() when remindersNotStopped != null:
+return remindersNotStopped(_that);case _:
   return null;
 
 }
@@ -120,11 +126,13 @@ return corruptedData(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  storage,TResult Function()?  corruptedData,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  storage,TResult Function()?  corruptedData,TResult Function()?  noNotifications,TResult Function()?  remindersNotStopped,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case SettingsStorageFailure() when storage != null:
 return storage();case SettingsCorruptedDataFailure() when corruptedData != null:
-return corruptedData();case _:
+return corruptedData();case SettingsNoNotificationsFailure() when noNotifications != null:
+return noNotifications();case SettingsRemindersNotStoppedFailure() when remindersNotStopped != null:
+return remindersNotStopped();case _:
   return orElse();
 
 }
@@ -142,11 +150,13 @@ return corruptedData();case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  storage,required TResult Function()  corruptedData,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  storage,required TResult Function()  corruptedData,required TResult Function()  noNotifications,required TResult Function()  remindersNotStopped,}) {final _that = this;
 switch (_that) {
 case SettingsStorageFailure():
 return storage();case SettingsCorruptedDataFailure():
-return corruptedData();}
+return corruptedData();case SettingsNoNotificationsFailure():
+return noNotifications();case SettingsRemindersNotStoppedFailure():
+return remindersNotStopped();}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -160,11 +170,13 @@ return corruptedData();}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  storage,TResult? Function()?  corruptedData,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  storage,TResult? Function()?  corruptedData,TResult? Function()?  noNotifications,TResult? Function()?  remindersNotStopped,}) {final _that = this;
 switch (_that) {
 case SettingsStorageFailure() when storage != null:
 return storage();case SettingsCorruptedDataFailure() when corruptedData != null:
-return corruptedData();case _:
+return corruptedData();case SettingsNoNotificationsFailure() when noNotifications != null:
+return noNotifications();case SettingsRemindersNotStoppedFailure() when remindersNotStopped != null:
+return remindersNotStopped();case _:
   return null;
 
 }
@@ -228,6 +240,70 @@ int get hashCode => runtimeType.hashCode;
 @override
 String toString() {
     return 'SettingsFailure.corruptedData()';
+}
+
+
+}
+
+
+
+
+/// @nodoc
+
+
+class SettingsNoNotificationsFailure implements SettingsFailure {
+  const SettingsNoNotificationsFailure();
+  
+
+
+
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is SettingsNoNotificationsFailure);
+}
+
+
+@override
+int get hashCode => runtimeType.hashCode;
+
+@override
+String toString() {
+    return 'SettingsFailure.noNotifications()';
+}
+
+
+}
+
+
+
+
+/// @nodoc
+
+
+class SettingsRemindersNotStoppedFailure implements SettingsFailure {
+  const SettingsRemindersNotStoppedFailure();
+  
+
+
+
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is SettingsRemindersNotStoppedFailure);
+}
+
+
+@override
+int get hashCode => runtimeType.hashCode;
+
+@override
+String toString() {
+    return 'SettingsFailure.remindersNotStopped()';
 }
 
 

@@ -77,6 +77,22 @@ void defineAppFlowTest({VoidCallback? beforeStart}) {
     );
     await tester.pumpAndSettle();
 
+    // A demo starts with no documents, and ending it brings them back.
+    await tester.openTab('More');
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Demo mode'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Demo mode'));
+    await tester.pumpUntilFound(find.text('Demo'));
+    await tester.openTab('Countries');
+    await tester.pumpUntilFound(find.text('Add your passport'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Demo'));
+    await tester.pumpUntilFound(
+      find.textContaining('visa-free, on arrival or online'),
+    );
+    await tester.pumpAndSettle();
+
     // It is a card among the documents. Leave no trace of it.
     await tester.openTab('Documents');
     await tester.pumpAndSettle();

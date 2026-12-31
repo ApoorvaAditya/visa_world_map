@@ -385,6 +385,57 @@ class AppLocalizationsEs extends AppLocalizations {
   String get filterClear => 'Mostrar todos los lugares';
 
   @override
+  String get settingsErrorNoNotifications =>
+      'Visado no puede enviar notificaciones. Permítelas en los ajustes de tu dispositivo.';
+
+  @override
+  String get settingsErrorRemindersNotStopped =>
+      'No se pudieron desactivar los recordatorios. Inténtalo de nuevo.';
+
+  @override
+  String get settingsReminders => 'Recordatorios';
+
+  @override
+  String get settingsRemindersHint =>
+      'Una notificación antes de que caduque un documento y antes de que sea más difícil entrar en algún país.';
+
+  @override
+  String reminderEndsTitle(String document) {
+    return 'Tu $document caduca pronto';
+  }
+
+  @override
+  String reminderEndsSixMonths(String date) {
+    return 'Es válido hasta el $date, dentro de seis meses. Muchos países piden que quede ese tiempo al llegar.';
+  }
+
+  @override
+  String reminderEndsOneMonth(String date) {
+    return 'Es válido hasta el $date, dentro de un mes. Renuévalo antes de viajar.';
+  }
+
+  @override
+  String reminderEndsOneWeek(String date) {
+    return 'Es válido hasta el $date, dentro de una semana.';
+  }
+
+  @override
+  String reminderHarderTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'La semana que viene será más difícil entrar en $count lugares',
+      one: 'La semana que viene será más difícil entrar en 1 lugar',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String reminderHarderBody(String date, String reason) {
+    return 'Desde el $date: $reason';
+  }
+
+  @override
   String get scrubberLabel => 'Día en el mapa';
 
   @override
@@ -1514,4 +1565,20 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get favoritesErrorCorruptedData =>
       'No se pudieron leer tus favoritos guardados.';
+
+  @override
+  String get demoMode => 'Modo de demostración';
+
+  @override
+  String get demoModeSubtitle =>
+      'Prueba otros documentos. Los tuyos no cambian.';
+
+  @override
+  String get demoCopyDocuments => 'Copiar mis documentos';
+
+  @override
+  String get demoLabel => 'Demostración';
+
+  @override
+  String get demoEnd => 'Terminar demostración';
 }

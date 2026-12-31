@@ -1,6 +1,7 @@
 import 'dart:math' show max;
 
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoPage;
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:fpdart/fpdart.dart' hide State;
 import 'package:go_router/go_router.dart' show NoTransitionPage;
@@ -11,6 +12,7 @@ import 'package:visa_world_map/design_system/drawer_scaffold.dart';
 import 'package:visa_world_map/design_system/fading_text.dart';
 import 'package:visa_world_map/design_system/glass.dart';
 import 'package:visa_world_map/features/places/presentation/l10n/place_names.dart';
+import 'package:visa_world_map/features/travel_documents/presentation/bloc/travel_documents_bloc.dart';
 import 'package:visa_world_map/features/travel_documents/presentation/widgets/documents_notice.dart';
 import 'package:visa_world_map/features/visa_map/domain/entities/map_view.dart';
 import 'package:visa_world_map/features/visa_map/presentation/l10n/visa_map_presentation.dart';
@@ -212,9 +214,22 @@ class _MorePages extends StatelessWidget {
             _Page(
               controller: scroll,
               title: _Title(l10n.tabMore),
-              content: MoreTab(
-                onTimeline: () => onOpen(_Section.timeline),
-                onPlan: () => onOpen(_Section.plan),
+              content: BlocBuilder<TravelDocumentsBloc, TravelDocumentsState>(
+                builder: (context, documents) {
+                  final bloc = context.read<TravelDocumentsBloc>();
+                  return MoreTab(
+                    onTimeline: () => onOpen(_Section.timeline),
+                    onPlan: () => onOpen(_Section.plan),
+                    demo: documents.documentsMode,
+                    onDemoChanged: (isOn) => bloc.add(
+                      isOn
+                          ? const TravelDocumentsEvent.demoStarted()
+                          : const TravelDocumentsEvent.demoEnded(),
+                    ),
+                    onCopy: () =>
+                        bloc.add(const TravelDocumentsEvent.demoCopied()),
+                  );
+                },
               ),
             ),
           ),

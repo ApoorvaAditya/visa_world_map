@@ -386,6 +386,57 @@ class AppLocalizationsEn extends AppLocalizations {
   String get filterClear => 'Show all places';
 
   @override
+  String get settingsErrorNoNotifications =>
+      'Visado may not send notifications. Allow them in the settings of your device.';
+
+  @override
+  String get settingsErrorRemindersNotStopped =>
+      'Reminders could not be turned off. Try again.';
+
+  @override
+  String get settingsReminders => 'Reminders';
+
+  @override
+  String get settingsRemindersHint =>
+      'A notification before a document ends, and before countries get harder to enter.';
+
+  @override
+  String reminderEndsTitle(String document) {
+    return 'Your $document ends soon';
+  }
+
+  @override
+  String reminderEndsSixMonths(String date) {
+    return 'It is valid until $date, in six months. Many countries want that much left when you arrive.';
+  }
+
+  @override
+  String reminderEndsOneMonth(String date) {
+    return 'It is valid until $date, in one month. Renew it before you travel.';
+  }
+
+  @override
+  String reminderEndsOneWeek(String date) {
+    return 'It is valid until $date, in one week.';
+  }
+
+  @override
+  String reminderHarderTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count places get harder to enter next week',
+      one: '1 place gets harder to enter next week',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String reminderHarderBody(String date, String reason) {
+    return 'From $date: $reason';
+  }
+
+  @override
   String get scrubberLabel => 'Day on the map';
 
   @override
@@ -1506,4 +1557,19 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get favoritesErrorCorruptedData =>
       'Your saved favorites couldn\'t be read.';
+
+  @override
+  String get demoMode => 'Demo mode';
+
+  @override
+  String get demoModeSubtitle => 'Try other documents. Yours stay as they are.';
+
+  @override
+  String get demoCopyDocuments => 'Copy my documents';
+
+  @override
+  String get demoLabel => 'Demo';
+
+  @override
+  String get demoEnd => 'End demo';
 }

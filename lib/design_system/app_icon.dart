@@ -197,6 +197,20 @@ abstract final class AppIcons {
     sfSymbol: 'square.grid.2x2.fill',
   );
 
+  /// Trying things out: the demo mode.
+  static const AppIcon demo = AppIcon._(
+    material: Icons.science_outlined,
+    cupertino: CupertinoIcons.lab_flask,
+    sfSymbol: 'flask',
+  );
+
+  /// Make a copy.
+  static const AppIcon copy = AppIcon._(
+    material: Icons.copy_outlined,
+    cupertino: CupertinoIcons.doc_on_doc,
+    sfSymbol: 'doc.on.doc',
+  );
+
   /// Leads back to the list before.
   static const AppIcon back = AppIcon._(
     material: Icons.arrow_back,

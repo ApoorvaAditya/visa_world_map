@@ -92,9 +92,11 @@ lib/
     └── presentation/{bloc,pages,widgets,routes,l10n}/
 ```
 
-Features: `visa_map` (map, countries, timeline, plan), `travel_documents` (the
-user's passports, visas and permits), `places` (codes, names and flags) and
-`settings` (map colours and language, consumed by the `App` root). Visa rules
+Features: `visa_map` (map, countries, timeline, plan, trip check),
+`travel_documents` (the user's passports, visas and permits, and the demo mode,
+ADR 0030), `favorites` (countries with a star), `reminders` (notifications
+before a document ends, ADR 0031), `places` (codes, names and flags) and
+`settings` (map colours, language, reminders, consumed by the `App` root). Visa rules
 and map shapes are assets made by `tool/data/`; `accessOn` is the only code
 that decides how you get into a country (ADR 0017), also for a visa
 or permit the user could get (`visa_advice.dart`, ADR 0020).

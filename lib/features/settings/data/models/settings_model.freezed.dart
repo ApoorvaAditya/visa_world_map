@@ -16,7 +16,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$SettingsModel {
 
- String? get languageCode; String? get palette; String? get haptics;
+ String? get languageCode; String? get palette; String? get haptics; String? get reminders;
 /// Create a copy of SettingsModel
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -30,20 +30,20 @@ $SettingsModelCopyWith<SettingsModel> get copyWith => _$SettingsModelCopyWithImp
 @override
 bool operator ==(Object other) {
   final _this = this as SettingsModel;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SettingsModel&&(identical(other.languageCode, _this.languageCode) || other.languageCode == _this.languageCode)&&(identical(other.palette, _this.palette) || other.palette == _this.palette)&&(identical(other.haptics, _this.haptics) || other.haptics == _this.haptics));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SettingsModel&&(identical(other.languageCode, _this.languageCode) || other.languageCode == _this.languageCode)&&(identical(other.palette, _this.palette) || other.palette == _this.palette)&&(identical(other.haptics, _this.haptics) || other.haptics == _this.haptics)&&(identical(other.reminders, _this.reminders) || other.reminders == _this.reminders));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as SettingsModel;
-  return Object.hash(runtimeType,_this.languageCode,_this.palette,_this.haptics);
+  return Object.hash(runtimeType,_this.languageCode,_this.palette,_this.haptics,_this.reminders);
 }
 
 @override
 String toString() {
   final _this = this as SettingsModel;
-  return 'SettingsModel(languageCode: ${_this.languageCode}, palette: ${_this.palette}, haptics: ${_this.haptics})';
+  return 'SettingsModel(languageCode: ${_this.languageCode}, palette: ${_this.palette}, haptics: ${_this.haptics}, reminders: ${_this.reminders})';
 }
 
 
@@ -54,7 +54,7 @@ abstract mixin class $SettingsModelCopyWith<$Res>  {
   factory $SettingsModelCopyWith(SettingsModel value, $Res Function(SettingsModel) _then) = _$SettingsModelCopyWithImpl;
 @useResult
 $Res call({
- String? languageCode, String? palette, String? haptics
+ String? languageCode, String? palette, String? haptics, String? reminders
 });
 
 
@@ -71,11 +71,12 @@ class _$SettingsModelCopyWithImpl<$Res>
 
 /// Create a copy of SettingsModel
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? languageCode = freezed,Object? palette = freezed,Object? haptics = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? languageCode = freezed,Object? palette = freezed,Object? haptics = freezed,Object? reminders = freezed,}) {
   return _then(SettingsModel(
 languageCode: freezed == languageCode ? _self.languageCode : languageCode // ignore: cast_nullable_to_non_nullable
 as String?,palette: freezed == palette ? _self.palette : palette // ignore: cast_nullable_to_non_nullable
 as String?,haptics: freezed == haptics ? _self.haptics : haptics // ignore: cast_nullable_to_non_nullable
+as String?,reminders: freezed == reminders ? _self.reminders : reminders // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }
@@ -161,10 +162,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String? languageCode,  String? palette,  String? haptics)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String? languageCode,  String? palette,  String? haptics,  String? reminders)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _SettingsModel() when $default != null:
-return $default(_that.languageCode,_that.palette,_that.haptics);case _:
+return $default(_that.languageCode,_that.palette,_that.haptics,_that.reminders);case _:
   return orElse();
 
 }
@@ -182,10 +183,10 @@ return $default(_that.languageCode,_that.palette,_that.haptics);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String? languageCode,  String? palette,  String? haptics)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String? languageCode,  String? palette,  String? haptics,  String? reminders)  $default,) {final _that = this;
 switch (_that) {
 case _SettingsModel():
-return $default(_that.languageCode,_that.palette,_that.haptics);case _:
+return $default(_that.languageCode,_that.palette,_that.haptics,_that.reminders);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -202,10 +203,10 @@ return $default(_that.languageCode,_that.palette,_that.haptics);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String? languageCode,  String? palette,  String? haptics)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String? languageCode,  String? palette,  String? haptics,  String? reminders)?  $default,) {final _that = this;
 switch (_that) {
 case _SettingsModel() when $default != null:
-return $default(_that.languageCode,_that.palette,_that.haptics);case _:
+return $default(_that.languageCode,_that.palette,_that.haptics,_that.reminders);case _:
   return null;
 
 }
@@ -217,12 +218,13 @@ return $default(_that.languageCode,_that.palette,_that.haptics);case _:
 @JsonSerializable()
 
 class _SettingsModel extends SettingsModel {
-  const _SettingsModel({this.languageCode, this.palette, this.haptics}): super._();
+  const _SettingsModel({this.languageCode, this.palette, this.haptics, this.reminders}): super._();
   factory _SettingsModel.fromJson(Map<String, dynamic> json) => _$SettingsModelFromJson(json);
 
 @override final  String? languageCode;
 @override final  String? palette;
 @override final  String? haptics;
+@override final  String? reminders;
 
 /// Create a copy of SettingsModel
 /// with the given fields replaced by the non-null parameter values.
@@ -237,18 +239,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SettingsModel&&(identical(other.languageCode, languageCode) || other.languageCode == languageCode)&&(identical(other.palette, palette) || other.palette == palette)&&(identical(other.haptics, haptics) || other.haptics == haptics));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SettingsModel&&(identical(other.languageCode, languageCode) || other.languageCode == languageCode)&&(identical(other.palette, palette) || other.palette == palette)&&(identical(other.haptics, haptics) || other.haptics == haptics)&&(identical(other.reminders, reminders) || other.reminders == reminders));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,languageCode,palette,haptics);
+    return Object.hash(runtimeType,languageCode,palette,haptics,reminders);
 }
 
 @override
 String toString() {
-    return 'SettingsModel(languageCode: $languageCode, palette: $palette, haptics: $haptics)';
+    return 'SettingsModel(languageCode: $languageCode, palette: $palette, haptics: $haptics, reminders: $reminders)';
 }
 
 
@@ -259,7 +261,7 @@ abstract mixin class _$SettingsModelCopyWith<$Res> implements $SettingsModelCopy
   factory _$SettingsModelCopyWith(_SettingsModel value, $Res Function(_SettingsModel) _then) = __$SettingsModelCopyWithImpl;
 @override @useResult
 $Res call({
- String? languageCode, String? palette, String? haptics
+ String? languageCode, String? palette, String? haptics, String? reminders
 });
 
 
@@ -276,11 +278,12 @@ class __$SettingsModelCopyWithImpl<$Res>
 
 /// Create a copy of SettingsModel
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? languageCode = freezed,Object? palette = freezed,Object? haptics = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? languageCode = freezed,Object? palette = freezed,Object? haptics = freezed,Object? reminders = freezed,}) {
   return _then(_SettingsModel(
 languageCode: freezed == languageCode ? _self.languageCode : languageCode // ignore: cast_nullable_to_non_nullable
 as String?,palette: freezed == palette ? _self.palette : palette // ignore: cast_nullable_to_non_nullable
 as String?,haptics: freezed == haptics ? _self.haptics : haptics // ignore: cast_nullable_to_non_nullable
+as String?,reminders: freezed == reminders ? _self.reminders : reminders // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }

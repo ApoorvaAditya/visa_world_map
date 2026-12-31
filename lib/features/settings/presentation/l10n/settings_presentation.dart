@@ -54,5 +54,8 @@ extension SettingsFailureMessage on SettingsFailure {
   String message(AppLocalizations l10n) => switch (this) {
     SettingsStorageFailure() => l10n.settingsErrorStorage,
     SettingsCorruptedDataFailure() => l10n.settingsErrorCorruptedData,
+    SettingsNoNotificationsFailure() => l10n.settingsErrorNoNotifications,
+    SettingsRemindersNotStoppedFailure() =>
+      l10n.settingsErrorRemindersNotStopped,
   };
 }

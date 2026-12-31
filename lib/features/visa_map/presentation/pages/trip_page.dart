@@ -195,9 +195,9 @@ String _verdict(TripWay way, AppLocalizations l10n) => way.problems.isNotEmpty
         AccessStatus.onArrival => l10n.tripEnoughOnArrival,
         AccessStatus.online => l10n.tripEnoughOnline,
         AccessStatus.embassy => l10n.tripNeedsVisa,
-        AccessStatus.restricted ||
         AccessStatus.noData ||
-        AccessStatus.notSet => l10n.tripClosed,
+        AccessStatus.notSet ||
+        AccessStatus.restricted => l10n.tripClosed,
       };
 
 /// All but the first way, without those that read the same as one before, such

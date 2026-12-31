@@ -695,6 +695,66 @@ abstract class AppLocalizations {
   /// **'Show all places'**
   String get filterClear;
 
+  /// Shown when the user turns reminders on but notifications are not allowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Visado may not send notifications. Allow them in the settings of your device.'**
+  String get settingsErrorNoNotifications;
+
+  /// Shown when turning reminders off failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders could not be turned off. Try again.'**
+  String get settingsErrorRemindersNotStopped;
+
+  /// Name of the setting for reminders.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders'**
+  String get settingsReminders;
+
+  /// Explains the setting for reminders.
+  ///
+  /// In en, this message translates to:
+  /// **'A notification before a document ends, and before countries get harder to enter.'**
+  String get settingsRemindersHint;
+
+  /// Title of a notification. The document is a phrase such as "India passport".
+  ///
+  /// In en, this message translates to:
+  /// **'Your {document} ends soon'**
+  String reminderEndsTitle(String document);
+
+  /// Text of a notification about a passport.
+  ///
+  /// In en, this message translates to:
+  /// **'It is valid until {date}, in six months. Many countries want that much left when you arrive.'**
+  String reminderEndsSixMonths(String date);
+
+  /// Text of a notification about a document.
+  ///
+  /// In en, this message translates to:
+  /// **'It is valid until {date}, in one month. Renew it before you travel.'**
+  String reminderEndsOneMonth(String date);
+
+  /// Text of a notification about a document.
+  ///
+  /// In en, this message translates to:
+  /// **'It is valid until {date}, in one week.'**
+  String reminderEndsOneWeek(String date);
+
+  /// Title of a notification.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 place gets harder to enter next week} other{{count} places get harder to enter next week}}'**
+  String reminderHarderTitle(int count);
+
+  /// Text of a notification. The reason is a whole sentence.
+  ///
+  /// In en, this message translates to:
+  /// **'From {date}: {reason}'**
+  String reminderHarderBody(String date, String reason);
+
   /// Screen reader label of the slider that picks the day the map shows.
   ///
   /// In en, this message translates to:
@@ -1966,6 +2026,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your saved favorites couldn\'t be read.'**
   String get favoritesErrorCorruptedData;
+
+  /// Row in More that switches the demo mode on and off.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo mode'**
+  String get demoMode;
+
+  /// Under the demo mode row: what the mode is for.
+  ///
+  /// In en, this message translates to:
+  /// **'Try other documents. Yours stay as they are.'**
+  String get demoModeSubtitle;
+
+  /// Row in More, while the demo is on, that adds the user's own documents to it.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy my documents'**
+  String get demoCopyDocuments;
+
+  /// On the map while the demo mode is on.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo'**
+  String get demoLabel;
+
+  /// Tooltip and screen reader label of the pill on the map that ends the demo.
+  ///
+  /// In en, this message translates to:
+  /// **'End demo'**
+  String get demoEnd;
 }
 
 class _AppLocalizationsDelegate

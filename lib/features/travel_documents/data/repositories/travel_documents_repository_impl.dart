@@ -3,6 +3,7 @@ import 'package:fpdart/fpdart.dart';
 import 'package:injectable/injectable.dart';
 import 'package:visa_world_map/features/travel_documents/data/datasources/travel_documents_local_data_source.dart';
 import 'package:visa_world_map/features/travel_documents/data/models/travel_document_model.dart';
+import 'package:visa_world_map/features/travel_documents/data/travel_documents_data_module.dart';
 import 'package:visa_world_map/features/travel_documents/domain/entities/travel_document.dart';
 import 'package:visa_world_map/features/travel_documents/domain/failures/travel_documents_failure.dart';
 import 'package:visa_world_map/features/travel_documents/domain/repositories/i_travel_documents_repository.dart';
@@ -10,6 +11,7 @@ import 'package:visa_world_map/features/travel_documents/domain/repositories/i_t
 /// [ITravelDocumentsRepository] backed by a [TravelDocumentsLocalDataSource].
 /// Maps its `StorageFailure`s (and stored data that is not valid) to a
 /// [TravelDocumentsFailure], logging each without the documents themselves.
+@Named(storedTravelDocuments)
 @LazySingleton(as: ITravelDocumentsRepository)
 final class TravelDocumentsRepositoryImpl
     implements ITravelDocumentsRepository {

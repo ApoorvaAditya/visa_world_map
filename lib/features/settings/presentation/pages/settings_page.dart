@@ -10,6 +10,7 @@ import 'package:visa_world_map/features/settings/domain/value_objects/app_langua
 import 'package:visa_world_map/features/settings/domain/value_objects/haptics_preference.dart';
 import 'package:visa_world_map/features/settings/domain/value_objects/locale_preference.dart';
 import 'package:visa_world_map/features/settings/domain/value_objects/map_palette.dart';
+import 'package:visa_world_map/features/settings/domain/value_objects/reminders_preference.dart';
 import 'package:visa_world_map/features/settings/presentation/bloc/settings_bloc.dart';
 import 'package:visa_world_map/features/settings/presentation/l10n/settings_presentation.dart';
 import 'package:visa_world_map/features/visa_map/domain/value_objects/access_status.dart';
@@ -19,8 +20,8 @@ import 'package:visa_world_map/l10n/l10n.dart';
 import 'package:visa_world_map/theme/map_colors.dart';
 import 'package:visa_world_map/theme/theme_context.dart';
 
-/// Map colours, language, vibration and the way to where the data comes from.
-/// Uses the app-wide [SettingsBloc] provided above `MaterialApp`.
+/// Map colours, language, vibration, reminders and the way to where the data
+/// comes from. Uses the app-wide [SettingsBloc] provided above `MaterialApp`.
 class SettingsPage extends StatelessWidget {
   /// Creates the settings page.
   const new({super.key});
@@ -47,6 +48,7 @@ class SettingsPage extends StatelessWidget {
               _Colors(chosen: settings.palette),
               _Language(chosen: settings.locale),
               if (_isPhone(context)) _Haptics(chosen: settings.haptics),
+              if (_canRemind(context)) _Reminders(chosen: settings.reminders),
               const _About(),
             ],
           },
@@ -60,6 +62,11 @@ bool _isPhone(BuildContext context) =>
       TargetPlatform.iOS,
       TargetPlatform.android,
     }.contains(Theme.of(context).platform);
+
+/// Where the system shows a notification on a later day.
+bool _canRemind(BuildContext context) =>
+    _isPhone(context) ||
+    (!kIsWeb && Theme.of(context).platform == TargetPlatform.macOS);
 
 /// The failure of the last operation, if the state carries one.
 Option<SettingsFailure> _failureOf(SettingsState state) => switch (state) {
@@ -149,6 +156,31 @@ class _Haptics extends StatelessWidget {
           ],
           onChanged: (haptics) => context.read<SettingsBloc>().add(
             SettingsEvent.hapticsChanged(haptics),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _Reminders extends StatelessWidget {
+  const new({required this.chosen});
+
+  final RemindersPreference chosen;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return GroupedSection(
+      footer: l10n.settingsRemindersHint,
+      children: [
+        GroupedRow.toggle(
+          title: Text(l10n.settingsReminders),
+          isOn: chosen == RemindersPreference.on,
+          onChanged: (isOn) => context.read<SettingsBloc>().add(
+            SettingsEvent.remindersChanged(
+              isOn ? RemindersPreference.on : RemindersPreference.off,
+            ),
           ),
         ),
       ],

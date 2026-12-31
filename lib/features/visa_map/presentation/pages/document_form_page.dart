@@ -54,9 +54,12 @@ class DocumentFormPage extends StatelessWidget {
       ExistingDocument() => context.l10n.editDocument,
     },
     children: [
-      // The first load only: an address can lead straight to this page.
+      // The first load only: an address can lead straight to this page. And
+      // the start or end of a demo, which changes whose documents these are.
       BlocBuilder<TravelDocumentsBloc, TravelDocumentsState>(
-        buildWhen: (previous, _) => previous is TravelDocumentsInitial,
+        buildWhen: (previous, current) =>
+            previous is TravelDocumentsInitial ||
+            previous.documentsMode.isDemo != current.documentsMode.isDemo,
         builder: (context, stored) => BlocBuilder<VisaMapBloc, VisaMapState>(
           buildWhen: (previous, _) => previous is! VisaMapReady,
           builder: (context, state) => switch ((stored, state)) {
@@ -66,9 +69,19 @@ class DocumentFormPage extends StatelessWidget {
               TravelDocumentsReady(:final documents),
               VisaMapReady(:final view),
             ) =>
-              _formFor(context, view, documents),
+              _formFor(
+                context,
+                view,
+                documents,
+                isDemo: stored.documentsMode.isDemo,
+              ),
             (TravelDocumentsUnavailable(), VisaMapReady(:final view)) =>
-              _formFor(context, view, const []),
+              _formFor(
+                context,
+                view,
+                const [],
+                isDemo: stored.documentsMode.isDemo,
+              ),
           },
         ),
       ),
@@ -78,9 +91,16 @@ class DocumentFormPage extends StatelessWidget {
   Widget _formFor(
     BuildContext context,
     MapView view,
-    Iterable<TravelDocument> documents,
-  ) => switch (target) {
-    NewDocument(:final kind) => _Form(view: view, start: left(kind)),
+    Iterable<TravelDocument> documents, {
+    required bool isDemo,
+  }) => switch (target) {
+    // Keyed: what was typed for a document of a demo must not be saved among
+    // the user's own, or the other way round.
+    NewDocument(:final kind) => _Form(
+      key: ValueKey(isDemo),
+      view: view,
+      start: left(kind),
+    ),
     ExistingDocument(:final id) =>
       documents
           .where((document) => document.id.value == id)
@@ -93,7 +113,11 @@ class DocumentFormPage extends StatelessWidget {
                 textAlign: TextAlign.center,
               ),
             ),
-            (document) => _Form(view: view, start: right(document)),
+            (document) => _Form(
+              key: ValueKey(isDemo),
+              view: view,
+              start: right(document),
+            ),
           ),
   };
 }
@@ -105,7 +129,7 @@ enum _VisaChoice { single, multiple, transit }
 enum _PermitDuration { temporary, permanent }
 
 class _Form extends HookWidget {
-  const new({required this.view, required this.start});
+  const new({required this.view, required this.start, super.key});
 
   final MapView view;
 

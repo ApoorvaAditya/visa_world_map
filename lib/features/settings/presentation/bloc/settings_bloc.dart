@@ -8,11 +8,13 @@ import 'package:visa_world_map/features/settings/application/get_settings.dart';
 import 'package:visa_world_map/features/settings/application/update_haptics_preference.dart';
 import 'package:visa_world_map/features/settings/application/update_locale_preference.dart';
 import 'package:visa_world_map/features/settings/application/update_map_palette.dart';
+import 'package:visa_world_map/features/settings/application/update_reminders_preference.dart';
 import 'package:visa_world_map/features/settings/domain/entities/app_settings.dart';
 import 'package:visa_world_map/features/settings/domain/failures/settings_failure.dart';
 import 'package:visa_world_map/features/settings/domain/value_objects/haptics_preference.dart';
 import 'package:visa_world_map/features/settings/domain/value_objects/locale_preference.dart';
 import 'package:visa_world_map/features/settings/domain/value_objects/map_palette.dart';
+import 'package:visa_world_map/features/settings/domain/value_objects/reminders_preference.dart';
 
 part 'settings_bloc.freezed.dart';
 part 'settings_event.dart';
@@ -32,6 +34,7 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
     this._updateLocalePreference,
     this._updateMapPalette,
     this._updateHapticsPreference,
+    this._updateRemindersPreference,
   ) : super(const SettingsState.initial()) {
     on<SettingsEvent>(_onEvent, transformer: sequential());
   }
@@ -40,6 +43,7 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
   final UpdateLocalePreference _updateLocalePreference;
   final UpdateMapPalette _updateMapPalette;
   final UpdateHapticsPreference _updateHapticsPreference;
+  final UpdateRemindersPreference _updateRemindersPreference;
 
   AppSettings get _current => switch (state) {
     SettingsInitial() => AppSettings.defaults,
@@ -59,6 +63,10 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
         ),
         SettingsHapticsChanged(:final haptics) => _apply(
           _updateHapticsPreference(haptics),
+          emit,
+        ),
+        SettingsRemindersChanged(:final reminders) => _apply(
+          _updateRemindersPreference(reminders),
           emit,
         ),
       };

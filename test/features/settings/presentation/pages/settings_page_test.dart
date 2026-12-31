@@ -11,6 +11,7 @@ import 'package:visa_world_map/features/settings/domain/failures/settings_failur
 import 'package:visa_world_map/features/settings/domain/value_objects/haptics_preference.dart';
 import 'package:visa_world_map/features/settings/domain/value_objects/locale_preference.dart';
 import 'package:visa_world_map/features/settings/domain/value_objects/map_palette.dart';
+import 'package:visa_world_map/features/settings/domain/value_objects/reminders_preference.dart';
 import 'package:visa_world_map/features/settings/presentation/bloc/settings_bloc.dart';
 import 'package:visa_world_map/features/settings/presentation/l10n/settings_presentation.dart';
 import 'package:visa_world_map/features/settings/presentation/pages/settings_page.dart';
@@ -75,6 +76,45 @@ void main() {
     expect(find.text('English'), findsOneWidget);
     expect(find.text('Español'), findsOneWidget);
     semantics.dispose();
+  });
+
+  for (final reminders in RemindersPreference.values) {
+    testWidgets('switches reminders that are ${reminders.name}', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        SettingsState.ready(
+          AppSettings.defaults.copyWith(reminders: reminders),
+        ),
+      );
+      await tester.ensureVisible(find.text('Reminders'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Reminders'));
+      verify(
+        () => bloc.add(
+          SettingsEvent.remindersChanged(switch (reminders) {
+            RemindersPreference.off => RemindersPreference.on,
+            RemindersPreference.on => RemindersPreference.off,
+          }),
+        ),
+      ).called(1);
+    });
+  }
+
+  testWidgets('offers reminders on a Mac, and not on Windows', (tester) async {
+    for (final (platform, matcher) in [
+      (TargetPlatform.macOS, findsOneWidget),
+      (TargetPlatform.windows, findsNothing),
+    ]) {
+      await pump(
+        tester,
+        const SettingsState.ready(AppSettings.defaults),
+        theme: AppTheme.standard().copyWith(platform: platform),
+      );
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text('Reminders', skipOffstage: false), matcher);
+    }
   });
 
   testWidgets('one row leads to where the data comes from, and back', (
@@ -221,8 +261,10 @@ void main() {
     final messages = const [
       SettingsFailure.storage(),
       SettingsFailure.corruptedData(),
+      SettingsFailure.noNotifications(),
+      SettingsFailure.remindersNotStopped(),
     ].map((f) => f.message(l10n)).toList();
-    expect(messages.toSet(), hasLength(2));
+    expect(messages.toSet(), hasLength(4));
     expect(messages, everyElement(isNotEmpty));
   });
 

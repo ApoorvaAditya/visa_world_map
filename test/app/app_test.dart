@@ -15,12 +15,17 @@ import 'package:visa_world_map/app/app.dart';
 import 'package:visa_world_map/app/haptics_gate.dart';
 import 'package:visa_world_map/di/injection.dart';
 import 'package:visa_world_map/features/favorites/presentation/bloc/favorites_bloc.dart';
+import 'package:visa_world_map/features/reminders/application/schedule_reminders.dart';
 import 'package:visa_world_map/features/settings/domain/entities/app_settings.dart';
 import 'package:visa_world_map/features/settings/domain/value_objects/app_language.dart';
 import 'package:visa_world_map/features/settings/domain/value_objects/haptics_preference.dart';
 import 'package:visa_world_map/features/settings/domain/value_objects/locale_preference.dart';
 import 'package:visa_world_map/features/settings/domain/value_objects/map_palette.dart';
+import 'package:visa_world_map/features/settings/domain/value_objects/reminders_preference.dart';
 import 'package:visa_world_map/features/settings/presentation/bloc/settings_bloc.dart';
+import 'package:visa_world_map/features/travel_documents/domain/entities/travel_document.dart';
+import 'package:visa_world_map/features/travel_documents/domain/failures/travel_documents_failure.dart';
+import 'package:visa_world_map/features/travel_documents/domain/repositories/i_demo_travel_documents_repository.dart';
 import 'package:visa_world_map/features/travel_documents/presentation/bloc/travel_documents_bloc.dart';
 import 'package:visa_world_map/features/visa_map/application/load_visa_map.dart';
 import 'package:visa_world_map/features/visa_map/domain/entities/visa_map_data.dart';
@@ -33,6 +38,8 @@ import '../features/settings/helpers.dart';
 import '../helpers/fixtures.dart';
 import '../helpers/map_app.dart';
 import '../helpers/visa_data.dart';
+
+class _MockSchedule extends Mock implements ScheduleReminders;
 
 class _MockSettingsBloc extends MockBloc<SettingsEvent, SettingsState>
     implements SettingsBloc;
@@ -118,6 +125,68 @@ void main() {
     await tester.pump();
 
     expect(router(), isNot(same(before)));
+  });
+
+  testWidgets('documents that cannot be read leave none on the map', (
+    tester,
+  ) async {
+    // As when a demo ends and the saved documents cannot be read.
+    final states = StreamController<TravelDocumentsState>();
+    addTearDown(states.close);
+    final documents = MockTravelDocumentsBloc();
+    whenListen(
+      documents,
+      states.stream,
+      initialState: const TravelDocumentsState.initial(),
+    );
+    final map = VisaMapBloc(
+      LoadVisaMap(FixedVisaMapRepository(right(data))),
+      FakeClock(DateTime(2027, 1, 2)),
+    );
+    await getIt.unregister<TravelDocumentsBloc>();
+    await getIt.unregister<VisaMapBloc>();
+    getIt
+      ..registerFactory<TravelDocumentsBloc>(() => documents)
+      ..registerFactory<VisaMapBloc>(() => map);
+    when(() => settingsBloc.state)
+        .thenReturn(const SettingsState.ready(AppSettings.defaults));
+    await tester.pumpWidget(const App());
+    await tester.pump();
+    List<TravelDocument> shown() => switch (map.state) {
+      VisaMapReady(:final view) => view.documents.toList(),
+      VisaMapLoading() || VisaMapFailed() => fail('${map.state}'),
+    };
+
+    states.add(
+      TravelDocumentsState.ready(
+        [passportOf('IND')].lock,
+        mode: DocumentsMode.demo,
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+    expect(shown(), [passportOf('IND')]);
+
+    states.add(
+      const TravelDocumentsState.unavailable(TravelDocumentsFailure.storage()),
+    );
+    await tester.pump();
+    await tester.pump();
+    expect(shown(), isEmpty);
+  });
+
+  testWidgets('schedules reminders while they are on', (tester) async {
+    final schedule = _MockSchedule();
+    when(() => schedule(any())).thenAnswer((_) async => right(unit));
+    getIt.registerFactory<ScheduleReminders>(() => schedule);
+    when(() => settingsBloc.state).thenReturn(
+      SettingsState.ready(
+        AppSettings.defaults.copyWith(reminders: RemindersPreference.on),
+      ),
+    );
+    await tester.pumpWidget(const App());
+    await tester.pumpAndSettle();
+    verify(() => schedule(any(that: isNotEmpty))).called(1);
   });
 
   testWidgets('applies the saved language and colours', (tester) async {

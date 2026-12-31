@@ -6,6 +6,7 @@ import 'package:visa_world_map/features/settings/domain/value_objects/app_langua
 import 'package:visa_world_map/features/settings/domain/value_objects/haptics_preference.dart';
 import 'package:visa_world_map/features/settings/domain/value_objects/locale_preference.dart';
 import 'package:visa_world_map/features/settings/domain/value_objects/map_palette.dart';
+import 'package:visa_world_map/features/settings/domain/value_objects/reminders_preference.dart';
 import 'package:visa_world_map/l10n/l10n.dart';
 
 void main() {
@@ -44,6 +45,7 @@ void main() {
             locale: locale,
             palette: palette,
             haptics: HapticsPreference.system,
+            reminders: RemindersPreference.on,
           );
           expect(SettingsModel.fromDomain(settings).toDomain(), Some(settings));
         }
@@ -62,6 +64,7 @@ void main() {
             locale: LocalePreference.language(AppLanguage.spanish),
             palette: MapPalette.greenToRed,
             haptics: HapticsPreference.off,
+            reminders: RemindersPreference.off,
           ),
         ),
       );
@@ -69,7 +72,12 @@ void main() {
         'languageCode': null,
         'palette': 'green_to_red',
         'haptics': 'off',
+        'reminders': 'off',
       });
+      final on = AppSettings.defaults.copyWith(
+        reminders: RemindersPreference.on,
+      );
+      expect(SettingsModel.fromDomain(on).reminders, 'on');
       for (final (palette, wire) in [
         (MapPalette.greenToBlue, 'standard'),
         (MapPalette.colorBlind, 'color_blind'),
@@ -82,6 +90,7 @@ void main() {
     test('invalid or unsupported stored values give None', () {
       expect(const SettingsModel(palette: 'neon').toDomain(), const None());
       expect(const SettingsModel(haptics: 'loud').toDomain(), const None());
+      expect(const SettingsModel(reminders: 'maybe').toDomain(), const None());
       expect(const SettingsModel(languageCode: 'fr').toDomain(), const None());
     });
   });

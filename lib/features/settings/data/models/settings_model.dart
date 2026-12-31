@@ -5,6 +5,7 @@ import 'package:visa_world_map/features/settings/domain/value_objects/app_langua
 import 'package:visa_world_map/features/settings/domain/value_objects/haptics_preference.dart';
 import 'package:visa_world_map/features/settings/domain/value_objects/locale_preference.dart';
 import 'package:visa_world_map/features/settings/domain/value_objects/map_palette.dart';
+import 'package:visa_world_map/features/settings/domain/value_objects/reminders_preference.dart';
 
 part 'settings_model.freezed.dart';
 part 'settings_model.g.dart';
@@ -13,10 +14,14 @@ part 'settings_model.g.dart';
 @freezed
 abstract class SettingsModel with _$SettingsModel {
   /// Creates a model from raw fields. A `null` [languageCode] means "follow
-  /// the system", a `null` [palette] or [haptics] the one of
-  /// [AppSettings.defaults].
-  const factory({String? languageCode, String? palette, String? haptics}) =
-      _SettingsModel;
+  /// the system", a `null` [palette], [haptics] or [reminders] the
+  /// one of [AppSettings.defaults].
+  const factory({
+    String? languageCode,
+    String? palette,
+    String? haptics,
+    String? reminders,
+  }) = _SettingsModel;
 
   const new _();
 
@@ -28,6 +33,7 @@ abstract class SettingsModel with _$SettingsModel {
     },
     palette: _paletteToWire(settings.palette),
     haptics: _hapticsToWire(settings.haptics),
+    reminders: _remindersToWire(settings.reminders),
   );
 
   /// Decodes a model from JSON.
@@ -39,6 +45,7 @@ abstract class SettingsModel with _$SettingsModel {
       locale: $(_locale()),
       palette: $(_paletteFromWire(palette)),
       haptics: $(_hapticsFromWire(haptics)),
+      reminders: $(_remindersFromWire(reminders)),
     ),
   );
 
@@ -77,5 +84,17 @@ Option<HapticsPreference> _hapticsFromWire(String? wire) => switch (wire) {
   null => Some(AppSettings.defaults.haptics),
   'off' => const Some(HapticsPreference.off),
   'system' => const Some(HapticsPreference.system),
+  _ => const None(),
+};
+
+String _remindersToWire(RemindersPreference reminders) => switch (reminders) {
+  RemindersPreference.off => 'off',
+  RemindersPreference.on => 'on',
+};
+
+Option<RemindersPreference> _remindersFromWire(String? wire) => switch (wire) {
+  null => Some(AppSettings.defaults.reminders),
+  'off' => const Some(RemindersPreference.off),
+  'on' => const Some(RemindersPreference.on),
   _ => const None(),
 };

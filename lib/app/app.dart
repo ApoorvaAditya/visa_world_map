@@ -1,5 +1,6 @@
 import 'package:app_core/app_core.dart';
 import 'package:app_url/app_url.dart';
+import 'package:fast_immutable_collections/fast_immutable_collections.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
@@ -11,9 +12,12 @@ import 'package:visa_world_map/app/stream_refresh_listenable.dart';
 import 'package:visa_world_map/design_system/glass.dart';
 import 'package:visa_world_map/di/injection.dart';
 import 'package:visa_world_map/features/favorites/presentation/bloc/favorites_bloc.dart';
+import 'package:visa_world_map/features/reminders/application/schedule_reminders.dart';
+import 'package:visa_world_map/features/reminders/presentation/widgets/reminders_sync.dart';
 import 'package:visa_world_map/features/settings/domain/value_objects/haptics_preference.dart';
 import 'package:visa_world_map/features/settings/presentation/bloc/settings_bloc.dart';
 import 'package:visa_world_map/features/settings/presentation/l10n/settings_presentation.dart';
+import 'package:visa_world_map/features/travel_documents/domain/entities/travel_document.dart';
 import 'package:visa_world_map/features/travel_documents/presentation/bloc/travel_documents_bloc.dart';
 import 'package:visa_world_map/features/visa_map/presentation/bloc/visa_map_bloc.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/apple_globe.dart';
@@ -76,12 +80,23 @@ class App extends HookWidget {
               getIt<VisaMapBloc>()..add(const VisaMapEvent.started()),
         ),
         RepositoryProvider<UrlService>(create: (_) => getIt<UrlService>()),
+        RepositoryProvider<ScheduleReminders>(
+          create: (_) => getIt<ScheduleReminders>(),
+        ),
       ],
       child: MultiBlocListener(
         listeners: [
           BlocListener<TravelDocumentsBloc, TravelDocumentsState>(
             listener: (context, state) {
-              if (state case TravelDocumentsReady(:final documents)) {
+              final documents = switch (state) {
+                TravelDocumentsInitial() => null,
+                // None, rather than what was shown before: a demo that
+                // ended must not stay on the map.
+                TravelDocumentsUnavailable() =>
+                  const IListConst<TravelDocument>([]),
+                TravelDocumentsReady(:final documents) => documents,
+              };
+              if (documents != null) {
                 context.read<VisaMapBloc>().add(
                   VisaMapEvent.documentsChanged(documents),
                 );
@@ -150,6 +165,8 @@ class App extends HookWidget {
                 localizationsDelegates: appLocalizationsDelegates,
                 supportedLocales: AppLocalizations.supportedLocales,
                 routerConfig: router,
+                builder: (context, child) =>
+                    RemindersSync(child: child ?? const SizedBox.shrink()),
               ),
             ),
           },

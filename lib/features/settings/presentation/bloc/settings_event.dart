@@ -15,4 +15,8 @@ sealed class SettingsEvent with _$SettingsEvent {
   /// The user picked [haptics].
   const factory hapticsChanged(HapticsPreference haptics) =
       SettingsHapticsChanged;
+
+  /// The user turned [reminders] on or off.
+  const factory remindersChanged(RemindersPreference reminders) =
+      SettingsRemindersChanged;
 }

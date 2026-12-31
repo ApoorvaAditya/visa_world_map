@@ -10,4 +10,10 @@ sealed class SettingsFailure with _$SettingsFailure {
 
   /// Stored settings exist but are not valid.
   const factory corruptedData() = SettingsCorruptedDataFailure;
+
+  /// The app may not send notifications, so reminders stay off.
+  const factory noNotifications() = SettingsNoNotificationsFailure;
+
+  /// The system did not take the reminders back, so they stay on.
+  const factory remindersNotStopped() = SettingsRemindersNotStoppedFailure;
 }

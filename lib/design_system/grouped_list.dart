@@ -1,6 +1,7 @@
 import 'dart:math' show max;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:visa_world_map/design_system/adaptive_switch.dart';
 import 'package:visa_world_map/design_system/app_icon.dart';
 import 'package:visa_world_map/design_system/drawer_scaffold.dart';
 import 'package:visa_world_map/design_system/glass.dart';
@@ -146,7 +147,9 @@ class GroupedRow extends StatelessWidget {
     this.trailing,
     this.onTap,
     super.key,
-  }) : _isChosen = null;
+  }) : _isChosen = null,
+       _isOn = null,
+       _onChanged = null;
 
   /// Creates a row that is one of several to choose from. A tick marks the
   /// one that is on.
@@ -157,7 +160,21 @@ class GroupedRow extends StatelessWidget {
     this.subtitle,
     super.key,
   }) : leading = null,
-       trailing = null;
+       trailing = null,
+       _isOn = null,
+       _onChanged = null;
+
+  /// Creates a row with a switch at its end. A tap anywhere switches it.
+  const new toggle({
+    required this.title,
+    required bool this._isOn,
+    required ValueChanged<bool> this._onChanged,
+    this.subtitle,
+    this.leading,
+    super.key,
+  }) : trailing = null,
+       onTap = null,
+       _isChosen = null;
 
   /// What the row is about.
   final Widget title;
@@ -175,17 +192,25 @@ class GroupedRow extends StatelessWidget {
   final VoidCallback? onTap;
 
   final bool? _isChosen;
+  final bool? _isOn;
+  final ValueChanged<bool>? _onChanged;
 
   @override
   Widget build(BuildContext context) {
     final isChosen = _isChosen;
+    final isOn = _isOn;
+    final onChanged = _onChanged;
+    final tap = isOn == null || onChanged == null
+        ? onTap
+        : () => onChanged(!isOn);
     return MergeSemantics(
       child: Semantics(
-        button: isChosen == null && onTap != null ? true : null,
+        button: isChosen == null && isOn == null && onTap != null ? true : null,
+        toggled: isOn,
         inMutuallyExclusiveGroup: isChosen == null ? null : true,
         checked: isChosen,
         child: InkWell(
-          onTap: onTap,
+          onTap: tap,
           child: ConstrainedBox(
             constraints: BoxConstraints(minHeight: context.sizes.row),
             child: Padding(
@@ -223,6 +248,16 @@ class GroupedRow extends StatelessWidget {
                       child: Icon(
                         AppIcons.check.of(context),
                         size: context.sizes.iconLg,
+                      ),
+                    ),
+                  // Only shows it: the row is what is tapped, and what
+                  // says whether it is on.
+                  if (isOn != null)
+                    ExcludeSemantics(
+                      child: ExcludeFocus(
+                        child: IgnorePointer(
+                          child: AdaptiveSwitch(value: isOn, onChanged: (_) {}),
+                        ),
                       ),
                     ),
                   if (trailing case final Widget trailing)

@@ -32,6 +32,12 @@ import 'package:visa_world_map/features/favorites/domain/repositories/i_favorite
     as _i248;
 import 'package:visa_world_map/features/favorites/presentation/bloc/favorites_bloc.dart'
     as _i602;
+import 'package:visa_world_map/features/reminders/application/schedule_reminders.dart'
+    as _i249;
+import 'package:visa_world_map/features/reminders/data/local_reminder_scheduler.dart'
+    as _i595;
+import 'package:visa_world_map/features/reminders/domain/repositories/i_reminder_scheduler.dart'
+    as _i393;
 import 'package:visa_world_map/features/settings/application/get_settings.dart'
     as _i1012;
 import 'package:visa_world_map/features/settings/application/update_haptics_preference.dart'
@@ -40,6 +46,8 @@ import 'package:visa_world_map/features/settings/application/update_locale_prefe
     as _i936;
 import 'package:visa_world_map/features/settings/application/update_map_palette.dart'
     as _i915;
+import 'package:visa_world_map/features/settings/application/update_reminders_preference.dart'
+    as _i1037;
 import 'package:visa_world_map/features/settings/data/datasources/settings_local_data_source.dart'
     as _i79;
 import 'package:visa_world_map/features/settings/data/datasources/settings_local_data_source_impl.dart'
@@ -62,10 +70,14 @@ import 'package:visa_world_map/features/travel_documents/data/datasources/travel
     as _i337;
 import 'package:visa_world_map/features/travel_documents/data/datasources/travel_documents_local_data_source_impl.dart'
     as _i487;
+import 'package:visa_world_map/features/travel_documents/data/repositories/demo_travel_documents_repository.dart'
+    as _i748;
 import 'package:visa_world_map/features/travel_documents/data/repositories/travel_documents_repository_impl.dart'
     as _i851;
 import 'package:visa_world_map/features/travel_documents/data/travel_documents_data_module.dart'
     as _i146;
+import 'package:visa_world_map/features/travel_documents/domain/repositories/i_demo_travel_documents_repository.dart'
+    as _i204;
 import 'package:visa_world_map/features/travel_documents/domain/repositories/i_travel_documents_repository.dart'
     as _i827;
 import 'package:visa_world_map/features/travel_documents/presentation/bloc/travel_documents_bloc.dart'
@@ -256,26 +268,17 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i130.KeyValueStorage>(instanceName: 'travel_documents'),
       ),
     );
-    gh.lazySingleton<_i827.ITravelDocumentsRepository>(
-      () => _i851.TravelDocumentsRepositoryImpl(
-        gh<_i337.TravelDocumentsLocalDataSource>(),
-        gh<_i130.AppLogger>(),
-      ),
-    );
     gh.lazySingleton<_i267.IVisaMapRepository>(
       () => _i782.VisaMapRepositoryImpl(
         gh<_i135.VisaMapAssetSource>(),
         gh<_i130.AppLogger>(),
       ),
     );
-    gh.factory<_i616.DeleteTravelDocument>(
-      () => _i616.DeleteTravelDocument(gh<_i827.ITravelDocumentsRepository>()),
-    );
-    gh.factory<_i769.GetTravelDocuments>(
-      () => _i769.GetTravelDocuments(gh<_i827.ITravelDocumentsRepository>()),
-    );
-    gh.factory<_i893.SaveTravelDocument>(
-      () => _i893.SaveTravelDocument(gh<_i827.ITravelDocumentsRepository>()),
+    gh.lazySingleton<_i393.IReminderScheduler>(
+      () => _i595.LocalReminderScheduler.create(
+        gh<_i130.Clock>(),
+        gh<_i130.AppLogger>(),
+      ),
     );
     gh.factory<_i419.GetFavorites>(
       () => _i419.GetFavorites(gh<_i248.IFavoritesRepository>()),
@@ -310,15 +313,36 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i630.ToggleFavorite>(),
       ),
     );
-    gh.factory<_i404.TravelDocumentsBloc>(
-      () => _i404.TravelDocumentsBloc(
-        gh<_i769.GetTravelDocuments>(),
-        gh<_i893.SaveTravelDocument>(),
-        gh<_i616.DeleteTravelDocument>(),
-      ),
-    );
     gh.factory<_i277.LoadVisaMap>(
       () => _i277.LoadVisaMap(gh<_i267.IVisaMapRepository>()),
+    );
+    gh.lazySingleton<_i827.ITravelDocumentsRepository>(
+      () => _i851.TravelDocumentsRepositoryImpl(
+        gh<_i337.TravelDocumentsLocalDataSource>(),
+        gh<_i130.AppLogger>(),
+      ),
+      instanceName: 'stored_travel_documents',
+    );
+    gh.factory<_i249.ScheduleReminders>(
+      () => _i249.ScheduleReminders(gh<_i393.IReminderScheduler>()),
+    );
+    gh.lazySingleton<_i204.IDemoTravelDocumentsRepository>(
+      () => _i748.DemoTravelDocumentsRepository(
+        gh<_i827.ITravelDocumentsRepository>(
+          instanceName: 'stored_travel_documents',
+        ),
+      ),
+    );
+    gh.lazySingleton<_i827.ITravelDocumentsRepository>(
+      () => travelDocumentsDataModule.travelDocumentsRepository(
+        gh<_i204.IDemoTravelDocumentsRepository>(),
+      ),
+    );
+    gh.factory<_i1037.UpdateRemindersPreference>(
+      () => _i1037.UpdateRemindersPreference(
+        gh<_i116.ISettingsRepository>(),
+        gh<_i393.IReminderScheduler>(),
+      ),
     );
     gh.factory<_i1012.GetSettings>(
       () => _i1012.GetSettings(gh<_i116.ISettingsRepository>()),
@@ -341,6 +365,24 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i936.UpdateLocalePreference>(),
         gh<_i915.UpdateMapPalette>(),
         gh<_i738.UpdateHapticsPreference>(),
+        gh<_i1037.UpdateRemindersPreference>(),
+      ),
+    );
+    gh.factory<_i616.DeleteTravelDocument>(
+      () => _i616.DeleteTravelDocument(gh<_i827.ITravelDocumentsRepository>()),
+    );
+    gh.factory<_i769.GetTravelDocuments>(
+      () => _i769.GetTravelDocuments(gh<_i827.ITravelDocumentsRepository>()),
+    );
+    gh.factory<_i893.SaveTravelDocument>(
+      () => _i893.SaveTravelDocument(gh<_i827.ITravelDocumentsRepository>()),
+    );
+    gh.factory<_i404.TravelDocumentsBloc>(
+      () => _i404.TravelDocumentsBloc(
+        gh<_i769.GetTravelDocuments>(),
+        gh<_i893.SaveTravelDocument>(),
+        gh<_i616.DeleteTravelDocument>(),
+        gh<_i204.IDemoTravelDocumentsRepository>(),
       ),
     );
     return this;

@@ -8,40 +8,35 @@ one is built, take it off this list; a choice worth explaining becomes an
 
 ### Works with what the app has
 
-1. **Reminders.** A notification before a passport, visa or permit expires,
-   and before a visa has too little time left for some countries. The timeline
-   already knows the days.
-2. **Check a trip.** Pick dates on the page of a country: are your documents
-   good for all of them, and does the allowed stay cover them?
-3. **The plan favours the documents that open your favorites.**
-4. **Save plans.** Star a visa, permit or passport, and keep the starred ones
-   at the top of the plan. Same gesture as saving a country.
-5. **Trips.** Save a checked trip, with the days you enter and leave. It is
+1. **Plan for your favorites.** The plan could favour the documents that open
+   the countries with a star.
+2. **Save plans.** Star a visa or permit, and keep the starred ones at the top
+   of the plan. Same gesture as for a country.
+3. **Trips.** Save a checked trip, with the days you enter and leave. It is
    what the next one needs.
-6. **Days left of a stay,** such as the 90 days in 180 of the Schengen area,
+4. **Days left of a stay,** such as the 90 days in 180 of the Schengen area,
    counted from the trips.
 
 ### Needs more data
 
-7. **A backend that updates itself, with the rules for every passport.** The
+5. **A backend that updates itself, with the rules for every passport.** The
    rules are a file in the app today, made once from Wikipedia with
    `tool/data`. Check changes before they reach people: a wrong rule can cost
    someone a trip. The file stays as the copy for when you are offline.
-8. **Several passports, fully.** You can already add more than one, and the
-   map uses the easiest way in. Only the Indian passport has rules so far.
-   With the others (7): show which passport to travel on, and what each adds.
-9. **Passports in the plan.** Next to visas and residence permits. Needs the
-    rules of other passports (7), and which countries allow dual citizenship.
-    - Where both countries allow it: what the new passport adds.
-    - Where one does not: what changes when it replaces yours, with what you
-      lose as well as what you gain. India does not allow it.
-10. **Alerts when a rule changes,** only for countries that you have saved
-    (3). Needs 7.
-11. **What a visa takes:** its price, how long it takes, and a link to the
-    official page. See below for the time.
-12. **Accounts.** Keep documents, trips and what you saved, and have them on
-    every device. They are personal, so this needs a way to export and delete
-    them, and a privacy policy.
+6. **Several passports, fully.** You can already add more than one, and the
+   map uses the easiest way in. Only six passports have rules so far. With the
+   others (5): show which passport to travel on, and what each adds.
+7. **Passports in the plan.** Next to visas and residence permits. Needs the
+   rules of other passports (5), and which countries allow dual citizenship.
+   - Where both countries allow it: what the new passport adds.
+   - Where one does not: what changes when it replaces yours, with what you
+     lose as well as what you gain. India does not allow it.
+8. **Alerts when a rule changes,** only for your favorites. Needs 5.
+9. **What a visa takes:** its price, how long it takes, and a link to the
+   official page. See below for the time.
+10. **Accounts.** Keep documents, trips and favorites, and have them on every
+    device. They are personal, so this needs a way to export and delete them,
+    and a privacy policy.
 
 ## How long a visa takes
 
@@ -68,7 +63,7 @@ appointments last. Few visas matter most: those at the top of the plan.
 - **The best pair.** Which two visas open the most together. The second best
   alone often opens the same places as the best.
 - **Places you have been,** as another colour on the globe. Could come from
-  the trips (5).
+  the trips (3).
 - **Share your map** as a picture.
 - **Add a document with the camera.** Read the lines at the bottom of a
   passport on the device, without sending the picture anywhere.
@@ -76,11 +71,11 @@ appointments last. Few visas matter most: those at the top of the plan.
 - **Whether you need a visa to change planes.** The notes of 34 places say
   something about it, but only as text.
 - **Travelling together.** Add the documents of family or friends, and see
-  where everyone can go easily. Needs 7.
+  where everyone can go easily. Needs 5.
 
 ## Not now
 
 - **Widgets.** The app is for keeping documents and looking something up now
   and then, so there is little to see on a home screen every day. Reminders
-  (1) come at the right moment instead. A widget that counts down to the next
-  trip could make sense once there are trips (5).
+  come at the right moment instead. A widget that counts down to the next
+  trip could make sense once there are trips (3).

@@ -33,6 +33,9 @@ Short records of the decisions this template is built on: what the situation was
 | 27 | [An AI assistant changes the rules through MCP](0027-an-ai-assistant-changes-the-rules-through-mcp.md) |
 | 28 | [Every design value is a theme token](0028-every-design-value-is-a-theme-token.md) |
 | 29 | [Collections in value types are immutable types](0029-collections-in-value-types-are-immutable-types.md) |
+| 30 | [Demo mode keeps its documents in memory](0030-demo-mode-keeps-its-documents-in-memory.md) |
+| 31 | [Reminders are planned again from the documents](0031-reminders-are-planned-again-from-the-documents.md) |
+| 32 | [A trip is checked on the day of arrival](0032-a-trip-is-checked-on-the-day-of-arrival.md) |
 
 ## Adding one
 

@@ -16,7 +16,9 @@ Future<Either<SettingsFailure, AppSettings>> updateSettings(
       (failure) => switch (failure) {
         SettingsCorruptedDataFailure() =>
           TaskEither<SettingsFailure, AppSettings>.right(AppSettings.defaults),
-        SettingsStorageFailure() =>
+        SettingsStorageFailure() ||
+        SettingsNoNotificationsFailure() ||
+        SettingsRemindersNotStoppedFailure() =>
           TaskEither<SettingsFailure, AppSettings>.left(failure),
       },
     )
