@@ -582,6 +582,7 @@ void main() {
 
       await tester.openSection('Plan');
       expect(find.byType(PlanTab), findsOneWidget);
+      expect(find.text('Plan'), findsOneWidget);
       // The tab that shows leads back to its start.
       await tester.tap(tabNamed('More'));
       await tester.pumpAndSettle();

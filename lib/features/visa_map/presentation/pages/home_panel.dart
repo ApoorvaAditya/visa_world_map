@@ -177,7 +177,7 @@ class _MorePages extends StatelessWidget {
     final l10n = context.l10n;
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
     void back() => onOpen(_Section.more);
-    // The pages show no name, which the row that opens them has just said.
+    // The timeline shows no name: the day on the map is its title.
     Page<void> page(_Section section, Widget child, {String? name}) {
       final key = ValueKey(section);
       // It hides the one below.
@@ -236,10 +236,7 @@ class _MorePages extends StatelessWidget {
               section,
               name: l10n.planTitle,
               _Page(
-                title: Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: leading,
-                ),
+                title: _Title(l10n.planTitle, leading: leading),
                 content: PlanTab(view: view),
               ),
             ),
@@ -310,9 +307,10 @@ class _Top extends StatelessWidget {
 }
 
 class _Title extends StatelessWidget {
-  const new(this.text, {this.action});
+  const new(this.text, {this.leading, this.action});
 
   final String text;
+  final Widget? leading;
   final Widget? action;
 
   @override
@@ -321,6 +319,7 @@ class _Title extends StatelessWidget {
     child: Row(
       spacing: context.spacing.md,
       children: [
+        ?leading,
         Expanded(
           child: Semantics(
             header: true,
