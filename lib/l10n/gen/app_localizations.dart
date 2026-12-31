@@ -1403,7 +1403,7 @@ abstract class AppLocalizations {
   /// **'Plan'**
   String get planTitle;
 
-  /// Under the title of the plan: what it suggests.
+  /// Under the plan in the list of More: what it suggests.
   ///
   /// In en, this message translates to:
   /// **'Your next passport, visa or permit'**

@@ -117,11 +117,7 @@ class HomePanel extends HookWidget {
               ),
               _Section.plan => _Page(
                 controller: scroll,
-                title: _Title(
-                  l10n.planTitle,
-                  subtitle: l10n.planSubtitle,
-                  onBack: back,
-                ),
+                title: _Title(l10n.planTitle, onBack: back),
                 content: PlanTab(view: view),
               ),
             },
@@ -222,16 +218,13 @@ class _Top extends StatelessWidget {
 }
 
 class _Title extends StatelessWidget {
-  const new(this.text, {this.action, this.subtitle, this.onBack});
+  const new(this.text, {this.action, this.onBack});
 
   final String text;
 
   /// Goes back to the list that led here.
   final VoidCallback? onBack;
   final Widget? action;
-
-  /// A line under the title that says what the tab is for.
-  final String? subtitle;
 
   @override
   Widget build(BuildContext context) => ConstrainedBox(
@@ -246,22 +239,9 @@ class _Title extends StatelessWidget {
             onPressed: onBack,
           ),
         Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Semantics(
-                header: true,
-                child: Text(text, style: context.textTheme.headlineMedium),
-              ),
-              if (subtitle case final subtitle?)
-                Text(
-                  subtitle,
-                  style: context.textTheme.bodyMedium?.copyWith(
-                    color: context.colorScheme.onSurfaceVariant,
-                  ),
-                ),
-            ],
+          child: Semantics(
+            header: true,
+            child: Text(text, style: context.textTheme.headlineMedium),
           ),
         ),
         ?action,

@@ -171,9 +171,9 @@ abstract final class AppIcons {
 
   /// What has no tab of its own.
   static const AppIcon more = AppIcon._(
-    material: Icons.more_horiz,
-    cupertino: CupertinoIcons.ellipsis,
-    sfSymbol: 'ellipsis',
+    material: Icons.grid_view_rounded,
+    cupertino: CupertinoIcons.square_grid_2x2_fill,
+    sfSymbol: 'square.grid.2x2.fill',
   );
 
   /// Leads back to the list before.

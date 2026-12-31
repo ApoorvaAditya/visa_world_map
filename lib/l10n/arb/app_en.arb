@@ -1221,7 +1221,7 @@
   },
   "planSubtitle": "Your next passport, visa or permit",
   "@planSubtitle": {
-    "description": "Under the title of the plan: what it suggests."
+    "description": "Under the plan in the list of More: what it suggests."
   },
   "planNoPassport": "Add your passport to see which visa or residence permit would open the most places.",
   "@planNoPassport": {
