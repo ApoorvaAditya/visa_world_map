@@ -2,6 +2,7 @@ import 'package:flutter/rendering.dart';
 import 'package:fpdart/fpdart.dart' hide State;
 import 'package:material_ui/material_ui.dart';
 import 'package:visa_world_map/design_system/glass.dart';
+import 'package:visa_world_map/design_system/whole_words.dart';
 import 'package:visa_world_map/features/places/presentation/l10n/place_names.dart';
 import 'package:visa_world_map/features/places/presentation/widgets/place_flag.dart';
 import 'package:visa_world_map/features/travel_documents/domain/entities/travel_document.dart';
@@ -240,28 +241,32 @@ class _Peek extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: context.spacing.smPlus,
           children: [
-            Row(
-              spacing: context.spacing.md,
-              children: [
-                if (flag != null)
-                  PlaceFlag(flag, size: context.mapTokens.flagSmall),
-                Expanded(
-                  child: Text(
-                    context.placeNames.nameOf(document.issuer).toUpperCase(),
-                    style: context.textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: context.mapTokens.capsTracking,
+            LayoutBuilder(
+              builder: (context, row) => Row(
+                spacing: context.spacing.md,
+                children: [
+                  if (flag != null)
+                    PlaceFlag(flag, size: context.mapTokens.flagSmall),
+                  Expanded(
+                    child: WholeWords(
+                      context.placeNames.nameOf(document.issuer).toUpperCase(),
+                      style: context.textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: context.mapTokens.capsTracking,
+                      ),
+                      semanticsLabel:
+                          '${context.placeNames.nameOf(document.issuer)}, '
+                          '${document.kind(l10n)}',
                     ),
-                    semanticsLabel:
-                        '${context.placeNames.nameOf(document.issuer)}, '
-                        '${document.kind(l10n)}',
                   ),
-                ),
-                // Fills its half, so that it ends at the icon and the icon at
-                // the edge.
-                Expanded(child: trailing),
-                DocumentIcon(document, size: context.mapTokens.flagSmall),
-              ],
+                  // Only as wide as it needs, so that long names fit.
+                  ConstrainedBox(
+                    constraints: BoxConstraints(maxWidth: row.maxWidth / 2),
+                    child: trailing,
+                  ),
+                  DocumentIcon(document, size: context.mapTokens.flagSmall),
+                ],
+              ),
             ),
             if (!document.hasExpiredOn(today)) _TimeLeftBar(share: share),
           ],

@@ -75,6 +75,15 @@ class Build(unittest.TestCase):
             with self.subTest(row=row), self.assertRaises(SystemExit):
                 self.rules(table(row))
 
+    def test_a_corrected_way_in_can_have_a_stay(self):
+        way = {"type": "visaFree", "stay": "P6M"}
+        rules = self.rules(
+            table(("Mexico", "eVisa", "30 days", ""), ("Brazil", "Visa required", "", "")),
+            options={"MEX": [way], "BRA": ["eVisa"]},
+        )
+        self.assertEqual(rules["MEX"]["options"], [way])
+        self.assertEqual(rules["BRA"]["options"], [{"type": "eVisa"}])
+
     def test_a_whole_rule_by_hand_is_for_places_without_a_row(self):
         hand = {"code": "HKG", "options": [{"type": "visaFree", "stay": "P3M"}]}
         mexico = table(("Mexico", "Visa required", "", ""))

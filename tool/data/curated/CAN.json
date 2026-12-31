@@ -1,5 +1,7 @@
 {
-  "options": {},
+  "options": {
+    "KOR": [{"type": "visaFree", "stay": "P6M"}]
+  },
   "conditions": {
     "BGD": {"visaOnArrival": {"en": "Only at the airports of Dhaka, Chittagong and Sylhet.", "es": "Solo en los aeropuertos de Daca, Chittagong y Sylhet."}},
     "BLR": {"visaFree": {"en": "Only through certain airports, and not to or from Russia.", "es": "Solo por ciertos aeropuertos, y no desde ni hacia Rusia."}},
@@ -11,7 +13,6 @@
     "ETH": {"visaOnArrival": {"en": "Only at Addis Ababa Bole airport.", "es": "Solo en el aeropuerto Bole de Adís Abeba."}},
     "IDN": {"visaOnArrival": {"en": "Costs 500,000 IDR.", "es": "Cuesta 500 000 IDR."}},
     "JOR": {"visaOnArrival": {"en": "Costs 40 JOD. Not at the King Hussein (Allenby) Bridge.", "es": "Cuesta 40 JOD. No en el puente Rey Hussein (Allenby)."}},
-    "KOR": {"eta": {"en": "You do not need the K-ETA until December 31, 2027.", "es": "No necesitas la K-ETA hasta el 31 de diciembre de 2027."}},
     "LAO": {"visaOnArrival": {"en": "18 of the 33 border crossings do not offer it.", "es": "18 de los 33 pasos fronterizos no lo ofrecen."}},
     "LBN": {"visaOnArrival": {"en": "You need a phone number and an address in Lebanon and a non-refundable return ticket, and no Israeli stamp or visa in your passport.", "es": "Necesitas un teléfono y una dirección en el Líbano, un billete de vuelta no reembolsable y ningún sello ni visado israelí en el pasaporte."}},
     "MYS": {"visaFree": {"en": "Fill in the digital arrival card up to three days before you arrive.", "es": "Rellena la tarjeta de llegada digital hasta tres días antes de llegar."}},
@@ -22,7 +23,8 @@
     "SUR": {"visaFree": {"en": "Pay an entrance fee of 50 USD or 50 EUR online before you arrive.", "es": "Paga en línea una tasa de entrada de 50 USD o 50 EUR antes de llegar."}}
   },
   "changes": [
-    {"code": "ABW", "from": "2027-01-01", "options": [{"type": "eta", "stay": "P30D"}], "notes": ["TRIP Aruba, an electronic travel authorization, replaces the ED card for all visitors from 1 January 2027."]}
+    {"code": "ABW", "from": "2027-01-01", "options": [{"type": "eta", "stay": "P30D"}], "notes": ["TRIP Aruba, an electronic travel authorization, replaces the ED card for all visitors from 1 January 2027."]},
+    {"code": "KOR", "from": "2028-01-01", "options": [{"type": "eta", "stay": "P6M"}], "notes": ["South Korea does not ask Canadian citizens for a K-ETA until 31 December 2027."]}
   ],
   "rows": [
     {"code": "ABW", "options": [{"type": "visaFree", "stay": "P30D"}]},

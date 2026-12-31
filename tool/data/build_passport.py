@@ -313,7 +313,10 @@ def apply_curated(rules, curated, countries):
             sys.exit(f"{rule['code']} is unknown, or the page has a row for it now")
         rules[rule["code"]] = copy.deepcopy(rule)
     for code, types in curated["options"].items():
-        rules[code]["options"] = [{"type": t} for t in types]
+        # A type, or a type with its stay: {"type": "visaFree", "stay": "P90D"}.
+        rules[code]["options"] = [
+            {"type": t} if isinstance(t, str) else dict(t) for t in types
+        ]
     for code, by_type in curated["conditions"].items():
         ways = {option["type"]: option for option in rules[code]["options"]}
         for kind, text in by_type.items():

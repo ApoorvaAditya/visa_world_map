@@ -1,5 +1,7 @@
 {
-  "options": {},
+  "options": {
+    "KOR": [{"type": "visaFree", "stay": "P90D"}]
+  },
   "conditions": {
     "AGO": {"visaFree": {"en": "You need a return or onward ticket and a confirmed hotel.", "es": "Necesitas un billete de vuelta o de salida y un hotel confirmado."}},
     "BGD": {"visaOnArrival": {"en": "Not at every entry point.", "es": "No en todos los puntos de entrada."}},
@@ -8,7 +10,6 @@
     "EGY": {"visaOnArrival": {"en": "Costs 30 USD.", "es": "Cuesta 30 USD."}},
     "ETH": {"visaOnArrival": {"en": "Only at Addis Ababa Bole airport.", "es": "Solo en el aeropuerto Bole de Adís Abeba."}},
     "JOR": {"visaOnArrival": {"en": "Costs 40 JOD. Not at the King Hussein (Allenby) Bridge.", "es": "Cuesta 40 JOD. No en el puente Rey Hussein (Allenby)."}},
-    "KOR": {"eta": {"en": "You do not need the K-ETA until December 31, 2027.", "es": "No necesitas la K-ETA hasta el 31 de diciembre de 2027."}},
     "LAO": {"visaOnArrival": {"en": "18 of the 33 border crossings do not offer it.", "es": "18 de los 33 pasos fronterizos no lo ofrecen."}},
     "LBN": {"visaOnArrival": {"en": "You need a phone number and an address in Lebanon and a non-refundable return ticket, and no Israeli stamp or visa in your passport.", "es": "Necesitas un teléfono y una dirección en el Líbano, un billete de vuelta no reembolsable y ningún sello ni visado israelí en el pasaporte."}},
     "MOZ": {"visaOnArrival": {"en": "Costs 190 USD.", "es": "Cuesta 190 USD."}},
@@ -17,7 +18,8 @@
     "ZWE": {"visaOnArrival": {"en": "Only for tourism.", "es": "Solo para turismo."}}
   },
   "changes": [
-    {"code": "ABW", "from": "2027-01-01", "options": [{"type": "eta", "stay": "P30D"}], "notes": ["TRIP Aruba, an electronic travel authorization, replaces the ED card for all visitors from 1 January 2027."]}
+    {"code": "ABW", "from": "2027-01-01", "options": [{"type": "eta", "stay": "P30D"}], "notes": ["TRIP Aruba, an electronic travel authorization, replaces the ED card for all visitors from 1 January 2027."]},
+    {"code": "KOR", "from": "2028-01-01", "options": [{"type": "eta", "stay": "P90D"}], "notes": ["South Korea does not ask Australian citizens for a K-ETA until 31 December 2027."]}
   ],
   "perks": []
 }

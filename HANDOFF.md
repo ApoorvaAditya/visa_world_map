@@ -220,8 +220,9 @@ there: they uninstall the app afterwards, with the documents in it.
   and iOS masked four of them anew at every frame. `Unclipped` leaves them out:
   they guard what a drawer paints where no native view lies below, and here the
   globe lies below everything. Main-thread samples of masking while the country
-  drawer moves, in the simulator: 97 with them, 31 without, 48 with buttons
-  drawn by Flutter. Look at the drawers again after an upgrade of the package.
+  drawer moves, in the simulator: 97 with them, 31 to 55 in two runs without,
+  48 with buttons drawn by Flutter. Look at the drawers again after an upgrade
+  of the package.
 - **The globe follows the scrubber live.** `map_page.dart` sends the colours only
   when a place changed, and `GlobeView.fadeOut` keeps one fading picture while
   they change again. About 30 ms from the finger to the globe in the simulator.
@@ -232,7 +233,8 @@ there: they uninstall the app afterwards, with the documents in it.
   were still heard after leaving the page. **The limit has not been checked on
   the iPhone**; the simulator does not pile them up.
 - **Document cards:** the front card no longer says "Passport" above the
-  country; the icon does, and a screen reader still hears it.
+  country; the icon does, and a screen reader still hears it. On the
+  cards behind, `WholeWords` makes a name smaller rather than break a word.
 - **Rules for five more passports:** Algeria, Australia, Canada, Switzerland and
   the United States. See "Choices made" in `tool/data/README.md`.
 
