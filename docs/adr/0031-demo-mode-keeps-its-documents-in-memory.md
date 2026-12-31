@@ -1,4 +1,4 @@
-# 30. Demo mode keeps its documents in memory
+# 31. Demo mode keeps its documents in memory
 
 Status: accepted
 

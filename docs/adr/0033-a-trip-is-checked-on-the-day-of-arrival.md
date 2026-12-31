@@ -1,4 +1,4 @@
-# 32. A trip is checked on the day of arrival
+# 33. A trip is checked on the day of arrival
 
 Status: accepted
 

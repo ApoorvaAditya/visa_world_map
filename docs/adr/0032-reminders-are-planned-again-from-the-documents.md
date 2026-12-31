@@ -1,4 +1,4 @@
-# 31. Reminders are planned again from the documents
+# 32. Reminders are planned again from the documents
 
 Status: accepted
 
@@ -18,7 +18,7 @@ Reminders come at ten in the morning:
 
 They are off until the user turns them on, and only then does the app ask to send notifications. When the user says no, the setting stays off and says why.
 
-The documents of a demo (ADR 30) never reach the system. `RemindersSync` only hands over reminders while the map shows the same documents as the saved ones; during a demo the ones that were scheduled before stay.
+The documents of a demo (ADR 31) never reach the system. `RemindersSync` only hands over reminders while the map shows the same documents as the saved ones; during a demo the ones that were scheduled before stay.
 
 `flutter_local_notifications` does the work behind `IReminderScheduler`. The setting is shown on iPhone, Android and Mac. The plugin cannot show a notification on a later day in a browser or on Linux, and Windows needs an installer for it.
 

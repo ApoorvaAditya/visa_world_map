@@ -23,7 +23,7 @@ part 'travel_documents_state.dart';
 /// good documents and exposes the failure for the UI to report. Until then a
 /// failure leaves it [TravelDocumentsUnavailable].
 ///
-/// The demo mode (ADR 0030) is the repository's: the use cases work on its
+/// The demo mode (ADR 0031) is the repository's: the use cases work on its
 /// documents too, and each state says which they are.
 @injectable
 class TravelDocumentsBloc

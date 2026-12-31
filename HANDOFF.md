@@ -246,10 +246,10 @@ there: they uninstall the app afterwards, with the documents in it.
 - **Favorites:** a star on the page of a country, and the favorite ones first
   on the Countries tab. In a store of their own (`favorites` feature), shared
   with the demo.
-- **Demo mode** (More): other documents in memory only, see ADR 30. It starts
+- **Demo mode** (More): other documents in memory only, see ADR 31. It starts
   empty, can copy the saved documents, and ends with the app.
-- **Check a trip** (page of a country): see ADR 32. Nothing is saved.
-- **Reminders** (Settings, off at first): see ADR 31.
+- **Check a trip** (page of a country): see ADR 33. Nothing is saved.
+- **Reminders** (Settings, off at first): see ADR 32.
 - Apoorva on the iPhone, about round 5: the sound of the board is good now.
 
 ## Known issues and open questions
