@@ -5,7 +5,6 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:fpdart/fpdart.dart' hide State;
 import 'package:material_ui/material_ui.dart';
 import 'package:visa_world_map/design_system/app_icon.dart';
-import 'package:visa_world_map/design_system/drawer_scaffold.dart';
 import 'package:visa_world_map/design_system/glass.dart';
 import 'package:visa_world_map/design_system/grouped_list.dart';
 import 'package:visa_world_map/features/friends/application/friend_exchange.dart';
@@ -112,9 +111,10 @@ class _FriendRow extends StatelessWidget {
           onTap: onToggle,
         ),
       ),
-      DrawerIconButton(
-        icon: AppIcons.forward,
-        label: context.l10n.friendsAbout(friend.name.value),
+      // Drawn by Flutter: a native button per row would slow the list down.
+      IconButton(
+        icon: Icon(AppIcons.forward.of(context)),
+        tooltip: context.l10n.friendsAbout(friend.name.value),
         onPressed: () {
           uncoverGlobe(context);
           CompareRoute.of([friend.id]).push<void>(context).ignore();

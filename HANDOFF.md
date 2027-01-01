@@ -268,8 +268,10 @@ there: they uninstall the app afterwards, with the documents in it.
   took 24 of the 32 ms of the first frame, because it worked out all countries
   for every past day. Use `MapView.placeLater` for one country. What a visa
   adds is worked out once for the page, the globe and the banner.
-  The rest of the lag is MapKit: the globe flies on the same thread that
-  moves Apple's controls. Pages that leave the globe alone open smoothly.
+  The globe flies and is painted on the thread that also moves Apple's
+  controls. It now waits until the drawer has come or gone (`_OnceSettled`):
+  12 late frames became 5 on opening, and 11 became 2 on closing. The filter
+  and the scrubber do not wait.
 - **Glass drawers** are a study on the local branch `design/glass-drawers`:
   no tests, nothing for Android and the web. Do not merge without a yes.
 

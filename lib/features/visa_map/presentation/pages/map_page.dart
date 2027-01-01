@@ -119,6 +119,7 @@ class MapPage extends HookWidget {
                               MapScene.later(date),
                             (final scene, _) => scene,
                           },
+                          page: shown.value,
                           isPreview: isHome && preview.value.isSome(),
                           covered: covered.value,
                         ),
@@ -242,12 +243,17 @@ class _MapWithControls extends HookWidget {
   const new({
     required this.view,
     required this.scene,
+    required this.page,
     required this.covered,
     this.isPreview = false,
   });
 
   final MapView view;
   final MapScene scene;
+
+  /// What the page on top is about: [scene], unless that is a day that the
+  /// timeline picks.
+  final MapScene page;
 
   /// Whether [scene] is a day that the timeline picks, which the filter
   /// applies to.
@@ -281,7 +287,6 @@ class _MapWithControls extends HookWidget {
           () => _statusesOf(view.access.unlockView),
           (friends) => comparer.compare(view, friends).together.unlockView,
         ),
-        // The filter belongs to the list of today.
         // The filter belongs to the list of today.
         SceneToday() || SceneCountry() => {
           for (final MapEntry(key: code, value: access) in view.access.entries)
@@ -365,30 +370,33 @@ class _MapWithControls extends HookWidget {
     return Stack(
       children: [
         Positioned.fill(
-          child: WorldMap(
-            outline: view.data.outline,
-            lit: painted.value,
-            selected: switch (scene) {
-              SceneCountry(:final code) => Some(code),
-              SceneToday() ||
-              SceneLater() ||
-              SceneWithIdea() ||
-              SceneDocument() ||
-              SceneFriends() => const None(),
-            },
-            start: view.documents.whereType<Passport>().firstOption.map(
-              (passport) => passport.issuer,
+          child: _OnceSettled(
+            page: page,
+            child: WorldMap(
+              outline: view.data.outline,
+              lit: painted.value,
+              selected: switch (scene) {
+                SceneCountry(:final code) => Some(code),
+                SceneToday() ||
+                SceneLater() ||
+                SceneWithIdea() ||
+                SceneDocument() ||
+                SceneFriends() => const None(),
+              },
+              start: view.documents.whereType<Passport>().firstOption.map(
+                (passport) => passport.issuer,
+              ),
+              turnTo: turnTo,
+              covered: isAside
+                  ? EdgeInsetsDirectional.only(
+                      start: context.layout.sheetAsideWidth,
+                    ).resolve(Directionality.of(context))
+                  : EdgeInsets.only(
+                      top: MediaQuery.paddingOf(context).top,
+                      bottom: covered ?? size.height * GlassSheet.halfFraction,
+                    ),
+              onSelected: (code) => _select(context, code),
             ),
-            turnTo: turnTo,
-            covered: isAside
-                ? EdgeInsetsDirectional.only(
-                    start: context.layout.sheetAsideWidth,
-                  ).resolve(Directionality.of(context))
-                : EdgeInsets.only(
-                    top: MediaQuery.paddingOf(context).top,
-                    bottom: covered ?? size.height * GlassSheet.halfFraction,
-                  ),
-            onSelected: (code) => _select(context, code),
           ),
         ),
         // Names on the globe must not run into the clock.
@@ -467,6 +475,46 @@ class _MapWithControls extends HookWidget {
           SceneFriends():
         country.push<void>(context).ignore();
     }
+  }
+}
+
+/// Keeps [child] as it was while the drawer of another [page] comes or goes.
+///
+/// Apple's globe is painted and turned on the thread that also moves what
+/// lies on the drawer, which would jerk: on an iPhone, a third of its frames
+/// came late.
+class _OnceSettled extends HookWidget {
+  const new({required this.page, required this.child});
+
+  final MapScene page;
+  final Widget child;
+
+  /// Part of the way of a drawer after which nobody sees it move.
+  // not-a-token: a part of a duration, not one of its own
+  static const double _still = 0.7;
+
+  @override
+  Widget build(BuildContext context) {
+    final wait = useAnimationController(
+      duration: context.motion.sheet * _still,
+      initialValue: 1,
+    );
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    useValueChanged<MapScene, void>(page, (_, _) {
+      if (!reduceMotion) wait.forward(from: 0).ignore();
+    });
+    final waits = useState(0);
+    useEffect(() {
+      void settle(AnimationStatus status) {
+        if (status.isCompleted) waits.value++;
+      }
+
+      wait.addStatusListener(settle);
+      return () => wait.removeStatusListener(settle);
+    }, [wait]);
+    final shown = useRef(child);
+    if (!wait.isAnimating) shown.value = child;
+    return shown.value;
   }
 }
 

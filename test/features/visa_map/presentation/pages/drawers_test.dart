@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart' hide State;
 import 'package:material_ui/material_ui.dart';
 import 'package:visa_world_map/design_system/glass.dart';
+import 'package:visa_world_map/features/places/domain/value_objects/place_code.dart';
 import 'package:visa_world_map/features/visa_map/domain/entities/visa_map_data.dart';
 import 'package:visa_world_map/features/visa_map/presentation/pages/country_panel.dart';
 import 'package:visa_world_map/features/visa_map/presentation/pages/home_panel.dart';
@@ -266,6 +267,26 @@ void main() {
     }
     // Of the 26 frames that it takes.
     expect(inSight, greaterThan(18));
+  });
+
+  testWidgets('the globe follows once the drawer has come', (tester) async {
+    final app = await open(tester);
+    Option<PlaceCode> outlined() =>
+        tester.widget<WorldMap>(find.byType(WorldMap)).selected;
+    app.router.push<void>('/country/MEX').ignore();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(topOf(tester, CountryPanel), lessThan(screen));
+    expect(outlined(), const None());
+    await tester.pumpAndSettle();
+    expect(outlined(), Some(placeOf('MEX')));
+
+    app.router.pop();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(outlined(), Some(placeOf('MEX')));
+    await tester.pumpAndSettle();
+    expect(outlined(), const None());
   });
 
   testWidgets('a drawer waits behind one that is as high', (tester) async {
