@@ -611,7 +611,6 @@ void main() {
         final app = MapApp(right(data), documents: [india]);
         await app.pump(tester, size: size);
         await tester.openSection('More');
-        await raise(tester);
         expect(
           tester.getSemantics(find.text('Your next passport, visa or permit')),
           isSemantics(isButton: true, hasTapAction: true),
@@ -622,12 +621,19 @@ void main() {
           ('Check a trip', TripPage, '/trip'),
           ('Compare with friends', FriendsPage, '/friends'),
         ]) {
+          await raise(tester);
+          expect(top(tester), lessThan(screen / 2 - 50));
           await tester.tap(find.text(row));
           await tester.pumpAndSettle();
           expect(app.router.state.uri.path, path);
           final drawer = find.ancestor(
             of: find.byType(page),
             matching: find.byType(GlassSheet),
+          );
+          // More was pulled up, and still the page leaves room for the globe.
+          expect(
+            tester.getTopLeft(find.byType(page)).dy,
+            greaterThanOrEqualTo(screen / 2 - 1),
           );
           expect(
             tester.widget<GlassSheet>(drawer).kind,

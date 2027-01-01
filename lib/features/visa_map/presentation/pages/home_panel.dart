@@ -121,11 +121,17 @@ class _More extends StatelessWidget {
       BlocBuilder<TravelDocumentsBloc, TravelDocumentsState>(
         builder: (context, documents) {
           final bloc = context.read<TravelDocumentsBloc>();
+          // Each opens beside the globe, also when this list is pulled up.
+          void open(Future<void> Function(BuildContext context) push) {
+            uncoverGlobe(context);
+            push(context).ignore();
+          }
+
           return MoreTab(
-            onTimeline: () => const TimelineRoute().push<void>(context),
-            onPlan: () => const PlanRoute().push<void>(context),
-            onTrip: () => const NewTripRoute().push<void>(context),
-            onFriends: () => const FriendsRoute().push<void>(context),
+            onTimeline: () => open(const TimelineRoute().push<void>),
+            onPlan: () => open(const PlanRoute().push<void>),
+            onTrip: () => open(const NewTripRoute().push<void>),
+            onFriends: () => open(const FriendsRoute().push<void>),
             demo: documents.documentsMode,
             onDemoChanged: (isOn) => bloc.add(
               isOn
