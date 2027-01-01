@@ -271,11 +271,7 @@ Future<void> main() async {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 20));
       // Your own numbers do not show for a moment.
-      final own = find.ancestor(
-        of: find.byType(StatusFilter),
-        matching: find.byType(FadeTransition),
-      );
-      expect(tester.widget<FadeTransition>(own.first).opacity.value, 0);
+      expect(find.byType(StatusFilter), findsNothing);
       await tester.pumpAndSettle();
       expect(find.byType(GroupFilter), findsNothing);
       await _tap(tester, find.byTooltip('See Amy alone'));

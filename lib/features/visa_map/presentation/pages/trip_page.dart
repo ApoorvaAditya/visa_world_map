@@ -2,6 +2,7 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:fpdart/fpdart.dart' hide State;
 import 'package:material_ui/material_ui.dart';
 import 'package:visa_world_map/design_system/app_icon.dart';
+import 'package:visa_world_map/design_system/glass.dart';
 import 'package:visa_world_map/design_system/grouped_list.dart';
 import 'package:visa_world_map/features/places/domain/entities/place.dart';
 import 'package:visa_world_map/features/places/domain/value_objects/place_code.dart';
@@ -150,7 +151,7 @@ class _Trip extends HookWidget {
   }
 }
 
-class _Answer extends StatelessWidget {
+class _Answer extends HookWidget {
   const new({required this.place, required this.view, required this.trip});
 
   final Place place;
@@ -161,6 +162,21 @@ class _Answer extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final names = context.placeNames;
+    // It comes below the questions, where half a drawer may end. After the
+    // next frame: only then the drawer knows how high the page is with it.
+    useEffect(() {
+      final binding = WidgetsBinding.instance;
+      binding.addPostFrameCallback((_) {
+        binding
+          ..addPostFrameCallback((_) {
+            if (context.mounted) {
+              const SheetHeightRequest(SheetHeight.full).dispatch(context);
+            }
+          })
+          ..ensureVisualUpdate();
+      });
+      return null;
+    }, const []);
     return switch (checkTrip(view, place.code, trip)) {
       TripWithoutPassport() => FactCard(
         children: [

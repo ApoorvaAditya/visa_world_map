@@ -224,10 +224,6 @@
   "@tabMore": {
     "description": "Tab with a list of the sections that have no tab of their own: the timeline and the plan."
   },
-  "backToMore": "Back to More",
-  "@backToMore": {
-    "description": "Button on the timeline and the plan that goes back to the list of the tab More."
-  },
   "headlineReachable": "{count} of {total} places, {share}, are visa-free, on arrival or online",
   "@headlineReachable": {
     "description": "The most important number: places you can enter without going to an embassy first. For screen readers.",

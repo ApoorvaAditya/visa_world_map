@@ -5,7 +5,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart' hide State;
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:visa_world_map/design_system/drawer_route.dart';
+import 'package:visa_world_map/design_system/glass.dart';
+import 'package:visa_world_map/design_system/grouped_list.dart';
 import 'package:visa_world_map/di/injection.dart';
+import 'package:visa_world_map/features/friends/presentation/pages/friends_page.dart';
 import 'package:visa_world_map/features/travel_documents/domain/entities/travel_document.dart';
 import 'package:visa_world_map/features/travel_documents/domain/failures/travel_documents_failure.dart';
 import 'package:visa_world_map/features/travel_documents/presentation/bloc/travel_documents_bloc.dart';
@@ -13,15 +17,18 @@ import 'package:visa_world_map/features/visa_map/domain/entities/map_view.dart';
 import 'package:visa_world_map/features/visa_map/domain/entities/visa_map_data.dart';
 import 'package:visa_world_map/features/visa_map/domain/value_objects/access_status.dart';
 import 'package:visa_world_map/features/visa_map/presentation/bloc/visa_map_bloc.dart';
+import 'package:visa_world_map/features/visa_map/presentation/pages/home_panel.dart';
+import 'package:visa_world_map/features/visa_map/presentation/pages/plan_page.dart';
 import 'package:visa_world_map/features/visa_map/presentation/pages/search_page.dart';
+import 'package:visa_world_map/features/visa_map/presentation/pages/timeline_page.dart';
+import 'package:visa_world_map/features/visa_map/presentation/pages/trip_page.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/access_bar.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/document_icon.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/documents_tab.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/flap_number.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/more_tab.dart';
-import 'package:visa_world_map/features/visa_map/presentation/widgets/plan_tab.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/status_filter.dart';
-import 'package:visa_world_map/features/visa_map/presentation/widgets/timeline_tab.dart';
+import 'package:visa_world_map/features/visa_map/presentation/widgets/timeline_view.dart';
 import 'package:visa_world_map/theme/app_theme.dart';
 import 'package:visa_world_map/theme/map_colors.dart';
 
@@ -161,7 +168,7 @@ void main() {
 
     testWidgets('can be searched', (tester) async {
       final app = await open(tester, [india]);
-      await tester.openSection('Timeline');
+      await tester.openSection('More');
       await tester.tap(find.byIcon(Icons.search));
       await tester.pumpAndSettle();
       expect(app.router.state.uri.path, '/search');
@@ -187,7 +194,7 @@ void main() {
       await tester.tap(find.byTooltip('Close'));
       await tester.pumpAndSettle();
       expect(app.router.state.uri.path, '/');
-      expect(find.byType(TimelineTab), findsOneWidget);
+      expect(find.byType(MoreTab), findsOneWidget);
     });
 
     testWidgets('can be filtered, with a finger or a screen reader', (
@@ -530,7 +537,11 @@ void main() {
       await tester.pumpAndSettle();
       expect(first.hitTestable(), findsOneWidget);
       // The list begins below the scrubber.
-      final top = tester.getTopLeft(find.byType(CustomScrollView)).dy;
+      final list = find.descendant(
+        of: find.byType(TimelineView),
+        matching: find.byType(CustomScrollView),
+      );
+      final top = tester.getTopLeft(list).dy;
       expect(tester.getTopLeft(first).dy - top, lessThan(40));
     });
 
@@ -575,96 +586,110 @@ void main() {
   });
 
   group('more', () {
-    testWidgets('leads to the timeline and the plan, and back', (tester) async {
-      final semantics = tester.ensureSemantics();
-      await open(tester, [india], tab: 'More');
-      expect(find.text('What has changed, and what will'), findsOneWidget);
-      expect(
-        tester.getSemantics(find.text('Your next passport, visa or permit')),
-        isSemantics(isButton: true, hasTapAction: true),
-      );
-      expect(find.byTooltip('Back to More'), findsNothing);
-
-      await tester.openSection('Timeline');
-      expect(find.byType(TimelineTab), findsOneWidget);
-      expect(find.byType(MoreTab), findsNothing);
-      await tester.tap(find.byTooltip('Back to More'));
-      await tester.pumpAndSettle();
-      expect(find.byType(MoreTab), findsOneWidget);
-
-      await tester.openSection('Plan');
-      expect(find.byType(PlanTab), findsOneWidget);
-      expect(find.text('Plan'), findsOneWidget);
-      // The tab that shows leads back to its start.
-      await tester.tap(tabNamed('More'));
-      await tester.pumpAndSettle();
-      expect(find.byType(MoreTab), findsOneWidget);
-      semantics.dispose();
-    });
-
-    for (final (name, direction, from) in [
-      ('right', TextDirection.ltr, 1),
-      ('left where text runs that way', TextDirection.rtl, -1),
-    ]) {
-      testWidgets('slides its pages in from the $name', (tester) async {
-        final app = MapApp(right(data), documents: [india]);
-        await app.pump(tester, textDirection: direction);
-        await tester.openSection('More');
-        final list = find.text('What has changed, and what will');
-        final back = find.byTooltip('Back to More');
-        final still = tester.getCenter(list).dx;
-        await tester.tap(find.text('Plan'));
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 100));
-        // Both are in sight.
-        final coming = tester.getCenter(back).dx;
-        expect((tester.getCenter(list).dx - still) * from, lessThan(0));
-        await tester.pumpAndSettle();
-        expect((coming - tester.getCenter(back).dx) * from, greaterThan(0));
-        expect(find.byType(MoreTab), findsNothing);
-      });
-    }
-
-    testWidgets('does not slide with reduced motion', (tester) async {
-      await open(tester, [india], tab: 'More', reduceMotion: true);
-      await tester.tap(find.text('Plan'));
-      await tester.pump();
-      await tester.pump();
-      expect(find.byType(PlanTab), findsOneWidget);
-      expect(find.byType(MoreTab), findsNothing);
-    });
-
-    testWidgets('goes back with a swipe from the very edge, and the drawer '
-        'still follows a finger', (tester) async {
-      final app = MapApp(right(data), documents: [india]);
-      await app.pump(tester);
-      await tester.openSection('More');
-      Future<void> drag(Offset from, Offset by) async {
-        await tester.timedDragFrom(from, by, const Duration(milliseconds: 300));
+    group('on a phone', () {
+      // High, for the letters of tests are wide and take more lines.
+      const screen = 1300.0;
+      const size = Size(390, screen);
+      double top(WidgetTester tester) =>
+          tester.getTopLeft(find.byType(HomePanel)).dy;
+      Future<void> raise(WidgetTester tester) async {
+        await tester.dragFrom(
+          Offset(195, top(tester) + 8),
+          const Offset(0, -700),
+        );
         await tester.pumpAndSettle();
       }
 
-      // Full, where the drawer is wider than what lies on it, and scrolled.
-      await drag(const Offset(195, 844 / 2 + 8), const Offset(0, -300));
-      await tester.tap(find.text('Plan'));
-      await tester.pumpAndSettle();
-      await drag(const Offset(195, 500), const Offset(0, -200));
-      await drag(const Offset(1, 400), const Offset(300, 0));
-      expect(find.byType(PlanTab), findsNothing);
-      expect(find.byType(MoreTab), findsOneWidget);
+      /// How far the last card, with the room below it, ends above the bar.
+      double gap(WidgetTester tester) =>
+          screen -
+          94 -
+          tester.getBottomLeft(find.byType(GroupedSection).last).dy;
 
-      final list = find.text('What has changed, and what will');
-      final top = tester.getTopLeft(list).dy;
-      await drag(tester.getCenter(list), const Offset(0, 250));
-      expect(tester.getTopLeft(list).dy, greaterThan(top + 100));
-    });
+      testWidgets('opens each page as a drawer over it', (tester) async {
+        final semantics = tester.ensureSemantics();
+        final app = MapApp(right(data), documents: [india]);
+        await app.pump(tester, size: size);
+        await tester.openSection('More');
+        await raise(tester);
+        expect(
+          tester.getSemantics(find.text('Your next passport, visa or permit')),
+          isSemantics(isButton: true, hasTapAction: true),
+        );
+        for (final (row, page, path) in [
+          ('Timeline', TimelinePage, '/timeline'),
+          ('Plan', PlanPage, '/plan'),
+          ('Check a trip', TripPage, '/trip'),
+          ('Compare with friends', FriendsPage, '/friends'),
+        ]) {
+          await tester.tap(find.text(row));
+          await tester.pumpAndSettle();
+          expect(app.router.state.uri.path, path);
+          final drawer = find.ancestor(
+            of: find.byType(page),
+            matching: find.byType(GlassSheet),
+          );
+          expect(
+            tester.widget<GlassSheet>(drawer).kind,
+            DrawerKind.map,
+            reason: row,
+          );
+          await tester.tap(find.byTooltip('Close'));
+          await tester.pumpAndSettle();
+          expect(find.byType(page), findsNothing);
+          expect(find.text('Plan').hitTestable(), findsOneWidget);
+        }
+        semantics.dispose();
+      });
 
-    testWidgets("goes back with the system's way, too", (tester) async {
-      final app = await open(tester, [india], tab: 'Plan');
-      await tester.binding.handlePopRoute();
-      await tester.pumpAndSettle();
-      expect(find.byType(MoreTab), findsOneWidget);
-      expect(app.router.state.uri.path, '/');
+      testWidgets("goes back with the system's way, too", (tester) async {
+        final app = MapApp(right(data), documents: [india]);
+        await app.pump(tester, size: size);
+        await tester.openSection('Plan');
+        expect(find.byType(PlanPage), findsOneWidget);
+        await tester.binding.handlePopRoute();
+        await tester.pumpAndSettle();
+        expect(find.byType(PlanPage), findsNothing);
+        expect(find.byType(MoreTab), findsOneWidget);
+      });
+
+      testWidgets('comes up until all of it is in sight', (tester) async {
+        await MapApp(right(data), documents: [india]).pump(tester, size: size);
+        await raise(tester);
+        final full = top(tester);
+        await tester.openSection('More');
+        expect(top(tester), greaterThan(full + 50));
+        expect(gap(tester), closeTo(0, 1));
+        // There is nothing left to scroll to.
+        final low = top(tester);
+        await tester.drag(find.text('Plan'), const Offset(0, -300));
+        await tester.pumpAndSettle();
+        expect(top(tester), closeTo(low, 1));
+        expect(gap(tester), closeTo(0, 1));
+
+        // The other tabs have all the room again.
+        await tester.openSection('Documents');
+        expect(top(tester), closeTo(full, 1));
+        await tester.openSection('More');
+        expect(top(tester), closeTo(low, 1));
+      });
+
+      testWidgets('scrolls when large text needs more than a drawer', (
+        tester,
+      ) async {
+        await MapApp(
+          right(data),
+          documents: [india],
+        ).pump(tester, size: size, textScale: 2);
+        await tester.openSection('More');
+        await raise(tester);
+        final full = top(tester);
+        expect(full, lessThan(screen * 0.2));
+        await tester.drag(find.text('Plan'), const Offset(0, -2000));
+        await tester.pumpAndSettle();
+        expect(top(tester), closeTo(full, 1));
+        expect(gap(tester), closeTo(0, 1));
+      });
     });
   });
 

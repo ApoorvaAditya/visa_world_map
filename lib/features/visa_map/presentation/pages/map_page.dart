@@ -46,6 +46,7 @@ class MapPage extends HookWidget {
     required this.scene,
     required this.drawers,
     this.isHome = false,
+    this.isTimeline = false,
     super.key,
   });
 
@@ -54,6 +55,10 @@ class MapPage extends HookWidget {
 
   /// Whether the home drawer is on top, with nothing over it.
   final bool isHome;
+
+  /// Whether the page on top is the timeline, which picks the day on the map
+  /// and uses the filter over it.
+  final bool isTimeline;
 
   /// The navigator with the drawers.
   final Widget drawers;
@@ -79,15 +84,28 @@ class MapPage extends HookWidget {
         bloc.add(const VisaMapEvent.resumed());
       }
     });
+    // The day goes with its timeline.
+    useEffect(() {
+      if (!isHome) return null;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!context.mounted) return;
+        preview.value = const None();
+        counted.value = const None();
+      });
+      return null;
+    }, [isHome]);
     Widget floating({
       required Key key,
       required Widget child,
       ValueListenable<bool>? isWanted,
+      bool isAlwaysWanted = false,
     }) => ListenableBuilder(
       key: key,
       listenable: Listenable.merge([height, covered, top, isWanted]),
       builder: (context, child) => _FloatsOnDrawer(
-        isShown: (isWanted?.value ?? true) && height.value != SheetHeight.full,
+        isShown:
+            (isAlwaysWanted || (isWanted?.value ?? true)) &&
+            height.value != SheetHeight.full,
         covered: covered.value,
         top: top.value,
         child: child,
@@ -141,13 +159,16 @@ class MapPage extends HookWidget {
                         ]),
                         builder: (context, _) => _MapWithControls(
                           view: view,
-                          scene: switch ((shown.value, preview.value)) {
+                          scene: switch ((
+                            shown.value,
+                            isHome ? const None() : preview.value,
+                          )) {
                             (SceneToday(), Some(value: final date)) =>
                               MapScene.later(date),
                             (final scene, _) => scene,
                           },
                           page: shown.value,
-                          isPreview: isHome && preview.value.isSome(),
+                          isPreview: isTimeline && preview.value.isSome(),
                           groupFilter: groupFilter.value,
                           covered: covered.value,
                         ),
@@ -161,15 +182,16 @@ class MapPage extends HookWidget {
                         child: drawers,
                       ),
                     ),
-                    if (isHome && view.passports.isNotEmpty)
+                    if ((isHome || isTimeline) && view.passports.isNotEmpty)
                       floating(
                         key: const ValueKey(StatusFilter),
                         isWanted: wantsFilter,
+                        isAlwaysWanted: isTimeline,
                         child: ValueListenableBuilder(
                           valueListenable: counted,
                           builder: (context, counted, _) => StatusFilter(
                             view: view,
-                            counted: counted.toNullable(),
+                            counted: isTimeline ? counted.toNullable() : null,
                           ),
                         ),
                       ),

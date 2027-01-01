@@ -31,9 +31,9 @@ Flutter-drawn Apple look, and Android, Windows and Linux use Material.
   view. Several of them in a drawer that slides or scrolls cause lag. Page
   drawers therefore draw Apple's controls with Flutter (PR 18). The bottom
   bar and the home panel keep native ones.
-- **Timeline and Plan open inside the home panel**, not as a route of their
-  own: the scrubber previews a day on the globe and uses the filter over it,
-  and a `DrawerKind.page` would cover both.
+- **Every page is a drawer from the bottom** (ADR 0021): also Timeline, Plan,
+  the friends and the trip check, each with an address and a cross. Nothing
+  slides in from the side any more.
 
 - **Contracts (Dec 31):** pur 0.20.0 checks `@ensures` rules on
   `AccessStatus` and `PeriodUnit` in the `contracts` CI job. Advisory: it
@@ -192,10 +192,6 @@ Done, from Apoorva's list after trying the app on the iPhone:
   Counted in the simulator; **not yet measured on the iPhone**.
 - **Opening a country:** `GlobeView.fadeOut` laid a still picture of the old
   globe over the flying camera. It now fades only while the map stands still.
-- **More:** Timeline and Plan slide in over the list, in a `Navigator` of their
-  own (`_MorePages`), with iOS's swipe back. They are no drawers: those would
-  hide the bottom bar and the filter. `_TouchedFromEdge` in `glass.dart` lets
-  the swipe start at the very edge.
 - **Departures board:** ticks with `SystemSound`, once per landing. iOS plays it
   as a system sound (1157), which follows the silent switch. Apps cannot see a
   Focus such as Do Not Disturb without the Communication Notifications
@@ -203,8 +199,8 @@ Done, from Apoorva's list after trying the app on the iPhone:
 - **Timeline, calmer (Apoorva picked design A of three):** the day stands where
   the title was, over the colour bar and a bare slider (Apoorva wanted the bar
   back). The counts are gone, because the filter over the globe counts live. The
-  number of places is still said to a screen reader. Timeline and Plan show no name of their own, only the
-  way back; the name is in the route for a screen reader.
+  number of places is still said to a screen reader. Timeline shows no name of its own;
+  the name is in the route for a screen reader.
 - **Timeline, all its days:** the slider reaches from the first event to the
   last, no longer three years either way, and marks every event, also those that
   change no place, such as the end of the last passport. It jumps to an event
@@ -269,6 +265,9 @@ there: they uninstall the app afterwards, with the documents in it.
   The names and the filters fade in and out.
 - **Check a trip** is in More as well (`/trip`), where the page asks for the
   country.
+- **More's drawer stops at its last row** (`FitsDrawer` in `HomePanel`).
+- **The trip check raises its drawer for the answer**, which comes below the
+  questions.
 - **The splash stays until everything is loaded** (`SplashUntilLoaded`), so
   there is no spinner at the start.
 - **Drawers move by their own height.** They moved by that of the screen, so a

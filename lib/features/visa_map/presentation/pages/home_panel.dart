@@ -1,13 +1,11 @@
-import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoPage;
+import 'dart:math' show max;
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
-import 'package:fpdart/fpdart.dart' hide State;
-import 'package:go_router/go_router.dart' show NoTransitionPage;
 import 'package:material_ui/material_ui.dart';
 import 'package:visa_world_map/design_system/app_icon.dart';
 import 'package:visa_world_map/design_system/drawer_scaffold.dart';
 import 'package:visa_world_map/design_system/glass.dart';
-import 'package:visa_world_map/features/friends/presentation/pages/friends_list.dart';
 import 'package:visa_world_map/features/places/presentation/l10n/place_names.dart';
 import 'package:visa_world_map/features/travel_documents/presentation/bloc/travel_documents_bloc.dart';
 import 'package:visa_world_map/features/travel_documents/presentation/widgets/documents_notice.dart';
@@ -20,78 +18,47 @@ import 'package:visa_world_map/features/visa_map/presentation/widgets/documents_
 import 'package:visa_world_map/features/visa_map/presentation/widgets/map_ready_builder.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/more_tab.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/places_headline.dart';
-import 'package:visa_world_map/features/visa_map/presentation/widgets/plan_tab.dart';
-import 'package:visa_world_map/features/visa_map/presentation/widgets/timeline_tab.dart';
 import 'package:visa_world_map/l10n/l10n.dart';
 import 'package:visa_world_map/theme/theme_context.dart';
 
 /// The tabs of the bar.
-enum _Tab {
-  countries(_Section.countries),
-  documents(_Section.documents),
-  more(_Section.more);
+enum _Tab { countries, documents, more }
 
-  new(this.first);
-
-  /// What it opens with.
-  final _Section first;
-}
-
-/// What the panel shows.
-enum _Section {
-  countries,
-  documents,
-  more,
-  timeline,
-  plan,
-  friends;
-
-  /// The tab it belongs to.
-  _Tab get tab => switch (this) {
-    countries => _Tab.countries,
-    documents => _Tab.documents,
-    more || timeline || plan || friends => _Tab.more,
-  };
-}
-
-/// The panel over the map when no country is open.
+/// The panel over the map when no other page is open.
 class HomePanel extends HookWidget {
   /// Creates the panel.
   const new({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final section = useState(_Section.countries);
+    final tab = useState(_Tab.countries);
     final scroll = useScrollController();
     final l10n = context.l10n;
     useEffect(() {
-      final now = section.value;
-      changeMapOverlay(context, (overlay) {
-        overlay.wantsFilter.value =
-            now == _Section.countries || now == _Section.timeline;
-        // The day of the timeline goes with it.
-        if (now != _Section.timeline) {
-          overlay.preview.value = const None();
-          overlay.counted.value = const None();
-        }
-      });
+      final now = tab.value;
+      changeMapOverlay(
+        context,
+        (overlay) => overlay.wantsFilter.value = now == _Tab.countries,
+      );
+      // The others may be longer than the drawer, and would make it jump.
+      if (now != _Tab.more) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (context.mounted) fillDrawer(context);
+        });
+      }
       return null;
-    }, [section.value]);
-    final tab = section.value.tab;
-    final back = section.value == tab.first
-        ? null
-        : () => section.value = tab.first;
-    final body = MapReadyBuilder(
+    }, [tab.value]);
+    return MapReadyBuilder(
       builder: (context, view) => Stack(
         children: [
           Positioned.fill(
-            child: switch (section.value) {
-              _Section.countries => _Page(
+            child: switch (tab.value) {
+              _Tab.countries => _Page(
                 controller: scroll,
                 title: _Headline(view),
                 content: CountriesTab(view: view),
               ),
-              _Section.documents => _Page(
+              _Tab.documents => _Page(
                 controller: scroll,
                 title: _Title(
                   l10n.tabDocuments,
@@ -104,14 +71,17 @@ class HomePanel extends HookWidget {
                 ),
                 content: DocumentsTab(view: view),
               ),
-              _Section.more ||
-              _Section.timeline ||
-              _Section.plan ||
-              _Section.friends => _MorePages(
-                section: section.value,
-                view: view,
-                scroll: scroll,
-                onOpen: (next) => section.value = next,
+              // The drawer goes no higher than its last row.
+              _Tab.more => Align(
+                alignment: Alignment.topCenter,
+                child: FitsDrawer(
+                  child: _Page(
+                    controller: scroll,
+                    isShort: true,
+                    title: _Title(l10n.tabMore),
+                    content: const _More(),
+                  ),
+                ),
               ),
             },
           ),
@@ -119,7 +89,7 @@ class HomePanel extends HookWidget {
             alignment: Alignment.bottomCenter,
             child: GlassTabs<_Tab>(
               values: _Tab.values,
-              selected: tab,
+              selected: tab.value,
               labelOf: (value) => switch (value) {
                 _Tab.countries => l10n.tabCountries,
                 _Tab.documents => l10n.tabDocuments,
@@ -132,8 +102,8 @@ class HomePanel extends HookWidget {
               },
               // Also when it is the one that shows: that leads back to its
               // start.
-              onChanged: (tab) {
-                section.value = tab.first;
+              onChanged: (next) {
+                tab.value = next;
                 if (scroll.hasClients) scroll.jumpTo(0);
               },
               action: AppIcons.search,
@@ -144,145 +114,49 @@ class HomePanel extends HookWidget {
         ],
       ),
     );
-    return PopScope(
-      canPop: back == null,
-      onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) back?.call();
-      },
-      child: body,
-    );
   }
 }
 
-/// The list of More, and the page that was opened from it. That one slides in
-/// over the list from the end side, and back out, also under a finger that
-/// swipes from the edge.
-class _MorePages extends StatelessWidget {
-  const new({
-    required this.section,
-    required this.view,
-    required this.scroll,
-    required this.onOpen,
-  });
-
-  /// The page on top.
-  final _Section section;
-  final MapView view;
-
-  /// Scrolls the list of More.
-  final ScrollController scroll;
-
-  /// Called with the page to go to.
-  final ValueChanged<_Section> onOpen;
+/// The list of More: each row opens a drawer. A sliver.
+class _More extends StatelessWidget {
+  const new();
 
   @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final reduceMotion = MediaQuery.disableAnimationsOf(context);
-    void back() => onOpen(_Section.more);
-    // The timeline shows no name: the day on the map is its title.
-    Page<void> page(_Section section, Widget child, {String? name}) {
-      final key = ValueKey(section);
-      // It hides the one below.
-      final opaque = ColoredBox(
-        color: context.colorScheme.surfaceContainerLow,
-        child: name == null
-            ? child
-            : Semantics(
-                scopesRoute: true,
-                namesRoute: true,
-                explicitChildNodes: true,
-                label: name,
-                child: child,
-              ),
-      );
-      return reduceMotion
-          ? NoTransitionPage(key: key, child: opaque)
-          : CupertinoPage(key: key, child: opaque);
-    }
-
-    final leading = DrawerIconButton(
-      icon: AppIcons.back,
-      label: l10n.backToMore,
-      onPressed: back,
-    );
-    // The one around it belongs to the navigator with the drawers.
-    return HeroControllerScope.none(
-      child: Navigator(
-        pages: [
-          page(
-            _Section.more,
-            _Page(
-              controller: scroll,
-              title: _Title(l10n.tabMore),
-              content: BlocBuilder<TravelDocumentsBloc, TravelDocumentsState>(
-                builder: (context, documents) {
-                  final bloc = context.read<TravelDocumentsBloc>();
-                  return MoreTab(
-                    onTimeline: () => onOpen(_Section.timeline),
-                    onPlan: () => onOpen(_Section.plan),
-                    onTrip: () => const NewTripRoute().push<void>(context),
-                    onFriends: () => onOpen(_Section.friends),
-                    demo: documents.documentsMode,
-                    onDemoChanged: (isOn) => bloc.add(
-                      isOn
-                          ? const TravelDocumentsEvent.demoStarted()
-                          : const TravelDocumentsEvent.demoEnded(),
-                    ),
-                    onCopy: () =>
-                        bloc.add(const TravelDocumentsEvent.demoCopied()),
-                  );
-                },
-              ),
+  Widget build(BuildContext context) =>
+      BlocBuilder<TravelDocumentsBloc, TravelDocumentsState>(
+        builder: (context, documents) {
+          final bloc = context.read<TravelDocumentsBloc>();
+          return MoreTab(
+            onTimeline: () => const TimelineRoute().push<void>(context),
+            onPlan: () => const PlanRoute().push<void>(context),
+            onTrip: () => const NewTripRoute().push<void>(context),
+            onFriends: () => const FriendsRoute().push<void>(context),
+            demo: documents.documentsMode,
+            onDemoChanged: (isOn) => bloc.add(
+              isOn
+                  ? const TravelDocumentsEvent.demoStarted()
+                  : const TravelDocumentsEvent.demoEnded(),
             ),
-          ),
-          if (section == _Section.timeline)
-            page(
-              section,
-              name: l10n.tabTimeline,
-              Padding(
-                padding: EdgeInsets.only(top: context.sizes.sheetGrip),
-                child: TimelineTab(
-                  view: view,
-                  leading: leading,
-                  notice: const DocumentsNotice(),
-                ),
-              ),
-            ),
-          if (section == _Section.plan)
-            page(
-              section,
-              name: l10n.planTitle,
-              _Page(
-                title: _Title(l10n.planTitle, leading: leading),
-                content: PlanTab(view: view),
-              ),
-            ),
-          if (section == _Section.friends)
-            page(
-              section,
-              name: l10n.friendsTitle,
-              _Page(
-                title: _Title(l10n.friendsTitle, leading: leading),
-                content: const FriendsList(),
-              ),
-            ),
-        ],
-        // A swipe took it away.
-        onDidRemovePage: (page) {
-          if (page.key == ValueKey(section)) back();
+            onCopy: () => bloc.add(const TravelDocumentsEvent.demoCopied()),
+          );
         },
-      ),
-    );
-  }
+      );
 }
 
 /// A tab that scrolls as a whole. Its title does too: the panel can be too low,
 /// and the text too large, for one that stays.
 class _Page extends StatelessWidget {
-  const new({required this.title, required this.content, this.controller});
+  const new({
+    required this.title,
+    required this.content,
+    required this.controller,
+    this.isShort = false,
+  });
 
-  final ScrollController? controller;
+  final ScrollController controller;
+
+  /// Whether it is only as high as what it holds.
+  final bool isShort;
   final Widget title;
 
   /// A sliver.
@@ -294,13 +168,19 @@ class _Page extends StatelessWidget {
     child: CustomScrollView(
       controller: controller,
       primary: false,
+      shrinkWrap: isShort,
       slivers: [
         SliverToBoxAdapter(child: _Top(title)),
         content,
-        SliverSafeArea(
-          top: false,
-          sliver: SliverToBoxAdapter(
-            child: SizedBox(height: context.mapTokens.tabBarHeight),
+        SliverToBoxAdapter(
+          child: SizedBox(
+            height:
+                context.mapTokens.tabBarHeight +
+                switch (MediaQuery.paddingOf(context).bottom) {
+                  // The last card of a short page brings room of its own.
+                  final edge when isShort => max(0, edge - context.spacing.xl),
+                  final edge => edge,
+                },
           ),
         ),
       ],
@@ -334,10 +214,9 @@ class _Top extends StatelessWidget {
 }
 
 class _Title extends StatelessWidget {
-  const new(this.text, {this.leading, this.action});
+  const new(this.text, {this.action});
 
   final String text;
-  final Widget? leading;
   final Widget? action;
 
   @override
@@ -346,7 +225,6 @@ class _Title extends StatelessWidget {
     child: Row(
       spacing: context.spacing.md,
       children: [
-        ?leading,
         Expanded(
           child: Semantics(
             header: true,

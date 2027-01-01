@@ -3,8 +3,6 @@ import 'package:app_core/app_core.dart';
 import 'package:fast_immutable_collections/fast_immutable_collections.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:visa_world_map/design_system/app_icon.dart';
-import 'package:visa_world_map/design_system/drawer_scaffold.dart';
 import 'package:visa_world_map/features/friends/domain/entities/friend.dart';
 import 'package:visa_world_map/features/friends/presentation/pages/compare_page.dart';
 import 'package:visa_world_map/features/travel_documents/domain/entities/travel_document.dart';
@@ -15,10 +13,10 @@ import 'package:visa_world_map/features/visa_map/presentation/pages/country_pane
 import 'package:visa_world_map/features/visa_map/presentation/widgets/countries_tab.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/documents_tab.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/more_tab.dart';
-import 'package:visa_world_map/features/visa_map/presentation/widgets/plan_tab.dart';
+import 'package:visa_world_map/features/visa_map/presentation/widgets/plan_list.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/status_filter.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/timeline_scrubber.dart';
-import 'package:visa_world_map/features/visa_map/presentation/widgets/timeline_tab.dart';
+import 'package:visa_world_map/features/visa_map/presentation/widgets/timeline_view.dart';
 import 'package:visa_world_map/theme/app_theme.dart';
 
 import '../../../../helpers/fixtures.dart';
@@ -56,17 +54,7 @@ Future<void> main() async {
   for (final (name, panel) in [
     ('countries', list(CountriesTab(view: view))),
     ('documents', list(DocumentsTab(view: view))),
-    (
-      'timeline',
-      TimelineTab(
-        view: view,
-        leading: DrawerIconButton(
-          icon: AppIcons.back,
-          label: 'Back',
-          onPressed: () {},
-        ),
-      ),
-    ),
+    ('timeline', TimelineView(view: view)),
     (
       'scrubber',
       SingleChildScrollView(
@@ -95,7 +83,7 @@ Future<void> main() async {
         ),
       ),
     ),
-    ('plan', list(PlanTab(view: view))),
+    ('plan', list(PlanList(view: view))),
     ('friend', ComparePage({_friend.id, _other.id}.lock)),
     ('country', CountryPanel(code: Some(placeOf('MEX')))),
     // Compares visas.

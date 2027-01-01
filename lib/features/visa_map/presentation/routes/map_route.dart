@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:visa_world_map/design_system/drawer_route.dart';
 import 'package:visa_world_map/features/friends/presentation/pages/compare_page.dart';
 import 'package:visa_world_map/features/friends/presentation/pages/friend_form_page.dart';
+import 'package:visa_world_map/features/friends/presentation/pages/friends_page.dart';
 import 'package:visa_world_map/features/places/domain/value_objects/place_code.dart';
 import 'package:visa_world_map/features/settings/presentation/pages/settings_page.dart';
 import 'package:visa_world_map/features/travel_documents/domain/value_objects/calendar_date.dart';
@@ -20,7 +21,9 @@ import 'package:visa_world_map/features/visa_map/presentation/pages/home_panel.d
 import 'package:visa_world_map/features/visa_map/presentation/pages/idea_page.dart';
 import 'package:visa_world_map/features/visa_map/presentation/pages/map_page.dart';
 import 'package:visa_world_map/features/visa_map/presentation/pages/map_scene.dart';
+import 'package:visa_world_map/features/visa_map/presentation/pages/plan_page.dart';
 import 'package:visa_world_map/features/visa_map/presentation/pages/search_page.dart';
+import 'package:visa_world_map/features/visa_map/presentation/pages/timeline_page.dart';
 import 'package:visa_world_map/features/visa_map/presentation/pages/trip_page.dart';
 
 part 'map_route.g.dart';
@@ -38,7 +41,9 @@ part 'map_route.g.dart';
         TypedGoRoute<CountryRoute>(path: 'country/:code'),
         TypedGoRoute<TripRoute>(path: 'country/:code/trip'),
         TypedGoRoute<NewTripRoute>(path: 'trip'),
+        TypedGoRoute<TimelineRoute>(path: 'timeline'),
         TypedGoRoute<DayRoute>(path: 'timeline/:date'),
+        TypedGoRoute<PlanRoute>(path: 'plan'),
         TypedGoRoute<VisaRoute>(path: 'plan/:issuer'),
         TypedGoRoute<PermitRoute>(path: 'plan/:issuer/permit'),
         TypedGoRoute<SearchRoute>(path: 'search'),
@@ -46,6 +51,7 @@ part 'map_route.g.dart';
         TypedGoRoute<EditDocumentRoute>(path: 'documents/edit/:id'),
         // After `new`, which would be an id otherwise.
         TypedGoRoute<DocumentRoute>(path: 'documents/:id'),
+        TypedGoRoute<FriendsRoute>(path: 'friends'),
         TypedGoRoute<NewFriendRoute>(path: 'friends/new'),
         TypedGoRoute<CompareRoute>(path: 'friends/compare'),
         TypedGoRoute<SettingsRoute>(
@@ -66,13 +72,17 @@ class MapShellRoute extends ShellRouteData {
         scene: _sceneAt(state.uri),
         drawers: navigator,
         isHome: state.uri.pathSegments.isEmpty,
+        isTimeline: switch (state.uri.pathSegments) {
+          ['timeline'] => true,
+          _ => false,
+        },
       );
 }
 
 /// What the map shows behind the page at [address]. `None` for pages that
 /// have nothing to do with the map, which leave it as it is.
 Option<MapScene> _sceneAt(Uri address) => switch (address.pathSegments) {
-  [] => const Some(MapScene.today()),
+  [] || ['timeline'] || ['plan'] || ['friends'] => const Some(MapScene.today()),
   ['country', final code] => Some(
     _placeIn(code).match(MapScene.today, MapScene.country),
   ),
@@ -121,7 +131,7 @@ String _nameOf(Issuer issuer) => switch (issuer) {
 Page<void> _drawer(GoRouterState state, DrawerKind kind, Widget child) =>
     DrawerPage(key: state.pageKey, kind: kind, child: child);
 
-/// `/`: lists of countries, documents and changes.
+/// `/`: lists of countries and documents, and what else there is.
 class MapRoute extends GoRouteData with $MapRoute {
   /// Creates the route.
   const new();
@@ -158,7 +168,7 @@ class TripRoute extends GoRouteData with $TripRoute {
 
   @override
   Page<void> buildPage(BuildContext context, GoRouterState state) =>
-      _drawer(state, DrawerKind.page, TripPage(code: _placeIn(code)));
+      _drawer(state, DrawerKind.map, TripPage(code: _placeIn(code)));
 }
 
 /// `/trip`: whether your documents are good for a trip to a country that is
@@ -169,7 +179,27 @@ class NewTripRoute extends GoRouteData with $NewTripRoute {
 
   @override
   Page<void> buildPage(BuildContext context, GoRouterState state) =>
-      _drawer(state, DrawerKind.page, const TripPage.anywhere());
+      _drawer(state, DrawerKind.map, const TripPage.anywhere());
+}
+
+/// `/timeline`: what has changed and what will, with the map of any day.
+class TimelineRoute extends GoRouteData with $TimelineRoute {
+  /// Creates the route.
+  const new();
+
+  @override
+  Page<void> buildPage(BuildContext context, GoRouterState state) =>
+      _drawer(state, DrawerKind.map, const TimelinePage());
+}
+
+/// `/plan`: which visa or residence permit to get next.
+class PlanRoute extends GoRouteData with $PlanRoute {
+  /// Creates the route.
+  const new();
+
+  @override
+  Page<void> buildPage(BuildContext context, GoRouterState state) =>
+      _drawer(state, DrawerKind.map, const PlanPage());
 }
 
 /// `/timeline/2027-02-15`: what changes on a day, with the map of that day.
@@ -318,6 +348,16 @@ class EditDocumentRoute extends GoRouteData with $EditDocumentRoute {
     DrawerKind.page,
     DocumentFormPage(DocumentFormTarget.existing(id)),
   );
+}
+
+/// `/friends`: your friends, and whom of them to compare with.
+class FriendsRoute extends GoRouteData with $FriendsRoute {
+  /// Creates the route.
+  const new();
+
+  @override
+  Page<void> buildPage(BuildContext context, GoRouterState state) =>
+      _drawer(state, DrawerKind.map, const FriendsPage());
 }
 
 /// `/friends/new`: form that adds a friend from their code.

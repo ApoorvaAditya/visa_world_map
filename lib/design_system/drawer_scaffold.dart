@@ -1,7 +1,10 @@
+import 'dart:math' show max;
+
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:visa_world_map/design_system/app_icon.dart';
 import 'package:visa_world_map/design_system/glass.dart';
+import 'package:visa_world_map/design_system/scroll_ink.dart';
 import 'package:visa_world_map/design_system/ui_style.dart';
 import 'package:visa_world_map/l10n/l10n.dart';
 import 'package:visa_world_map/theme/theme_context.dart';
@@ -53,6 +56,48 @@ class DrawerBar extends StatelessWidget {
         Expanded(child: child),
         ?action,
         const DrawerCloseButton(),
+      ],
+    ),
+  );
+}
+
+/// A page whose [bar] stays while its [slivers] scroll below it. The drawer
+/// comes up no higher than they need.
+class DrawerList extends StatelessWidget {
+  /// Creates the page.
+  const new({required this.bar, required this.slivers, super.key});
+
+  /// The top of the page, with the cross: a [DrawerBar] or [DrawerTitleBar].
+  final Widget bar;
+
+  /// What the page holds.
+  final List<Widget> slivers;
+
+  @override
+  Widget build(BuildContext context) => FitsDrawer(
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        bar,
+        Flexible(
+          child: ScrollInk(
+            child: CustomScrollView(
+              shrinkWrap: true,
+              slivers: [
+                ...slivers,
+                SliverPadding(
+                  padding: EdgeInsets.only(
+                    bottom: max(
+                      context.spacing.lg,
+                      MediaQuery.paddingOf(context).bottom,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
       ],
     ),
   );

@@ -6,6 +6,7 @@ import 'package:fpdart/fpdart.dart' hide State;
 import 'package:material_ui/material_ui.dart';
 import 'package:visa_world_map/design_system/app_icon.dart';
 import 'package:visa_world_map/design_system/drawer_route.dart';
+import 'package:visa_world_map/design_system/drawer_scaffold.dart';
 import 'package:visa_world_map/design_system/glass.dart';
 import 'package:visa_world_map/design_system/scroll_ink.dart';
 import 'package:visa_world_map/features/places/presentation/l10n/place_names.dart';
@@ -22,27 +23,19 @@ import 'package:visa_world_map/theme/theme_context.dart';
 /// What has changed and what will, along a line. It opens at today: the past
 /// is above, the future below. Each day opens a page with its map.
 ///
-/// Its day stands where other pages have their name. Where there is room, the
+/// Its day stands where other pages have their name, if there is room: the
 /// [TimelineScrubber] stays above the line, which follows it: the last change
 /// up to its day comes to the top.
-class TimelineTab extends HookWidget {
-  /// Creates the tab.
-  const new({
-    required this.view,
-    required this.leading,
-    this.notice,
-    super.key,
-  });
+class TimelineView extends HookWidget {
+  /// Creates the line.
+  const new({required this.view, this.notice, super.key});
 
-  /// The height a panel needs for the scrubber, a day and the tab bar.
+  /// The height a panel needs for the scrubber and a few days.
   // not-a-token: when the scrubber can stay, not a size anyone sees
   static const double _roomToPin = 350;
 
   /// What the map shows.
   final MapView view;
-
-  /// The button that leaves the page. Stands before the day.
-  final Widget leading;
 
   /// Stands between the scrubber and the list: what is wrong, if anything.
   final Widget? notice;
@@ -132,13 +125,15 @@ class TimelineTab extends HookWidget {
       padding: EdgeInsets.only(bottom: context.spacing.xs),
       child: TimelineScrubber(
         view: view,
-        leading: isPinned ? leading : null,
+        trailing: isPinned ? const DrawerCloseButton() : null,
         // It would scroll away from under the finger.
         onMoved: isPinned ? follow : null,
       ),
     );
-    final bottom =
-        context.mapTokens.tabBarHeight + MediaQuery.paddingOf(context).bottom;
+    final bottom = max(
+      context.spacing.lg,
+      MediaQuery.paddingOf(context).bottom,
+    );
     const center = ValueKey('today');
     Widget list(double height) => CustomScrollView(
       controller: scroll,
@@ -226,22 +221,11 @@ class TimelineTab extends HookWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    SizedBox(height: context.spacing.sm),
-                    if (isPinned)
-                      scrubber
-                    else
-                      Padding(
-                        padding: EdgeInsets.fromLTRB(
-                          context.spacing.lg,
-                          0,
-                          context.spacing.lg,
-                          context.spacing.sm,
-                        ),
-                        child: Align(
-                          alignment: AlignmentDirectional.centerStart,
-                          child: leading,
-                        ),
-                      ),
+                    if (isPinned) ...[
+                      SizedBox(height: context.sizes.sheetGrip),
+                      scrubber,
+                    ] else
+                      DrawerTitleBar(title: context.l10n.tabTimeline),
                     ?notice,
                   ],
                 ),

@@ -20,7 +20,7 @@ import 'package:visa_world_map/theme/theme_context.dart';
 /// bar and the filter count its places. A tap on the day picks one by its date.
 class TimelineScrubber extends HookWidget {
   /// Creates the slider.
-  const new({required this.view, this.leading, this.onMoved, super.key});
+  const new({required this.view, this.trailing, this.onMoved, super.key});
 
   /// The least it goes from today, either way.
   static const int minDays = 365;
@@ -34,8 +34,8 @@ class TimelineScrubber extends HookWidget {
   /// What the map shows.
   final MapView view;
 
-  /// Stands before the day.
-  final Widget? leading;
+  /// Stands at the end of the line with the day.
+  final Widget? trailing;
 
   /// Called with every day it comes to, also while a finger is on it.
   final ValueChanged<CalendarDate>? onMoved;
@@ -176,16 +176,19 @@ class TimelineScrubber extends HookWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
-          padding: EdgeInsets.symmetric(horizontal: context.spacing.lg),
+          padding: EdgeInsetsDirectional.only(
+            start: context.spacing.lg,
+            // In line with the crosses of other drawers.
+            end: context.spacing.md,
+          ),
           child: ConstrainedBox(
             constraints: BoxConstraints(
               minHeight: MediaQuery.textScalerOf(context)
                   .scale(context.sizes.row),
             ),
             child: Row(
-              spacing: context.spacing.md,
+              spacing: context.spacing.sm,
               children: [
-                ?leading,
                 Expanded(
                   // On lines that keep their height, or the slider would jump
                   // from one day to the next.
@@ -223,6 +226,7 @@ class TimelineScrubber extends HookWidget {
                     label: l10n.scrubberToday,
                     onPressed: () => show(today),
                   ),
+                ?trailing,
               ],
             ),
           ),

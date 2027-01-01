@@ -16,6 +16,7 @@ import 'package:visa_world_map/features/visa_map/presentation/widgets/access_bar
 import 'package:visa_world_map/features/visa_map/presentation/widgets/map_banner.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/status_filter.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/timeline_scrubber.dart';
+import 'package:visa_world_map/features/visa_map/presentation/widgets/timeline_view.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/world_map.dart';
 import 'package:visa_world_map/theme/map_colors.dart';
 
@@ -139,7 +140,7 @@ void main() {
     semantics.dispose();
   });
 
-  testWidgets('goes back to today with the tab, and to the past', (
+  testWidgets('goes back to today once it closes, and to the past', (
     tester,
   ) async {
     await open(tester, [
@@ -154,7 +155,7 @@ void main() {
     expect(find.textContaining('more than today'), findsNothing);
     expect(find.byType(MapBanner), findsOneWidget);
 
-    await tester.tap(tabNamed('Countries'));
+    await tester.tap(find.byTooltip('Close'));
     await tester.pumpAndSettle();
     expect(find.byType(MapBanner), findsNothing);
   });
@@ -188,16 +189,12 @@ void main() {
     semantics.dispose();
   });
 
-  testWidgets('asks for the day over the bar with the tabs', (tester) async {
+  testWidgets('asks for the day on a drawer within the map', (tester) async {
     await open(tester, [india]);
     final page = tester.element(find.byType(TimelineScrubber));
     showDrawer<void>(page, child: const Text('question')).ignore();
     await tester.pumpAndSettle();
-    expect(
-      Navigator.of(tester.element(find.text('question'))),
-      isNot(same(Navigator.of(page))),
-    );
-    // Within the map, which knows how high the drawer is.
+    // The map knows how high the drawer is.
     expect(
       tester
           .element(find.text('question'))
@@ -330,8 +327,8 @@ void main() {
     expect(counts(), later);
     final bar = tester.widget<AccessBar>(find.byType(AccessBar));
     expect(bar.countOf(AccessStatus.noVisa), later[AccessStatus.noVisa]);
-    // Another tab is about today again.
-    await tester.tap(tabNamed('Countries'));
+    // The lists are about today again.
+    await tester.tap(find.byTooltip('Close'));
     await tester.pumpAndSettle();
     expect(counts(), today);
   });
@@ -365,12 +362,9 @@ void main() {
       visaOf('AUS', issued: '2026-08-01', expiry: '2028-09-14'),
       visaOf('JPN', issued: '2026-11-01', expiry: '2029-02-14'),
     ];
-    Finder row(String day) => find.descendant(
-      of: find.byType(CustomScrollView),
-      matching: find.text(day),
-    );
-    double listTop(WidgetTester tester) =>
-        tester.getTopLeft(find.byType(CustomScrollView)).dy;
+    Finder row(String day) =>
+        find.descendant(of: _list, matching: find.text(day));
+    double listTop(WidgetTester tester) => tester.getTopLeft(_list).dy;
 
     /// Whether the row of [day] is the first of the list.
     void expectOnTop(WidgetTester tester, String day) => expect(
@@ -389,12 +383,12 @@ void main() {
       ) async {
         final app = await open(tester, documents);
         if (drag != 0) {
-          await tester.drag(find.byType(CustomScrollView), Offset(0, drag));
+          await tester.drag(_list, Offset(0, drag));
           await tester.pumpAndSettle();
         }
-        final view = tester.getRect(find.byType(CustomScrollView));
+        final view = tester.getRect(_list);
         final dates = find.descendant(
-          of: find.byType(CustomScrollView),
+          of: _list,
           matching: find.textContaining(RegExp(r'\b20\d\d$')),
         );
 
@@ -517,7 +511,7 @@ void main() {
       expectOnTop(tester, 'Oct 15, 2027');
       // Next to the scrubber, which stays.
       final before = tester.getTopLeft(find.byType(TimelineScrubber));
-      await tester.drag(find.byType(CustomScrollView), const Offset(0, 200));
+      await tester.drag(_list, const Offset(0, 200));
       await tester.pumpAndSettle();
       expect(tester.getTopLeft(find.byType(TimelineScrubber)), before);
 
@@ -549,10 +543,7 @@ void main() {
       testWidgets('has the scrubber in it on $name', (tester) async {
         await open(tester, documents, size: size, textScale: scale);
         expect(
-          find.descendant(
-            of: find.byType(CustomScrollView),
-            matching: find.byType(TimelineScrubber),
-          ),
+          find.descendant(of: _list, matching: find.byType(TimelineScrubber)),
           findsOneWidget,
         );
         expect(tester.takeException(), isNull);
@@ -570,6 +561,12 @@ void main() {
     });
   });
 }
+
+/// The line with the days, not the list of More below its drawer.
+final Finder _list = find.descendant(
+  of: find.byType(TimelineView),
+  matching: find.byType(CustomScrollView),
+);
 
 /// How far along [slider] its value is, from 0 to 1.
 double placeOnSlider(Slider slider) => slider.value / slider.max;

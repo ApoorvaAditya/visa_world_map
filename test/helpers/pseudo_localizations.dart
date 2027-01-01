@@ -196,9 +196,6 @@ class PseudoAppLocalizations extends AppLocalizationsEn {
   String get tabMore => pseudoLocalize(super.tabMore);
 
   @override
-  String get backToMore => pseudoLocalize(super.backToMore);
-
-  @override
   String headlineReachable(int count, int total, double share) =>
       pseudoLocalize(super.headlineReachable(count, total, share));
 

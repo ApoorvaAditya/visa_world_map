@@ -32,9 +32,19 @@ RouteBase get $mapShellRoute => ShellRouteData.$route(
           factory: $NewTripRoute._fromState,
         ),
         GoRouteData.$route(
+          path: 'timeline',
+          hasOverriddenOnExit: false,
+          factory: $TimelineRoute._fromState,
+        ),
+        GoRouteData.$route(
           path: 'timeline/:date',
           hasOverriddenOnExit: false,
           factory: $DayRoute._fromState,
+        ),
+        GoRouteData.$route(
+          path: 'plan',
+          hasOverriddenOnExit: false,
+          factory: $PlanRoute._fromState,
         ),
         GoRouteData.$route(
           path: 'plan/:issuer',
@@ -65,6 +75,11 @@ RouteBase get $mapShellRoute => ShellRouteData.$route(
           path: 'documents/:id',
           hasOverriddenOnExit: false,
           factory: $DocumentRoute._fromState,
+        ),
+        GoRouteData.$route(
+          path: 'friends',
+          hasOverriddenOnExit: false,
+          factory: $FriendsRoute._fromState,
         ),
         GoRouteData.$route(
           path: 'friends/new',
@@ -185,6 +200,26 @@ mixin $NewTripRoute on GoRouteData {
   void replace(BuildContext context) => context.replace(location);
 }
 
+mixin $TimelineRoute on GoRouteData {
+  static TimelineRoute _fromState(GoRouterState state) => const TimelineRoute();
+
+  @override
+  String get location => GoRouteData.$location('/timeline');
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
 mixin $DayRoute on GoRouteData {
   static DayRoute _fromState(GoRouterState state) =>
       DayRoute(date: state.pathParameters['date']!);
@@ -194,6 +229,26 @@ mixin $DayRoute on GoRouteData {
   @override
   String get location =>
       GoRouteData.$location('/timeline/${Uri.encodeComponent(_self.date)}');
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+mixin $PlanRoute on GoRouteData {
+  static PlanRoute _fromState(GoRouterState state) => const PlanRoute();
+
+  @override
+  String get location => GoRouteData.$location('/plan');
 
   @override
   void go(BuildContext context) => context.go(location);
@@ -353,6 +408,26 @@ mixin $DocumentRoute on GoRouteData {
   @override
   String get location =>
       GoRouteData.$location('/documents/${Uri.encodeComponent(_self.id)}');
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+mixin $FriendsRoute on GoRouteData {
+  static FriendsRoute _fromState(GoRouterState state) => const FriendsRoute();
+
+  @override
+  String get location => GoRouteData.$location('/friends');
 
   @override
   void go(BuildContext context) => context.go(location);

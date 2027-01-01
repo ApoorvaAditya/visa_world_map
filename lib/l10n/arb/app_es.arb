@@ -56,7 +56,6 @@
   "tabTimeline": "Cronología",
   "timelineSubtitle": "Lo que ha cambiado y lo que cambiará",
   "tabMore": "Más",
-  "backToMore": "Volver a Más",
   "headlineReachable": "{count} de {total} lugares, el {share}: sin visado, a la llegada o en línea",
   "number": "{value}",
   "headlineTotal": "de {total} lugares ({share})",

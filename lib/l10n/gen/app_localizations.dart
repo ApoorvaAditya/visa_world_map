@@ -431,12 +431,6 @@ abstract class AppLocalizations {
   /// **'More'**
   String get tabMore;
 
-  /// Button on the timeline and the plan that goes back to the list of the tab More.
-  ///
-  /// In en, this message translates to:
-  /// **'Back to More'**
-  String get backToMore;
-
   /// The most important number: places you can enter without going to an embassy first. For screen readers.
   ///
   /// In en, this message translates to:

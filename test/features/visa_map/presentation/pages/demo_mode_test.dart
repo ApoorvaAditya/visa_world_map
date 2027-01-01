@@ -15,6 +15,7 @@ import 'package:visa_world_map/features/travel_documents/domain/entities/travel_
 import 'package:visa_world_map/features/travel_documents/domain/repositories/i_demo_travel_documents_repository.dart';
 import 'package:visa_world_map/features/travel_documents/presentation/bloc/travel_documents_bloc.dart';
 import 'package:visa_world_map/features/visa_map/domain/entities/visa_map_data.dart';
+import 'package:visa_world_map/features/visa_map/presentation/pages/home_panel.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/demo_pill.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/map_banner.dart';
 import 'package:visa_world_map/theme/app_theme.dart';
@@ -140,6 +141,27 @@ void main() {
     await halfway();
     await tester.pumpAndSettle();
     expect(copy, findsNothing);
+  });
+
+  testWidgets('the drawer makes room for the row to copy, and takes it back', (
+    tester,
+  ) async {
+    final states = StreamController<TravelDocumentsState>();
+    addTearDown(states.close);
+    final app = MapApp(right(data))..answerDocuments(states.stream);
+    // High, for the letters of tests are wide and take more lines.
+    await app.pump(tester, size: const Size(390, 1300));
+    await openMore(tester);
+    double top() => tester.getTopLeft(find.byType(HomePanel)).dy;
+    await tester.dragFrom(Offset(195, top() + 8), const Offset(0, -700));
+    await tester.pumpAndSettle();
+    final low = top();
+    states.add(state(DocumentsMode.demoCanCopy));
+    await tester.pumpAndSettle();
+    expect(top(), lessThan(low - 30));
+    states.add(state(DocumentsMode.demo));
+    await tester.pumpAndSettle();
+    expect(top(), closeTo(low, 1));
   });
 
   testWidgets('the pill on the map ends the demo', (tester) async {

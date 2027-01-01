@@ -192,9 +192,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get tabMore => 'Más';
 
   @override
-  String get backToMore => 'Volver a Más';
-
-  @override
   String headlineReachable(int count, int total, double share) {
     final intl.NumberFormat shareNumberFormat =
         intl.NumberFormat.percentPattern(localeName);

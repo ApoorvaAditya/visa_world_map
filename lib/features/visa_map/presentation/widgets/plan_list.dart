@@ -18,7 +18,7 @@ import 'package:visa_world_map/theme/theme_context.dart';
 
 /// Which visa or residence permit to get next: those that open the most come
 /// first. A sliver.
-class PlanTab extends HookWidget {
+class PlanList extends HookWidget {
   /// Creates the tab.
   const new({required this.view, super.key});
 

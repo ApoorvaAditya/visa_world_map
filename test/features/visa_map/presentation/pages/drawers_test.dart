@@ -12,9 +12,9 @@ import 'package:visa_world_map/features/visa_map/domain/entities/visa_map_data.d
 import 'package:visa_world_map/features/visa_map/presentation/pages/country_panel.dart';
 import 'package:visa_world_map/features/visa_map/presentation/pages/home_panel.dart';
 import 'package:visa_world_map/features/visa_map/presentation/pages/idea_page.dart';
+import 'package:visa_world_map/features/visa_map/presentation/pages/plan_page.dart';
 import 'package:visa_world_map/features/visa_map/presentation/pages/search_page.dart';
 import 'package:visa_world_map/features/visa_map/presentation/routes/map_route.dart';
-import 'package:visa_world_map/features/visa_map/presentation/widgets/plan_tab.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/world_map.dart';
 
 import '../../../../helpers/fake_globe.dart';
@@ -115,12 +115,12 @@ void main() {
     expect(find.byType(CountryPanel), findsOneWidget);
     expect(find.byType(HomePanel), findsOneWidget);
     expect(topOf(tester, HomePanel), greaterThanOrEqualTo(screen));
+    expect(topOf(tester, PlanPage), greaterThanOrEqualTo(screen));
 
     await tester.tap(find.byTooltip('Close').last);
     await tester.pumpAndSettle();
     expect(find.byType(CountryPanel), findsNothing);
-    expect(topOf(tester, HomePanel), closeTo(screen / 2, 1));
-    expect(find.byType(PlanTab), findsOneWidget);
+    expect(topOf(tester, PlanPage), closeTo(screen / 2, 1));
   });
 
   testWidgets('a drawer that is covered whole is not painted', (tester) async {

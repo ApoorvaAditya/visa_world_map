@@ -68,8 +68,14 @@ class SheetHeightRequest extends Notification {
 class _PageHeight extends Notification {
   const new(this.height);
 
-  final double height;
+  /// `null` for a page that takes all the height there is.
+  final double? height;
 }
+
+/// Lets the drawer around [context] be as high as it can again, when a page in
+/// [FitsDrawer] makes way for one that is not.
+void fillDrawer(BuildContext context) =>
+    const _PageHeight(null).dispatch(context);
 
 /// A page that may be lower than its drawer: the drawer then ends where the
 /// page does. Without this around its page, a drawer has the same heights
@@ -429,7 +435,11 @@ class GlassSheet extends HookWidget {
               switch (notification) {
                 case SheetHeightRequest(:final height):
                   moveTo(height);
-                case _PageHeight(:final height):
+                case _PageHeight(height: null):
+                  // It is up already, and moves in sight from here on.
+                  wasMeasured.value = true;
+                  page.value = null;
+                case _PageHeight(:final double height):
                   if ((height - (page.value ?? 0)).abs() > 0.5) {
                     page.value = height;
                   }

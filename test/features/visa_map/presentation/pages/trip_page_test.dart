@@ -42,8 +42,15 @@ void main() {
 
   /// Picks [day] of the month that the calendar of row number [row] opens on.
   Future<void> pick(WidgetTester tester, int row, String day) async {
-    final target = find.byIcon(Icons.calendar_today_outlined).at(row);
+    final days = find.byIcon(Icons.calendar_today_outlined);
+    if (days.evaluate().length <= row) {
+      // Large text puts it farther down than the list is built.
+      await tester.drag(days.last, const Offset(0, -200));
+      await tester.pumpAndSettle();
+    }
+    final target = row == 0 ? days.first : days.last;
     await tester.ensureVisible(target);
+    await tester.pumpAndSettle();
     await tester.tap(target);
     await tester.pumpAndSettle();
     await tester.tap(
@@ -97,6 +104,11 @@ void main() {
 
     await choose('Choose a country', 'Thai', 'Thailand');
     expectTexts(['Thailand', 'Your documents are enough']);
+    // The drawer comes up for it.
+    expect(
+      find.text('Your documents are enough').hitTestable(),
+      findsOneWidget,
+    );
 
     // Closing the list keeps the country.
     await tester.tap(find.text('Thailand'));
