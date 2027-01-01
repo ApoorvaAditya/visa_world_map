@@ -489,14 +489,24 @@ class _OnceSettled extends HookWidget {
   final MapScene page;
   final Widget child;
 
-  /// Part of the way of a drawer after which nobody sees it move.
+  /// Part of the time of a drawer that comes after which nobody sees it move.
+  /// One that goes is fast until the end.
   // not-a-token: a part of a duration, not one of its own
   static const double _still = 0.7;
 
   @override
   Widget build(BuildContext context) {
     final wait = useAnimationController(
-      duration: context.motion.sheet * _still,
+      duration:
+          context.motion.sheet *
+          switch (page) {
+            SceneToday() => 1,
+            SceneCountry() ||
+            SceneLater() ||
+            SceneWithIdea() ||
+            SceneDocument() ||
+            SceneFriends() => _still,
+          },
       initialValue: 1,
     );
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
