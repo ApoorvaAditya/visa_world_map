@@ -3,11 +3,11 @@ import 'package:app_url/app_url.dart';
 import 'package:fast_immutable_collections/fast_immutable_collections.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
-import 'package:flutter_native_splash/flutter_native_splash.dart';
 import 'package:fpdart/fpdart.dart' show Option;
 import 'package:material_ui/material_ui.dart';
 import 'package:visa_world_map/app/app_router.dart';
 import 'package:visa_world_map/app/haptics_gate.dart';
+import 'package:visa_world_map/app/splash_until_loaded.dart';
 import 'package:visa_world_map/app/stream_refresh_listenable.dart';
 import 'package:visa_world_map/design_system/glass.dart';
 import 'package:visa_world_map/di/injection.dart';
@@ -122,16 +122,6 @@ class App extends HookWidget {
             },
           ),
           BlocListener<SettingsBloc, SettingsState>(
-            // The native splash stays up (see bootstrap) until settings are
-            // ready, so the first visible frame already has the user's theme
-            // and language.
-            listenWhen: (previous, current) => switch ((previous, current)) {
-              (SettingsInitial(), SettingsReady()) => true,
-              _ => false,
-            },
-            listener: (_, _) => FlutterNativeSplash.remove(),
-          ),
-          BlocListener<SettingsBloc, SettingsState>(
             // The names on Apple's globe follow the language of the app from
             // its next start; MapKit has no way to change them sooner.
             listenWhen: (previous, current) => switch ((previous, current)) {
@@ -158,36 +148,38 @@ class App extends HookWidget {
             },
           ),
         ],
-        child: BlocBuilder<SettingsBloc, SettingsState>(
-          // Failures are reported by the settings page; the app only rebuilds
-          // when the settings themselves change.
-          buildWhen: (previous, current) => switch ((previous, current)) {
-            (
-              SettingsReady(settings: final a),
-              SettingsReady(settings: final b),
-            ) =>
-              a != b,
-            _ => true,
-          },
-          builder: (context, state) => switch (state) {
-            // Hidden behind the native splash; settings load in milliseconds.
-            SettingsInitial() => const SizedBox.shrink(),
-            SettingsReady(:final settings) => GlassScope(
-              child: MaterialApp.router(
-                onGenerateTitle: (context) => context.l10n.appTitle,
-                theme: AppTheme.standard(settings.palette.colors),
-                highContrastTheme: AppTheme.highContrast(
-                  settings.palette.colors,
+        child: SplashUntilLoaded(
+          child: BlocBuilder<SettingsBloc, SettingsState>(
+            // Failures are reported by the settings page; the app only rebuilds
+            // when the settings themselves change.
+            buildWhen: (previous, current) => switch ((previous, current)) {
+              (
+                SettingsReady(settings: final a),
+                SettingsReady(settings: final b),
+              ) =>
+                a != b,
+              _ => true,
+            },
+            builder: (context, state) => switch (state) {
+              // Hidden behind the native splash; settings load in milliseconds.
+              SettingsInitial() => const SizedBox.shrink(),
+              SettingsReady(:final settings) => GlassScope(
+                child: MaterialApp.router(
+                  onGenerateTitle: (context) => context.l10n.appTitle,
+                  theme: AppTheme.standard(settings.palette.colors),
+                  highContrastTheme: AppTheme.highContrast(
+                    settings.palette.colors,
+                  ),
+                  locale: settings.locale.locale,
+                  localizationsDelegates: appLocalizationsDelegates,
+                  supportedLocales: AppLocalizations.supportedLocales,
+                  routerConfig: router,
+                  builder: (context, child) =>
+                      RemindersSync(child: child ?? const SizedBox.shrink()),
                 ),
-                locale: settings.locale.locale,
-                localizationsDelegates: appLocalizationsDelegates,
-                supportedLocales: AppLocalizations.supportedLocales,
-                routerConfig: router,
-                builder: (context, child) =>
-                    RemindersSync(child: child ?? const SizedBox.shrink()),
               ),
-            ),
-          },
+            },
+          ),
         ),
       ),
     );

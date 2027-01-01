@@ -406,8 +406,9 @@ error handlers (console only;
 the crash-reporting SDK captures uncaught errors itself) → path URL strategy
 on web → validate `AppConfig` → `configureDependencies` (app info, crash
 reporter, storage, ...) → `runApp`. Any failure before `runApp` shows
-`StartupErrorApp`. The `App` root removes the native splash once settings are
-loaded, so the first visible frame already has the user's colours and language.
+`StartupErrorApp`. `SplashUntilLoaded` removes the native splash once the
+settings, the map, the documents and the favorites are loaded (or failed to),
+so the first visible frame already has the user's colours, language and places.
 
 - `AppLogger.error` also sends a report through `CrashReporter`;
   `warning` adds a breadcrumb. Never log tokens, headers, bodies or personal

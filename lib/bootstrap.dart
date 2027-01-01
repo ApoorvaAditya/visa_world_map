@@ -39,7 +39,7 @@ Future<void> bootstrap(
 }) async {
   final binding = WidgetsFlutterBinding.ensureInitialized();
   // Keep the native launch screen up until the app's first meaningful frame
-  // (the App root removes it once settings are loaded).
+  // (SplashUntilLoaded removes it once all the first page shows is there).
   FlutterNativeSplash.preserve(widgetsBinding: binding);
   // Web: `/settings` instead of `/#/settings`. No-op on other platforms.
   // The web host must rewrite unknown paths to `index.html`.

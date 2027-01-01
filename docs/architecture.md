@@ -95,7 +95,7 @@ sequenceDiagram
     Boot->>Main: StartupErrorApp (localized, never a crash)
   else ok
     Boot->>App: runApp
-    App->>App: settings loaded, native splash removed
+    App->>App: settings, map and documents loaded, native splash removed
   end
 ```
 
