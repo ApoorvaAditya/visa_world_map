@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart' hide State;
 import 'package:material_ui/material_ui.dart';
 import 'package:visa_world_map/design_system/glass.dart';
+import 'package:visa_world_map/features/friends/presentation/pages/friends_page.dart';
 import 'package:visa_world_map/features/places/domain/value_objects/place_code.dart';
 import 'package:visa_world_map/features/visa_map/domain/entities/visa_map_data.dart';
 import 'package:visa_world_map/features/visa_map/presentation/pages/country_panel.dart';
@@ -14,6 +15,8 @@ import 'package:visa_world_map/features/visa_map/presentation/pages/home_panel.d
 import 'package:visa_world_map/features/visa_map/presentation/pages/idea_page.dart';
 import 'package:visa_world_map/features/visa_map/presentation/pages/plan_page.dart';
 import 'package:visa_world_map/features/visa_map/presentation/pages/search_page.dart';
+import 'package:visa_world_map/features/visa_map/presentation/pages/timeline_page.dart';
+import 'package:visa_world_map/features/visa_map/presentation/pages/trip_page.dart';
 import 'package:visa_world_map/features/visa_map/presentation/routes/map_route.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/world_map.dart';
 
@@ -233,7 +236,7 @@ void main() {
     expect(covered(), closeTo(screen / 2, 1));
   });
 
-  testWidgets('a high drawer slides away from above a lower one', (
+  testWidgets('a high drawer comes down to the lower one over it', (
     tester,
   ) async {
     final app = await open(tester);
@@ -253,22 +256,63 @@ void main() {
       return tops;
     }
 
-    double biggestStep(List<double> tops) => [
+    double biggestStep(Iterable<double> tops) => [
       for (final (index, top) in tops.indexed.skip(1))
-        (top - tops[index - 1]).abs(),
+        (top - tops.elementAt(index - 1)).abs(),
     ].reduce(math.max);
 
     // A visa for where you are at home changes nothing: a short page.
     app.router.push<void>('/plan/IND').ignore();
     final away = await frames();
+    final low = topOf(tester, IdeaPage);
+    expect(low, greaterThan(high + 100));
     expect(away.first, closeTo(high, 1));
+    // Out of sight once the other one hides all of it.
     expect(away.last, greaterThanOrEqualTo(screen));
-    expect(biggestStep(away), lessThan(screen * 0.2));
+    final inSight = away.takeWhile((top) => top < screen);
+    expect(inSight.last, closeTo(low, 8));
+    expect(inSight.reduce(math.max), lessThanOrEqualTo(low + 1));
+    expect(biggestStep(inSight), lessThan(screen * 0.1));
 
     app.router.pop();
     final back = await frames();
+    expect(back.reduce(math.max), lessThanOrEqualTo(low + 1));
     expect(back.last, closeTo(high, 1));
-    expect(biggestStep(back), lessThan(screen * 0.2));
+    expect(biggestStep(back), lessThan(screen * 0.1));
+  });
+
+  testWidgets('the lists come down alike to each page of More', (tester) async {
+    // Tall enough for a trip and the friends to need less than half of it.
+    const height = 932.0;
+    final app = await open(tester, size: const Size(430, height));
+    await tester.openSection('More');
+    for (final (row, page) in const [
+      ('Timeline', TimelinePage),
+      ('Plan', PlanPage),
+      ('Check a trip', TripPage),
+      ('Compare with friends', FriendsPage),
+    ]) {
+      await drag(tester, HomePanel, -700);
+      double lists() =>
+          tester.getTopLeft(find.byType(HomePanel, skipOffstage: false)).dy;
+      final high = lists();
+      await tester.tap(find.text(row));
+      await tester.pump();
+      final tops = <double>[];
+      for (var frame = 0; frame < 60; frame++) {
+        if (lists() < height) tops.add(lists());
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      final rests = topOf(tester, page);
+      final isShort = page == TripPage || page == FriendsPage;
+      expect(rests > height / 2 + 20, isShort, reason: row);
+      expect(tops.first, closeTo(high, 1), reason: row);
+      expect(tops.last, closeTo(rests, 8), reason: row);
+      // The package lets a drawer swing a little.
+      expect(tops.reduce(math.max), lessThan(rests + 24), reason: row);
+      app.router.pop();
+      await tester.pumpAndSettle();
+    }
   });
 
   testWidgets('a low drawer can be seen to slide away', (tester) async {

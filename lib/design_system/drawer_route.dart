@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:app_responsive/app_responsive.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:visa_world_map/design_system/glass.dart';
@@ -142,13 +144,11 @@ class DrawerRoute<T> extends PageRoute<T> {
       _reach.value > 0 &&
       _reachOver.value >= _reach.value;
 
-  /// Whether the drawer that comes up over this one ends below its top. This
-  /// one then slides away: it would vanish from above the other otherwise.
-  bool get _sticksOut =>
-      _reachOver.value > 0 && _reach.value > _reachOver.value + _tolerance;
-
-  // not-a-token: when two heights are the same, not something anyone sees
-  static const double _tolerance = 1;
+  /// How much of this drawer the one that comes up over it leaves in sight, in
+  /// pixels. This one comes down by that much to get behind it: it would vanish
+  /// from above the other otherwise.
+  double get _sticksOut =>
+      _reachOver.value > 0 ? max(0, _reach.value - _reachOver.value) : 0;
 
   @override
   void didChangeNext(Route<dynamic>? nextRoute) {
@@ -264,9 +264,8 @@ class DrawerRoute<T> extends PageRoute<T> {
                   DrawerKind.map
                       when !reduceMotion &&
                           !_isHidden &&
-                          !_covered.isCompleted &&
-                          _sticksOut =>
-                    _sinking(_covered) * way,
+                          !_covered.isCompleted =>
+                    _sinking(_covered) * _sticksOut / screen,
                   // Out of sight, but still there: native controls that leave
                   // the tree play their entrance again when they come back.
                   DrawerKind.page ||
