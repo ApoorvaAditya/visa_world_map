@@ -37,7 +37,10 @@ void main() {
         child: Center(
           child: SizedBox(
             width: 300,
-            child: AccessBar(view: view, access: access),
+            child: AccessBar(
+              countOf: (status) => view.countOf(status, on: access),
+              filter: view.filter,
+            ),
           ),
         ),
       ),

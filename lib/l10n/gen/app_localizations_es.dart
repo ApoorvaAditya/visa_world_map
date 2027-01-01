@@ -1731,21 +1731,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get friendsGroupTitle => 'Adónde podemos ir todos';
 
   @override
-  String friendsEveryone(int count) {
-    final intl.NumberFormat countNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
-    final String countString = countNumberFormat.format(count);
-
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'lugares a los que todos pueden entrar sin ir a una embajada',
-      one: 'lugar al que todos pueden entrar sin ir a una embajada',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get friendsYouName => 'Tú';
 
   @override
@@ -1787,7 +1772,4 @@ class AppLocalizationsEs extends AppLocalizations {
   String friendsLeaveOut(String name) {
     return 'Comparar sin $name';
   }
-
-  @override
-  String get friendsMapBanner => 'La entrada más difícil entre todos';
 }

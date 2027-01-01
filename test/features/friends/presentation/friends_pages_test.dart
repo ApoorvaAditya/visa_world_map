@@ -20,7 +20,9 @@ import 'package:visa_world_map/features/visa_map/presentation/bloc/visa_map_bloc
 import 'package:visa_world_map/features/visa_map/presentation/l10n/visa_map_presentation.dart';
 import 'package:visa_world_map/features/visa_map/presentation/pages/country_panel.dart';
 import 'package:visa_world_map/features/visa_map/presentation/pages/home_panel.dart';
+import 'package:visa_world_map/features/visa_map/presentation/widgets/access_bar.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/more_tab.dart';
+import 'package:visa_world_map/features/visa_map/presentation/widgets/places_headline.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/status_filter.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/world_map.dart';
 import 'package:visa_world_map/theme/app_theme.dart';
@@ -109,7 +111,6 @@ Future<void> main() async {
 
     expect(find.byType(ComparePage), findsOneWidget);
     expect(map.friendsStore.friends.all.single.name.value, 'Ben');
-    expect(find.text('The hardest way in for all of you'), findsOneWidget);
     expect(find.text('You and Ben'), findsOneWidget);
     // The same passport: nobody has it harder.
     expect(find.textContaining(': Ben'), findsNothing);
@@ -148,10 +149,20 @@ Future<void> main() async {
     await _tap(tester, find.byTooltip('See Amy alone'));
 
     expect(find.byType(ComparisonSections), findsOneWidget);
-    expect(
-      find.textContaining('everyone can enter without an embassy visit'),
-      findsOneWidget,
+    // Like the headline of your own map.
+    final group = AccessComparer().compare(
+      readyMap(data, _mine),
+      NonEmptyList.of(_amy),
     );
+    final headline = tester.widget<PlacesHeadline>(
+      find.descendant(
+        of: find.byType(ComparisonSections),
+        matching: find.byType(PlacesHeadline),
+      ),
+    );
+    expect(headline.count, group.reachableByAll);
+    expect(headline.total, group.total);
+    expect(headline.isFiltered, isFalse);
     expect(find.textContaining('Nobody needs to get a visa, '), findsOneWidget);
     expect(_lit(tester), isNot(before));
 
@@ -210,7 +221,17 @@ Future<void> main() async {
       final count = comparison.of(AccessStatus.onArrival).length;
       expect(_pill('$count'), findsWidgets);
 
+      PlacesHeadline headline() => tester.widget(
+        find.descendant(
+          of: find.byType(ComparisonSections),
+          matching: find.byType(PlacesHeadline),
+        ),
+      );
+      expect(headline().count, comparison.reachableByAll);
+
       await _tap(tester, _pill('On arrival'));
+      expect(headline().count, count);
+      expect(headline().isFiltered, isTrue);
       expect(_lit(tester), only({AccessStatus.onArrival}));
       expect(find.textContaining('Nobody needs to get a visa, '), findsNothing);
       expect(find.byType(ComparedRow), findsWidgets);
@@ -232,6 +253,7 @@ Future<void> main() async {
         ),
       );
       expect(_lit(tester), all);
+      expect(headline().count, comparison.reachableByAll);
     });
 
     testWidgets('stay while a country is open, and start anew', (tester) async {
@@ -267,6 +289,17 @@ Future<void> main() async {
       map.router.go(_alone);
       await tester.pumpAndSettle();
       expect(_lit(tester), only(AccessStatus.values.toSet()));
+      final bar = tester.widget<AccessBar>(
+        find.descendant(
+          of: find.byType(ComparisonSections),
+          matching: find.byType(AccessBar),
+        ),
+      );
+      expect(bar.filter, isEmpty);
+      expect(
+        bar.countOf(AccessStatus.embassy),
+        comparison.of(AccessStatus.embassy).length,
+      );
     });
 
     testWidgets('are not over the settings', (tester) async {
@@ -301,8 +334,7 @@ Future<void> main() async {
       await map.pump(tester);
       await tester.openSection('Compare with friends');
       await _tap(tester, _button('Compare with $count friends'));
-      final others = [for (var i = 1; i < count; i++) 'F$i'].join(', ');
-      expect(find.text('You, $others and F$count'), findsOneWidget);
+      expect(find.text('You, F1 and ${count - 1} others'), findsOneWidget);
       // Only those in sight are built.
       expect(find.byType(ComparedRow).evaluate().length, lessThan(30));
       await tester.pumpWidget(const SizedBox.shrink());

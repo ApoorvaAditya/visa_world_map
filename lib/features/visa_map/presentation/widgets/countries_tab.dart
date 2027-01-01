@@ -55,7 +55,7 @@ class CountriesTab extends HookWidget {
               context.spacing.sm,
             ),
             child: view.passports.isNotEmpty
-                ? AccessBar(view: view)
+                ? AccessBar(countOf: view.countOf, filter: view.filter)
                 : PassportButton(view: view),
           ),
         ),

@@ -12,12 +12,15 @@ import 'package:visa_world_map/features/visa_map/domain/entities/map_view.dart';
 import 'package:visa_world_map/features/visa_map/domain/value_objects/access_status.dart';
 import 'package:visa_world_map/features/visa_map/presentation/l10n/visa_map_presentation.dart';
 import 'package:visa_world_map/features/visa_map/presentation/routes/map_route.dart';
+import 'package:visa_world_map/features/visa_map/presentation/widgets/access_bar.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/fact_card.dart';
+import 'package:visa_world_map/features/visa_map/presentation/widgets/places_headline.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/status_mark.dart';
 import 'package:visa_world_map/l10n/l10n.dart';
 import 'package:visa_world_map/theme/theme_context.dart';
 
-/// Where everyone can go, then the places by the hardest way in. A sliver.
+/// How many places everyone can go to, then the places by the hardest way in.
+/// A sliver.
 class ComparisonSections extends HookWidget {
   /// Creates the sliver.
   const new({
@@ -83,46 +86,42 @@ class ComparisonSections extends HookWidget {
     return SliverMainAxisGroup(
       slivers: [
         SliverPadding(
-          padding: EdgeInsets.symmetric(horizontal: context.spacing.md),
+          padding: EdgeInsets.symmetric(
+            horizontal: isReady ? context.spacing.lg : context.spacing.md,
+          ),
           sliver: SliverToBoxAdapter(
-            child: FactCard(
-              children: [
-                if (isReady)
-                  MergeSemantics(
-                    child: Column(
-                      children: [
-                        Text(
-                          l10n.number(comparison.reachableByAll),
-                          style: context.textTheme.displayMedium?.copyWith(
-                            fontFeatures: const [FontFeature.tabularFigures()],
+            child: isReady
+                ? Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: context.spacing.smPlus,
+                    children: [
+                      PlacesHeadline(
+                        count: comparison.shownCount(filter),
+                        total: comparison.total,
+                        isFiltered: filter.isNotEmpty,
+                      ),
+                      AccessBar(
+                        countOf: (way) => comparison.of(way).length,
+                        filter: filter,
+                      ),
+                    ],
+                  )
+                : FactCard(
+                    children: [
+                      for (final note in notes) FactDetail(note),
+                      if (canLeaveOut)
+                        for (final friend in unready)
+                          TextButton(
+                            onPressed: () => CompareRoute.of([
+                              for (final other in friends.items)
+                                if (other.id != friend.id) other.id,
+                            ]).replace(context),
+                            child: Text(
+                              l10n.friendsLeaveOut(friend.name.value),
+                            ),
                           ),
-                        ),
-                        Text(
-                          l10n.friendsEveryone(comparison.reachableByAll),
-                          textAlign: TextAlign.center,
-                          style: context.textTheme.titleMedium,
-                        ),
-                      ],
-                    ),
+                    ],
                   ),
-                FactDetail(
-                  joinAnd(l10n, [
-                    l10n.friendsYouName,
-                    for (final friend in friends.items) friend.name.value,
-                  ]),
-                ),
-                for (final note in notes) FactDetail(note),
-                if (canLeaveOut)
-                  for (final friend in unready)
-                    TextButton(
-                      onPressed: () => CompareRoute.of([
-                        for (final other in friends.items)
-                          if (other.id != friend.id) other.id,
-                      ]).replace(context),
-                      child: Text(l10n.friendsLeaveOut(friend.name.value)),
-                    ),
-              ],
-            ),
           ),
         ),
         if (isReady)

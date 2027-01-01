@@ -13,6 +13,7 @@ import 'package:visa_world_map/design_system/glass.dart';
 import 'package:visa_world_map/features/friends/domain/entities/friend.dart';
 import 'package:visa_world_map/features/friends/domain/services/compare_access.dart';
 import 'package:visa_world_map/features/friends/presentation/bloc/friends_bloc.dart';
+import 'package:visa_world_map/features/friends/presentation/l10n/friends_presentation.dart';
 import 'package:visa_world_map/features/friends/presentation/widgets/group_filter.dart';
 import 'package:visa_world_map/features/places/domain/value_objects/place_code.dart';
 import 'package:visa_world_map/features/places/presentation/l10n/place_names.dart';
@@ -378,7 +379,8 @@ class _MapWithControls extends HookWidget {
     );
     final banner = switch (scene) {
       SceneToday() || SceneCountry() => null,
-      SceneFriends() => friends.isEmpty ? null : context.l10n.friendsMapBanner,
+      SceneFriends() =>
+        friends.isEmpty ? null : groupLabel(context.l10n, friends),
       SceneLater(:final date) => context.l10n.previewBanner(
         date.label(context.l10n),
       ),

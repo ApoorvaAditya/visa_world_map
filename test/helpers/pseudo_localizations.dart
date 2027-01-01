@@ -1227,10 +1227,6 @@ class PseudoAppLocalizations extends AppLocalizationsEn {
   String get friendsGroupTitle => pseudoLocalize(super.friendsGroupTitle);
 
   @override
-  String friendsEveryone(int count) =>
-      pseudoLocalize(super.friendsEveryone(count));
-
-  @override
   String get friendsYouName => pseudoLocalize(super.friendsYouName);
 
   @override
@@ -1269,7 +1265,4 @@ class PseudoAppLocalizations extends AppLocalizationsEn {
   @override
   String friendsLeaveOut(String name) =>
       pseudoLocalize(super.friendsLeaveOut(name));
-
-  @override
-  String get friendsMapBanner => pseudoLocalize(super.friendsMapBanner);
 }

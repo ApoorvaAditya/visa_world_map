@@ -527,16 +527,6 @@
   "@friendsGroupTitle": {
     "description": "Title of the comparison with several friends."
   },
-  "friendsEveryone": "{count, plural, =1{lugar al que todos pueden entrar sin ir a una embajada} other{lugares a los que todos pueden entrar sin ir a una embajada}}",
-  "@friendsEveryone": {
-    "description": "Under the large number of the comparison.",
-    "placeholders": {
-      "count": {
-        "type": "int",
-        "format": "decimalPattern"
-      }
-    }
-  },
   "friendsYouName": "Tú",
   "@friendsYouName": {
     "description": "You, first in a list of names."
@@ -602,9 +592,5 @@
         "type": "String"
       }
     }
-  },
-  "friendsMapBanner": "La entrada más difícil entre todos",
-  "@friendsMapBanner": {
-    "description": "On the map while a comparison is open: what its colours say."
   }
 }

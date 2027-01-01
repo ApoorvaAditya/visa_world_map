@@ -263,6 +263,9 @@ there: they uninstall the app afterwards, with the documents in it.
   see ADR 34. Not tried on a device: the share sheet and pasting.
 - **Filters on the comparison** (`GroupFilter`): the same buttons as on the
   home map, for the globe and the list, with a selection of their own.
+- **The comparison starts like the home page** (`PlacesHeadline`, `AccessBar`):
+  the number on tiles, which follows the filters, and the bar. Who is compared
+  stands over the globe.
 - **Drawers move by their own height.** They moved by that of the screen, so a
   low one was out of sight after 70 of 420 ms and seemed to vanish. They also
   leave with a softer start. A high drawer slides away when a lower one comes.

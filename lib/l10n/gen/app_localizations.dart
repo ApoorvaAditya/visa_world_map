@@ -2267,12 +2267,6 @@ abstract class AppLocalizations {
   /// **'Where we can all go'**
   String get friendsGroupTitle;
 
-  /// Under the large number of the comparison.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{place everyone can enter without an embassy visit} other{places everyone can enter without an embassy visit}}'**
-  String friendsEveryone(int count);
-
   /// You, first in a list of names.
   ///
   /// In en, this message translates to:
@@ -2338,12 +2332,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Compare without {name}'**
   String friendsLeaveOut(String name);
-
-  /// On the map while a comparison is open: what its colours say.
-  ///
-  /// In en, this message translates to:
-  /// **'The hardest way in for all of you'**
-  String get friendsMapBanner;
 }
 
 class _AppLocalizationsDelegate

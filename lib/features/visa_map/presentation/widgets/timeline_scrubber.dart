@@ -234,7 +234,10 @@ class TimelineScrubber extends HookWidget {
             context.spacing.lg,
             0,
           ),
-          child: AccessBar(view: view, access: later),
+          child: AccessBar(
+            countOf: (status) => view.countOf(status, on: later),
+            filter: view.filter,
+          ),
         ),
         Padding(
           padding: EdgeInsets.symmetric(horizontal: context.spacing.lg - inset),

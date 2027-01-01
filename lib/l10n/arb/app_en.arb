@@ -2146,16 +2146,6 @@
   "@friendsGroupTitle": {
     "description": "Title of the comparison with several friends."
   },
-  "friendsEveryone": "{count, plural, =1{place everyone can enter without an embassy visit} other{places everyone can enter without an embassy visit}}",
-  "@friendsEveryone": {
-    "description": "Under the large number of the comparison.",
-    "placeholders": {
-      "count": {
-        "type": "int",
-        "format": "decimalPattern"
-      }
-    }
-  },
   "friendsYouName": "You",
   "@friendsYouName": {
     "description": "You, first in a list of names."
@@ -2221,9 +2211,5 @@
         "type": "String"
       }
     }
-  },
-  "friendsMapBanner": "The hardest way in for all of you",
-  "@friendsMapBanner": {
-    "description": "On the map while a comparison is open: what its colours say."
   }
 }

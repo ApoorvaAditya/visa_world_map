@@ -1,15 +1,11 @@
-import 'dart:math' show max;
-
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoPage;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:fpdart/fpdart.dart' hide State;
 import 'package:go_router/go_router.dart' show NoTransitionPage;
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:visa_world_map/design_system/app_icon.dart';
 import 'package:visa_world_map/design_system/drawer_scaffold.dart';
-import 'package:visa_world_map/design_system/fading_text.dart';
 import 'package:visa_world_map/design_system/glass.dart';
 import 'package:visa_world_map/features/friends/presentation/pages/friends_list.dart';
 import 'package:visa_world_map/features/places/presentation/l10n/place_names.dart';
@@ -21,9 +17,9 @@ import 'package:visa_world_map/features/visa_map/presentation/pages/map_overlay.
 import 'package:visa_world_map/features/visa_map/presentation/routes/map_route.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/countries_tab.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/documents_tab.dart';
-import 'package:visa_world_map/features/visa_map/presentation/widgets/flap_number.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/map_ready_builder.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/more_tab.dart';
+import 'package:visa_world_map/features/visa_map/presentation/widgets/places_headline.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/plan_tab.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/timeline_tab.dart';
 import 'package:visa_world_map/l10n/l10n.dart';
@@ -390,51 +386,11 @@ class _Headline extends StatelessWidget {
         ),
       );
     }
-    final isFiltered = view.filter.isNotEmpty;
-    final count = view.shownCount;
-    final share = view.shownShare;
-    final total = l10n.headlineTotal(view.total, share);
-    final caption = isFiltered
-        ? l10n.headlineFilteredCaption
-        : l10n.headlineReachableCaption;
-    return Semantics(
-      header: true,
-      label: isFiltered
-          ? l10n.headlineFiltered(count, view.total, share)
-          : l10n.headlineReachable(count, view.total, share),
-      excludeSemantics: true,
-      child: Flex(
-        direction: context.hasLargeText ? Axis.vertical : Axis.horizontal,
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: context.hasLargeText
-            ? CrossAxisAlignment.start
-            : CrossAxisAlignment.center,
-        spacing: context.hasLargeText ? 0 : context.spacing.md,
-        children: [
-          FlapNumber(
-            // Always three tiles, so that the words next to it stay in place.
-            NumberFormat('000', l10n.localeName).format(count),
-            padding: max(0, 3 - '$count'.length),
-            style: context.textTheme.displaySmall,
-          ),
-          Flexible(
-            // Each on a line of its own, so that neither ever breaks
-            // elsewhere.
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                FadingText(total, style: context.textTheme.titleMedium),
-                FadingText(
-                  caption,
-                  style: context.textTheme.titleMedium?.copyWith(
-                    color: context.colorScheme.onSurfaceVariant,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
+    return PlacesHeadline(
+      count: view.shownCount,
+      total: view.total,
+      isFiltered: view.filter.isNotEmpty,
+      isHeader: true,
     );
   }
 }

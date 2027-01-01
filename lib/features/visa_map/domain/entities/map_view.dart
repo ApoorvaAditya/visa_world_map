@@ -194,7 +194,4 @@ abstract class MapView with _$MapView {
                   entry.value.groups.any(filter.contains),
             )
             .length;
-
-  /// Which part of [total] is [shownCount], from 0 to 1.
-  double get shownShare => total == 0 ? 0 : shownCount / total;
 }

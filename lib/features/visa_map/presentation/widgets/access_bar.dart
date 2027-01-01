@@ -1,8 +1,5 @@
 import 'package:fast_immutable_collections/fast_immutable_collections.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:visa_world_map/features/places/domain/value_objects/place_code.dart';
-import 'package:visa_world_map/features/visa_map/domain/entities/map_view.dart';
-import 'package:visa_world_map/features/visa_map/domain/entities/place_access.dart';
 import 'package:visa_world_map/features/visa_map/domain/value_objects/access_status.dart';
 import 'package:visa_world_map/features/visa_map/presentation/l10n/visa_map_presentation.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/status_filter.dart';
@@ -13,17 +10,16 @@ import 'package:visa_world_map/theme/theme_context.dart';
 /// lengths when the counts change.
 class AccessBar extends StatelessWidget {
   /// Creates the bar.
-  const new({required this.view, this.access, super.key});
+  const new({required this.countOf, required this.filter, super.key});
 
   /// Added to every count, so that even one place stays visible.
   static const int _least = 3;
 
-  /// What the globe shows.
-  final MapView view;
+  /// How many places there are for a way in.
+  final int Function(AccessStatus) countOf;
 
-  /// The places to count in place of those of today, such as those of another
-  /// day.
-  final IMap<PlaceCode, PlaceAccess>? access;
+  /// The ways in that stand out. Empty when all do.
+  final ISet<AccessStatus> filter;
 
   @override
   Widget build(BuildContext context) => ExcludeSemantics(
@@ -103,14 +99,13 @@ class AccessBar extends StatelessWidget {
 
   /// How long the part of [status] is next to the others. 0 when it has none:
   /// one without places is only there when the filter asks for it.
-  int _weightOf(AccessStatus status) =>
-      switch (view.countOf(status, on: access)) {
-        0 when !view.filter.contains(status) => 0,
-        final count => count + _least,
-      };
+  int _weightOf(AccessStatus status) => switch (countOf(status)) {
+    0 when !filter.contains(status) => 0,
+    final count => count + _least,
+  };
 
   bool _isShown(AccessStatus status) =>
-      view.filter.isEmpty || view.filter.contains(status);
+      filter.isEmpty || filter.contains(status);
 }
 
 /// Moves every weight to its new value.

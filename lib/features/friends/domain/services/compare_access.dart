@@ -141,6 +141,17 @@ abstract class AccessComparison with _$AccessComparison {
 
   /// The places the group enters in [way].
   IList<PlaceCode> of(AccessStatus way) => byWay[way] ?? const IListConst([]);
+
+  /// How many places the app has an answer for, for everyone.
+  int get total => _countOf(AccessStatus.groups);
+
+  /// How many of [total] a [filter] lets through. Without one, those everyone
+  /// can enter without an embassy visit.
+  int shownCount(ISet<AccessStatus> filter) =>
+      filter.isEmpty ? reachableByAll : _countOf(filter);
+
+  int _countOf(Iterable<AccessStatus> ways) =>
+      ways.fold(0, (sum, way) => sum + of(way).length);
 }
 
 /// Puts your answers next to those of your [friends]. All come from

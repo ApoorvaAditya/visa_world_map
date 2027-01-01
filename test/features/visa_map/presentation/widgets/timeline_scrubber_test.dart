@@ -329,10 +329,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(counts(), later);
     final bar = tester.widget<AccessBar>(find.byType(AccessBar));
-    expect(
-      bar.view.countOf(AccessStatus.noVisa, on: bar.access),
-      later[AccessStatus.noVisa],
-    );
+    expect(bar.countOf(AccessStatus.noVisa), later[AccessStatus.noVisa]);
     // Another tab is about today again.
     await tester.tap(tabNamed('Countries'));
     await tester.pumpAndSettle();
