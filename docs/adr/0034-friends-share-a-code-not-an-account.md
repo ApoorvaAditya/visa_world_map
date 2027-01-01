@@ -16,6 +16,8 @@ Friends are kept in a store of their own, apart from the user's documents and th
 
 Any number of friends can be compared at once; neither the types nor storage limit them. Every answer comes from `accessOn` (ADR 17). What matters is where all can go, so each place counts by the hardest way in of anybody: a place you are from and one a visa of yours opens ask no more than one without visas. The page and the globe show that way, and the row of a country names who has it harder. Who is ticked is not stored; the address of the comparison names them.
 
+The filters over the globe work on a comparison too. They count and show places by the way in of the group, and are kept apart from the filter of your own map, which has other ways in (what your visas cover). They start empty in every comparison and are not there when somebody cannot be compared.
+
 Where the app knows too little about somebody (no passport, none valid, or none it has rules for), it says who, shows no numbers, and offers to compare without them. It never says that they cannot go.
 
 ## Consequences

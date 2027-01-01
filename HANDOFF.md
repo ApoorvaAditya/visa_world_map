@@ -261,6 +261,8 @@ there: they uninstall the app afterwards, with the documents in it.
 - **Compare with friends** (More): any number of friends, first of all where
   everyone can go easily. Documents go over as a text code, without accounts,
   see ADR 34. Not tried on a device: the share sheet and pasting.
+- **Filters on the comparison** (`GroupFilter`): the same buttons as on the
+  home map, for the globe and the list, with a selection of their own.
 - **Drawers move by their own height.** They moved by that of the screen, so a
   low one was out of sight after 70 of 420 ms and seemed to vanish. They also
   leave with a softer start. A high drawer slides away when a lower one comes.

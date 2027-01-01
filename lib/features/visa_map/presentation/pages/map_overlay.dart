@@ -4,14 +4,16 @@ import 'package:fpdart/fpdart.dart';
 import 'package:visa_world_map/features/places/domain/value_objects/place_code.dart';
 import 'package:visa_world_map/features/travel_documents/domain/value_objects/calendar_date.dart';
 import 'package:visa_world_map/features/visa_map/domain/entities/place_access.dart';
+import 'package:visa_world_map/features/visa_map/domain/value_objects/access_status.dart';
 
-/// What the home drawer asks of the map behind it while it shows.
+/// What drawers share with the map behind them while they show.
 class MapOverlay extends InheritedWidget {
   /// Shares the notifiers.
   const new({
     required this.preview,
     required this.counted,
     required this.wantsFilter,
+    required this.groupFilter,
     required super.child,
     super.key,
   });
@@ -26,6 +28,10 @@ class MapOverlay extends InheritedWidget {
   /// Whether the tab that shows can use the filter over the globe.
   final ValueNotifier<bool> wantsFilter;
 
+  /// Which ways in a comparison with friends shows. Empty shows everything.
+  /// Apart from the filter of your own map: a group has other ways in.
+  final ValueNotifier<ISet<AccessStatus>> groupFilter;
+
   /// The notifiers, without listening to them. `null` outside a map.
   static MapOverlay? maybeOf(BuildContext context) =>
       context.getInheritedWidgetOfExactType<MapOverlay>();
@@ -34,7 +40,8 @@ class MapOverlay extends InheritedWidget {
   bool updateShouldNotify(MapOverlay oldWidget) =>
       preview != oldWidget.preview ||
       counted != oldWidget.counted ||
-      wantsFilter != oldWidget.wantsFilter;
+      wantsFilter != oldWidget.wantsFilter ||
+      groupFilter != oldWidget.groupFilter;
 }
 
 /// Changes the [MapOverlay] after this frame: the map is built before the

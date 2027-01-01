@@ -11,13 +11,17 @@ import 'package:visa_world_map/features/friends/domain/services/compare_access.d
 import 'package:visa_world_map/features/friends/presentation/pages/compare_page.dart';
 import 'package:visa_world_map/features/friends/presentation/pages/friend_form_page.dart';
 import 'package:visa_world_map/features/friends/presentation/widgets/comparison_sections.dart';
+import 'package:visa_world_map/features/friends/presentation/widgets/group_filter.dart';
 import 'package:visa_world_map/features/travel_documents/domain/entities/travel_document.dart';
 import 'package:visa_world_map/features/travel_documents/domain/failures/travel_documents_failure.dart';
 import 'package:visa_world_map/features/travel_documents/presentation/bloc/travel_documents_bloc.dart';
+import 'package:visa_world_map/features/visa_map/domain/value_objects/access_status.dart';
+import 'package:visa_world_map/features/visa_map/presentation/bloc/visa_map_bloc.dart';
 import 'package:visa_world_map/features/visa_map/presentation/l10n/visa_map_presentation.dart';
 import 'package:visa_world_map/features/visa_map/presentation/pages/country_panel.dart';
 import 'package:visa_world_map/features/visa_map/presentation/pages/home_panel.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/more_tab.dart';
+import 'package:visa_world_map/features/visa_map/presentation/widgets/status_filter.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/world_map.dart';
 import 'package:visa_world_map/theme/app_theme.dart';
 import 'package:visa_world_map/theme/map_colors.dart';
@@ -57,6 +61,10 @@ final String _alone = '/friends/compare?with=${_amy.id.value}';
 const _code =
     'VISADO1.eyJkIjpbeyJrIjoicCIsImMiOiJJTkQiLCJpIjoiMjAyMy0wNS0wMiIsImUi'
     'OiIyMDMzLTA1LTAxIn1dfQ';
+
+/// The button over the globe for one way in of the group.
+Finder _pill(String label) =>
+    find.descendant(of: find.byType(GroupFilter), matching: find.text(label));
 
 /// Presses the cross of the drawer on top.
 Future<void> _close(WidgetTester tester) => _tap(
@@ -165,6 +173,118 @@ Future<void> main() async {
     // Mexico asks an Indian for more than an American.
     final mexico = comparison.places[placeOf('MEX')]!;
     expect(mexico.harderFor, [0]);
+  });
+
+  group('the filters over the globe', () {
+    final colors = AppTheme.standard().extension<MapColors>()!;
+    final comparison = AccessComparer().compare(
+      readyMap(data, _mine),
+      NonEmptyList.of(_amy),
+    );
+    Map<Object, Color> only(Set<AccessStatus> ways) => {
+      for (final MapEntry(key: code, value: way) in comparison.together.entries)
+        if (ways.contains(way)) code: ?way.colorIn(colors),
+    };
+
+    Future<MapApp> open(WidgetTester tester) async {
+      final map = app(hasAmy: true);
+      await map.pump(tester);
+      // The way people take: the home drawer below wants no filter there.
+      await tester.openSection('Compare with friends');
+      await _tap(tester, find.byTooltip('See Amy alone'));
+      return map;
+    }
+
+    testWidgets('leave their places on the globe and in the list', (
+      tester,
+    ) async {
+      final map = await open(tester);
+      final shown = tester.widget<AnimatedOpacity>(
+        find.ancestor(
+          of: find.byType(GroupFilter),
+          matching: find.byType(AnimatedOpacity),
+        ),
+      );
+      expect(shown.opacity, 1);
+      final all = _lit(tester);
+      final count = comparison.of(AccessStatus.onArrival).length;
+      expect(_pill('$count'), findsWidgets);
+
+      await _tap(tester, _pill('On arrival'));
+      expect(_lit(tester), only({AccessStatus.onArrival}));
+      expect(find.textContaining('Nobody needs to get a visa, '), findsNothing);
+      expect(find.byType(ComparedRow), findsWidgets);
+      // Your own map keeps its own filter.
+      expect(
+        map.map.state,
+        isA<VisaMapReady>().having((s) => s.view.filter, 'filter', isEmpty),
+      );
+
+      await _tap(tester, _pill('No visa'));
+      expect(_lit(tester), only({AccessStatus.onArrival, AccessStatus.noVisa}));
+      await _tap(tester, _pill('On arrival'));
+      expect(_lit(tester), only({AccessStatus.noVisa}));
+      await _tap(
+        tester,
+        find.descendant(
+          of: find.byType(GroupFilter),
+          matching: find.bySemanticsLabel('Show all places'),
+        ),
+      );
+      expect(_lit(tester), all);
+    });
+
+    testWidgets('stay while a country is open, and start anew', (tester) async {
+      await open(tester);
+      await _tap(tester, _pill('On arrival'));
+      await _tap(tester, find.byType(ComparedRow).first);
+      expect(find.byType(CountryPanel), findsOneWidget);
+      expect(find.byType(GroupFilter), findsNothing);
+      await _close(tester);
+      expect(_lit(tester), only({AccessStatus.onArrival}));
+
+      final cross = find.byType(DrawerCloseButton).last;
+      await tester.tap(cross);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 20));
+      // Your own numbers do not show for a moment.
+      final own = find.ancestor(
+        of: find.byType(StatusFilter),
+        matching: find.byType(FadeTransition),
+      );
+      expect(tester.widget<FadeTransition>(own.first).opacity.value, 0);
+      await tester.pumpAndSettle();
+      expect(find.byType(GroupFilter), findsNothing);
+      await _tap(tester, find.byTooltip('See Amy alone'));
+      expect(_lit(tester), only(AccessStatus.values.toSet()));
+    });
+
+    testWidgets('do not follow the filter of your own map', (tester) async {
+      final map = app(hasAmy: true);
+      await map.pump(tester);
+      map.map.add(const VisaMapEvent.filterToggled(AccessStatus.embassy));
+      await tester.pumpAndSettle();
+      map.router.go(_alone);
+      await tester.pumpAndSettle();
+      expect(_lit(tester), only(AccessStatus.values.toSet()));
+    });
+
+    testWidgets('are not over the settings', (tester) async {
+      final map = app(hasAmy: true);
+      await map.pump(tester, location: _alone);
+      expect(find.byType(GroupFilter), findsOneWidget);
+      map.router.push<void>('/settings').ignore();
+      await tester.pumpAndSettle();
+      expect(find.byType(GroupFilter), findsNothing);
+    });
+
+    testWidgets('are not there when nothing can be compared', (tester) async {
+      final eva = friendOf('Eva', [passportOf('FRA')]);
+      final map = MapApp(right(data), documents: _mine, friends: [eva]);
+      await map.pump(tester, location: '/friends/compare?with=${eva.id.value}');
+      await tester.pumpAndSettle();
+      expect(find.byType(FilterRow), findsNothing);
+    });
   });
 
   testWidgets('takes five and ten friends', (tester) async {

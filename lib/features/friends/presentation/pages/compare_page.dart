@@ -12,6 +12,8 @@ import 'package:visa_world_map/features/friends/domain/services/compare_access.d
 import 'package:visa_world_map/features/friends/presentation/bloc/friends_bloc.dart';
 import 'package:visa_world_map/features/friends/presentation/widgets/comparison_sections.dart';
 import 'package:visa_world_map/features/visa_map/domain/entities/map_view.dart';
+import 'package:visa_world_map/features/visa_map/domain/value_objects/access_status.dart';
+import 'package:visa_world_map/features/visa_map/presentation/pages/map_overlay.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/changes_page.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/map_ready_builder.dart';
 import 'package:visa_world_map/l10n/l10n.dart';
@@ -51,6 +53,16 @@ class _Found extends HookWidget {
     // Kept while the drawer closes on a friend who has just been removed.
     final last = useRef(friends);
     if (friends.isNotEmpty) last.value = friends;
+    final filter = MapOverlay.maybeOf(context)?.groupFilter;
+    useListenable(filter);
+    useEffect(() {
+      // Every comparison starts with all there is.
+      changeMapOverlay(
+        context,
+        (overlay) => overlay.groupFilter.value = const ISetConst({}),
+      );
+      return null;
+    }, const []);
     final l10n = context.l10n;
     return NonEmptyList.fromList(last.value.unlock).match(
       () => ChangesPage(
@@ -80,6 +92,7 @@ class _Found extends HookWidget {
               friends: shown,
               view: view,
               comparison: context.read<AccessComparer>().compare(view, shown),
+              filter: filter?.value ?? const ISetConst(<AccessStatus>{}),
             ),
           ],
         );

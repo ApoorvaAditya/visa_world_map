@@ -18,7 +18,7 @@ import 'package:visa_world_map/theme/theme_context.dart';
 /// A row of buttons, one for each way in, that floats over the globe above
 /// the drawer. Each shows only its places, on the globe, in the list of
 /// countries and on the timeline. Several can be on.
-class StatusFilter extends HookWidget {
+class StatusFilter extends StatelessWidget {
   /// Creates the row.
   const new({required this.view, this.counted, super.key});
 
@@ -27,6 +27,49 @@ class StatusFilter extends HookWidget {
 
   /// What the numbers count instead of today, while the timeline picks a day.
   final IMap<PlaceCode, PlaceAccess>? counted;
+
+  @override
+  Widget build(BuildContext context) {
+    final bloc = context.read<VisaMapBloc>();
+    return FilterRow(
+      counts: [
+        for (final status in AccessStatus.shown)
+          if (view.countOf(status, on: counted) case final count
+              // One that has places today stays while the days go by.
+              when count > 0 ||
+                  view.countOf(status) > 0 ||
+                  view.filter.contains(status))
+            (status, count),
+      ],
+      filter: view.filter,
+      onToggled: (status) => bloc.add(VisaMapEvent.filterToggled(status)),
+      onCleared: () => bloc.add(const VisaMapEvent.filterCleared()),
+    );
+  }
+}
+
+/// The row of buttons of a filter by way in, whatever it filters.
+class FilterRow extends HookWidget {
+  /// Creates the row.
+  const new({
+    required this.counts,
+    required this.filter,
+    required this.onToggled,
+    required this.onCleared,
+    super.key,
+  });
+
+  /// The ways in that have a button, and how many places each has.
+  final List<(AccessStatus, int)> counts;
+
+  /// The ones that are on. Empty shows everything.
+  final ISet<AccessStatus> filter;
+
+  /// Called with the way in whose button is tapped.
+  final ValueChanged<AccessStatus> onToggled;
+
+  /// Called when everything should show again.
+  final VoidCallback onCleared;
 
   @override
   Widget build(BuildContext context) {
@@ -42,15 +85,6 @@ class StatusFilter extends HookWidget {
       return false;
     }
 
-    final parts = [
-      for (final status in AccessStatus.shown)
-        if (view.countOf(status, on: counted) case final count
-            // One that has places today stays while the days go by.
-            when count > 0 ||
-                view.countOf(status) > 0 ||
-                view.filter.contains(status))
-          (status, count),
-    ];
     return Semantics(
       container: true,
       label: l10n.filterLabel,
@@ -70,7 +104,7 @@ class StatusFilter extends HookWidget {
                 child: Row(
                   children: [
                     _SlideIn(
-                      child: view.filter.isEmpty
+                      child: filter.isEmpty
                           ? null
                           : Padding(
                               padding: EdgeInsetsDirectional.only(
@@ -78,9 +112,7 @@ class StatusFilter extends HookWidget {
                               ),
                               child: _Pill(
                                 label: l10n.filterClear,
-                                onTap: () => context.read<VisaMapBloc>().add(
-                                  const VisaMapEvent.filterCleared(),
-                                ),
+                                onTap: onCleared,
                                 child: Icon(
                                   AppIcons.close.of(context),
                                   size: context.sizes.iconMd,
@@ -88,7 +120,7 @@ class StatusFilter extends HookWidget {
                               ),
                             ),
                     ),
-                    for (final (status, count) in parts)
+                    for (final (status, count) in counts)
                       Padding(
                         padding: EdgeInsetsDirectional.only(
                           end: context.spacing.sm,
@@ -98,10 +130,8 @@ class StatusFilter extends HookWidget {
                             status.label(l10n),
                             count,
                           ),
-                          isSelected: view.filter.contains(status),
-                          onTap: () => context.read<VisaMapBloc>().add(
-                            VisaMapEvent.filterToggled(status),
-                          ),
+                          isSelected: filter.contains(status),
+                          onTap: () => onToggled(status),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             spacing: context.spacing.sm,

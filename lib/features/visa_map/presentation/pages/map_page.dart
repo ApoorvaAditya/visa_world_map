@@ -13,6 +13,7 @@ import 'package:visa_world_map/design_system/glass.dart';
 import 'package:visa_world_map/features/friends/domain/entities/friend.dart';
 import 'package:visa_world_map/features/friends/domain/services/compare_access.dart';
 import 'package:visa_world_map/features/friends/presentation/bloc/friends_bloc.dart';
+import 'package:visa_world_map/features/friends/presentation/widgets/group_filter.dart';
 import 'package:visa_world_map/features/places/domain/value_objects/place_code.dart';
 import 'package:visa_world_map/features/places/presentation/l10n/place_names.dart';
 import 'package:visa_world_map/features/travel_documents/domain/entities/travel_document.dart';
@@ -69,6 +70,9 @@ class MapPage extends HookWidget {
       const None(),
     );
     final wantsFilter = useValueNotifier(true);
+    final groupFilter = useValueNotifier<ISet<AccessStatus>>(
+      const ISetConst({}),
+    );
     useOnAppLifecycleStateChange((_, state) {
       if (state == AppLifecycleState.resumed) {
         bloc.add(const VisaMapEvent.resumed());
@@ -107,11 +111,16 @@ class MapPage extends HookWidget {
                 preview: preview,
                 counted: counted,
                 wantsFilter: wantsFilter,
+                groupFilter: groupFilter,
                 child: Stack(
                   children: [
                     Positioned.fill(
                       child: ListenableBuilder(
-                        listenable: Listenable.merge([covered, preview]),
+                        listenable: Listenable.merge([
+                          covered,
+                          preview,
+                          groupFilter,
+                        ]),
                         builder: (context, _) => _MapWithControls(
                           view: view,
                           scene: switch ((shown.value, preview.value)) {
@@ -121,6 +130,7 @@ class MapPage extends HookWidget {
                           },
                           page: shown.value,
                           isPreview: isHome && preview.value.isSome(),
+                          groupFilter: groupFilter.value,
                           covered: covered.value,
                         ),
                       ),
@@ -133,7 +143,8 @@ class MapPage extends HookWidget {
                         child: drawers,
                       ),
                     ),
-                    if (isHome && view.passports.isNotEmpty)
+                    if (_filterOver(view, counted, groupFilter)
+                        case final floating?)
                       ListenableBuilder(
                         listenable: Listenable.merge([
                           height,
@@ -142,8 +153,11 @@ class MapPage extends HookWidget {
                           wantsFilter,
                         ]),
                         builder: (context, filter) => _FloatsOnDrawer(
+                          // Not to fade out with the numbers of another map.
+                          key: ValueKey(isHome),
                           isShown:
-                              wantsFilter.value &&
+                              // A comparison can always use its own.
+                              (!isHome || wantsFilter.value) &&
                               height.value != SheetHeight.full,
                           covered: covered.value,
                           top: top.value,
@@ -151,15 +165,7 @@ class MapPage extends HookWidget {
                         ),
                         // Built apart: the drawer moves it at every frame, and
                         // all its buttons would be built again each time.
-                        child: RepaintBoundary(
-                          child: ValueListenableBuilder(
-                            valueListenable: counted,
-                            builder: (context, counted, _) => StatusFilter(
-                              view: view,
-                              counted: counted.toNullable(),
-                            ),
-                          ),
-                        ),
+                        child: RepaintBoundary(child: floating),
                       ),
                   ],
                 ),
@@ -170,6 +176,26 @@ class MapPage extends HookWidget {
       ),
     );
   }
+
+  /// The filter that belongs to the drawer on top. `null` when that has none.
+  Widget? _filterOver(
+    MapView view,
+    ValueNotifier<Option<IMap<PlaceCode, PlaceAccess>>> counted,
+    ValueNotifier<ISet<AccessStatus>> groupFilter,
+  ) => switch (scene) {
+    // Not the scene that stays behind a page which has none of its own.
+    Some(value: SceneFriends(:final ids)) => GroupFilter(
+      ids: ids,
+      view: view,
+      filter: groupFilter,
+    ),
+    _ when isHome && view.passports.isNotEmpty => ValueListenableBuilder(
+      valueListenable: counted,
+      builder: (context, counted, _) =>
+          StatusFilter(view: view, counted: counted.toNullable()),
+    ),
+    _ => null,
+  };
 }
 
 /// Keeps [child] just above the drawer. It rises with the drawer and fades as
@@ -180,6 +206,7 @@ class _FloatsOnDrawer extends StatelessWidget {
     required this.covered,
     required this.top,
     required this.child,
+    super.key,
   });
 
   /// Whether it is in sight: it goes away while the drawer is full.
@@ -191,7 +218,7 @@ class _FloatsOnDrawer extends StatelessWidget {
   /// Where the top of the drawer is right now. `null` until it says.
   final double? top;
 
-  /// What floats there: the [StatusFilter].
+  /// What floats there: the filters.
   final Widget? child;
 
   /// Part of the way from half to full after which it is out of sight.
@@ -245,6 +272,7 @@ class _MapWithControls extends HookWidget {
     required this.scene,
     required this.page,
     required this.covered,
+    required this.groupFilter,
     this.isPreview = false,
   });
 
@@ -258,6 +286,9 @@ class _MapWithControls extends HookWidget {
   /// Whether [scene] is a day that the timeline picks, which the filter
   /// applies to.
   final bool isPreview;
+
+  /// Which ways in a comparison with friends shows. Empty shows everything.
+  final ISet<AccessStatus> groupFilter;
 
   /// How much of the map the drawer over it covers. `null` until there is one.
   final double? covered;
@@ -285,7 +316,11 @@ class _MapWithControls extends HookWidget {
       final statuses = switch (scene) {
         SceneFriends() => NonEmptyList.fromList(friends.unlock).match(
           () => _statusesOf(view.access.unlockView),
-          (friends) => comparer.compare(view, friends).together.unlockView,
+          (friends) => {
+            for (final MapEntry(key: code, value: way)
+                in comparer.compare(view, friends).together.entries)
+              if (groupFilter.isEmpty || groupFilter.contains(way)) code: way,
+          },
         ),
         // The filter belongs to the list of today.
         SceneToday() || SceneCountry() => {
@@ -319,7 +354,7 @@ class _MapWithControls extends HookWidget {
         for (final MapEntry(key: code, value: status) in statuses.entries)
           code: ?status.colorIn(palette),
       };
-    }, [scene, view, palette, isPreview, friends]);
+    }, [scene, view, palette, isPreview, friends, groupFilter]);
     // Most days look like the one before. The globe is only painted again when
     // it gets another map.
     final painted = useRef(lit);

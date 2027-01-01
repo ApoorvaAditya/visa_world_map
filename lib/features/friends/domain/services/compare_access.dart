@@ -45,6 +45,18 @@ Standing standingOf(
       : Standing.noRules;
 }
 
+/// The [Standing] of you, then of each of [friends], on the day of [view].
+List<Standing> standingsOf(MapView view, NonEmptyList<Friend> friends) => [
+  standingOf(view.documents, view.today, view.catalog),
+  for (final friend in friends.items)
+    standingOf(friend.documents.items, view.today, view.catalog),
+];
+
+/// Whether the app knows enough about you and all [friends]. Otherwise numbers
+/// and lists would claim that somebody cannot go where nobody knows.
+bool isComparable(MapView view, NonEmptyList<Friend> friends) =>
+    standingsOf(view, friends).every((standing) => standing == Standing.ready);
+
 /// The ways a group can get in, the easiest first. Nobody needs to get a visa
 /// for the first, whatever they hold.
 const List<AccessStatus> groupWays = [

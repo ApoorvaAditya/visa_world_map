@@ -24,6 +24,7 @@ class ComparisonSections extends HookWidget {
     required this.friends,
     required this.view,
     required this.comparison,
+    this.filter = const ISetConst({}),
     super.key,
   });
 
@@ -36,21 +37,20 @@ class ComparisonSections extends HookWidget {
   /// Your answers next to theirs.
   final AccessComparison comparison;
 
+  /// Only list these ways in. Empty lists everything.
+  final ISet<AccessStatus> filter;
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final names = context.placeNames;
-    final standings = useMemoized(
-      () => [
-        standingOf(view.documents, view.today, view.catalog),
-        for (final friend in friends.items)
-          standingOf(friend.documents.items, view.today, view.catalog),
-      ],
-      [friends, view.documents, view.today, view.catalog],
-    );
-    // Numbers and lists of somebody the app knows too little about would
-    // claim that they cannot go where nobody knows.
-    final isComparable = standings.every((s) => s == Standing.ready);
+    final standings = useMemoized(() => standingsOf(view, friends), [
+      friends,
+      view.documents,
+      view.today,
+      view.catalog,
+    ]);
+    final isReady = standings.every((s) => s == Standing.ready);
     final sorted = useMemoized(
       () => {
         for (final way in groupWays) way: names.sorted(comparison.of(way)),
@@ -87,7 +87,7 @@ class ComparisonSections extends HookWidget {
           sliver: SliverToBoxAdapter(
             child: FactCard(
               children: [
-                if (isComparable)
+                if (isReady)
                   MergeSemantics(
                     child: Column(
                       children: [
@@ -125,16 +125,20 @@ class ComparisonSections extends HookWidget {
             ),
           ),
         ),
-        if (isComparable)
+        if (isReady)
           for (final way in groupWays)
-            if (sorted[way] case final codes? when codes.isNotEmpty)
-              _Section(
-                title: l10n.filterWithCount(_titleOf(way, l10n), codes.length),
-                codes: codes,
-                places: view.catalog.places,
-                comparison: comparison,
-                friends: friends,
-              ),
+            if (filter.isEmpty || filter.contains(way))
+              if (sorted[way] case final codes? when codes.isNotEmpty)
+                _Section(
+                  title: l10n.filterWithCount(
+                    _titleOf(way, l10n),
+                    codes.length,
+                  ),
+                  codes: codes,
+                  places: view.catalog.places,
+                  comparison: comparison,
+                  friends: friends,
+                ),
       ],
     );
   }
