@@ -189,6 +189,27 @@ void main() {
     expect(topOf(tester, CountryPanel), lessThan(screen * 0.2));
   });
 
+  testWidgets('a short page looks the same whatever it opens from', (
+    tester,
+  ) async {
+    final app = await open(tester);
+    Rect idea() => tester.getRect(find.byType(IdeaPage));
+    // A visa for where you are at home changes nothing.
+    await push(tester, app, '/plan/IND');
+    final fromHalf = idea();
+    expect(fromHalf.left, greaterThan(0));
+    await tester.tap(find.byTooltip('Close').last);
+    await tester.pumpAndSettle();
+
+    await drag(tester, HomePanel, -700);
+    final raised = topOf(tester, HomePanel);
+    await push(tester, app, '/plan/IND');
+    expect(idea(), fromHalf);
+    await tester.tap(find.byTooltip('Close').last);
+    await tester.pumpAndSettle();
+    expect(topOf(tester, HomePanel), closeTo(raised, 1));
+  });
+
   testWidgets('a short page leaves the rest to the globe', (tester) async {
     double covered() => tester
         .widget<WorldMap>(find.byType(WorldMap))

@@ -282,19 +282,22 @@ class GlassSheet extends HookWidget {
     final screen = MediaQuery.sizeOf(context).height;
     final page = useState<double?>(null);
     final full = min(screen * fullFraction, page.value ?? double.infinity);
-    // The height at which a low page is all in sight. It keeps the one it has,
-    // so that the drawer does not count as moved.
-    final raised = useRef(start);
+    // A low page is all in sight at half the screen, so that its drawer never
+    // looks pulled up, whatever it came from.
+    final isLow =
+        kind == DrawerKind.map && full <= screen * halfFraction + _sameHeight;
     final stops = switch (kind) {
       DrawerKind.page => const [SheetHeight.full],
-      DrawerKind.map when full > screen * halfFraction + _sameHeight =>
-        SheetHeight.values,
-      DrawerKind.map when full > context.sizes.sheetPeek + _sameHeight => [
-        SheetHeight.peek,
-        raised.value,
-      ],
-      DrawerKind.map => [raised.value],
+      DrawerKind.map when !isLow => SheetHeight.values,
+      DrawerKind.map when full > context.sizes.sheetPeek + _sameHeight =>
+        const [SheetHeight.peek, SheetHeight.half],
+      DrawerKind.map => const [SheetHeight.half],
     };
+    // How high it is when its page is not low. The others go by this, so that
+    // a low page in between does not lower them.
+    final raised = useRef(start);
+    SheetHeight shareOf(SheetHeight height) =>
+        isLow && height == SheetHeight.half ? raised.value : height;
     final peek = min(context.sizes.sheetPeek, full * 0.75);
     void moveTo(SheetHeight height, {bool animate = true}) =>
         controller.snapToState(
@@ -311,6 +314,16 @@ class GlassSheet extends HookWidget {
       });
       return null;
     }, [page.value]);
+    final wasLow = useRef(isLow);
+    useEffect(() {
+      if (wasLow.value == isLow) return null;
+      wasLow.value = isLow;
+      if (height.value == SheetHeight.peek) return null;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (context.mounted) moveTo(raised.value);
+      });
+      return null;
+    }, [isLow]);
     final low = min(screen * halfFraction, full + context.spacing.sm);
     final covered = switch (height.value) {
       SheetHeight.peek => peek,
@@ -379,7 +392,7 @@ class GlassSheet extends HookWidget {
         if (wasCovered.value && height.value.index > shared.value.index) {
           moveTo(shared.value, animate: false);
         }
-        shared.value = height.value;
+        shared.value = shareOf(height.value);
       });
       return null;
     }, [isOnTop]);
@@ -431,8 +444,10 @@ class GlassSheet extends HookWidget {
               GlassSheetState.full => SheetHeight.full,
             };
             height.value = now;
-            if (now != SheetHeight.peek) raised.value = now;
-            if (kind == DrawerKind.map && isOnTop) shared?.value = now;
+            if (!isLow && now != SheetHeight.peek) raised.value = now;
+            if (kind == DrawerKind.map && isOnTop) {
+              shared?.value = shareOf(now);
+            }
           },
           child: NotificationListener<Notification>(
             onNotification: (notification) {

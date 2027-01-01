@@ -322,13 +322,39 @@ void main() {
         4,
         start: SheetHeight.full,
       );
-      expect(height(tester), closeTo(290, 1));
+      // It floats, as it does from a drawer that is not pulled up.
+      expect(height(tester), closeTo(298, 1));
       expect(shared.value, SheetHeight.full);
       // It can be asked for a height that it does not have.
       const SheetHeightRequest(SheetHeight.half)
           .dispatch(tester.element(find.text('bar')));
       await tester.pumpAndSettle();
-      expect(height(tester), closeTo(290, 1));
+      expect(height(tester), closeTo(298, 1));
+    });
+
+    testWidgets('over the globe is pulled up again when its page grows', (
+      tester,
+    ) async {
+      final shared = await pumpPage(
+        tester,
+        DrawerKind.map,
+        4,
+        start: SheetHeight.full,
+      );
+      rows.value = 9;
+      await tester.pumpAndSettle();
+      expect(height(tester), closeTo(540, 1));
+      rows.value = 4;
+      await tester.pumpAndSettle();
+      expect(height(tester), closeTo(298, 1));
+      expect(shared.value, SheetHeight.full);
+
+      // Lowered, it stays so.
+      await pull(tester, 200);
+      rows.value = 9;
+      await tester.pumpAndSettle();
+      expect(height(tester), closeTo(AppSizes.regular.sheetPeek, 1));
+      expect(shared.value, SheetHeight.peek);
     });
 
     testWidgets('over the globe has one height when it is very low', (
