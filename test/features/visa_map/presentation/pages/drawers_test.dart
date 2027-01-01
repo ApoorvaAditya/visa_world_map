@@ -281,6 +281,19 @@ void main() {
     expect(topOf(tester, HomePanel), greaterThanOrEqualTo(screen));
   });
 
+  testWidgets('the lists come back from what took the place of a page', (
+    tester,
+  ) async {
+    final app = await open(tester);
+    final before = topOf(tester, HomePanel);
+    await push(tester, app, '/search');
+    app.router.pushReplacement<void>('/country/MEX').ignore();
+    await tester.pumpAndSettle();
+    app.router.pop();
+    await tester.pumpAndSettle();
+    expect(topOf(tester, HomePanel), before);
+  });
+
   testWidgets('a drawer that comes back is no higher than what covered it', (
     tester,
   ) async {

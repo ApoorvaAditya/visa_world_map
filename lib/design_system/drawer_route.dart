@@ -118,7 +118,8 @@ class DrawerRoute<T> extends PageRoute<T> {
   /// [DrawerKind.page] lies between them.
   final ProxyAnimation _covered = ProxyAnimation();
 
-  /// How far a [DrawerKind.page] has come up right over this one.
+  /// How far a [DrawerKind.page] has come up right over this one. Without any,
+  /// its parent has to say so: a proxy without a parent keeps its last value.
   final ProxyAnimation _under = ProxyAnimation();
 
   /// How high the drawer reaches, in pixels. 0 until it says.
@@ -174,12 +175,12 @@ class DrawerRoute<T> extends PageRoute<T> {
         _reachOver.parent = _reach;
       case DrawerRoute(:final _reach):
         _covered.parent = secondaryAnimation;
-        _under.parent = null;
+        _under.parent = kAlwaysDismissedAnimation;
         _reachOver.parent = _reach;
       case _:
         // The one that goes away still says how high it reaches.
         _covered.parent = secondaryAnimation;
-        _under.parent = null;
+        _under.parent = kAlwaysDismissedAnimation;
     }
   }
 
