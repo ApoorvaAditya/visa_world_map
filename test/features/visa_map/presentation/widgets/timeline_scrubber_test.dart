@@ -455,6 +455,26 @@ void main() {
       });
     }
 
+    testWidgets('comes back from the earlier events when the scrubber moves, '
+        'also within the same event', (tester) async {
+      await open(tester, documents, size: const Size(390, 844));
+      // No event lies between these two days.
+      final day = at(tester, 1500);
+      final next = at(tester, 1700);
+      await tester.tapAt(day);
+      await tester.pumpAndSettle();
+      expectOnTop(tester, 'Feb 15, 2029');
+      // The way to the earlier events stands next to today.
+      tester.widget<CustomScrollView>(_list).controller?.jumpTo(0);
+      await tester.pumpAndSettle();
+      await tester.tap(find.textContaining('earlier events'));
+      await tester.pumpAndSettle();
+      expectOnTop(tester, 'Jan 1, 2020');
+      await tester.tapAt(next);
+      await tester.pumpAndSettle();
+      expectOnTop(tester, 'Feb 15, 2029');
+    });
+
     testWidgets('brings the first and the last change to the top', (
       tester,
     ) async {

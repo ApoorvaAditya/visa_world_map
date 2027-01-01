@@ -34,7 +34,12 @@ class PlacesHeadline extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final share = total == 0 ? 0.0 : count / total;
+    final share = switch (count) {
+      0 => 0.0,
+      _ when count == total => 1.0,
+      // Few are not none, and most are not all, as rounding would say.
+      _ => (count / total).clamp(0.01, 0.99),
+    };
     return Semantics(
       header: isHeader,
       label: isFiltered

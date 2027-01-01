@@ -12,7 +12,7 @@ A swipe down closed a drawer, but it is also how people lower a drawer to see th
 - Every drawer has the cross, in the same place. On Apple platforms it is a round button of glass (`DrawerCloseButton`).
 - A drag that starts on a list belongs to the list once the list has been scrolled, until the finger is lifted. At the top of a list, and next to it, a drag moves the drawer (`_SheetDrags` in `lib/design_system/glass.dart`; the glass package decides otherwise).
 - A drawer over the map hides all drawers below it, not only the one right below.
-- A drawer is no higher than its page. The page says how high it is with `FitsDrawer`, and has to take no more height than it needs (`mainAxisSize: min`, `shrinkWrap`). The searches do not: they would jump with every letter. Of the home drawer only More does, whose list is short; the other tabs give the drawer its full height back (`fillDrawer`).
+- A drawer is no higher than its page. The page says how high it is with `FitsDrawer`, and has to take no more height than it needs (`mainAxisSize: min`, `shrinkWrap`). The searches do not: they would jump with every letter. Of the home drawer Documents and More do, but never below half the screen (`FitsDrawer.atLeast`), so that it does not jump from tab to tab there; Countries gives the drawer its full height back (`fillDrawer`).
 - A control that turns or slides up and down keeps its drags from the drawer with `KeepsDrags`, such as the wheels of a date.
 
 ## Consequences

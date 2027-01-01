@@ -85,15 +85,19 @@ void fillDrawer(BuildContext context) =>
 /// be as high as what it holds, as with [ScrollView.shrinkWrap].
 class FitsDrawer extends HookWidget {
   /// Wraps the page [child].
-  const new({required this.child, super.key});
+  const new({required this.child, this.atLeast = 0, super.key});
 
   /// The page.
   final Widget child;
 
+  /// The drawer is no lower than this, however little the page holds.
+  final double atLeast;
+
   @override
   Widget build(BuildContext context) {
     final height = useRef<double>(0);
-    void tell(double height) => _PageHeight(height).dispatch(context);
+    void tell(double height) =>
+        _PageHeight(max(height, atLeast)).dispatch(context);
     return NotificationListener<ScrollMetricsNotification>(
       onNotification: (notification) {
         final metrics = notification.metrics;

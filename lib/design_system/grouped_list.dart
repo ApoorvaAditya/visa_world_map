@@ -257,10 +257,7 @@ class GroupedRow extends StatelessWidget {
           child: ConstrainedBox(
             constraints: BoxConstraints(minHeight: context.sizes.row),
             child: Padding(
-              padding: EdgeInsets.symmetric(
-                horizontal: context.spacing.md,
-                vertical: context.spacing.smPlus,
-              ),
+              padding: EdgeInsets.symmetric(horizontal: context.spacing.md),
               child: Row(
                 spacing: context.spacing.smPlus,
                 children: [
@@ -270,27 +267,34 @@ class GroupedRow extends StatelessWidget {
                       child: leading,
                     ),
                   Expanded(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      spacing: context.spacing.xxs,
-                      children: [
-                        DefaultTextStyle.merge(
-                          style: context.textTheme.bodyLarge?.copyWith(
-                            color: disabled,
-                          ),
-                          child: title,
-                        ),
-                        if (subtitle case final Widget subtitle)
+                    // Only around the text: a switch would make the row higher
+                    // than the others.
+                    child: Padding(
+                      padding: EdgeInsets.symmetric(
+                        vertical: context.spacing.smPlus,
+                      ),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        spacing: context.spacing.xxs,
+                        children: [
                           DefaultTextStyle.merge(
-                            style: context.textTheme.bodySmall?.copyWith(
-                              color:
-                                  disabled ??
-                                  context.colorScheme.onSurfaceVariant,
+                            style: context.textTheme.bodyLarge?.copyWith(
+                              color: disabled,
                             ),
-                            child: subtitle,
+                            child: title,
                           ),
-                      ],
+                          if (subtitle case final Widget subtitle)
+                            DefaultTextStyle.merge(
+                              style: context.textTheme.bodySmall?.copyWith(
+                                color:
+                                    disabled ??
+                                    context.colorScheme.onSurfaceVariant,
+                              ),
+                              child: subtitle,
+                            ),
+                        ],
+                      ),
                     ),
                   ),
                   if (isChosen != null)

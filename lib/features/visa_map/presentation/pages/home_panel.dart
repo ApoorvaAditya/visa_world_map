@@ -40,8 +40,8 @@ class HomePanel extends HookWidget {
         context,
         (overlay) => overlay.wantsFilter.value = now == _Tab.countries,
       );
-      // The others may be longer than the drawer, and would make it jump.
-      if (now != _Tab.more) {
+      // The others say how high they are.
+      if (now == _Tab.countries) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (context.mounted) fillDrawer(context);
         });
@@ -60,6 +60,7 @@ class HomePanel extends HookWidget {
               ),
               _Tab.documents => _Page(
                 controller: scroll,
+                isShort: true,
                 title: _Title(
                   l10n.tabDocuments,
                   action: DrawerIconButton(
@@ -71,17 +72,11 @@ class HomePanel extends HookWidget {
                 ),
                 content: DocumentsTab(view: view),
               ),
-              // The drawer goes no higher than its last row.
-              _Tab.more => Align(
-                alignment: Alignment.topCenter,
-                child: FitsDrawer(
-                  child: _Page(
-                    controller: scroll,
-                    isShort: true,
-                    title: _Title(l10n.tabMore),
-                    content: const _More(),
-                  ),
-                ),
+              _Tab.more => _Page(
+                controller: scroll,
+                isShort: true,
+                title: _Title(l10n.tabMore),
+                content: const _More(),
               ),
             },
           ),
@@ -155,7 +150,8 @@ class _Page extends StatelessWidget {
 
   final ScrollController controller;
 
-  /// Whether it is only as high as what it holds.
+  /// Whether the drawer goes no higher than what it holds. Half the screen is
+  /// the least, so that the drawer does not jump from tab to tab there.
   final bool isShort;
   final Widget title;
 
@@ -163,29 +159,42 @@ class _Page extends StatelessWidget {
   final Widget content;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: EdgeInsets.only(top: context.sizes.sheetGrip),
-    child: CustomScrollView(
-      controller: controller,
-      primary: false,
-      shrinkWrap: isShort,
-      slivers: [
-        SliverToBoxAdapter(child: _Top(title)),
-        content,
-        SliverToBoxAdapter(
-          child: SizedBox(
-            height:
-                context.mapTokens.tabBarHeight +
-                switch (MediaQuery.paddingOf(context).bottom) {
-                  // The last card of a short page brings room of its own.
-                  final edge when isShort => max(0, edge - context.spacing.xl),
-                  final edge => edge,
-                },
+  Widget build(BuildContext context) {
+    final page = Padding(
+      padding: EdgeInsets.only(top: context.sizes.sheetGrip),
+      child: CustomScrollView(
+        controller: controller,
+        primary: false,
+        shrinkWrap: isShort,
+        slivers: [
+          SliverToBoxAdapter(child: _Top(title)),
+          content,
+          SliverToBoxAdapter(
+            child: SizedBox(
+              height:
+                  context.mapTokens.tabBarHeight +
+                  switch (MediaQuery.paddingOf(context).bottom) {
+                    // The last card of a short page brings room of its own.
+                    final edge when isShort => max(
+                      0,
+                      edge - context.spacing.xl,
+                    ),
+                    final edge => edge,
+                  },
+            ),
           ),
-        ),
-      ],
-    ),
-  );
+        ],
+      ),
+    );
+    if (!isShort) return page;
+    return Align(
+      alignment: Alignment.topCenter,
+      child: FitsDrawer(
+        atLeast: MediaQuery.sizeOf(context).height * GlassSheet.halfFraction,
+        child: page,
+      ),
+    );
+  }
 }
 
 /// The title of a tab, and below it what is wrong with the documents.

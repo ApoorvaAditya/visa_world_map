@@ -667,11 +667,47 @@ void main() {
         expect(top(tester), closeTo(low, 1));
         expect(gap(tester), closeTo(0, 1));
 
-        // The other tabs have all the room again.
-        await tester.openSection('Documents');
+        // The countries have all the room again.
+        await tester.openSection('Countries');
         expect(top(tester), closeTo(full, 1));
         await tester.openSection('More');
         expect(top(tester), closeTo(low, 1));
+      });
+
+      testWidgets('documents bring it up no higher than they need', (
+        tester,
+      ) async {
+        Future<double> topWith(List<TravelDocument> documents) async {
+          await MapApp(
+            right(data),
+            documents: documents,
+          ).pump(tester, size: size);
+          await tester.openSection('Documents');
+          await raise(tester);
+          final result = top(tester);
+          await tester.pumpWidget(const SizedBox());
+          return result;
+        }
+
+        // Not below half the screen, where it would jump from tab to tab.
+        final one = await topWith([india]);
+        expect(one, closeTo(screen / 2, 10));
+        final some = await topWith([
+          india,
+          for (final country in ['USA', 'GBR', 'CAN', 'AUS']) visaOf(country),
+        ]);
+        expect(some, lessThan(one - 50));
+        // As high as it goes, and the rest scrolls.
+        final many = await topWith([
+          india,
+          for (final country in [
+            ...['USA', 'GBR', 'CAN', 'AUS', 'JPN', 'CHN', 'BRA', 'NZL'],
+            ...['ZAF', 'KEN', 'EGY', 'TUR', 'VNM', 'IDN', 'LKA', 'NPL'],
+          ])
+            visaOf(country),
+        ]);
+        expect(many, lessThan(some - 50));
+        expect(many, closeTo(screen * (1 - GlassSheet.fullFraction), 1));
       });
 
       testWidgets('scrolls when large text needs more than a drawer', (

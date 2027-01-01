@@ -102,6 +102,19 @@ void main() {
     });
   }
 
+  testWidgets('has the switch in a row as high as the others', (tester) async {
+    await pump(
+      tester,
+      const SettingsState.ready(AppSettings.defaults),
+      theme: AppTheme.standard().copyWith(platform: TargetPlatform.macOS),
+    );
+    await tester.pump(const Duration(seconds: 1));
+    double heightOf(String title) => tester
+        .getSize(find.widgetWithText(GroupedRow, title, skipOffstage: false))
+        .height;
+    expect(heightOf('Reminders'), heightOf('About the Data'));
+  });
+
   testWidgets('offers reminders on a Mac, and not on Windows', (tester) async {
     for (final (platform, matcher) in [
       (TargetPlatform.macOS, findsOneWidget),

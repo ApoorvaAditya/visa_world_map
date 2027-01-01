@@ -95,7 +95,6 @@ class TimelineView extends HookWidget {
         orElse: () => stops.first,
       );
       if (stop == followed.value) return;
-      followed.value = stop;
       final row = stop == view.today ? today : days[stop];
       if (row?.currentContext case final row?) {
         Scrollable.ensureVisible(
@@ -104,6 +103,8 @@ class TimelineView extends HookWidget {
           curve: Curves.easeOutCubic,
         ).ignore();
       }
+      // After the list has started to move, which forgets it.
+      followed.value = stop;
     }
 
     Widget entryOf(
@@ -235,9 +236,9 @@ class TimelineView extends HookWidget {
           Expanded(
             child: NotificationListener<ScrollStartNotification>(
               onNotification: (notification) {
-                // A finger moves the list: the next day of the scrubber has
-                // to bring it back.
-                if (notification.dragDetails != null) followed.value = null;
+                // A finger, a wheel or the way to the earlier events moves the
+                // list: the next day of the scrubber has to bring it back.
+                followed.value = null;
                 return false;
               },
               child: ScrollInk(

@@ -265,7 +265,12 @@ there: they uninstall the app afterwards, with the documents in it.
   The names and the filters fade in and out.
 - **Check a trip** is in More as well (`/trip`), where the page asks for the
   country.
-- **More's drawer stops at its last row** (`FitsDrawer` in `HomePanel`).
+- **The drawers of More and Documents stop at their last row** (`FitsDrawer` in
+  `HomePanel`), but not below half the screen.
+- **The share next to the count** is at least 1% for any place at all, and 100%
+  only for all of them.
+- **The scrubber always brings its event to the top**, also after the list was
+  moved by "earlier events" and no event was passed.
 - **The trip check raises its drawer for the answer**, which comes below the
   questions.
 - **The splash stays until everything is loaded** (`SplashUntilLoaded`), so
