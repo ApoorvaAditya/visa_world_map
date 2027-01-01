@@ -129,7 +129,7 @@ class ComparisonSections extends HookWidget {
             if (filter.isEmpty || filter.contains(way))
               if (sorted[way] case final codes? when codes.isNotEmpty)
                 _Section(
-                  title: l10n.filterWithCount(
+                  title: l10n.headingWithCount(
                     _titleOf(way, l10n),
                     codes.length,
                   ),
@@ -212,8 +212,8 @@ class _Section extends StatelessWidget {
   );
 }
 
-/// A country with how the group gets in, and who has it harder. Opens the
-/// country.
+/// A country with how the group gets in, and who has to do that: those who have
+/// it harder, or everyone. Opens the country.
 class ComparedRow extends StatelessWidget {
   /// Creates the row.
   const new({
@@ -222,6 +222,14 @@ class ComparedRow extends StatelessWidget {
     required this.friends,
     super.key,
   });
+
+  /// The ways in that ask something of somebody, for which it matters of whom.
+  static const Set<AccessStatus> _asked = {
+    AccessStatus.onArrival,
+    AccessStatus.online,
+    AccessStatus.embassy,
+    AccessStatus.restricted,
+  };
 
   /// Which place.
   final Place place;
@@ -273,6 +281,10 @@ class ComparedRow extends StatelessWidget {
                       StatusLabel(
                         way,
                         text: switch (who) {
+                          [] when _asked.contains(way) => l10n.friendsHarderFor(
+                            label,
+                            l10n.friendsSameForAll(group.each.length),
+                          ),
                           [] => label,
                           [final only] => l10n.friendsHarderFor(label, only),
                           [final first, final second] => l10n.friendsHarderFor(

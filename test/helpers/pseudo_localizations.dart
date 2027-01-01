@@ -331,6 +331,10 @@ class PseudoAppLocalizations extends AppLocalizationsEn {
       pseudoLocalize(super.filterWithCount(status, count));
 
   @override
+  String headingWithCount(String title, int count) =>
+      pseudoLocalize(super.headingWithCount(title, count));
+
+  @override
   String get filterLabel => pseudoLocalize(super.filterLabel);
 
   @override
@@ -491,6 +495,9 @@ class PseudoAppLocalizations extends AppLocalizationsEn {
 
   @override
   String get tripTitle => pseudoLocalize(super.tripTitle);
+
+  @override
+  String get tripSubtitle => pseudoLocalize(super.tripSubtitle);
 
   @override
   String get tripArrival => pseudoLocalize(super.tripArrival);
@@ -1214,6 +1221,10 @@ class PseudoAppLocalizations extends AppLocalizationsEn {
       pseudoLocalize(super.listAnd(first, last));
 
   @override
+  String listAndMany(String first, String last) =>
+      pseudoLocalize(super.listAndMany(first, last));
+
+  @override
   String get friendsChoose => pseudoLocalize(super.friendsChoose);
 
   @override
@@ -1235,6 +1246,14 @@ class PseudoAppLocalizations extends AppLocalizationsEn {
   @override
   String friendsOthers(String name, int count) =>
       pseudoLocalize(super.friendsOthers(name, count));
+
+  @override
+  String friendsNamesAndOthers(String names, int count) =>
+      pseudoLocalize(super.friendsNamesAndOthers(names, count));
+
+  @override
+  String friendsSameForAll(int count) =>
+      pseudoLocalize(super.friendsSameForAll(count));
 
   @override
   String friendsHarderFor(String way, String who) =>

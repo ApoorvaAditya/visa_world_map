@@ -266,6 +266,11 @@ there: they uninstall the app afterwards, with the documents in it.
 - **The comparison starts like the home page** (`PlacesHeadline`, `AccessBar`):
   the number on tiles, which follows the filters, and the bar. Who is compared
   stands over the globe.
+  The names and the filters fade in and out.
+- **Check a trip** is in More as well (`/trip`), where the page asks for the
+  country.
+- **The splash stays until everything is loaded** (`SplashUntilLoaded`), so
+  there is no spinner at the start.
 - **Drawers move by their own height.** They moved by that of the screen, so a
   low one was out of sight after 70 of 420 ms and seemed to vanish. They also
   leave with a softer start. A high drawer slides away when a lower one comes.

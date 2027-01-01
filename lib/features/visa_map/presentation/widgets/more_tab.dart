@@ -11,6 +11,7 @@ class MoreTab extends StatelessWidget {
   const new({
     required this.onTimeline,
     required this.onPlan,
+    required this.onTrip,
     required this.onFriends,
     required this.demo,
     required this.onDemoChanged,
@@ -23,6 +24,9 @@ class MoreTab extends StatelessWidget {
 
   /// Opens the plan.
   final VoidCallback onPlan;
+
+  /// Opens the check of a trip.
+  final VoidCallback onTrip;
 
   /// Opens the comparison with friends.
   final VoidCallback onFriends;
@@ -55,6 +59,7 @@ class MoreTab extends StatelessWidget {
                     onTimeline,
                   ),
                   (AppIcons.plan, l10n.planTitle, l10n.planSubtitle, onPlan),
+                  (AppIcons.flight, l10n.tripTitle, l10n.tripSubtitle, onTrip),
                   (
                     AppIcons.friends,
                     l10n.friendsTitle,
@@ -73,25 +78,39 @@ class MoreTab extends StatelessWidget {
             ),
             GroupedSection(
               children: [
-                GroupedRow.toggle(
-                  leading: Icon(
-                    AppIcons.demo.of(context),
-                    size: context.sizes.iconLg,
-                  ),
-                  title: Text(l10n.demoMode),
-                  subtitle: Text(l10n.demoModeSubtitle),
-                  isOn: demo.isDemo,
-                  onChanged: onDemoChanged,
-                ),
-                if (demo == DocumentsMode.demoCanCopy)
-                  GroupedRow(
-                    leading: Icon(
-                      AppIcons.copy.of(context),
-                      size: context.sizes.iconLg,
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    GroupedRow.toggle(
+                      leading: Icon(
+                        AppIcons.demo.of(context),
+                        size: context.sizes.iconLg,
+                      ),
+                      title: Text(l10n.demoMode),
+                      subtitle: Text(l10n.demoModeSubtitle),
+                      isOn: demo.isDemo,
+                      onChanged: onDemoChanged,
                     ),
-                    title: Text(l10n.demoCopyDocuments),
-                    onTap: onCopy,
-                  ),
+                    _FadeIn(
+                      child: demo == DocumentsMode.demoCanCopy
+                          ? Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                const GroupedDivider(),
+                                GroupedRow(
+                                  leading: Icon(
+                                    AppIcons.copy.of(context),
+                                    size: context.sizes.iconLg,
+                                  ),
+                                  title: Text(l10n.demoCopyDocuments),
+                                  onTap: onCopy,
+                                ),
+                              ],
+                            )
+                          : null,
+                    ),
+                  ],
+                ),
               ],
             ),
           ],
@@ -99,4 +118,27 @@ class MoreTab extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Fades its child in, and back out, while the card makes room for it.
+class _FadeIn extends StatelessWidget {
+  const new({required this.child});
+
+  /// `null` while there is nothing to show.
+  final Widget? child;
+
+  @override
+  Widget build(BuildContext context) => AnimatedSwitcher(
+    duration: MediaQuery.disableAnimationsOf(context)
+        ? Duration.zero
+        : context.mapTokens.slide,
+    switchInCurve: Curves.easeOutCubic,
+    switchOutCurve: Curves.easeInCubic,
+    transitionBuilder: (child, animation) => SizeTransition(
+      sizeFactor: animation,
+      alignment: AlignmentDirectional.topStart,
+      child: FadeTransition(opacity: animation, child: child),
+    ),
+    child: child ?? const SizedBox.shrink(key: ValueKey(_FadeIn)),
+  );
 }

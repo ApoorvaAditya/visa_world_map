@@ -454,9 +454,21 @@
   },
   "filterWithCount": "{status}, {count}",
   "@filterWithCount": {
-    "description": "A status and how many countries it has. Screen readers say it for a filter, and it is a heading on the page about a passport.",
+    "description": "A status and how many countries it has. Screen readers say it for a filter.",
     "placeholders": {
       "status": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "headingWithCount": "{title} ({count})",
+  "@headingWithCount": {
+    "description": "Heading of a list of countries, and how many there are.",
+    "placeholders": {
+      "title": {
         "type": "String"
       },
       "count": {
@@ -745,7 +757,11 @@
   },
   "tripTitle": "Check a trip",
   "@tripTitle": {
-    "description": "Title of the page that checks documents for a trip, and of the row on a country that opens it."
+    "description": "Title of the page that checks documents for a trip, and of the rows on a country and in More that open it."
+  },
+  "tripSubtitle": "Whether your documents are enough",
+  "@tripSubtitle": {
+    "description": "Under the row that checks a trip, in the list of More."
   },
   "tripArrival": "Arrive",
   "@tripArrival": {
@@ -1083,7 +1099,7 @@
   },
   "fieldIssuerHint": "Choose a country",
   "@fieldIssuerHint": {
-    "description": "Shown in the empty country field."
+    "description": "Shown in the empty country field of a document or a trip."
   },
   "fieldExpiry": "Expiry date",
   "@fieldExpiry": {
@@ -2119,6 +2135,18 @@
       }
     }
   },
+  "listAndMany": "{first}, and {last}",
+  "@listAndMany": {
+    "description": "Joins the end of a list of three or more. \"first\" holds all but the last, separated by commas.",
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "last": {
+        "type": "String"
+      }
+    }
+  },
   "friendsChoose": "Tap a friend to leave them out or put them back.",
   "@friendsChoose": {
     "description": "Under the list of friends, each with a tick."
@@ -2164,6 +2192,28 @@
       "count": {
         "type": "int",
         "format": "decimalPattern"
+      }
+    }
+  },
+  "friendsNamesAndOthers": "{names}, and {count} others",
+  "@friendsNamesAndOthers": {
+    "description": "Who is compared, when there are many. \"names\" holds two or more, separated by commas.",
+    "placeholders": {
+      "names": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "friendsSameForAll": "{count, plural, =2{both} other{all}}",
+  "@friendsSameForAll": {
+    "description": "In place of names in friendsHarderFor, when you and every friend need the same, such as a visa from an embassy.",
+    "placeholders": {
+      "count": {
+        "type": "int"
       }
     }
   },

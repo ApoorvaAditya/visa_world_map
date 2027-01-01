@@ -379,6 +379,11 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String headingWithCount(String title, int count) {
+    return '$title ($count)';
+  }
+
+  @override
   String get filterLabel => 'Filtrar por cómo entras';
 
   @override
@@ -560,6 +565,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get tripTitle => 'Comprobar un viaje';
+
+  @override
+  String get tripSubtitle => 'Si tus documentos son suficientes';
 
   @override
   String get tripArrival => 'Llegada';
@@ -1703,6 +1711,11 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String listAndMany(String first, String last) {
+    return '$first y $last';
+  }
+
+  @override
   String get friendsChoose =>
       'Toca a un amigo para quitarlo o volver a incluirlo.';
 
@@ -1743,6 +1756,26 @@ class AppLocalizationsEs extends AppLocalizations {
     final String countString = countNumberFormat.format(count);
 
     return '$name y $countString más';
+  }
+
+  @override
+  String friendsNamesAndOthers(String names, int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$names y $countString más';
+  }
+
+  @override
+  String friendsSameForAll(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'todos',
+      two: 'ambos',
+    );
+    return '$_temp0';
   }
 
   @override

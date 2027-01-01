@@ -101,13 +101,7 @@ class GroupedSection extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 for (final (index, child) in children.indexed) ...[
-                  if (index > 0)
-                    Divider(
-                      height: context.strokes.hairline,
-                      thickness: context.strokes.hairline,
-                      indent: context.spacing.md,
-                      endIndent: context.spacing.md,
-                    ),
+                  if (index > 0) const GroupedDivider(),
                   child,
                 ],
               ],
@@ -138,6 +132,21 @@ class GroupedSection extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The line between two rows of a [GroupedSection]. The section draws it; only
+/// a row that comes and goes brings its own.
+class GroupedDivider extends StatelessWidget {
+  /// Creates the line.
+  const new({super.key});
+
+  @override
+  Widget build(BuildContext context) => Divider(
+    height: context.strokes.hairline,
+    thickness: context.strokes.hairline,
+    indent: context.spacing.md,
+    endIndent: context.spacing.md,
+  );
 }
 
 /// One row of a [GroupedSection].

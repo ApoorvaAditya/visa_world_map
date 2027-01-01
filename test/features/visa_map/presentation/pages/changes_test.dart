@@ -90,7 +90,7 @@ void main() {
       await open(tester, [india, visa], '/documents/${india.id.value}');
       expect(find.textContaining('your only valid passport'), findsOneWidget);
       expect(find.text('Where your India passport helps'), findsOneWidget);
-      expect(on(DocumentPage, find.textContaining('No visa, ')), findsOne);
+      expect(on(DocumentPage, find.textContaining('No visa (')), findsOne);
       expect(colorOf(tester, 'NPL'), colorFor(tester, AccessStatus.noVisa));
       // The visa opens it, not the passport.
       expect(colorOf(tester, 'MEX'), isNull);

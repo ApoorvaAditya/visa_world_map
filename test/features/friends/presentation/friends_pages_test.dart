@@ -21,6 +21,7 @@ import 'package:visa_world_map/features/visa_map/presentation/l10n/visa_map_pres
 import 'package:visa_world_map/features/visa_map/presentation/pages/country_panel.dart';
 import 'package:visa_world_map/features/visa_map/presentation/pages/home_panel.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/access_bar.dart';
+import 'package:visa_world_map/features/visa_map/presentation/widgets/map_banner.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/more_tab.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/places_headline.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/status_filter.dart';
@@ -128,7 +129,7 @@ Future<void> main() async {
 
     await _tap(tester, _button('Compare with 2 friends'));
     expect(find.text('Where we can all go'), findsOneWidget);
-    expect(find.text('You, Amy and Ana'), findsOneWidget);
+    expect(find.text('You, Amy, and Ana'), findsOneWidget);
     expect(find.byTooltip('Remove friend'), findsNothing);
     await _close(tester);
 
@@ -163,7 +164,7 @@ Future<void> main() async {
     expect(headline.count, group.reachableByAll);
     expect(headline.total, group.total);
     expect(headline.isFiltered, isFalse);
-    expect(find.textContaining('Nobody needs to get a visa, '), findsOneWidget);
+    expect(find.textContaining('Nobody needs to get a visa ('), findsOneWidget);
     expect(_lit(tester), isNot(before));
 
     await _tap(tester, find.byType(ComparedRow).first);
@@ -233,7 +234,7 @@ Future<void> main() async {
       expect(headline().count, count);
       expect(headline().isFiltered, isTrue);
       expect(_lit(tester), only({AccessStatus.onArrival}));
-      expect(find.textContaining('Nobody needs to get a visa, '), findsNothing);
+      expect(find.textContaining('Nobody needs to get a visa ('), findsNothing);
       expect(find.byType(ComparedRow), findsWidgets);
       // Your own map keeps its own filter.
       expect(
@@ -279,6 +280,46 @@ Future<void> main() async {
       expect(find.byType(GroupFilter), findsNothing);
       await _tap(tester, find.byTooltip('See Amy alone'));
       expect(_lit(tester), only(AccessStatus.values.toSet()));
+    });
+
+    testWidgets('fade in with the names, and out again', (tester) async {
+      final map = app(hasAmy: true);
+      await map.pump(tester);
+      await tester.openSection('Compare with friends');
+      final names = find.widgetWithText(MapBanner, 'You and Amy');
+      double opacityOf(Finder finder) => tester
+          .widget<FadeTransition>(
+            find
+                .ancestor(of: finder, matching: find.byType(FadeTransition))
+                .first,
+          )
+          .opacity
+          .value;
+
+      await tester.tap(find.byTooltip('See Amy alone'));
+      await tester.pump();
+      await tester.pump();
+      for (final part in [names, find.byType(GroupFilter)]) {
+        expect(opacityOf(part), lessThan(0.1));
+      }
+      await tester.pump(const Duration(milliseconds: 200));
+      for (final part in [names, find.byType(GroupFilter)]) {
+        expect(opacityOf(part), inExclusiveRange(0.1, 1));
+      }
+      await tester.pumpAndSettle();
+      for (final part in [names, find.byType(GroupFilter)]) {
+        expect(opacityOf(part), 1);
+      }
+
+      await tester.tap(find.byType(DrawerCloseButton).last);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      for (final part in [names, find.byType(GroupFilter)]) {
+        expect(opacityOf(part), inExclusiveRange(0, 1));
+      }
+      await tester.pumpAndSettle();
+      expect(names, findsNothing);
+      expect(find.byType(GroupFilter), findsNothing);
     });
 
     testWidgets('do not follow the filter of your own map', (tester) async {
@@ -334,7 +375,7 @@ Future<void> main() async {
       await map.pump(tester);
       await tester.openSection('Compare with friends');
       await _tap(tester, _button('Compare with $count friends'));
-      expect(find.text('You, F1 and ${count - 1} others'), findsOneWidget);
+      expect(find.text('You, F1, and ${count - 1} others'), findsOneWidget);
       // Only those in sight are built.
       expect(find.byType(ComparedRow).evaluate().length, lessThan(30));
       await tester.pumpWidget(const SizedBox.shrink());
@@ -371,6 +412,34 @@ Future<void> main() async {
         maxScrolls: 100,
       );
       expect(find.textContaining(': $words'), findsWidgets);
+      await tester.pumpWidget(const SizedBox.shrink());
+    }
+  });
+
+  testWidgets('says when both or all need the same', (tester) async {
+    final indians = [
+      for (final name in ['Ana', 'Ben']) friendOf(name, [passportOf('IND')]),
+    ];
+    for (final (friends, word) in [
+      (indians.take(1), 'both'),
+      (indians, 'all'),
+    ]) {
+      final map = MapApp(
+        right(data),
+        documents: [passportOf('IND')],
+        friends: friends.toList(),
+      );
+      final ids = friends.map((f) => f.id.value).join(',');
+      await map.pump(tester, location: '/friends/compare?with=$ids');
+      await tester.pumpAndSettle();
+      Finder inPage(Finder finder) =>
+          find.descendant(of: find.byType(ComparedRow), matching: finder);
+      // Nobody has anything to do for these.
+      expect(inPage(find.textContaining('No visa')), findsWidgets);
+      expect(inPage(find.textContaining('No visa: ')), findsNothing);
+      await _tap(tester, _pill('Embassy'));
+      expect(inPage(find.text('Embassy: $word')), findsWidgets);
+      expect(inPage(find.text('Embassy')), findsNothing);
       await tester.pumpWidget(const SizedBox.shrink());
     }
   });
@@ -468,7 +537,7 @@ Future<void> main() async {
     expect(find.byType(ComparedRow), findsNothing);
 
     await _tap(tester, find.text('Compare without Eva'));
-    expect(find.text('You, Amy and Old'), findsOneWidget);
+    expect(find.text('You, Amy, and Old'), findsOneWidget);
     await _tap(tester, find.text('Compare without Old'));
     expect(find.text('You and Amy'), findsOneWidget);
     expect(find.byType(ComparedRow), findsWidgets);

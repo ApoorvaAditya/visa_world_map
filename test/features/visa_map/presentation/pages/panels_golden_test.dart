@@ -87,6 +87,7 @@ Future<void> main() async {
         MoreTab(
           onTimeline: () {},
           onPlan: () {},
+          onTrip: () {},
           onFriends: () {},
           demo: DocumentsMode.stored,
           onDemoChanged: (_) {},

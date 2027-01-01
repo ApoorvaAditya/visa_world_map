@@ -677,11 +677,17 @@ abstract class AppLocalizations {
   /// **'No country matches. Try another name.'**
   String get searchEmpty;
 
-  /// A status and how many countries it has. Screen readers say it for a filter, and it is a heading on the page about a passport.
+  /// A status and how many countries it has. Screen readers say it for a filter.
   ///
   /// In en, this message translates to:
   /// **'{status}, {count}'**
   String filterWithCount(String status, int count);
+
+  /// Heading of a list of countries, and how many there are.
+  ///
+  /// In en, this message translates to:
+  /// **'{title} ({count})'**
+  String headingWithCount(String title, int count);
 
   /// Screen reader label of the row of filters that float above the drawer.
   ///
@@ -959,11 +965,17 @@ abstract class AppLocalizations {
   /// **'It must stay valid for {duration} after you arrive.'**
   String minValidity(String duration);
 
-  /// Title of the page that checks documents for a trip, and of the row on a country that opens it.
+  /// Title of the page that checks documents for a trip, and of the rows on a country and in More that open it.
   ///
   /// In en, this message translates to:
   /// **'Check a trip'**
   String get tripTitle;
+
+  /// Under the row that checks a trip, in the list of More.
+  ///
+  /// In en, this message translates to:
+  /// **'Whether your documents are enough'**
+  String get tripSubtitle;
 
   /// Name of the day you enter the country.
   ///
@@ -1259,7 +1271,7 @@ abstract class AppLocalizations {
   /// **'Issued by'**
   String get fieldIssuer;
 
-  /// Shown in the empty country field.
+  /// Shown in the empty country field of a document or a trip.
   ///
   /// In en, this message translates to:
   /// **'Choose a country'**
@@ -2243,6 +2255,12 @@ abstract class AppLocalizations {
   /// **'{first} and {last}'**
   String listAnd(String first, String last);
 
+  /// Joins the end of a list of three or more. "first" holds all but the last, separated by commas.
+  ///
+  /// In en, this message translates to:
+  /// **'{first}, and {last}'**
+  String listAndMany(String first, String last);
+
   /// Under the list of friends, each with a tick.
   ///
   /// In en, this message translates to:
@@ -2284,6 +2302,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{name} and {count} others'**
   String friendsOthers(String name, int count);
+
+  /// Who is compared, when there are many. "names" holds two or more, separated by commas.
+  ///
+  /// In en, this message translates to:
+  /// **'{names}, and {count} others'**
+  String friendsNamesAndOthers(String names, int count);
+
+  /// In place of names in friendsHarderFor, when you and every friend need the same, such as a visa from an embassy.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =2{both} other{all}}'**
+  String friendsSameForAll(int count);
 
   /// In a row of a country: how the group gets in, and who has it that hard.
   ///

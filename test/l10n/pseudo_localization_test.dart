@@ -151,6 +151,7 @@ void main() {
           ('country', '/country/MEX', null),
           ('country to visit', '/country/IRL', null),
           ('trip', '/country/MEX/trip', null),
+          ('trip anywhere', '/trip', null),
           ('friends', '/', (AppLocalizations l10n) => l10n.friendsTitle),
           ('new friend', '/friends/new', null),
           ('friend', '/friends/compare?with=${_friend.id.value}', null),

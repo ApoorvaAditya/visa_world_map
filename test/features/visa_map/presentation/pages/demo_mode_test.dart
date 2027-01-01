@@ -102,6 +102,46 @@ void main() {
     expect(find.text('Copy my documents'), findsNothing);
   });
 
+  testWidgets('the row to copy fades in with the demo, and out once used', (
+    tester,
+  ) async {
+    final states = StreamController<TravelDocumentsState>();
+    addTearDown(states.close);
+    final app = MapApp(right(data))..answerDocuments(states.stream);
+    await app.pump(tester);
+    await openMore(tester);
+    final copy = find.text('Copy my documents');
+    double opacity() => tester
+        .widget<FadeTransition>(
+          find.ancestor(of: copy, matching: find.byType(FadeTransition)).first,
+        )
+        .opacity
+        .value;
+    Future<void> halfway() async {
+      await tester.pump();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(opacity(), inExclusiveRange(0, 1));
+    }
+
+    states.add(state(DocumentsMode.demoCanCopy));
+    await halfway();
+    await tester.pumpAndSettle();
+    expect(opacity(), 1);
+
+    states.add(state(DocumentsMode.demo));
+    await halfway();
+    await tester.pumpAndSettle();
+    expect(copy, findsNothing);
+
+    states.add(state(DocumentsMode.demoCanCopy));
+    await tester.pumpAndSettle();
+    states.add(state(DocumentsMode.stored));
+    await halfway();
+    await tester.pumpAndSettle();
+    expect(copy, findsNothing);
+  });
+
   testWidgets('the pill on the map ends the demo', (tester) async {
     final app = appIn(DocumentsMode.demo);
     await app.pump(tester);

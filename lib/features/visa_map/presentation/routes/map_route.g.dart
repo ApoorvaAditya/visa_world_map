@@ -27,6 +27,11 @@ RouteBase get $mapShellRoute => ShellRouteData.$route(
           factory: $TripRoute._fromState,
         ),
         GoRouteData.$route(
+          path: 'trip',
+          hasOverriddenOnExit: false,
+          factory: $NewTripRoute._fromState,
+        ),
+        GoRouteData.$route(
           path: 'timeline/:date',
           hasOverriddenOnExit: false,
           factory: $DayRoute._fromState,
@@ -145,6 +150,26 @@ mixin $TripRoute on GoRouteData {
   @override
   String get location =>
       GoRouteData.$location('/country/${Uri.encodeComponent(_self.code)}/trip');
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+mixin $NewTripRoute on GoRouteData {
+  static NewTripRoute _fromState(GoRouterState state) => const NewTripRoute();
+
+  @override
+  String get location => GoRouteData.$location('/trip');
 
   @override
   void go(BuildContext context) => context.go(location);

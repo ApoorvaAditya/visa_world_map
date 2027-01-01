@@ -98,6 +98,18 @@
   "searchClear": "Borrar búsqueda",
   "searchEmpty": "Ningún país coincide. Prueba con otro nombre.",
   "filterWithCount": "{status}, {count}",
+  "headingWithCount": "{title} ({count})",
+  "@headingWithCount": {
+    "description": "Heading of a list of countries, and how many there are.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "filterLabel": "Filtrar por cómo entras",
   "filterClear": "Mostrar todos los lugares",
   "settingsErrorNoNotifications": "Visado no puede enviar notificaciones. Permítelas en los ajustes de tu dispositivo.",
@@ -145,6 +157,7 @@
   "easierItem": "Si tienes {documents} de: {issuers}",
   "minValidity": "Debe seguir siendo válido {duration} después de tu llegada.",
   "tripTitle": "Comprobar un viaje",
+  "tripSubtitle": "Si tus documentos son suficientes",
   "tripArrival": "Llegada",
   "tripDeparture": "Salida",
   "tripPickDate": "Elige un día",
@@ -500,6 +513,18 @@
       }
     }
   },
+  "listAndMany": "{first} y {last}",
+  "@listAndMany": {
+    "description": "Joins the end of a list of three or more. \"first\" holds all but the last, separated by commas.",
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "last": {
+        "type": "String"
+      }
+    }
+  },
   "friendsChoose": "Toca a un amigo para quitarlo o volver a incluirlo.",
   "@friendsChoose": {
     "description": "Under the list of friends, each with a tick."
@@ -545,6 +570,28 @@
       "count": {
         "type": "int",
         "format": "decimalPattern"
+      }
+    }
+  },
+  "friendsNamesAndOthers": "{names} y {count} más",
+  "@friendsNamesAndOthers": {
+    "description": "Who is compared, when there are many. \"names\" holds two or more, separated by commas.",
+    "placeholders": {
+      "names": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "friendsSameForAll": "{count, plural, =2{ambos} other{todos}}",
+  "@friendsSameForAll": {
+    "description": "In place of names in friendsHarderFor, when you and every friend need the same, such as a visa from an embassy.",
+    "placeholders": {
+      "count": {
+        "type": "int"
       }
     }
   },

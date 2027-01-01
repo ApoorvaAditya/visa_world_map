@@ -79,6 +79,23 @@ class MapPage extends HookWidget {
         bloc.add(const VisaMapEvent.resumed());
       }
     });
+    Widget floating({
+      required Key key,
+      required Widget child,
+      ValueListenable<bool>? isWanted,
+    }) => ListenableBuilder(
+      key: key,
+      listenable: Listenable.merge([height, covered, top, isWanted]),
+      builder: (context, child) => _FloatsOnDrawer(
+        isShown: (isWanted?.value ?? true) && height.value != SheetHeight.full,
+        covered: covered.value,
+        top: top.value,
+        child: child,
+      ),
+      // Built apart: the drawer moves it at every frame, and all its buttons
+      // would be built again each time.
+      child: RepaintBoundary(child: child),
+    );
     return AnnotatedRegion<SystemUiOverlayStyle>(
       // Space is black in every theme.
       value: SystemUiOverlayStyle.light,
@@ -144,30 +161,36 @@ class MapPage extends HookWidget {
                         child: drawers,
                       ),
                     ),
-                    if (_filterOver(view, counted, groupFilter)
-                        case final floating?)
-                      ListenableBuilder(
-                        listenable: Listenable.merge([
-                          height,
-                          covered,
-                          top,
-                          wantsFilter,
-                        ]),
-                        builder: (context, filter) => _FloatsOnDrawer(
-                          // Not to fade out with the numbers of another map.
-                          key: ValueKey(isHome),
-                          isShown:
-                              // A comparison can always use its own.
-                              (!isHome || wantsFilter.value) &&
-                              height.value != SheetHeight.full,
-                          covered: covered.value,
-                          top: top.value,
-                          child: filter,
+                    if (isHome && view.passports.isNotEmpty)
+                      floating(
+                        key: const ValueKey(StatusFilter),
+                        isWanted: wantsFilter,
+                        child: ValueListenableBuilder(
+                          valueListenable: counted,
+                          builder: (context, counted, _) => StatusFilter(
+                            view: view,
+                            counted: counted.toNullable(),
+                          ),
                         ),
-                        // Built apart: the drawer moves it at every frame, and
-                        // all its buttons would be built again each time.
-                        child: RepaintBoundary(child: floating),
                       ),
+                    // Apart from the one above, which would otherwise fade
+                    // with the numbers of another map. Always there, to fade
+                    // out after its comparison has gone.
+                    floating(
+                      key: const ValueKey(GroupFilter),
+                      child: _Fades(
+                        // Not for the scene that stays behind a page which has
+                        // none of its own.
+                        child: switch (scene) {
+                          Some(value: SceneFriends(:final ids)) => GroupFilter(
+                            ids: ids,
+                            view: view,
+                            filter: groupFilter,
+                          ),
+                          _ => null,
+                        },
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -177,26 +200,39 @@ class MapPage extends HookWidget {
       ),
     );
   }
+}
 
-  /// The filter that belongs to the drawer on top. `null` when that has none.
-  Widget? _filterOver(
-    MapView view,
-    ValueNotifier<Option<IMap<PlaceCode, PlaceAccess>>> counted,
-    ValueNotifier<ISet<AccessStatus>> groupFilter,
-  ) => switch (scene) {
-    // Not the scene that stays behind a page which has none of its own.
-    Some(value: SceneFriends(:final ids)) => GroupFilter(
-      ids: ids,
-      view: view,
-      filter: groupFilter,
-    ),
-    _ when isHome && view.passports.isNotEmpty => ValueListenableBuilder(
-      valueListenable: counted,
-      builder: (context, counted, _) =>
-          StatusFilter(view: view, counted: counted.toNullable()),
-    ),
-    _ => null,
-  };
+/// Fades its child in, and back out. What follows another child of the same
+/// kind takes its place at once.
+class _Fades extends StatelessWidget {
+  const new({required this.child});
+
+  /// `null` while there is nothing to show.
+  final Widget? child;
+
+  @override
+  Widget build(BuildContext context) {
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    return AnimatedSwitcher(
+      // Comes with the drawer it belongs to.
+      duration: reduceMotion ? Duration.zero : context.motion.sheet,
+      reverseDuration: reduceMotion ? Duration.zero : context.mapTokens.fade,
+      layoutBuilder: (current, previous) => Stack(
+        fit: StackFit.passthrough,
+        children: [
+          for (final each in [...previous, ?current])
+            // On its way out it does nothing any more. Wrapped the same way
+            // before, so that it keeps its state.
+            IgnorePointer(
+              key: each.key,
+              ignoring: each != current,
+              child: ExcludeSemantics(excluding: each != current, child: each),
+            ),
+        ],
+      ),
+      child: child ?? const SizedBox.shrink(key: ValueKey(_Fades)),
+    );
+  }
 }
 
 /// Keeps [child] just above the drawer. It rises with the drawer and fades as
@@ -207,7 +243,6 @@ class _FloatsOnDrawer extends StatelessWidget {
     required this.covered,
     required this.top,
     required this.child,
-    super.key,
   });
 
   /// Whether it is in sight: it goes away while the drawer is full.
@@ -482,7 +517,7 @@ class _MapWithControls extends HookWidget {
                             const TravelDocumentsEvent.demoEnded(),
                           ),
                         ),
-                      if (banner != null) MapBanner(banner),
+                      _Fades(child: banner == null ? null : MapBanner(banner)),
                     ],
                   ),
                 ),

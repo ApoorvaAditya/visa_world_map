@@ -1,6 +1,7 @@
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:fpdart/fpdart.dart' hide State;
 import 'package:material_ui/material_ui.dart';
+import 'package:visa_world_map/design_system/app_icon.dart';
 import 'package:visa_world_map/design_system/grouped_list.dart';
 import 'package:visa_world_map/features/places/domain/entities/place.dart';
 import 'package:visa_world_map/features/places/domain/value_objects/place_code.dart';
@@ -17,6 +18,7 @@ import 'package:visa_world_map/features/visa_map/presentation/widgets/date_secti
 import 'package:visa_world_map/features/visa_map/presentation/widgets/fact_card.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/map_ready_builder.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/passport_button.dart';
+import 'package:visa_world_map/features/visa_map/presentation/widgets/place_picker.dart';
 import 'package:visa_world_map/features/visa_map/presentation/widgets/status_mark.dart';
 import 'package:visa_world_map/l10n/l10n.dart';
 import 'package:visa_world_map/theme/theme_context.dart';
@@ -25,22 +27,29 @@ import 'package:visa_world_map/theme/theme_context.dart';
 /// are good for all of it. Nothing about the trip is kept.
 class TripPage extends StatelessWidget {
   /// Creates the page for the place with [code].
-  const new({required this.code, super.key});
+  const new({required this.code, super.key}) : _asks = false;
 
-  /// Which place; `None` when the address makes no sense.
+  /// Creates the page that asks for the place as well.
+  const new anywhere({super.key}) : code = const None(), _asks = true;
+
+  /// Which place; `None` when the address makes no sense, or the page asks.
   final Option<PlaceCode> code;
+
+  final bool _asks;
 
   @override
   Widget build(BuildContext context) => MapReadyBuilder(
-    builder: (context, view) => code
-        .flatMap((code) => Option.fromNullable(view.catalog.places[code]))
-        .match(
-          () => GroupedPage(
-            title: context.l10n.tripTitle,
-            children: [Text(context.l10n.unknownPlace)],
-          ),
-          (place) => _Trip(place: place, view: view),
-        ),
+    builder: (context, view) => _asks
+        ? _Trip(place: const None(), view: view)
+        : code
+              .flatMap((code) => Option.fromNullable(view.catalog.places[code]))
+              .match(
+                () => GroupedPage(
+                  title: context.l10n.tripTitle,
+                  children: [Text(context.l10n.unknownPlace)],
+                ),
+                (place) => _Trip(place: Some(place), view: view),
+              ),
   );
 }
 
@@ -50,12 +59,14 @@ class _Trip extends HookWidget {
   /// How many years ahead a trip can be. Rules are not known much further.
   static const int _years = 5;
 
-  final Place place;
+  /// Where the trip goes. `None` to ask for it.
+  final Option<Place> place;
   final MapView view;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final to = useState(place);
     final arrival = useState<Option<CalendarDate>>(const None());
     final departure = useState<Option<CalendarDate>>(const None());
     final trip =
@@ -74,8 +85,31 @@ class _Trip extends HookWidget {
         GroupedSection(
           children: [
             GroupedRow(
-              leading: PlaceFlag(place),
-              title: Text(context.placeNames.nameOf(place.code)),
+              leading: to.value.map(PlaceFlag.new).toNullable(),
+              title: Text(
+                to.value.match(
+                  () => l10n.fieldIssuerHint,
+                  (place) => context.placeNames.nameOf(place.code),
+                ),
+              ),
+              trailing: place.isNone()
+                  ? Icon(AppIcons.choose.of(context))
+                  : null,
+              onTap: place.isNone()
+                  ? () async {
+                      final picked = await pickPlace(
+                        context,
+                        catalog: view.catalog,
+                        purpose: PickerPurpose.trip,
+                      );
+                      to.value = Option.fromNullable(picked)
+                          .flatMap(
+                            (code) =>
+                                Option.fromNullable(view.catalog.places[code]),
+                          )
+                          .alt(() => to.value);
+                    }
+                  : null,
             ),
           ],
         ),
@@ -102,7 +136,10 @@ class _Trip extends HookWidget {
           today: view.today,
           onChanged: (day) => departure.value = Some(day),
         ),
-        if (trip case Some(value: final trip))
+        if ((to.value, trip) case (
+          Some(value: final place),
+          Some(value: final trip),
+        ))
           Semantics(
             liveRegion: true,
             container: true,

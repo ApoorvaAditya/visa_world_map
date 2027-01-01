@@ -3,6 +3,7 @@ import 'package:app_core/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart' hide State;
 import 'package:material_ui/material_ui.dart';
+import 'package:visa_world_map/design_system/drawer_scaffold.dart';
 import 'package:visa_world_map/di/injection.dart';
 import 'package:visa_world_map/features/travel_documents/domain/entities/travel_document.dart';
 import 'package:visa_world_map/features/visa_map/domain/entities/visa_map_data.dart';
@@ -77,6 +78,36 @@ void main() {
     await tester.tap(find.text('Check a trip'));
     await tester.pumpAndSettle();
     expect(find.byType(TripPage), findsOneWidget);
+  });
+
+  testWidgets('opens from More, and asks where to', (tester) async {
+    await MapApp(right(data), documents: [india]).pump(tester);
+    await tester.openSection('Check a trip');
+    await pickDays(tester);
+    expect(find.text('Your documents are enough'), findsNothing);
+
+    Future<void> choose(String shown, String search, String name) async {
+      await tester.tap(find.text(shown));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(EditableText).last, search);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(name).last);
+      await tester.pumpAndSettle();
+    }
+
+    await choose('Choose a country', 'Thai', 'Thailand');
+    expectTexts(['Thailand', 'Your documents are enough']);
+
+    // Closing the list keeps the country.
+    await tester.tap(find.text('Thailand'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(DrawerCloseButton).last);
+    await tester.pumpAndSettle();
+    expectTexts(['Thailand', 'Your documents are enough']);
+
+    // A place that issues no documents can be gone to as well.
+    await choose('Thailand', 'Aruba', 'Aruba');
+    expectTexts(['Aruba', '17 days']);
   });
 
   for (final (code, documents) in [

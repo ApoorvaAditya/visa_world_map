@@ -221,6 +221,7 @@ class _MorePages extends StatelessWidget {
                   return MoreTab(
                     onTimeline: () => onOpen(_Section.timeline),
                     onPlan: () => onOpen(_Section.plan),
+                    onTrip: () => const NewTripRoute().push<void>(context),
                     onFriends: () => onOpen(_Section.friends),
                     demo: documents.documentsMode,
                     onDemoChanged: (isOn) => bloc.add(

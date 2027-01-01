@@ -37,6 +37,7 @@ part 'map_route.g.dart';
       routes: [
         TypedGoRoute<CountryRoute>(path: 'country/:code'),
         TypedGoRoute<TripRoute>(path: 'country/:code/trip'),
+        TypedGoRoute<NewTripRoute>(path: 'trip'),
         TypedGoRoute<DayRoute>(path: 'timeline/:date'),
         TypedGoRoute<VisaRoute>(path: 'plan/:issuer'),
         TypedGoRoute<PermitRoute>(path: 'plan/:issuer/permit'),
@@ -158,6 +159,17 @@ class TripRoute extends GoRouteData with $TripRoute {
   @override
   Page<void> buildPage(BuildContext context, GoRouterState state) =>
       _drawer(state, DrawerKind.page, TripPage(code: _placeIn(code)));
+}
+
+/// `/trip`: whether your documents are good for a trip to a country that is
+/// picked on the page.
+class NewTripRoute extends GoRouteData with $NewTripRoute {
+  /// Creates the route.
+  const new();
+
+  @override
+  Page<void> buildPage(BuildContext context, GoRouterState state) =>
+      _drawer(state, DrawerKind.page, const TripPage.anywhere());
 }
 
 /// `/timeline/2027-02-15`: what changes on a day, with the map of that day.

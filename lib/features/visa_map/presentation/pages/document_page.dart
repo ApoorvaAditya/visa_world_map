@@ -119,7 +119,7 @@ class _Content extends HookWidget {
           ]
           case final group && [_, ...])
         PlaceChangesSection(
-          title: l10n.filterWithCount(status.label(l10n), group.length),
+          title: l10n.headingWithCount(status.label(l10n), group.length),
           changes: group,
           catalog: view.catalog,
         ),
